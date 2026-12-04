@@ -1,0 +1,215 @@
+# The curated subset of Meziantou.Analyzer and Roslynator.Analyzers that runs. TreatWarningsAsErrors
+# (Directory.Build.props) makes every rule below fail the build; every other rule of both is off.
+# Kept: correctness, culture, async, threading, performance and security. Left off: style rules,
+# ConfigureAwait (ASP.NET Core has no synchronization context) and rules that repeat a kept one.
+# Fix a finding; do not silence it. A suppression carries its reason on the same line.
+is_global = true
+
+# Roslynator: enabled_by_default=false drops the rules that are off by default; the category line
+# drops the ones that are on by default (as suggestions). The rule lines below win over both.
+roslynator_analyzers.enabled_by_default = false
+dotnet_analyzer_diagnostic.category-Roslynator.severity = none
+
+# Meziantou.Analyzer: Correctness: exceptions, equality, enums, dead branches
+# Do not raise reserved exception type
+dotnet_diagnostic.MA0012.severity = warning
+# Types should not extend System.ApplicationException
+dotnet_diagnostic.MA0013.severity = warning
+# Do not raise System.ApplicationException type
+dotnet_diagnostic.MA0014.severity = warning
+# Specify the parameter name in ArgumentException
+dotnet_diagnostic.MA0015.severity = warning
+# Implement the functionality instead of throwing NotImplementedException
+dotnet_diagnostic.MA0025.severity = warning
+# Prefer rethrowing an exception implicitly
+dotnet_diagnostic.MA0027.severity = warning
+# Remove empty statement
+dotnet_diagnostic.MA0037.severity = warning
+# Embed the caught exception as innerException
+dotnet_diagnostic.MA0054.severity = warning
+# The return value of the method should be used
+dotnet_diagnostic.MA0060.severity = warning
+# Method overrides should not change default values
+dotnet_diagnostic.MA0061.severity = warning
+# Non-flags enums should not be marked with "FlagsAttribute"
+dotnet_diagnostic.MA0062.severity = warning
+# Default ValueType.Equals or HashCode is used for struct equality
+dotnet_diagnostic.MA0065.severity = warning
+# Hash table unfriendly type is used in a hash table
+dotnet_diagnostic.MA0066.severity = warning
+# Do not throw from a finally block
+dotnet_diagnostic.MA0072.severity = warning
+# A class that provides Equals(T) should implement IEquatable<T>
+dotnet_diagnostic.MA0077.severity = warning
+# NaN should not be used in comparisons
+dotnet_diagnostic.MA0082.severity = warning
+# Local variables should not hide other symbols
+dotnet_diagnostic.MA0084.severity = warning
+# A class that implements IEquatable<T> should override Equals(object)
+dotnet_diagnostic.MA0095.severity = warning
+# A class that implements IComparable<T> should also implement IEquatable<T>
+dotnet_diagnostic.MA0096.severity = warning
+# A class that implements IComparable<T> or IComparable should override comparison operators
+dotnet_diagnostic.MA0097.severity = warning
+# Use Explicit enum value instead of 0
+dotnet_diagnostic.MA0099.severity = warning
+# Use SequenceEqual instead of equality operator
+dotnet_diagnostic.MA0103.severity = warning
+# GetType() should not be used on System.Type instances
+dotnet_diagnostic.MA0130.severity = warning
+# ArgumentNullException.ThrowIfNull should not be used with non-nullable types
+dotnet_diagnostic.MA0131.severity = warning
+# Do not convert implicitly to DateTimeOffset
+dotnet_diagnostic.MA0132.severity = warning
+# Both if and else branch have identical code
+dotnet_diagnostic.MA0140.severity = warning
+# Primary constructor parameters should be readonly
+dotnet_diagnostic.MA0143.severity = warning
+# Do not call ToString() when the type falls back to object.ToString()
+dotnet_diagnostic.MA0150.severity = warning
+# Use Equals method instead of operator
+dotnet_diagnostic.MA0169.severity = warning
+# Both sides of the logical operation are identical
+dotnet_diagnostic.MA0172.severity = warning
+# The format string should use placeholders
+dotnet_diagnostic.MA0183.severity = warning
+# Do not use static fields before they are initialized
+dotnet_diagnostic.MA0195.severity = warning
+# Do not use zero-valued enum flags in flag checks
+dotnet_diagnostic.MA0201.severity = warning
+
+# Meziantou.Analyzer: Correctness: culture and strings (an API answers every culture the same way)
+# StringComparison is missing
+dotnet_diagnostic.MA0001.severity = warning
+# IFormatProvider is missing
+dotnet_diagnostic.MA0011.severity = warning
+# Use StringComparer.GetHashCode instead of string.GetHashCode
+dotnet_diagnostic.MA0021.severity = warning
+# Avoid implicit culture-sensitive methods
+dotnet_diagnostic.MA0074.severity = warning
+# Do not use implicit culture-sensitive ToString
+dotnet_diagnostic.MA0075.severity = warning
+
+# Meziantou.Analyzer: Async and cancellation
+# Return Task.FromResult instead of returning null
+dotnet_diagnostic.MA0022.severity = warning
+# Forward the CancellationToken parameter to methods that take one
+dotnet_diagnostic.MA0040.severity = warning
+# Do not use blocking calls when the calling method is async
+dotnet_diagnostic.MA0042.severity = warning
+# Forward the CancellationToken using .WithCancellation()
+dotnet_diagnostic.MA0079.severity = warning
+# Await task before disposing of resources
+dotnet_diagnostic.MA0100.severity = warning
+# Await task in using statement
+dotnet_diagnostic.MA0129.severity = warning
+# Observe result of async calls
+dotnet_diagnostic.MA0134.severity = warning
+# Avoid async void method for delegate
+dotnet_diagnostic.MA0147.severity = warning
+# Use Unwrap instead of using await twice
+dotnet_diagnostic.MA0152.severity = warning
+# Do not use async void methods
+dotnet_diagnostic.MA0155.severity = warning
+# Forward the TimeProvider to methods that take one
+dotnet_diagnostic.MA0166.severity = warning
+
+# Meziantou.Analyzer: Threading
+# Do not use dangerous threading methods
+dotnet_diagnostic.MA0035.severity = warning
+# Avoid locking on publicly accessible instance
+dotnet_diagnostic.MA0064.severity = warning
+# Use System.Threading.Lock
+dotnet_diagnostic.MA0158.severity = warning
+
+# Meziantou.Analyzer: Performance
+# Use Array.Empty<T>()
+dotnet_diagnostic.MA0005.severity = warning
+# Optimize StringBuilder usage
+dotnet_diagnostic.MA0028.severity = warning
+# Remove useless ToString call
+dotnet_diagnostic.MA0044.severity = warning
+# Replace constant Enum.ToString with nameof
+dotnet_diagnostic.MA0052.severity = warning
+# Use Where before OrderBy
+dotnet_diagnostic.MA0063.severity = warning
+# Optimize string method usage
+dotnet_diagnostic.MA0089.severity = warning
+# Use the lambda parameters instead of using a closure
+dotnet_diagnostic.MA0105.severity = warning
+# Avoid closure by using an overload with the 'factoryArgument' parameter
+dotnet_diagnostic.MA0106.severity = warning
+# Use the Regex source generator
+dotnet_diagnostic.MA0110.severity = warning
+# Use ContainsKey instead of TryGetValue
+dotnet_diagnostic.MA0160.severity = warning
+# Optimize guid creation
+dotnet_diagnostic.MA0176.severity = warning
+# Use Attribute.IsDefined instead of GetCustomAttribute(s)
+dotnet_diagnostic.MA0179.severity = warning
+# Avoid using 'Enumerable.Contains' on a set
+dotnet_diagnostic.MA0227.severity = warning
+# Use a value factory to compute the value only when the key is not in the ConcurrentDictionary
+dotnet_diagnostic.MA0242.severity = warning
+
+# Meziantou.Analyzer: Security
+# Add regex evaluation timeout
+dotnet_diagnostic.MA0009.severity = warning
+# Do not write your own certificate validation method
+dotnet_diagnostic.MA0039.severity = warning
+# Non-constant static fields should not be visible
+dotnet_diagnostic.MA0069.severity = warning
+# Use System.OperatingSystem to check the current OS
+dotnet_diagnostic.MA0144.severity = warning
+# UseShellExecute must be false when redirecting standard input or output
+dotnet_diagnostic.MA0163.severity = warning
+
+# Meziantou.Analyzer: Conventions
+# Do not call overridable members in constructor
+dotnet_diagnostic.MA0056.severity = warning
+# Obsolete attributes should include explanations
+dotnet_diagnostic.MA0070.severity = warning
+
+# Roslynator.Analyzers
+# Avoid empty catch clause that catches System.Exception
+dotnet_diagnostic.RCS1075.severity = warning
+# Optimize LINQ method call
+dotnet_diagnostic.RCS1077.severity = warning
+# Unconstrained type parameter checked for null
+dotnet_diagnostic.RCS1165.severity = warning
+# Value type object is never equal to null
+dotnet_diagnostic.RCS1166.severity = warning
+# Unused 'this' parameter
+dotnet_diagnostic.RCS1175.severity = warning
+# Use Regex instance instead of static method
+dotnet_diagnostic.RCS1186.severity = warning
+# Optimize StringBuilder.Append/AppendLine call
+dotnet_diagnostic.RCS1197.severity = warning
+# Avoid unnecessary boxing of value type
+dotnet_diagnostic.RCS1198.severity = warning
+# Avoid NullReferenceException
+dotnet_diagnostic.RCS1202.severity = warning
+# Remove redundant assignment
+dotnet_diagnostic.RCS1212.severity = warning
+# Expression is always equal to true/false
+dotnet_diagnostic.RCS1215.severity = warning
+# Validate arguments correctly
+dotnet_diagnostic.RCS1227.severity = warning
+# Use short-circuiting operator
+dotnet_diagnostic.RCS1233.severity = warning
+# Duplicate enum value
+dotnet_diagnostic.RCS1234.severity = warning
+# Optimize method call
+dotnet_diagnostic.RCS1235.severity = warning
+# Do not pass non-read-only struct by read-only reference
+dotnet_diagnostic.RCS1242.severity = warning
+# Use element access
+dotnet_diagnostic.RCS1246.severity = warning
+# Invalid argument null check
+dotnet_diagnostic.RCS1256.severity = warning
+# Resource can be disposed asynchronously
+dotnet_diagnostic.RCS1261.severity = warning
+# Invalid reference in a documentation comment
+dotnet_diagnostic.RCS1263.severity = warning
+# Remove redundant catch block
+dotnet_diagnostic.RCS1265.severity = warning

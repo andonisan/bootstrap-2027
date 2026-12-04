@@ -12,3 +12,6 @@ TestResults/
 .idea/
 .vs/
 .mise.local.toml
+dist/
+jscpd-report/
+.verify/

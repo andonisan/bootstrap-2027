@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Thresholds of the SonarAnalyzer.CSharp rules that sonar.globalconfig turns on (scripts/sonar-rules.mjs).
+     They only go down. -->
+<AnalysisInput>
+  <Rules>
+    <Rule>
+      <Key>S3776</Key>
+      <Parameters>
+        <Parameter><Key>threshold</Key><Value>15</Value></Parameter>
+        <Parameter><Key>propertyThreshold</Key><Value>3</Value></Parameter>
+      </Parameters>
+    </Rule>
+    <Rule>
+      <Key>S138</Key>
+      <Parameters><Parameter><Key>max</Key><Value>60</Value></Parameter></Parameters>
+    </Rule>
+    <Rule>
+      <Key>S134</Key>
+      <Parameters><Parameter><Key>max</Key><Value>3</Value></Parameter></Parameters>
+    </Rule>
+    <Rule>
+      <Key>S107</Key>
+      <Parameters><Parameter><Key>max</Key><Value>7</Value></Parameter></Parameters>
+    </Rule>
+    <Rule>
+      <Key>S1067</Key>
+      <Parameters><Parameter><Key>max</Key><Value>3</Value></Parameter></Parameters>
+    </Rule>
+    <Rule>
+      <Key>S1200</Key>
+      <Parameters><Parameter><Key>max</Key><Value>30</Value></Parameter></Parameters>
+    </Rule>
+  </Rules>
+</AnalysisInput>

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Bootstrap.ServiceDefaults/Bootstrap.ServiceDefaults.csproj" />
+    <ProjectReference Include="../Bootstrap.BuildingBlocks/Bootstrap.BuildingBlocks.csproj" />
+    <ProjectReference Include="../Modules/Todos/Bootstrap.Modules.Todos/Bootstrap.Modules.Todos.csproj" />
+  </ItemGroup>
+
+</Project>

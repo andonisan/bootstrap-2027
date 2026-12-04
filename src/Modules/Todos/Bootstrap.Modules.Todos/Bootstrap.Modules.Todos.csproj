@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../../Bootstrap.BuildingBlocks/Bootstrap.BuildingBlocks.csproj" />
+  </ItemGroup>
+
+  <!-- The module's public surface is its module class; tests drive the internals. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Bootstrap.UnitTests" />
+    <InternalsVisibleTo Include="Bootstrap.ArchitectureTests" />
+    <InternalsVisibleTo Include="Bootstrap.Modules.Todos.FunctionalTests" />
+  </ItemGroup>
+
+</Project>

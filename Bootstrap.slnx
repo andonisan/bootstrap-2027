@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Bootstrap.AppHost/Bootstrap.AppHost.csproj" />
+    <Project Path="src/Bootstrap.BuildingBlocks/Bootstrap.BuildingBlocks.csproj" />
+    <Project Path="src/Bootstrap.Server/Bootstrap.Server.csproj" />
+    <Project Path="src/Bootstrap.ServiceDefaults/Bootstrap.ServiceDefaults.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Todos/">
+    <Project Path="src/Modules/Todos/Bootstrap.Modules.Todos/Bootstrap.Modules.Todos.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Bootstrap.ArchitectureTests/Bootstrap.ArchitectureTests.csproj" />
+    <Project Path="tests/Bootstrap.Modules.Todos.FunctionalTests/Bootstrap.Modules.Todos.FunctionalTests.csproj" />
+    <Project Path="tests/Bootstrap.UnitTests/Bootstrap.UnitTests.csproj" />
+  </Folder>
+</Solution>
