@@ -1,0 +1,14 @@
+bin/
+obj/
+node_modules/
+.next/
+coverage/
+TestResults/
+*.user
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+.vs/
+.mise.local.toml

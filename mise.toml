@@ -1,0 +1,17 @@
+# Every tool the repository needs, pinned. `mise install` is the only setup step,
+# on a laptop and in CI. Bump a version on purpose, in its own commit.
+[tools]
+dotnet = "11.0.100"          # must match global.json
+node = "24"
+pnpm = "10.30.3"
+uv = "latest"
+# Not yet checked with mise: the backend spelling of these two may need adjusting on the first install.
+"pipx:git+https://github.com/microsoft/conductor.git" = "v0.1.50"
+"dotnet:Aspire.Cli" = "17.0.1"
+semgrep = "latest"
+gitleaks = "latest"
+trivy = "latest"
+actionlint = "latest"
+zizmor = "latest"
+shellcheck = "latest"
+yamllint = "latest"

@@ -1,0 +1,24 @@
+# bootstrap-2027
+
+A working app to start a new repository from: a task list whose changes notify people through an outbox. It is the 2027 edition; each year gets its own repository, and nothing in the code carries the year.
+
+- **Backend:** .NET 11, a modular monolith (`Bootstrap.*`), orchestrated with Aspire 17.
+- **Frontend:** a React app in `apps/web`.
+- **One command to run it:** `aspire start`. **One command to check it:** `aspire do ci`.
+
+## Setup
+
+```bash
+mise install
+aspire start
+```
+
+## Milestones
+
+The app grows in steps, each one a tag:
+
+1. **Todos:** lists and items, with due dates and assignees.
+2. **Notifications:** the Todos module publishes events through an outbox; a worker turns them into mail, visible in Mailpit.
+3. **Reminders:** scheduled notifications before a due date.
+
+`AGENTS.md` says how to work in this repository, and `docs/decisions/` says why it is the way it is.
