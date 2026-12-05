@@ -37,6 +37,8 @@
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
+    <!-- Executable specifications: Gherkin on xunit.v3 (docs/decisions/2026-12-05-executable-specifications-in-gherkin.md). -->
+    <PackageVersion Include="Reqnroll.xunit.v3" Version="3.3.4" />
 
     <!-- The Roslyn the analyzers build against: not newer than the SDK compiler (5.12 in 11.0.100), and the one EF Core Design pins (transitive pinning makes them one). -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />

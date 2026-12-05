@@ -1,20 +1,27 @@
 // What a test file is, and the tests a test file declares, read from source without building it.
 // C# (xunit.v3): Class.Method for every [Fact] and [Theory]. TypeScript (Vitest, Playwright):
-// the describe titles and the test title, joined by " > ".
+// the describe titles and the test title, joined by " > ". Gherkin (Reqnroll): the feature and the
+// scenario, and for a Scenario Outline one test per Examples row, as Reqnroll generates them.
 
 export function isTest(path) {
   const name = path.split('/').pop();
   if (/(^|\/)__tests__\//.test(path)) return true;
   if (/\.(test|spec)\.[cm]?[jt]sx?$/.test(name)) return true;
   if (/(^|\/)e2e\/.+\.[cm]?[jt]sx?$/.test(path)) return true;
+  if (name.endsWith('.feature')) return true;
   return /Tests?\.cs$/.test(name);
 }
 
-export const language = (path) => (path.endsWith('.cs') ? 'csharp' : /\.[cm]?[jt]sx?$/.test(path) ? 'typescript' : null);
+export function language(path) {
+  if (path.endsWith('.cs')) return 'csharp';
+  if (path.endsWith('.feature')) return 'gherkin';
+  return /\.[cm]?[jt]sx?$/.test(path) ? 'typescript' : null;
+}
 
 export const SKIP_PATTERNS = {
   csharp: [/\bSkip\s*=/, /\bAssert\.Skip(Unless|When)?\s*\(/, /\bExplicit\s*=\s*true/, /\[Ignore/],
   typescript: [/\.(skip|only|todo|fixme|skipIf)\s*\(/, /(^|[^\w.])x(it|describe|test)\s*\(/],
+  gherkin: [/^\s*(@\S+\s+)*@ignore\b/i],
 };
 
 function stripCsharpNoise(line) {
@@ -86,9 +93,35 @@ function depthIndex(source) {
   return (index) => depths[index];
 }
 
+export function gherkinTests(source) {
+  const tests = [];
+  let feature = '';
+  let outline = null;
+  let examples = 'none';
+  for (const raw of source.split('\n')) {
+    const line = raw.trim();
+    const keyword = /^(Feature|Rule|Background|Scenario Outline|Scenario Template|Scenario|Example|Examples|Scenarios):\s*(.*)$/.exec(line);
+    if (keyword) {
+      const [, word, title] = keyword;
+      if (word === 'Feature') feature = title;
+      if (word === 'Examples' || word === 'Scenarios') examples = outline === null ? 'none' : 'header';
+      else {
+        outline = word.startsWith('Scenario ') ? title : null;
+        examples = 'none';
+        if (word === 'Scenario' || word === 'Example') tests.push(`${feature} > ${title}`);
+      }
+    } else if (line.startsWith('|') && examples !== 'none') {
+      if (examples === 'header') examples = 'rows';
+      else tests.push(`${feature} > ${outline} > ${line.split('|').slice(1, -1).map((cell) => cell.trim()).join(', ')}`);
+    }
+  }
+  return tests;
+}
+
 export function testsIn(path, source) {
   const kind = language(path);
   if (kind === 'csharp') return csharpTests(source);
   if (kind === 'typescript') return typescriptTests(source);
+  if (kind === 'gherkin') return gherkinTests(source);
   return null;
 }

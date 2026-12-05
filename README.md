@@ -13,7 +13,7 @@ mise install
 aspire start
 ```
 
-`aspire start` and the functional tests need a container runtime: Docker or Podman.
+`aspire start`, the functional tests and the specifications need a container runtime: Docker or Podman.
 
 CI runs the same `aspire do ci` on every pull request and push to `main` (`.github/workflows/ci.yml`). `node scripts/health.mjs` writes the project's health board to `docs/health/index.html`.
 
@@ -28,6 +28,7 @@ The app grows in steps, each one a tag:
 5. **The issue loop:** Conductor takes an issue through its stages, from refining it to a reviewed change, with the agent skills in `.agents/`, and checks the change for lost or skipped tests. Only a person publishes to the tracker.
 6. **One model:** a model extracted from the code with Roslyn, and the views generated from it: the event flow, the context map, a LikeC4 model and an event catalog. `node scripts/ask.mjs` answers from it, a trace test holds it to the running app, and each module has its own SQL Server login.
 7. **CI and health:** GitHub Actions runs `aspire do ci`, the project's health is measured against floors that only rise, with DORA adapted to a repository without deployment, and a check says whether the repository is ready to be public.
+8. **Specifications and supply chain:** the behaviour of lists, items and their mail as Gherkin scenarios that run in `aspire do ci`, and a CycloneDX SBOM of every package with each licence checked against a policy.
 
 ## The site
 

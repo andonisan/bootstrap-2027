@@ -1,0 +1,94 @@
+using Bootstrap.BuildingBlocks.Messaging;
+using Bootstrap.Modules.Notifications.FunctionalTests;
+using Bootstrap.Modules.Todos.Contracts;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace Bootstrap.Specs.Support;
+
+/// <summary>
+/// The whole server for every scenario, as the Notifications functional tests run it: a real SQL Server with each module
+/// on its own login, mail to a real Mailpit, and a probe that says when an event's handlers are done.
+/// </summary>
+public sealed class SpecsApp : WebApplicationFactory<Program>
+{
+    public SpecsApp() => ModuleUsers = new ModuleUsers(ConnectionString);
+
+    public string ConnectionString { get; } = Required("BOOTSTRAP_TEST_CONNECTION");
+
+    public Mailpit Mailpit { get; } = new(new Uri(Required("BOOTSTRAP_TEST_MAILPIT")));
+
+    public DeliveryProbe Deliveries { get; } = new();
+
+    public ModuleUsers ModuleUsers { get; }
+
+    private readonly string _smtp = Required("BOOTSTRAP_TEST_SMTP");
+
+    private static string Required(string variable) => Environment.GetEnvironmentVariable(variable)
+        ?? throw new InvalidOperationException(
+            $"{variable} is not set. Run the specifications with `node scripts/verify.mjs --step specs`, which starts SQL Server and Mailpit and sets it.");
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+        builder.UseSetting("ConnectionStrings:bootstrap", ConnectionString);
+        builder.UseSetting("ConnectionStrings:mailpit", _smtp);
+        foreach (var schema in ModuleUsers.Schemas)
+            builder.UseSetting($"ConnectionStrings:bootstrap-{schema}", ModuleUsers.For(schema));
+        builder.UseSetting("Outbox:PollInterval", "00:00:00.100");
+        builder.ConfigureTestServices(services => services
+            .AddSingleton(Deliveries)
+            .AddIntegrationEventHandler<TodoItemAssigned, DeliveryProbe>()
+            .AddIntegrationEventHandler<TodoItemCompleted, DeliveryProbe>());
+    }
+
+    /// <summary>Waits until every event the outbox holds for the item has gone through the handlers, its mail included.</summary>
+    public async Task HandledAsync(Guid itemId, CancellationToken cancellationToken)
+    {
+        await HandledAsync<TodoItemAssigned>(itemId, cancellationToken);
+        await HandledAsync<TodoItemCompleted>(itemId, cancellationToken);
+    }
+
+    /// <summary>Publishes the item's event again, as a second delivery of the same outbox message, once the first is handled.</summary>
+    public async Task RedeliverAsync<TEvent>(Guid itemId, CancellationToken cancellationToken)
+        where TEvent : IIntegrationEvent
+    {
+        var stored = await OutboxAsync<TEvent>(itemId, cancellationToken);
+        var (type, payload) = stored.Count == 1 ? stored[0] : throw new InvalidOperationException($"{stored.Count} {typeof(TEvent).Name} for item {itemId} in the outbox");
+        await Deliveries.DeliveredAsync<TEvent>(itemId, 1, cancellationToken);
+        await Services.GetRequiredService<IntegrationEventPublisher>().PublishAsync(type, payload, cancellationToken);
+        await Deliveries.DeliveredAsync<TEvent>(itemId, 2, cancellationToken);
+    }
+
+    private async Task HandledAsync<TEvent>(Guid itemId, CancellationToken cancellationToken)
+        where TEvent : IIntegrationEvent
+    {
+        var stored = await OutboxAsync<TEvent>(itemId, cancellationToken);
+        if (stored.Count > 0)
+            await Deliveries.DeliveredAsync<TEvent>(itemId, stored.Count, cancellationToken);
+    }
+
+    /// <summary>The outbox rows of an item's events of one type. Todos writes them in the transaction of the change itself.</summary>
+    private async Task<List<(string Type, string Payload)>> OutboxAsync<TEvent>(Guid itemId, CancellationToken cancellationToken)
+    {
+        await using var sql = new SqlConnection(ConnectionString);
+        await sql.OpenAsync(cancellationToken);
+        await using var command = new SqlCommand("SELECT Type, Payload FROM todos.OutboxMessages WHERE Type = @type AND Payload LIKE @item", sql);
+        command.Parameters.AddWithValue("@type", typeof(TEvent).FullName);
+        command.Parameters.AddWithValue("@item", $"%{itemId}%");
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var rows = new List<(string, string)>();
+        while (await reader.ReadAsync(cancellationToken))
+            rows.Add((reader.GetString(0), reader.GetString(1)));
+        return rows;
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        Mailpit.Dispose();
+        await base.DisposeAsync();
+    }
+}

@@ -17,6 +17,8 @@ aspire do <step>                        # one check and the steps it needs; node
 node scripts/verify.mjs                 # every check, in order, with a summary and timings
 node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
 dotnet test --project tests/Bootstrap.ChaosTests   # the chaos cases of docs/chaos.md, against the AppHost (needs a container runtime)
+node scripts/verify.mjs --step specs    # the Gherkin scenarios of tests/Bootstrap.Specs, with a SQL Server and a Mailpit of their own
+node scripts/verify.mjs --step sbom     # the CycloneDX SBOM in .verify/sbom/, and every licence against license-policy.json
 E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
 node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects or the AppHost
@@ -89,7 +91,9 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | Anti-slop tools and their settings | `.slopwatch/baseline.json`, `.aislop/config.yml`, `.vale.ini`, the `NPX` pins in `scripts/verify.mjs` |
 | End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts`, and `tests/Bootstrap.EndToEnd.Host`, which starts the app for them |
 | Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json` (Todos), `stryker-messaging.json` (the outbox), `stryker-notifications.json`, `apps/web/stryker.config.json` |
-| Tests | `tests/` (unit, architecture, one functional project per module), `apps/web/src/**/*.test.ts(x)` and `apps/web/e2e/` |
+| Tests | `tests/` (unit, architecture, one functional project per module, the specifications), `apps/web/src/**/*.test.ts(x)` and `apps/web/e2e/` |
+| The behaviour of the app in plain language | `tests/Bootstrap.Specs/Features/*.feature`, run by Reqnroll; the steps in `tests/Bootstrap.Specs/Steps/` |
+| The SBOM and the licences allowed, with each exception and its reason | `.verify/sbom/` after `node scripts/verify.mjs --step sbom`; `license-policy.json`, checked by `scripts/check-licenses.mjs` |
 | The telemetry the API promises (metrics with type, unit and labels; spans) | `observability/telemetry-catalog.json`, proved by `tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs` |
 | Traces, logs and metrics while the app runs | The Aspire dashboard that `aspire start` opens; there is no other observability stack |
 | A module's spans and metrics | `src/Modules/<Module>/Bootstrap.Modules.<Module>/Telemetry/` |

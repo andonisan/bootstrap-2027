@@ -114,6 +114,8 @@ jobs:
             apps/web/coverage/cobertura-coverage.xml
             .verify/stryker/*/reports/mutation-report.json
             .verify/stryker/web-incremental.json
+            .verify/sbom/
+            .verify/specs/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
