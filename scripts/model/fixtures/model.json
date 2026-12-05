@@ -1,0 +1,70 @@
+{
+  "resources": [
+    { "name": "api", "type": "DotnetProjectResource", "path": "src/Bootstrap.Server/Bootstrap.Server.csproj", "at": "src/Bootstrap.AppHost/AppHost.cs:8" },
+    { "name": "db", "type": "SqlServerDatabaseResource", "parent": "sql", "at": "src/Bootstrap.AppHost/AppHost.cs:4" },
+    { "name": "smtp", "type": "MailPitContainerResource", "at": "src/Bootstrap.AppHost/AppHost.cs:6" },
+    { "name": "sql", "type": "SqlServerServerResource", "at": "src/Bootstrap.AppHost/AppHost.cs:3" }
+  ],
+  "resourceReferences": [
+    { "from": "api", "to": "db", "kind": "WithReference", "at": "src/Bootstrap.AppHost/AppHost.cs:9" },
+    { "from": "api", "to": "smtp", "kind": "WithReference", "at": "src/Bootstrap.AppHost/AppHost.cs:10" }
+  ],
+  "modules": [
+    {
+      "name": "Billing", "project": "src/Modules/Billing/Bootstrap.Modules.Billing", "moduleClass": "BillingModule",
+      "at": "src/Modules/Billing/Bootstrap.Modules.Billing/BillingModule.cs:9", "schema": "billing",
+      "tables": ["billing.InboxMessages", "billing.Invoices"], "inbox": "billing.InboxMessages", "decisions": ["billing-by-mail"]
+    },
+    {
+      "name": "Orders", "project": "src/Modules/Orders/Bootstrap.Modules.Orders", "moduleClass": "OrdersModule",
+      "at": "src/Modules/Orders/Bootstrap.Modules.Orders/OrdersModule.cs:9", "contracts": "Bootstrap.Modules.Orders.Contracts", "schema": "orders",
+      "tables": ["orders.Orders", "orders.OutboxMessages"], "outbox": "orders.OutboxMessages", "decisions": []
+    }
+  ],
+  "relationships": [
+    {
+      "upstream": "Orders", "downstream": "Billing", "pattern": "AntiCorruptionLayer", "publishedLanguage": "Bootstrap.Modules.Orders.Contracts",
+      "events": ["OrderPlaced"], "at": "src/Modules/Billing/Bootstrap.Modules.Billing/ContextMap.cs:3"
+    }
+  ],
+  "endpoints": [
+    {
+      "module": "Orders", "method": "GET", "route": "/api/orders", "handler": "OrderEndpoints.ListAsync",
+      "at": "src/Modules/Orders/Bootstrap.Modules.Orders/Endpoints/OrderEndpoints.cs:12",
+      "domainMethods": [], "domainEvents": [], "integrationEvents": [], "writes": []
+    },
+    {
+      "module": "Orders", "method": "POST", "route": "/api/orders/{orderId:guid}/place", "handler": "OrderEndpoints.MapOrderEndpoints (lambda)",
+      "at": "src/Modules/Orders/Bootstrap.Modules.Orders/Endpoints/OrderEndpoints.cs:14",
+      "domainMethods": [{ "name": "Order.Place", "at": "src/Modules/Orders/Bootstrap.Modules.Orders/Domain/Order.cs:30" }],
+      "domainEvents": ["Placed"], "integrationEvents": ["OrderPlaced"], "writes": ["orders.OutboxMessages"]
+    }
+  ],
+  "domainEvents": [
+    {
+      "name": "Placed", "module": "Orders", "at": "src/Modules/Orders/Bootstrap.Modules.Orders/Domain/OrderEvents.cs:5",
+      "raisedBy": [{ "name": "Order.Place", "at": "src/Modules/Orders/Bootstrap.Modules.Orders/Domain/Order.cs:30" }],
+      "mapsTo": { "name": "OrderPlaced", "at": "src/Modules/Orders/Bootstrap.Modules.Orders/Persistence/OrdersIntegrationEvents.cs:11" }
+    }
+  ],
+  "integrationEvents": [
+    {
+      "name": "OrderPlaced", "fullName": "Bootstrap.Modules.Orders.Contracts.OrderPlaced", "owner": "Orders", "contracts": "Bootstrap.Modules.Orders.Contracts",
+      "at": "src/Modules/Orders/Bootstrap.Modules.Orders.Contracts/OrderPlaced.cs:6", "summary": "An order was placed.", "mappedFrom": ["Placed"],
+      "schema": { "type": "object", "properties": { "id": { "type": "string", "format": "uuid" } }, "required": ["id"], "title": "OrderPlaced" },
+      "decisions": []
+    }
+  ],
+  "handlers": [
+    {
+      "name": "InvoiceOrder", "module": "Billing", "event": "OrderPlaced", "at": "src/Modules/Billing/Bootstrap.Modules.Billing/Handlers/InvoiceOrder.cs:14",
+      "summary": "Invoices a placed order.", "registeredAt": ["src/Modules/Billing/Bootstrap.Modules.Billing/BillingModule.cs:20"],
+      "effects": [
+        { "kind": "mail", "target": "SMTP", "at": "src/Modules/Billing/Bootstrap.Modules.Billing/Email/SmtpSender.cs:22", "path": ["InvoiceOrder.HandleAsync", "ISender.SendAsync", "SmtpSender.SendAsync"] },
+        { "kind": "write", "target": "billing.Invoices", "at": "src/Modules/Billing/Bootstrap.Modules.Billing/Handlers/InvoiceOrder.cs:20", "path": ["InvoiceOrder.HandleAsync"] }
+      ],
+      "decisions": []
+    }
+  ],
+  "decisions": [{ "id": "billing-by-mail", "title": "Billing sends invoices by mail", "status": "accepted", "file": "docs/decisions/2026-12-05-billing-by-mail.md" }]
+}

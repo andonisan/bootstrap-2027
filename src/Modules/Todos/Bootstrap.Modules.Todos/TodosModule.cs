@@ -23,11 +23,8 @@ public sealed class TodosModule : IModule
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapTodoEndpoints();
 
-    public async Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken)
-    {
-        await using var scope = services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<TodosDbContext>().Database.MigrateAsync(cancellationToken);
-    }
+    public Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken) =>
+        TodosPersistence.MigrateAsync(services, cancellationToken);
 
     public async Task SeedDevelopmentAsync(IServiceProvider services, CancellationToken cancellationToken)
     {

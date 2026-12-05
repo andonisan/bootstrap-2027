@@ -1,0 +1,45 @@
+---
+id: Bootstrap.Modules.Todos
+name: Bootstrap.Modules.Todos
+version: 1.0.0
+owners:
+  - bootstrap-maintainers
+summary: >-
+  The Todos module of the modular monolith,
+  src/Modules/Todos/Bootstrap.Modules.Todos.
+sends:
+  - id: TodoItemAssigned
+    version: 1.0.0
+  - id: TodoItemCompleted
+    version: 1.0.0
+receives: []
+writesTo:
+  - id: todos-schema
+    version: 1.0.0
+---
+Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:13`. The module's tables: `todos.Items`, `todos.Lists`, `todos.OutboxMessages`.
+
+## Endpoints
+
+- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:19`)
+- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:20`)
+- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:21`)
+- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:22`): sends TodoItemAssigned through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:29`): sends TodoItemAssigned through `todos.OutboxMessages`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:25`): sends TodoItemCompleted through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:32`)
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:27`)
+
+## Decisions
+
+- [The context map's patterns are declared in the downstream module and checked against its references](../../../decisions/2026-12-05-context-map-declared-in-code.md) (`context-map-declared-in-code`)
+- [Module boundaries are measured in the history, checked in the types and enforced by SQL Server](../../../decisions/2026-12-05-module-boundaries.md) (`module-boundaries`)
+- [The module diagram is generated from the code](../../../decisions/2026-12-05-module-diagram-from-code.md) (`module-diagram-from-code`)
+- [Modules: an explicit list, internal by default, two kinds of error](../../../decisions/2026-12-05-modules-and-validation.md) (`modules-and-validation`)
+- [Observability ideas taken from Estimations](../../../decisions/2026-12-05-observability-ideas-from-estimations.md) (`observability-ideas-from-estimations`)
+- [One model is extracted from the code, and every architecture view is generated from it](../../../decisions/2026-12-05-one-model-from-the-code.md) (`one-model-from-the-code`)
+- [Modules talk through a transactional outbox, dispatched in process](../../../decisions/2026-12-05-outbox-in-process.md) (`outbox-in-process`)
+- [The outbox traces real work only, and continues the trace that raised the event](../../../decisions/2026-12-05-outbox-traces.md) (`outbox-traces`)
+- [Telemetry is tested against a catalog](../../../decisions/2026-12-05-telemetry-tested-against-a-catalog.md) (`telemetry-tested-against-a-catalog`)
+
+<NodeGraph />

@@ -21,6 +21,11 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public DeliveryProbe Deliveries { get; } = new();
 
+    /// <summary>Each module runs on a login of its own, with rights on its schema only.</summary>
+    public ModuleUsers ModuleUsers { get; }
+
+    public ApiFixture() => ModuleUsers = new ModuleUsers(ConnectionString);
+
     private readonly string _smtp = Required("BOOTSTRAP_TEST_SMTP");
 
     private static string Required(string variable) => Environment.GetEnvironmentVariable(variable)
@@ -32,6 +37,8 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development");
         builder.UseSetting($"ConnectionStrings:{NotificationsPersistence.ConnectionName}", ConnectionString);
         builder.UseSetting($"ConnectionStrings:{SmtpEndpoint.ConnectionName}", _smtp);
+        foreach (var schema in ModuleUsers.Schemas)
+            builder.UseSetting($"ConnectionStrings:{NotificationsPersistence.ConnectionName}-{schema}", ModuleUsers.For(schema));
         builder.UseSetting("Outbox:PollInterval", "00:00:00.100");
         builder.ConfigureTestServices(services => services
             .AddSingleton(Deliveries)

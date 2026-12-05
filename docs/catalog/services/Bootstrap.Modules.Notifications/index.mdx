@@ -1,0 +1,40 @@
+---
+id: Bootstrap.Modules.Notifications
+name: Bootstrap.Modules.Notifications
+version: 1.0.0
+owners:
+  - bootstrap-maintainers
+summary: >-
+  The Notifications module of the modular monolith,
+  src/Modules/Notifications/Bootstrap.Modules.Notifications.
+sends: []
+receives:
+  - id: TodoItemAssigned
+    version: 1.0.0
+  - id: TodoItemCompleted
+    version: 1.0.0
+writesTo:
+  - id: notifications-schema
+    version: 1.0.0
+---
+Generated from `src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:15`. The module's tables: `notifications.InboxMessages`, `notifications.Notifications`.
+
+## Handlers
+
+- `NotifyAssignee` handles TodoItemAssigned (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
+- `NotifyAssignee` handles TodoItemCompleted (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
+
+## Decisions
+
+- [The context map's patterns are declared in the downstream module and checked against its references](../../../decisions/2026-12-05-context-map-declared-in-code.md) (`context-map-declared-in-code`)
+- [Mail through Mailpit, sent with System.Net.Mail](../../../decisions/2026-12-05-mail-through-mailpit.md) (`mail-through-mailpit`)
+- [Module boundaries are measured in the history, checked in the types and enforced by SQL Server](../../../decisions/2026-12-05-module-boundaries.md) (`module-boundaries`)
+- [The module diagram is generated from the code](../../../decisions/2026-12-05-module-diagram-from-code.md) (`module-diagram-from-code`)
+- [Modules: an explicit list, internal by default, two kinds of error](../../../decisions/2026-12-05-modules-and-validation.md) (`modules-and-validation`)
+- [Notifications under chaos: a send timeout, poison messages and a retention for processed rows](../../../decisions/2026-12-05-notifications-under-chaos.md) (`notifications-under-chaos`)
+- [One model is extracted from the code, and every architecture view is generated from it](../../../decisions/2026-12-05-one-model-from-the-code.md) (`one-model-from-the-code`)
+- [Modules talk through a transactional outbox, dispatched in process](../../../decisions/2026-12-05-outbox-in-process.md) (`outbox-in-process`)
+- [The outbox traces real work only, and continues the trace that raised the event](../../../decisions/2026-12-05-outbox-traces.md) (`outbox-traces`)
+- [Telemetry is tested against a catalog](../../../decisions/2026-12-05-telemetry-tested-against-a-catalog.md) (`telemetry-tested-against-a-catalog`)
+
+<NodeGraph />
