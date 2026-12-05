@@ -81,7 +81,7 @@ function tracked(...patterns) {
   return out.split('\0').filter((file) => file && existsSync(join(ROOT, file)));
 }
 
-const PROSE = () => tracked('*.md', ':!src/Bootstrap.Analyzers/AnalyzerReleases.*.md', ':!docs/decisions/2026-12-05-start-from-scratch.md');
+const PROSE = () => tracked('*.md', ':!src/Bootstrap.Analyzers/AnalyzerReleases.*.md');
 
 async function prose() {
   const files = PROSE();
