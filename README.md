@@ -21,6 +21,7 @@ The app grows in steps, each one a tag:
 
 1. **Todos:** lists and items, with due dates and assignees.
 2. **Notifications:** the Todos module publishes events through an outbox; a worker turns them into mail, visible in Mailpit.
-3. **Reminders:** scheduled notifications before a due date.
+3. **Observability:** metrics with telemetry tests (outbox lag, mails sent and failed), and Grafana dashboards and alerts as code inside the AppHost.
+4. **Chaos:** Aspire commands that break things (Mailpit down, lost or duplicated messages, a stopped worker), with a table of cases: the question, what breaks, and the behaviour before and after.
 
 `AGENTS.md` says how to work in this repository, `ARCHITECTURE.md` how it is built, `DESIGN.md` how it looks, and `docs/decisions/` why it is the way it is.

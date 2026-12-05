@@ -189,6 +189,7 @@ const STEPS = [
   { id: 'duplication', name: 'duplication gate (jscpd)', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'jscpd', '-c', '.jscpd.json', 'src', 'apps/web/src')) },
   { id: 'comments', name: 'comment budget on the diff', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
   { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
+  { id: 'pr-template', name: 'pull request template sections', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
 
   {
     id: 'semgrep', name: 'security: Semgrep',
