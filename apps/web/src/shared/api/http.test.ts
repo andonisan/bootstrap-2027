@@ -1,0 +1,40 @@
+import { describe, expect, it, vi } from 'vitest';
+import { ApiError, http } from './http';
+
+describe('http', () => {
+  it('sends JSON and reads JSON', async () => {
+    const fetch = vi.fn(async () => new Response('{"id":"1"}', { status: 201 }));
+    vi.stubGlobal('fetch', fetch);
+
+    const result = await http<{ id: string }>('/api/lists', { method: 'POST', body: { name: 'Home' } });
+
+    expect(result).toEqual({ id: '1' });
+    expect(fetch).toHaveBeenCalledWith('/api/lists', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: '{"name":"Home"}',
+    });
+  });
+
+  it('turns a problem into an ApiError with its field errors', async () => {
+    const problem = { title: 'Invalid', errors: { Name: ['Required'] } };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify(problem), { status: 400 })),
+    );
+
+    const error = await http('/api/lists').catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 400, message: 'Invalid', errors: { Name: ['Required'] } });
+  });
+
+  it('falls back to the status text when the body is not a problem', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('oops', { status: 502, statusText: 'Bad Gateway' })),
+    );
+
+    await expect(http('/api/lists')).rejects.toMatchObject({ status: 502, message: 'Bad Gateway' });
+  });
+});

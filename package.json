@@ -1,0 +1,16 @@
+{
+  "name": "bootstrap",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "verify": "node scripts/verify.mjs",
+    "lint:md": "markdownlint-cli2"
+  },
+  "devDependencies": {
+    "jscpd": "5.4.3",
+    "markdownlint-cli2": "0.24.2"
+  }
+}

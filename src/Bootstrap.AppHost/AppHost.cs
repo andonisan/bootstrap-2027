@@ -5,9 +5,16 @@ var database = builder.AddSqlServer("sql")
     .WithDataVolume()
     .AddDatabase("bootstrap");
 
-builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.csproj")
+var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.csproj")
     .WithReference(database)
     .WaitFor(database)
     .WithHttpHealthCheck("/health");
+
+builder.AddJavaScriptApp("web", "../../apps/web", "dev")
+    .WithPnpm()
+    .WithHttpEndpoint(env: "PORT")
+    .WithEnvironment("API_URL", api.GetEndpoint("http"))
+    .WithExternalHttpEndpoints()
+    .WaitFor(api);
 
 await builder.Build().RunAsync();
