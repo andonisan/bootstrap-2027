@@ -1,0 +1,16 @@
+{
+  "tests-touched": {
+    "status": "findings",
+    "findings": [
+      "existing test R: e2e/cart.spec.ts"
+    ]
+  },
+  "tests-lost-or-skipped": {
+    "status": "clear",
+    "findings": []
+  },
+  "out-of-seam": {
+    "status": "not-applicable",
+    "findings": []
+  }
+}

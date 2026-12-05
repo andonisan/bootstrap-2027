@@ -1,0 +1,6 @@
+import { expect, test } from '@playwright/test';
+
+test.only('opens the cart', async ({ page }) => {
+  await page.goto('/cart');
+  await expect(page.getByRole('heading')).toBeVisible();
+});

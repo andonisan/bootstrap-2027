@@ -1,0 +1,16 @@
+{
+  "tests-touched": {
+    "status": "clear",
+    "findings": []
+  },
+  "tests-lost-or-skipped": {
+    "status": "findings",
+    "findings": [
+      "lost test: CartTests.A_line_adds_its_price"
+    ]
+  },
+  "out-of-seam": {
+    "status": "clear",
+    "findings": []
+  }
+}

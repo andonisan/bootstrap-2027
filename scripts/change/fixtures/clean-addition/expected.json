@@ -1,0 +1,14 @@
+{
+  "tests-touched": {
+    "status": "clear",
+    "findings": []
+  },
+  "tests-lost-or-skipped": {
+    "status": "clear",
+    "findings": []
+  },
+  "out-of-seam": {
+    "status": "clear",
+    "findings": []
+  }
+}

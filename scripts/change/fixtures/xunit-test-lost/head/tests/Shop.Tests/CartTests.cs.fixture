@@ -1,0 +1,10 @@
+namespace Shop.Tests;
+
+public sealed class CartTests
+{
+    [Fact]
+    public void An_empty_cart_costs_nothing()
+    {
+        Assert.Equal(0, new Cart().Total);
+    }
+}

@@ -1,0 +1,2 @@
+export const total = (lines: number[]) => lines.reduce((a, b) => a + b, 0);
+// totals
