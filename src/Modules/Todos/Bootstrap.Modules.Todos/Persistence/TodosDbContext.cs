@@ -9,8 +9,6 @@ internal sealed class TodosDbContext(DbContextOptions<TodosDbContext> options) :
 
     public DbSet<TodoList> Lists => Set<TodoList>();
 
-    public DbSet<TodoItem> Items => Set<TodoItem>();
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema(Schema);

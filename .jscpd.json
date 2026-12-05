@@ -1,0 +1,9 @@
+{
+  "path": ["src", "apps/web/src"],
+  "format": ["csharp", "typescript", "tsx"],
+  "minTokens": 70,
+  "minLines": 10,
+  "ignore": ["**/bin/**", "**/obj/**", "**/node_modules/**", "**/Migrations/**", "**/*.test.ts", "**/*.test.tsx", "**/testing/**"],
+  "reporters": ["console"],
+  "exitCode": 1
+}

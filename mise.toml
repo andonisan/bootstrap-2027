@@ -5,7 +5,7 @@ dotnet = "11.0.100"          # must match global.json
 node = "24"
 pnpm = "10.30.3"
 uv = "latest"
-# Not yet checked with mise: the backend spelling of these two may need adjusting on the first install.
+# Checked with mise 2026.12.2 on macOS: `mise install` installs every line below.
 "pipx:git+https://github.com/microsoft/conductor.git" = "v0.1.50"
 "dotnet:Aspire.Cli" = "17.0.1"
 semgrep = "latest"

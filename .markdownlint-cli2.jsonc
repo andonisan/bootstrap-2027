@@ -1,0 +1,10 @@
+{
+  "globs": ["**/*.md"],
+  "ignores": ["**/node_modules/**", "**/bin/**", "**/obj/**", ".verify/**"],
+  "config": {
+    "default": true,
+    "MD013": false,
+    "no-hard-wrapped-prose": true
+  },
+  "customRules": ["./.markdownlint-rules.cjs"]
+}

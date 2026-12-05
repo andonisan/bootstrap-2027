@@ -16,3 +16,4 @@ dist/
 jscpd-report/
 .verify/
 *.tsbuildinfo
+.verify/

@@ -11,7 +11,6 @@
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-danger: var(--danger);
-  --color-success: var(--success);
   --color-ring: var(--ring);
   --font-sans: ui-sans-serif, system-ui, sans-serif;
 }

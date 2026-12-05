@@ -1,0 +1,63 @@
+#!/usr/bin/env node
+// Coverage floors, per .NET assembly and for the web, from quality.config.json. A floor is only raised:
+// this fails if any floor is lower than in the last commit, or if a floor of the last commit is gone.
+//
+//   node scripts/check-coverage.mjs --api <merged Cobertura.xml>
+//   node scripts/check-coverage.mjs --web <cobertura-coverage.xml>
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const ROOT = join(import.meta.dirname, '..');
+const CONFIG = 'quality.config.json';
+const pct = (rate) => `${(rate * 100).toFixed(2)}%`;
+
+const current = JSON.parse(readFileSync(join(ROOT, CONFIG), 'utf8')).coverage;
+const committed = (() => {
+  const r = spawnSync('git', ['show', `HEAD:${CONFIG}`], { cwd: ROOT, encoding: 'utf8' });
+  return r.status === 0 ? JSON.parse(r.stdout).coverage : null;
+})();
+
+function loosened() {
+  if (!committed) return [];
+  const floors = (coverage) => ({ web: coverage.web, ...Object.fromEntries(Object.entries(coverage.api).map(([k, v]) => [`api ${k}`, v])) });
+  const now = floors(current);
+  return Object.entries(floors(committed))
+    .filter(([name, floor]) => !(now[name] >= floor))
+    .map(([name, floor]) => `${name}: ${now[name] === undefined ? 'removed' : pct(now[name])} < ${pct(floor)} in HEAD`);
+}
+
+function packageRates(xml) {
+  const rates = {};
+  for (const m of xml.matchAll(/<package\s+name="([^"]+)"\s+line-rate="([\d.]+)"/g)) rates[m[1]] = Number(m[2]);
+  return rates;
+}
+
+function rootRate(xml) {
+  const m = xml.match(/<coverage[^>]*\sline-rate="([\d.]+)"/);
+  return m ? Number(m[1]) : Number.NaN;
+}
+
+const [mode, file] = process.argv.slice(2);
+if (!['--api', '--web'].includes(mode) || !file) {
+  console.error('usage: node scripts/check-coverage.mjs --api|--web <cobertura.xml>');
+  process.exit(2);
+}
+
+const failures = loosened().map((line) => `floor loosened: ${line}`);
+const xml = readFileSync(file, 'utf8');
+const measured = mode === '--web' ? { web: rootRate(xml) } : packageRates(xml);
+const floors = mode === '--web' ? { web: current.web } : current.api;
+
+for (const [name, floor] of Object.entries(floors)) {
+  const rate = measured[name];
+  if (rate === undefined || Number.isNaN(rate)) failures.push(`${name}: no coverage data in ${file}`);
+  else if (rate < floor) failures.push(`${name}: ${pct(rate)} < floor ${pct(floor)}`);
+  else console.log(`ok ${name}: ${pct(rate)} (floor ${pct(floor)})`);
+}
+if (mode === '--api')
+  for (const name of Object.keys(measured).filter((n) => !(n in floors)))
+    failures.push(`${name}: measured but has no floor in ${CONFIG}`);
+
+for (const failure of failures) console.error(`FAIL ${failure}`);
+process.exit(failures.length ? 1 : 0);

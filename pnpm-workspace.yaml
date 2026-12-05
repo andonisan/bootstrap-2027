@@ -1,2 +1,8 @@
 packages:
   - apps/*
+
+# Supply-chain settings (Semgrep checks them): wait a week before installing a new release,
+# refuse a release that drops the provenance an earlier one had, and no git or tarball subdependencies.
+minimumReleaseAge: 10080
+trustPolicy: no-downgrade
+blockExoticSubdeps: true

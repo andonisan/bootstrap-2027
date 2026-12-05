@@ -1,3 +1,5 @@
+using Bootstrap.AppHost;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
 var database = builder.AddSqlServer("sql")
@@ -16,5 +18,7 @@ builder.AddJavaScriptApp("web", "../../apps/web", "dev")
     .WithEnvironment("API_URL", api.GetEndpoint("http"))
     .WithExternalHttpEndpoints()
     .WaitFor(api);
+
+builder.AddCiPipeline();
 
 await builder.Build().RunAsync();
