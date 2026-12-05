@@ -29,9 +29,20 @@ public sealed class IntegrationEventPublisher(IServiceScopeFactory scopes, IEnum
         where TEvent : IIntegrationEvent
         where THandler : IIntegrationEventHandler<TEvent> =>
         (services, payload, cancellationToken) =>
+            services.GetRequiredService<THandler>().HandleAsync(Read<TEvent>(payload), cancellationToken);
+
+    /// <summary>The event in the payload. A payload that does not read as <typeparamref name="TEvent"/> is a poison message.</summary>
+    internal static TEvent Read<TEvent>(string payload)
+    {
+        TEvent? integrationEvent;
+        try
         {
-            var integrationEvent = JsonSerializer.Deserialize<TEvent>(payload, IntegrationEventName.Json)
-                ?? throw new JsonException($"The payload of {typeof(TEvent).Name} is null.");
-            return services.GetRequiredService<THandler>().HandleAsync(integrationEvent, cancellationToken);
-        };
+            integrationEvent = JsonSerializer.Deserialize<TEvent>(payload, IntegrationEventName.Json);
+        }
+        catch (Exception error) when (error is JsonException or NotSupportedException)
+        {
+            throw new PoisonMessageException($"The payload of {typeof(TEvent).Name} cannot be read: {error.Message}", error);
+        }
+        return integrationEvent ?? throw new PoisonMessageException($"The payload of {typeof(TEvent).Name} is null.");
+    }
 }

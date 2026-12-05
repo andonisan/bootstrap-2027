@@ -50,13 +50,47 @@ public sealed class IntegrationEventPublisherTests
     }
 
     [Fact]
-    public async Task A_null_payload_is_an_error_for_the_outbox_to_record()
+    public async Task A_null_payload_is_a_poison_message()
     {
         await using var services = new ServiceCollection().AddIntegrationEventHandler<Ping, PingHandler>().BuildServiceProvider();
 
-        var error = await Assert.ThrowsAsync<JsonException>(() =>
+        var error = await Assert.ThrowsAsync<PoisonMessageException>(() =>
             services.GetRequiredService<IntegrationEventPublisher>().PublishAsync(typeof(Ping).FullName!, "null", Ct));
 
         Assert.Equal("The payload of Ping is null.", error.Message);
+        Assert.Null(error.InnerException);
     }
+
+    [Fact]
+    public async Task A_payload_that_is_not_json_is_a_poison_message_with_the_reason()
+    {
+        var handler = new PingHandler();
+        await using var services = new ServiceCollection().AddSingleton(handler).AddIntegrationEventHandler<Ping, PingHandler>().BuildServiceProvider();
+
+        var error = await Assert.ThrowsAsync<PoisonMessageException>(() =>
+            services.GetRequiredService<IntegrationEventPublisher>().PublishAsync(typeof(Ping).FullName!, "not json", Ct));
+
+        Assert.Equal($"The payload of Ping cannot be read: {error.InnerException!.Message}", error.Message);
+        Assert.IsType<JsonException>(error.InnerException, exactMatch: false);
+        Assert.Empty(handler.Handled);
+    }
+
+    [Fact]
+    public void A_payload_its_type_cannot_be_read_from_is_a_poison_message()
+    {
+        var error = Assert.Throws<PoisonMessageException>(() => IntegrationEventPublisher.Read<Unreadable>("""{"thing":{}}"""));
+
+        Assert.IsType<NotSupportedException>(error.InnerException);
+        Assert.StartsWith("The payload of Unreadable cannot be read: ", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_payload_that_reads_is_the_event()
+    {
+        var ping = new Ping(Guid.CreateVersion7(), DateTimeOffset.UnixEpoch, "hi");
+
+        Assert.Equal(ping, IntegrationEventPublisher.Read<Ping>(JsonSerializer.Serialize(ping, JsonSerializerOptions.Web)));
+    }
+
+    private sealed record Unreadable(IDisposable? Thing);
 }

@@ -142,6 +142,34 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task A_poison_message_is_given_up_at_once_and_the_messages_behind_it_go_out()
+    {
+        var poison = await EnqueueAsync("poison", Now.AddSeconds(-1));
+        await using (var scope = _services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MessagingDbContext>();
+            var stored = await db.Set<OutboxMessage>().SingleAsync(message => message.Id == poison.Id, Ct);
+            db.Entry(stored).Property(message => message.Payload).CurrentValue = "not json";
+            await db.SaveChangesAsync(Ct);
+        }
+        var good = await EnqueueAsync("good");
+
+        Assert.Equal(2, await ProcessAsync());
+        _clock.Now = Now.AddHours(1);
+        Assert.Equal(0, await ProcessAsync());
+
+        Assert.Equal([good], _handler.Handled);
+        var given = await StoredAsync(poison.Id);
+        Assert.Equal(Now, given.FailedAt);
+        Assert.Equal(1, given.Attempts);
+        Assert.StartsWith("PoisonMessageException: The payload of Ping cannot be read", given.LastError, StringComparison.Ordinal);
+        Assert.DoesNotContain(_logs.Entries, entry => entry.Level == LogLevel.Warning);
+        var gaveUp = Assert.Single(_logs.Entries, entry => entry.Level == LogLevel.Error);
+        Assert.Equal($"Outbox message {typeof(Ping).FullName} {poison.Id} cannot be read and is given up without a retry", gaveUp.Message);
+        Assert.IsType<PoisonMessageException>(gaveUp.Exception);
+    }
+
+    [Fact]
     public async Task The_dispatcher_survives_a_failed_poll()
     {
         await using var broken = new ServiceCollection().BuildServiceProvider();

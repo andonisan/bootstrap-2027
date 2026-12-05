@@ -34,7 +34,12 @@ public sealed partial class OutboxProcessor<TContext>(
             await publisher.PublishAsync(message.Type, message.Payload, cancellationToken);
             message.MarkProcessed(clock.GetUtcNow());
         }
-        catch (Exception error) when (!cancellationToken.IsCancellationRequested) // A handler may fail in any way, and every failure is an attempt to record.
+        catch (PoisonMessageException error)
+        {
+            message.MarkPoisoned(error, clock.GetUtcNow());
+            LogPoisoned(logger, error, message.Type, message.Id);
+        }
+        catch (Exception error) when (!cancellationToken.IsCancellationRequested) // Any other failure may pass (a timeout, a server down): retried after a backoff.
         {
             message.MarkFailed(error, clock.GetUtcNow(), settings);
             if (message.FailedAt is null)
@@ -46,6 +51,9 @@ public sealed partial class OutboxProcessor<TContext>(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Outbox message {Type} {Id} failed on attempt {Attempts}; next attempt at {NextAttemptAt}")]
     private static partial void LogRetry(ILogger logger, Exception error, string type, Guid id, int attempts, DateTimeOffset nextAttemptAt);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Outbox message {Type} {Id} cannot be read and is given up without a retry")]
+    private static partial void LogPoisoned(ILogger logger, Exception error, string type, Guid id);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Outbox message {Type} {Id} failed {Attempts} times and is given up")]
     private static partial void LogGaveUp(ILogger logger, Exception error, string type, Guid id, int attempts);

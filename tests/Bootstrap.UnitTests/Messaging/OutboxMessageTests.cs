@@ -56,6 +56,30 @@ public sealed class OutboxMessageTests
     }
 
     [Fact]
+    public void A_poisoned_message_is_given_up_on_its_first_attempt()
+    {
+        var message = NewMessage();
+
+        message.MarkPoisoned(new PoisonMessageException("The payload of Ping is null."), Now.AddSeconds(1));
+
+        Assert.Equal(1, message.Attempts);
+        Assert.Equal(Now.AddSeconds(1), message.FailedAt);
+        Assert.Equal("PoisonMessageException: The payload of Ping is null.", message.LastError);
+        Assert.Equal(Now, message.NextAttemptAt);
+        Assert.Null(message.ProcessedAt);
+    }
+
+    [Fact]
+    public void A_long_poison_error_is_cut_to_the_column_length()
+    {
+        var message = NewMessage();
+
+        message.MarkPoisoned(new PoisonMessageException(new string('x', OutboxMessage.ErrorMaxLength)), Now);
+
+        Assert.Equal(OutboxMessage.ErrorMaxLength, message.LastError!.Length);
+    }
+
+    [Fact]
     public void A_long_error_is_cut_to_the_column_length()
     {
         var message = NewMessage();

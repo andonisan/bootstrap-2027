@@ -51,12 +51,24 @@ public sealed class OutboxMessage
     /// <summary>Records a failed attempt: the next one waits twice as long as the last, and after the last attempt the message is given up.</summary>
     public void MarkFailed(Exception error, DateTimeOffset now, OutboxOptions options)
     {
-        Attempts++;
-        var message = $"{error.GetType().Name}: {error.Message}";
-        LastError = message[..Math.Min(message.Length, ErrorMaxLength)];
+        RecordAttempt(error);
         if (Attempts >= options.MaxAttempts)
             FailedAt = now;
         else
             NextAttemptAt = now + options.DelayAfter(Attempts);
+    }
+
+    /// <summary>Records an attempt that no retry can fix, and gives the message up at once.</summary>
+    public void MarkPoisoned(Exception error, DateTimeOffset now)
+    {
+        RecordAttempt(error);
+        FailedAt = now;
+    }
+
+    private void RecordAttempt(Exception error)
+    {
+        Attempts++;
+        var message = $"{error.GetType().Name}: {error.Message}";
+        LastError = message[..Math.Min(message.Length, ErrorMaxLength)];
     }
 }
