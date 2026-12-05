@@ -17,7 +17,8 @@ internal static class Observability
     public const string PrometheusTag = "v3.16.0";
     public const string GrafanaTag = "13.3.2";
 
-    public static void AddObservability(this IDistributedApplicationBuilder builder, IResourceBuilder<ProjectResource> api)
+    public static void AddObservability<TApi>(this IDistributedApplicationBuilder builder, IResourceBuilder<TApi> api)
+        where TApi : IResourceWithEnvironment, IResourceWithWaitSupport
     {
         if (builder.ExecutionContext.IsPublishMode || !builder.Configuration.GetValue<bool>(Switch))
             return;
