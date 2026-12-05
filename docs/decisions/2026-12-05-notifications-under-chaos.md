@@ -15,7 +15,7 @@ tags: [messaging, chaos, resilience]
 
 ## Context
 
-Milestone 4 broke the API and SQL Server on purpose. Once Notifications was merged, `docs/integration/hito-4.md` listed four more cases: Mailpit down, SQL Server stopped while the outbox dispatcher runs, a message that always fails, and the connect timeout of the Notifications `DbContext`. Running them showed three gaps. `SmtpClient.SendMailAsync` has no timeout of its own (`SmtpClient.Timeout` only bounds the synchronous `Send`), so with Mailpit paused, the dispatcher waited on one send, and every message behind it waited too, until the resume. A message whose payload doesn't read as its event type was retried eight times over about eight minutes, though no retry can fix it. And processed outbox and inbox rows were kept forever.
+Milestone 4 broke the API and SQL Server on purpose. Once Notifications was merged, the milestone 4 integration note listed four more cases: Mailpit down, SQL Server stopped while the outbox dispatcher runs, a message that always fails, and the connect timeout of the Notifications `DbContext`. Running them showed three gaps. `SmtpClient.SendMailAsync` has no timeout of its own (`SmtpClient.Timeout` only bounds the synchronous `Send`), so with Mailpit paused, the dispatcher waited on one send, and every message behind it waited too, until the resume. A message whose payload doesn't read as its event type was retried eight times over about eight minutes, though no retry can fix it. And processed outbox and inbox rows were kept forever.
 
 ## Decision
 
