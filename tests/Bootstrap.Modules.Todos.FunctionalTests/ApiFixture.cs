@@ -24,6 +24,11 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TelemetryCapture Telemetry { get; } = new();
 
+    /// <summary>Each module runs on a login of its own, with rights on its schema only.</summary>
+    public ModuleUsers ModuleUsers { get; }
+
+    public ApiFixture() => ModuleUsers = new ModuleUsers(_connectionString);
+
     public OutboxPolls OutboxPolls { get; } = new();
 
     /// <summary>Exports every metric the API has recorded so far into <see cref="Telemetry"/>.</summary>
@@ -35,6 +40,8 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development");
         builder.UseSetting($"ConnectionStrings:{TodosPersistence.ConnectionName}", _connectionString);
         builder.UseSetting("ConnectionStrings:mailpit", _smtp);
+        foreach (var schema in ModuleUsers.Schemas)
+            builder.UseSetting($"ConnectionStrings:{TodosPersistence.ConnectionName}-{schema}", ModuleUsers.For(schema));
         builder.ConfigureServices(services =>
         {
             services.ConfigureDbContext<TodosDbContext>(options => options.AddInterceptors(OutboxPolls));

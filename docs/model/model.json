@@ -82,6 +82,7 @@
       "decisions": [
         "context-map-declared-in-code",
         "mail-through-mailpit",
+        "module-boundaries",
         "module-diagram-from-code",
         "modules-and-validation",
         "notifications-under-chaos",
@@ -106,6 +107,7 @@
       "outbox": "todos.OutboxMessages",
       "decisions": [
         "context-map-declared-in-code",
+        "module-boundaries",
         "module-diagram-from-code",
         "modules-and-validation",
         "observability-ideas-from-estimations",
@@ -606,6 +608,12 @@
       "title": "Mail through Mailpit, sent with System.Net.Mail",
       "status": "accepted",
       "file": "docs/decisions/2026-12-05-mail-through-mailpit.md"
+    },
+    {
+      "id": "module-boundaries",
+      "title": "Module boundaries are measured in the history, checked in the types and enforced by SQL Server",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-module-boundaries.md"
     },
     {
       "id": "module-diagram-from-code",

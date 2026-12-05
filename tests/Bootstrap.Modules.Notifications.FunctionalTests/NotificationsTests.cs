@@ -114,7 +114,13 @@ public sealed class NotificationsTests(ApiFixture api)
         var opened = new SqlConnectionStringBuilder(connectionString);
         opened.Remove("Application Name"); // EF Core adds its own name, the same for every DbContext.
 
-        Assert.Equal(SqlServerConnectionString.From(api.Services.GetRequiredService<IConfiguration>(), NotificationsPersistence.ConnectionName), opened.ConnectionString);
+        // The same server, database and limits as Todos, on the module's own login (ModuleConnection).
+        var configuration = api.Services.GetRequiredService<IConfiguration>();
+        var shared = new SqlConnectionStringBuilder(SqlServerConnectionString.From(configuration, NotificationsPersistence.ConnectionName));
+        Assert.Equal(ModuleConnection<NotificationsDbContext>.From(configuration, NotificationsPersistence.ConnectionName, NotificationsDbContext.Schema).Runtime, opened.ConnectionString);
+        Assert.Equal((shared.DataSource, shared.InitialCatalog), (opened.DataSource, opened.InitialCatalog));
+        Assert.Equal(new SqlConnectionStringBuilder(api.ModuleUsers.For("notifications")).UserID, opened.UserID);
         Assert.Equal(SqlServerConnectionString.ConnectTimeoutSeconds, opened.ConnectTimeout);
+        Assert.Equal(PoolBlockingPeriod.NeverBlock, opened.PoolBlockingPeriod);
     }
 }
