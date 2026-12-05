@@ -31,7 +31,7 @@ Until now `aspire do ci` ran only on laptops, and "green before a merge" was a p
 
 ## Consequences
 
-- The whole job takes about 17 minutes on `ubuntu-24.04`: about 1 to free the disk, 1 to install the tools and packages, and 15 for `aspire do ci` (5 on a laptop). The 60-minute limit leaves room. The second run on `main` passed every step with nothing else changed: the `mise install` of the `dotnet:` and `pipx:` tools, Chromium and Docker all worked on Linux the first time.
+- The whole job took about 18 minutes on `ubuntu-24.04` at first: about 1 to free the disk, 1 to install the tools and packages, and 15 for `aspire do ci` (5 on a laptop). With the mutation split in two, the npx and Trivy caches and one SQL Server image, it takes about 13: 9 for `aspire do ci` (4 on a laptop). Its longest path is now `install`, `web-test`, `mutation-web` (8 minutes, StrykerJS sharing the two cores with every other step) and `health`. `mutation-api` ends about 3 minutes earlier. The 60-minute limit leaves room. The second run on `main` passed every step with nothing else changed: the `mise install` of the `dotnet:` and `pipx:` tools, Chromium and Docker all worked on Linux the first time.
 - The step that frees the disk depends on the paths of the runner image. When an image update moves a toolchain, `rm` does not delete anything and the job is back to about 13 GB free. Its `df` lines before and after show it.
 - A pull request cannot merge on a SKIP: GitHub sets `CI`, and `docs/decisions/2026-12-05-skip-fails-in-ci.md` turns a SKIP into a failure.
 - Making the check required on `main` is a repository setting, outside this repository's files.

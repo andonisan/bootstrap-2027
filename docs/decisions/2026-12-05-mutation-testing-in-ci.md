@@ -29,5 +29,6 @@ Coverage says a line ran. It does not say a test would fail if the line were wro
 
 ## Consequences
 
+- On GitHub's runner, `aspire do ci` went from about 15 minutes to 9. `mutation-web` took 8 minutes there and `mutation-api` 5, both alongside the other steps. `mutation-web` is now the end of the longest path.
 - The web's score is the weakest number in the repository: the UI components (`Button`, `ThemeToggle`, `ListsPage`) have mutants that no test notices. Raising it means tests that look at what a component renders, and then a higher break threshold.
 - StrykerJS rewrites `tsconfig.json` through the TypeScript API, which TypeScript 7 does not have. `tsconfigFile` names a file that does not exist, so the rewrite is skipped. `vitest.related` is off, because Vitest 5 does not report related test files to the runner, which then doesn't find any test.
