@@ -378,8 +378,8 @@ const STEPS = [
       '--exit-code', '1', '--quiet', dir]),
   },
   {
-    id: 'public-ready', name: 'public-ready: license, names and secrets in the whole git history',
-    run: () => exitStep('node', ['scripts/check-public-ready.mjs'], 3, 'no gitleaks CLI and no container runtime to run its image'),
+    id: 'public-ready', name: 'public-ready: license, names, identities and secrets in the whole git history',
+    run: () => exitStep('node', ['scripts/check-public-ready.mjs', '--identities'], 3, 'no gitleaks CLI and no container runtime to run its image'),
   },
 ];
 

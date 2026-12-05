@@ -55,7 +55,7 @@ test('authors and committers are checked only with --identities, and their addre
   const root = repo(READY, { email: 'someone@zorblax.example' });
   assert.deepEqual(nameFindings(root, CONFIG, join(root, 'config.json')), []);
   assert.deepEqual(nameFindings(root, CONFIG, join(root, 'config.json'), { identities: true }),
-    ['an author or committer of the history names "zorblax" (fixture <…>)']);
+    ['an author, committer or tagger of the history names "zorblax" (fixture <…>)']);
 });
 
 test('gitleaks: the CLI, else a container, else the reason it could not run', () => {

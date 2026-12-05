@@ -4,7 +4,7 @@
 // anywhere in the git history (gitleaks git, the CLI when installed, else its container).
 //
 //   node scripts/check-public-ready.mjs [--identities] [--root <dir>] [--config <file>]
-//   --identities   also look for the names in every author and committer of the history
+//   --identities   also look for the names in every author, committer and tagger of the history
 //
 // Exit 0 ready, 1 a finding, 3 gitleaks could not run (the step prints SKIP).
 import { spawnSync } from 'node:child_process';
@@ -51,7 +51,7 @@ export function licenseFindings(root, config) {
   return findings;
 }
 
-/** Each place a configured name appears: a tracked file's line, a tracked path, a commit message, and with `identities` an author or committer. */
+/** Each place a configured name appears: a tracked file's line, a tracked path, a commit message, and with `identities` an author, committer or tagger. */
 export function nameFindings(root, config, configPath, { identities = false } = {}) {
   const patterns = config.names.map((name) => [name, namePattern(name)]);
   const skip = relative(root, configPath);
@@ -72,10 +72,11 @@ export function nameFindings(root, config, configPath, { identities = false } = 
     for (const [name, pattern] of patterns) if (pattern.test(message)) findings.push(`commit ${sha}: its message names "${name}"`);
   if (identities) {
     const seen = new Set();
-    for (const [, who] of log('%an <%ae>\x1f%cn <%ce>').flatMap(([sha, author, committer]) => [[sha, author], [sha, committer]])) {
+    const taggers = git(root, 'for-each-ref', 'refs/tags', '--format=%(taggername) %(taggeremail)').split('\n').map((t) => t.trim()).filter(Boolean);
+    for (const who of [...log('%an <%ae>\x1f%cn <%ce>').flatMap(([, author, committer]) => [author, committer]), ...taggers]) {
       if (seen.has(who)) continue;
       seen.add(who);
-      for (const [name, pattern] of patterns) if (pattern.test(who)) findings.push(`an author or committer of the history names "${name}" (${who.replace(/<.*>/, '<…>')})`);
+      for (const [name, pattern] of patterns) if (pattern.test(who)) findings.push(`an author, committer or tagger of the history names "${name}" (${who.replace(/<.*>/, '<…>')})`);
     }
   }
   return findings;
