@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// The public site, for GitHub Pages: a landing page, the health board, the LikeC4 views and the event catalog.
+// The public site, for GitHub Pages: a dashboard at the root that renders the build's data and embeds the LikeC4
+// views and the event catalog, which also keep their own paths next to the health board.
 // The pages job of .github/workflows/ci.yml runs it on main, after `aspire do ci`; on a laptop it runs after
 // `aspire do ci` or `node scripts/health.mjs`, which write docs/health/.
 //
@@ -17,10 +18,14 @@ import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
+import { readDecisions } from './check-decisions.mjs';
 import { namePattern } from './check-public-ready.mjs';
 import { renderBoard } from './health/board.mjs';
 import { appendRun, emptyHistory, parseHistory } from './health/trend.mjs';
-import { catalogConfig, landingPage, rewriteDecisionLinks } from './site/landing.mjs';
+import { catalogConfig, rewriteDecisionLinks } from './site/catalog.mjs';
+import { dashboardPage } from './site/dashboard.mjs';
+import { parseFeature } from './site/gherkin.mjs';
+import { supplyChain } from './site/supply.mjs';
 
 const ROOT = resolve(import.meta.dirname, '..');
 // At least a week old on 2026-12-05 (5.21.1 was not). Its dependencies resolve as of the same date, so every build
@@ -46,6 +51,8 @@ function sh(cmd, args, { cwd = ROOT, env = QUIET, capture = false } = {}) {
   return r.stdout;
 }
 
+const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
+
 const walk = (dir) => readdirSync(dir, { withFileTypes: true, recursive: true })
   .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
 
@@ -68,7 +75,7 @@ function health(from, to) {
     if (!existsSync(join(from, file))) throw new Error(`${join(from, file)} is missing: run aspire do ci or node scripts/health.mjs first`);
   }
   cpSync(from, to, { recursive: true });
-  return JSON.parse(readFileSync(join(from, 'health.json'), 'utf8'));
+  return readJson(join(from, 'health.json'));
 }
 
 function architecture(to, base) {
@@ -107,10 +114,32 @@ async function previousHistory(source) {
   }
 }
 
+/** The decisions' frontmatter, as the dashboard lists them; one that does not parse is left to the decisions step. */
+const decisions = () => readDecisions(ROOT).filter((decision) => !decision.error).map(({ file, data }) => ({
+  file, id: data.id, title: data.title, status: data.status, date: data.date, enforcedBy: data['enforced-by'] ?? [], tags: data.tags ?? [], modules: data.modules ?? [],
+}));
+
+function features() {
+  const dir = 'tests/Bootstrap.Specs/Features';
+  return readdirSync(join(ROOT, dir)).filter((name) => name.endsWith('.feature')).sort()
+    .map((name) => ({ ...parseFeature(readFileSync(join(ROOT, dir, name), 'utf8')), file: `${dir}/${name}` }));
+}
+
+/** The packages and their licences, from the SBOM this build published; null without one. */
+function supply(out, published) {
+  if (!published.sbom) return null;
+  const summary = join(out, 'sbom/licenses.json');
+  return supplyChain({
+    sbom: readJson(join(out, 'sbom/sbom.cdx.json')),
+    summary: existsSync(summary) ? readJson(summary) : null,
+    policy: readJson(join(ROOT, 'license-policy.json')),
+  });
+}
+
 /** Nothing private leaves the laptop: no local path, no name that check-public-ready forbids. */
 function leaks(out) {
   const paths = [ROOT, homedir(), CATALOG_WORK].map((p) => p.replace(/\/+$/, ''));
-  const names = JSON.parse(readFileSync(join(ROOT, 'scripts/public-ready/config.json'), 'utf8')).names.map((name) => [name, namePattern(name)]);
+  const names = readJson(join(ROOT, 'scripts/public-ready/config.json')).names.map((name) => [name, namePattern(name)]);
   const found = [];
   for (const file of walk(out).filter((f) => TEXT.has(extname(f)))) {
     const text = readFileSync(file, 'utf8');
@@ -131,12 +160,16 @@ async function main() {
   architecture(join(opts.out, 'architecture'), opts.base);
   catalog(join(opts.out, 'catalog'), opts.base);
   const published = reports(opts.reports, opts.out);
-  writeFileSync(join(opts.out, 'index.html'), landingPage({
+  writeFileSync(join(opts.out, 'index.html'), dashboardPage({
     published,
+    model: readJson(join(ROOT, 'docs/model/model.json')),
+    decisions: decisions(),
+    features: features(),
+    supply: supply(opts.out, published),
     steps: JSON.parse(sh('node', ['scripts/verify.mjs', '--list'], { capture: true })),
     health: report,
     history,
-    baseline: JSON.parse(readFileSync(join(ROOT, 'health-baseline.json'), 'utf8')),
+    baseline: readJson(join(ROOT, 'health-baseline.json')),
     tokens: readFileSync(join(ROOT, 'apps/web/src/app/styles/tokens.css'), 'utf8'),
     commit: process.env.GITHUB_SHA ?? sh('git', ['rev-parse', 'HEAD'], { capture: true }).trim(),
   }));

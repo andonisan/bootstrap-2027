@@ -2,12 +2,18 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { catalogConfig, groupSteps, landingPage, rewriteDecisionLinks } from './landing.mjs';
+import { catalogConfig, rewriteDecisionLinks } from './catalog.mjs';
+import { dashboardPage, groupSteps } from './dashboard.mjs';
+import { casesOf, parseFeature } from './gherkin.mjs';
+import { supplyChain } from './supply.mjs';
 
 const ROOT = join(import.meta.dirname, '../..');
 const steps = JSON.parse(spawnSync('node', ['scripts/verify.mjs', '--list'], { cwd: ROOT, encoding: 'utf8' }).stdout);
+const VIEWS = ['overview', 'pipeline', 'signals', 'delivery', 'architecture', 'events', 'decisions', 'specs', 'supply-chain'];
+const page = (data = {}) => dashboardPage({ steps, health: { failures: [], signals: [] }, baseline: { floors: {} }, tokens: '', commit: 'abc', ...data });
+const count = (html, text) => html.split(text).length - 1;
 
-test('every step of verify.mjs has a group on the landing page', () => {
+test('every step of verify.mjs has a group on the dashboard', () => {
   const groups = groupSteps(steps);
   assert.equal(groups.reduce((sum, group) => sum + group.steps.length, 0), steps.length);
 });
@@ -31,59 +37,209 @@ test('the catalog fails its build on a broken link or anchor, without telemetry'
   assert.match(config, /"base": "\/x\/catalog\/"/);
 });
 
-test('the landing page reads its numbers from the build and escapes them', () => {
-  const html = landingPage({
-    steps,
-    health: { failures: [], signals: [{ floor: { min: 1 } }, {}, {}] },
-    baseline: { floors: { a: {}, b: {} } },
-    tokens: ':root { --background: #fff; }',
-    commit: '<abcdef0123>',
-  });
-  assert.match(html, new RegExp(`runs ${steps.length} steps`));
-  assert.match(html, /holds 2 floors/);
-  assert.match(html, /nothing got worse, and 2 more signals/);
-  assert.match(html, /&lt;abcdef/);
-  assert.doesNotMatch(html, /<abcdef/);
-  for (const href of ['health/', 'architecture/', 'catalog/']) assert.match(html, new RegExp(`href="${href}"`));
+test('the dashboard has one view per sidebar link, and the two embeds load only when their view opens', () => {
+  const html = page();
+  for (const id of VIEWS) {
+    assert.equal(count(html, `<section class="view" id="${id}" data-view`), 1, id);
+    assert.ok(html.includes(`<li><a href="#${id}"`), id);
+  }
+  assert.equal(count(html, 'data-view '), VIEWS.length);
+  assert.ok(html.includes('<iframe data-src="architecture/"'));
+  assert.ok(html.includes('<iframe data-src="catalog/"'));
+  assert.doesNotMatch(html, /<iframe[^>]* src=/);
+  assert.ok(html.includes('<a class="btn" href="architecture/">Open full view</a>'));
+  assert.ok(html.includes('<a class="btn" href="catalog/">Open the catalog</a>'));
 });
 
-test('the landing page shows the mode of each step, the gaps, the AI share next to the checks and the trend of a floor', () => {
+test('the dashboard loads nothing from another host and its script writes no markup', () => {
+  const html = page();
+  assert.doesNotMatch(html, /(src|href)="(https?:)?\/\/(?!github\.com\/andonisan\/bootstrap-2027)/);
+  assert.doesNotMatch(html, /@import|url\(/);
+  assert.doesNotMatch(html, /innerHTML|insertAdjacentHTML|document\.write|eval\(|new RegExp|new Function/);
+});
+
+test('the dashboard reads its numbers from the build and escapes them', () => {
+  const html = page({
+    health: { failures: [], signals: [{ id: 'a', name: 'A <b>', group: 'code', value: 1, floor: { min: 1, noise: 2 }, mode: 'threshold', source: 'x & y' }, { id: 'b', group: 'code' }, { id: 'c', group: 'new' }] },
+    baseline: { floors: { a: {}, b: {} } },
+    commit: '<abcdef0123>',
+  });
+  assert.ok(html.includes(`runs ${steps.length} steps`));
+  assert.ok(html.includes('holds 2 floors'));
+  assert.ok(html.includes('nothing got worse, and 2 more signals were reported'));
+  assert.ok(html.includes('3 signals, 1 with a floor'));
+  assert.ok(html.includes('Every signal at or above its floor'));
+  assert.ok(html.includes('A &lt;b&gt;'));
+  assert.ok(html.includes('x &amp; y'));
+  assert.ok(html.includes('<small>noise 2</small>'));
+  assert.ok(html.includes('&lt;abcdef'));
+  assert.ok(!html.includes('<abcdef'));
+  assert.ok(html.includes('data-tags="floor"'));
+  assert.ok(html.includes('data-tags="report"'));
+});
+
+test('the dashboard shows the mode of each step, the gaps, the AI share, a failed step and the trend of a floor', () => {
   const reporting = steps.map((step) => (step.id === 'module-coupling' ? { ...step, mode: 'report' } : step));
   const signals = [
-    { id: 'tests.count', name: 'Tests', value: 300, floor: { min: 278 } },
-    { id: 'ai.assisted-commits', name: 'AI', unit: '%', value: 97.5, count: 78, total: 80 },
+    { id: 'tests.count', group: 'tests', name: 'Tests', value: 300, floor: { min: 278 }, status: 'worse' },
+    { id: 'ai.assisted-commits', group: 'ai', name: 'AI', unit: '%', value: 97.5, count: 78, total: 80 },
+    { id: 'ci.step.trivy', group: 'ci', name: 'Step trivy', unit: 's', value: 12.3, detail: 'FAIL' },
+    { id: 'dora.lead-time', group: 'dora', name: 'Lead time', unit: 'h', value: 0.5, detail: 'median of 3' },
   ];
   const health = {
-    failures: [], signals,
+    failures: ['tests.count fell'], signals,
     steps: [{ id: 'module-coupling', mode: 'report', expected: 'threshold', why: 'later', gap: true }],
     modes: { gaps: [{ key: 'step:module-coupling', mode: 'report', expected: 'threshold', why: 'later <soon>' }] },
   };
   const run = (commit, value) => ({ commit, date: '2026-12-05', values: { 'tests.count': value }, floors: { 'tests.count': 278 } });
-  const html = landingPage({
-    steps: reporting, health, baseline: { floors: { 'tests.count': {} } }, tokens: '', commit: 'abc',
-    history: { version: 1, runs: [run('a', 280), run('b', 300)] },
-  });
-  assert.match(html, new RegExp(`${steps.length - 1} of them block`));
-  assert.match(html, /class="mode-report" title="report, expected threshold: later"><code>module-coupling<\/code> <small>report &rarr; threshold<\/small>/);
-  assert.match(html, /Not yet in their mode/);
-  assert.match(html, /later &lt;soon&gt;/);
-  assert.match(html, /co-wrote 97\.5% of the commits on main \(78 of 80\)/);
-  assert.match(html, new RegExp(`same ${steps.length - 1} blocking steps and 1 floors`));
-  assert.match(html, /<td class="trend"><svg class="spark"/);
+  const html = page({ steps: reporting, health, baseline: { floors: { 'tests.count': {} } }, history: { version: 1, runs: [run('a', 280), run('b', 300)] } });
+  assert.equal(count(html, '<li><a class="sq '), steps.length);
+  assert.ok(html.includes('class="sq mode-report gap" href="#pipeline" title="module-coupling:'));
+  assert.ok(html.includes('class="sq mode-blocking failed" href="#pipeline" title="trivy:'));
+  assert.ok(html.includes(`${steps.length - 1} of ${steps.length} block`));
+  assert.ok(html.includes('<tr data-row data-tags="report gap"><td><code>module-coupling</code>'));
+  assert.ok(html.includes('12.3 s <small class="danger">FAIL</small>'));
+  assert.ok(html.includes('Not yet in their mode'));
+  assert.ok(html.includes('later &lt;soon&gt;'));
+  assert.ok(html.includes('1 signal worse than its floor'));
+  assert.ok(html.includes('<a class="pill worse" href="#signals">'));
+  assert.ok(html.includes('<tr data-row data-tags="floor worse" class="worse">'));
+  assert.ok(html.includes('co-wrote 97.5% of the commits on main (78 of 80)'));
+  assert.ok(html.includes(`same ${steps.length - 1} blocking steps and 1 floors`));
+  assert.ok(html.includes('<td><svg class="spark"'));
+  assert.ok(html.includes('median of 3'));
 });
 
-test('without history, gaps or the AI share, the landing page leaves them out', () => {
-  const html = landingPage({ steps, health: { failures: [], signals: [{ floor: { min: 1 } }] }, baseline: { floors: { a: {} } }, tokens: '', commit: 'abc' });
-  assert.doesNotMatch(html, /<svg/);
-  assert.doesNotMatch(html, /Not yet in their mode/);
-  assert.doesNotMatch(html, /co-wrote/);
+test('without history, gaps, the AI share or the DORA signals, the dashboard leaves them out and says so', () => {
+  const html = page({ health: { failures: [], signals: [{ id: 'a', group: 'code', floor: { min: 1 } }] }, baseline: { floors: { a: {} } } });
+  assert.ok(!html.includes('<svg'));
+  assert.ok(!html.includes('Not yet in their mode'));
+  assert.ok(!html.includes('co-wrote'));
+  assert.ok(html.includes('This build did not measure the DORA signals.'));
+  assert.ok(html.includes('This build has no model.'));
+  assert.ok(html.includes('This build read no decision.'));
 });
 
-test('the landing page links the Gherkin report and the SBOM only when the build published them', () => {
-  const page = (published) => landingPage({
-    steps, health: { failures: [], signals: [] }, baseline: { floors: {} }, tokens: '', commit: 'abc', published,
+test('a build without reports says how to produce them, and one with them links them', () => {
+  const without = page();
+  assert.ok(without.includes('This build has no SBOM'));
+  assert.ok(without.includes('This build has no run report.'));
+  assert.ok(without.includes('<code>aspire do ci</code>'));
+  assert.ok(without.includes('<p>Not in this build</p>'));
+  assert.doesNotMatch(without, /href="specs\/"|sbom\.cdx\.json/);
+  const supply = supplyChain({
+    sbom: { components: [
+      { name: 'left<pad', version: '1.0.0', purl: 'pkg:npm/left-pad@1.0.0', licenses: [{ license: { id: 'WTFPL' } }] },
+      { name: 'left<pad', version: '1.0.0', purl: 'pkg:npm/left-pad@1.0.0' },
+      { name: 'Quiet', version: '2.0.0', purl: 'pkg:nuget/Quiet@2.0.0' },
+      { name: 'the app itself', type: 'application' },
+    ] },
+    summary: { components: 2, licenses: { WTFPL: 1, MIT: 1 }, accepted: [], findings: [] },
+    policy: { exceptions: [
+      { packages: 'pkg:npm/left-pad@*', license: 'WTFPL', accept: true, reason: 'No condition on use' },
+      { packages: 'pkg:nuget/Quiet@*', license: 'MIT', reason: 'Trivy reads no licence' },
+    ] },
   });
-  assert.doesNotMatch(page({}), /href="specs\/"|sbom\.cdx\.json/);
-  assert.match(page({ specs: true, sbom: true }), /href="specs\/"/);
-  assert.match(page({ specs: true, sbom: true }), /href="sbom\/sbom\.cdx\.json"/);
+  assert.deepEqual(supply.packages.map((p) => [p.name, p.ecosystem, p.license, p.fromPolicy]), [['left<pad', 'npm', 'WTFPL', false], ['Quiet', 'nuget', 'MIT', true]]);
+  const html = page({ published: { specs: true, sbom: true }, supply });
+  assert.ok(html.includes('<p>2 packages, 1 accepted exception</p>'));
+  assert.ok(html.includes('<td>left&lt;pad</td><td>1.0.0</td><td>npm</td><td><code>WTFPL</code></td>'));
+  assert.ok(html.includes('<code>MIT</code><small>from the policy</small>'));
+  assert.ok(html.includes('No condition on use'));
+  assert.ok(html.includes('<span style="width:100.0%"></span>'));
+  assert.ok(html.includes('href="sbom/sbom.cdx.json" download'));
+  assert.ok(html.includes('href="specs/"'));
+});
+
+test('the architecture, events and decisions views list what the model and the frontmatter hold', () => {
+  const html = page({
+    commit: 'abc1234',
+    model: {
+      resources: [{ name: 'api', type: 'ProjectResource', at: 'src/AppHost.cs:22' }, { name: 'sql', type: 'SqlServer' }],
+      resourceReferences: [{ from: 'api', to: 'sql', kind: 'WaitFor' }, { from: 'api', to: 'sql', kind: 'WithReference' }],
+      modules: [{ name: 'Todos', schema: 'todos', tables: ['todos.Items'], outbox: 'todos.OutboxMessages' }],
+      relationships: [{ upstream: 'Todos', downstream: 'Notifications', pattern: 'AntiCorruptionLayer', events: ['TodoItemAssigned'] }],
+      endpoints: [{ module: 'Todos', method: 'GET', route: '/api/lists', writes: [] }],
+      domainEvents: [{ name: 'ItemAssigned', module: 'Todos', raisedBy: [{ name: 'TodoItem.AssignTo' }], mapsTo: { name: 'TodoItemAssigned' } }],
+      integrationEvents: [{ name: 'TodoItemAssigned', owner: 'Todos', mappedFrom: ['ItemAssigned'], at: 'src/Contracts/TodoItemAssigned.cs:6' }],
+      handlers: [{ name: 'NotifyAssignee', module: 'Notifications', event: 'TodoItemAssigned', effects: [{ kind: 'mail', target: 'SMTP' }] }],
+    },
+    decisions: [{ id: 'one', title: 'One "model"', status: 'accepted', date: '2026-12-05', enforcedBy: ['model'], tags: ['docs', 'ci'], modules: ['Todos'], file: 'docs/decisions/one.md' }],
+  });
+  assert.ok(html.includes('<p>1 module, 2 resources</p>'));
+  assert.ok(html.includes('<p>2 events, 1 handler</p>'));
+  assert.ok(html.includes('<p>1 decision</p>'));
+  assert.ok(html.includes('<code>sql</code> <span class="muted">WaitFor, WithReference</span>'));
+  assert.ok(html.includes('href="https://github.com/andonisan/bootstrap-2027/blob/abc1234/src/AppHost.cs#L22"'));
+  assert.ok(html.includes('<code>NotifyAssignee</code> <span class="muted">Notifications</span>'));
+  assert.ok(html.includes('mail <code>SMTP</code>'));
+  assert.ok(html.includes('<tr data-row data-tags="docs ci">'));
+  assert.ok(html.includes('href="https://github.com/andonisan/bootstrap-2027/blob/main/docs/decisions/one.md">One &quot;model&quot;</a>'));
+  assert.ok(html.includes('<a class="tag" href="#pipeline"><code>model</code></a>'));
+  assert.ok(html.includes('data-chip="ci" aria-pressed="false">ci 1</button>'));
+});
+
+const FEATURE = `# a comment
+@lists
+Feature: Lists and their items
+  A list holds the items of one piece of work.
+  It stays open until someone completes it.
+
+  Background:
+    Given a list called "Moving house"
+
+  @smoke @fast
+  Scenario: An item is added open
+    When I add "Book the van" for Ana
+    Then the mails to Ana are exactly:
+      | subject      |
+      | Book the van |
+    But nothing else happens
+
+  Scenario Outline: The title is at most 200 characters long
+    When I add an item with a title of <length> characters
+    Then the request is <outcome>
+
+    Examples:
+      | length | outcome  |
+      | 200    | accepted |
+      | 201    | refused  |
+`;
+
+test('a feature file is read into its description, background, scenarios, steps, tables and examples', () => {
+  const feature = parseFeature(FEATURE);
+  assert.equal(feature.name, 'Lists and their items');
+  assert.deepEqual(feature.tags, ['lists']);
+  assert.equal(feature.description, 'A list holds the items of one piece of work. It stays open until someone completes it.');
+  assert.deepEqual(feature.background.steps, [{ keyword: 'Given', text: 'a list called "Moving house"' }]);
+  const [plain, outline] = feature.scenarios;
+  assert.equal(feature.scenarios.length, 2);
+  assert.deepEqual([plain.name, plain.outline, plain.tags], ['An item is added open', false, ['smoke', 'fast']]);
+  assert.deepEqual(plain.steps.map((step) => step.keyword), ['When', 'Then', 'But']);
+  assert.deepEqual(plain.steps[1].table, [['subject'], ['Book the van']]);
+  assert.equal(outline.outline, true);
+  assert.deepEqual(outline.examples, [[['length', 'outcome'], ['200', 'accepted'], ['201', 'refused']]]);
+  assert.deepEqual([casesOf(plain), casesOf(outline)], [1, 2]);
+});
+
+test('the specifications view shows each scenario with its steps and counts an outline once per example row', () => {
+  const html = page({ features: [{ ...parseFeature(FEATURE), file: 'tests/Lists.feature' }] });
+  assert.ok(html.includes('1 feature, 2 scenarios, 3 cases'));
+  assert.ok(html.includes('<p>2 scenarios, 3 cases with their examples</p>'));
+  assert.ok(html.includes('<summary>An item is added open<small>@smoke @fast</small></summary>'));
+  assert.ok(html.includes('<li><span class="kw">Given</span> a list called &quot;Moving house&quot;</li>'));
+  assert.ok(html.includes('title of &lt;length&gt; characters'));
+  assert.ok(html.includes('<small>2 examples</small>'));
+  assert.ok(html.includes('<td>201</td><td>refused</td>'));
+});
+
+test('the specifications of the repository parse, each scenario with a name and a step', () => {
+  const dir = join(ROOT, 'tests/Bootstrap.Specs/Features');
+  const list = spawnSync('git', ['ls-files', '*.feature'], { cwd: dir, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  assert.ok(list.length > 0);
+  for (const name of list) {
+    const feature = parseFeature(spawnSync('git', ['show', `HEAD:./${name}`], { cwd: dir, encoding: 'utf8' }).stdout);
+    assert.ok(feature.name && feature.scenarios.length > 0, name);
+    for (const scenario of feature.scenarios) assert.ok(scenario.name && scenario.steps.length > 0, `${name}: ${scenario.name}`);
+  }
 });

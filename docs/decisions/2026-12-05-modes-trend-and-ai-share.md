@@ -28,7 +28,7 @@ The health board says whether each signal is at its floor, and the landing page 
 - A practice holds in one of three modes: `blocking` (a failure fails the build), `threshold` (a number held to a floor or a ceiling of `health-baseline.json`) or `report` (measured, never fails).
 - Each mode is declared once, where the practice is defined. A step of `scripts/verify.mjs` is `blocking` unless it says `mode: 'report'`, and only `module-coupling` does. `verify.mjs --list` prints the mode. A signal's mode follows from the baseline: a floor makes it a threshold, a `reportOnly` entry makes it a report.
 - `expectedModes` in `health-baseline.json` names the practices meant to be stricter than they are, each with its mode and why: a signal id or `prefix.*`, or `step:<id>` for a step. Today these are `dora.*` (threshold, once there is a quarter of history) and `step:module-coupling` (threshold, once there are a few dozen commits per module), both from earlier decisions.
-- `scripts/health/modes.mjs` puts each step and signal next to its expected mode. The board and the landing page show every mode and list each practice below its expected mode as a gap.
+- `scripts/health/modes.mjs` puts each step and signal next to its expected mode. The board and the dashboard of the site show every mode and list each practice below its expected mode as a gap.
 - A gap does not fail the `health` step. Failing on it would forbid writing the expectation down until it is met, and then there is nothing left to expect. The step fails when the expectation itself gets looser: when its id matches neither a step nor a signal, when its mode is unknown or its reason missing, or when it is gone or lower than in `HEAD`. That is the same ratchet as the floors. A signal moving from a floor to report-only already fails.
 
 ### Trend
@@ -43,7 +43,7 @@ The health board says whether each signal is at its floor, and the landing page 
 
 - `ai.assisted-commits` is the share of the commits on `main`, merges left out, whose message has a `Co-Authored-By:` trailer naming an AI assistant from a short, explicit list in `scripts/health/ai.mjs`: Claude, Copilot, Cursor, Codex, Gemini and Aider, matched as whole words. `ai.assisted-commits.recent` is the same over the last 30 days. The detail gives the counts per assistant.
 - Both are report-only (`ai.*`). Who wrote a change says nothing of its quality, so neither a floor nor a ceiling would mean anything.
-- The board and the landing page show the share beside the number of blocking steps and floors, in one sentence: AI assistants co-wrote this share of the commits on `main`, and since CI started, every push and pull request runs the same blocking steps and floors, whoever wrote it. It doesn't claim that every commit passed them, because the first commits came before the CI workflow.
+- The board and the dashboard of the site show the share beside the number of blocking steps and floors, in one sentence: AI assistants co-wrote this share of the commits on `main`, and since CI started, every push and pull request runs the same blocking steps and floors, whoever wrote it. It doesn't claim that every commit passed them, because the first commits came before the CI workflow.
 
 ## Consequences
 

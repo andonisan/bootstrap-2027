@@ -31,7 +31,7 @@ node scripts/ask.mjs decisions <path>           # the decisions for a file or fo
 node scripts/check-module-coupling.mjs  # per module, the share of commits on main that touch another module too
 node scripts/health.mjs                 # the project's health against health-baseline.json; writes docs/health/index.html
 node scripts/health.mjs --raise         # also move each floor to what was measured, when it is better (never looser)
-node scripts/site.mjs                   # the public site in _site/: landing page, health board, LikeC4 views and event catalog (after aspire do ci)
+node scripts/site.mjs                   # the public site in _site/: the dashboard, the health board, the LikeC4 views and the event catalog (after aspire do ci)
 node scripts/check-public-ready.mjs     # license, names that must not be public, and gitleaks over the whole history
 node scripts/check-decisions.mjs        # the decisions' frontmatter: fields, enforcing steps, scopes, supersession
 node scripts/check-decisions.mjs --for <path>   # the decisions that govern a file or folder: id, status, title, file
@@ -74,7 +74,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The web app | `apps/web/src/` (FSD layers: `app`, `pages`, `features`, `entities`, `shared`) |
 | Every check and its dependencies | `scripts/verify.mjs`; `src/Bootstrap.AppHost/CiPipeline.cs` registers them |
 | CI | `.github/workflows/ci.yml`: one job that runs `aspire do ci` with `CI` set and uploads the reports health reads, and on `main` two jobs that build and deploy the site |
-| The public site (`https://andonisan.github.io/bootstrap-2027/`) | `scripts/site.mjs`, `scripts/site/landing.mjs` (the landing page and its step groups) |
+| The public site (`https://andonisan.github.io/bootstrap-2027/`) | `scripts/site.mjs`, `scripts/site/dashboard.mjs` (the dashboard, its views and its step groups), `shell.mjs` (its styles and script), `gherkin.mjs`, `supply.mjs` and `catalog.mjs` next to it |
 | The project's health, its floors and its board | `scripts/health.mjs`, `scripts/health/`, `health-baseline.json`; the board is `docs/health/index.html`, generated, and a CI artifact |
 | The mode of each check, the modes expected and the gaps | `mode` on a step of `scripts/verify.mjs`, `expectedModes` in `health-baseline.json`, `scripts/health/modes.mjs` |
 | The trend of each signal and the AI share | `/health/history.json` on the site (`scripts/health/trend.mjs`, extended by `scripts/site.mjs --history`), `scripts/health/ai.mjs` |

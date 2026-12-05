@@ -32,7 +32,7 @@ The app grows in steps, each one a tag:
 
 ## The site
 
-`https://andonisan.github.io/bootstrap-2027/` shows the project's health board, the architecture views and the event catalog, rebuilt from `main` after every green CI run. The board shows the mode of every check (blocking, threshold or report), each signal's trend against its floor, and the share of commits co-written by an AI assistant next to the checks they all run. `node scripts/site.mjs` builds it locally into `_site/` after `aspire do ci`.
+`https://andonisan.github.io/bootstrap-2027/` is a dashboard of the last green build of `main`: the pipeline, the signals and their floors, delivery, the architecture, the events, the decisions, the specifications and the SBOM, each rendered from the build's data, with the LikeC4 views and the event catalog embedded. The signals view shows the mode of every check (blocking, threshold or report), each signal's trend against its floor, and the share of commits co-written by an AI assistant next to the checks they all run. `node scripts/site.mjs` builds it locally into `_site/` after `aspire do ci`.
 
 `AGENTS.md` says how to work in this repository, `ARCHITECTURE.md` how it is built, `DESIGN.md` how it looks, and `docs/decisions/` why it is the way it is.
 

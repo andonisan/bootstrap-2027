@@ -47,7 +47,7 @@ The system context, its containers and the modules inside the API, generated as 
 | Mailpit | SMTP, from Notifications' `SmtpEmailSender` |
 | The Aspire dashboard | OpenTelemetry from the API (section 8) |
 | GitHub Actions | `.github/workflows/ci.yml` runs `aspire do ci` on every pull request and push to `main` (section 8) |
-| GitHub Pages | The public site at `https://andonisan.github.io/bootstrap-2027/`: the health board, the LikeC4 views and the event catalog, built on `main` by `scripts/site.mjs` (section 8) |
+| GitHub Pages | The public site at `https://andonisan.github.io/bootstrap-2027/`: the dashboard of the last build, the health board, the LikeC4 views and the event catalog, built on `main` by `scripts/site.mjs` (section 8) |
 
 ## 4. Solution strategy
 
@@ -254,7 +254,7 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 
 `.github/workflows/ci.yml` runs `aspire do ci` with `CI` set on every pull request and push to `main`, in one job on Ubuntu with the tools of `mise.toml`, and uploads the reports, among them the SBOM and the scenarios' report.
 
-On a push to `main` that passed, two more jobs publish the site at `https://andonisan.github.io/bootstrap-2027/`. `pages-build`, with read access only, runs `scripts/site.mjs` on the health artifact of the same run: the board at `/health/`, `likec4 build` of `docs/architecture` at `/architecture/`, an EventCatalog build of `docs/catalog` at `/catalog/` (its links to the decisions point at GitHub, and a broken link fails the build), and a landing page whose numbers come from `scripts/verify.mjs --list`, `health-baseline.json` and `health.json`. `pages-deploy` holds the Pages permissions and only deploys. `node scripts/site.mjs` builds the same site in `_site/` after `aspire do ci` (`docs/decisions/2026-12-05-public-site-on-pages.md`).
+On a push to `main` that passed, two more jobs publish the site at `https://andonisan.github.io/bootstrap-2027/`. `pages-build`, with read access only, runs `scripts/site.mjs` on the health artifact of the same run: the board at `/health/`, `likec4 build` of `docs/architecture` at `/architecture/`, an EventCatalog build of `docs/catalog` at `/catalog/` (its links to the decisions point at GitHub, and a broken link fails the build), and at the root a dashboard that renders the pipeline, the signals, the model, the decisions, the specifications and the SBOM from the build's data and embeds the LikeC4 views and the catalog. `pages-deploy` holds the Pages permissions and only deploys. `node scripts/site.mjs` builds the same site in `_site/` after `aspire do ci` (`docs/decisions/2026-12-05-public-site-on-pages.md`).
 
 The `health` step (`scripts/health.mjs`) reads the coverage, mutation and complexity reports and runs jscpd, Vale, aislop, slopwatch, the test inventory and the outdated-package commands. It compares each number with its floor in `health-baseline.json`. It fails when a number got worse, when a number has no floor, and when the baseline is looser than in `HEAD`. `--raise` moves the floors to what was measured when that is better. Signals that change without a commit here (outdated packages, durations, the DORA keys) are report-only, each with its reason in the baseline. It writes `docs/health/index.html`, a static board.
 
