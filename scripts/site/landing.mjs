@@ -1,5 +1,7 @@
 // The pure parts of scripts/site.mjs: the landing page, the step groups it shows, the catalog's config and the
 // rewrite of the catalog's links to the decisions. No file system here, so scripts/site/site.test.mjs runs them.
+import { aiSentence } from '../health/ai.mjs';
+import { sparkline, sparklineSvg } from '../health/trend.mjs';
 
 export const REPOSITORY = 'https://github.com/andonisan/bootstrap-2027';
 
@@ -62,8 +64,13 @@ function stat(label, value, unit = '') {
  * from docs/health/health.json, the floors from health-baseline.json. `tokens` is apps/web's tokens.css, so the
  * page wears the app's design system (DESIGN.md): greys, one red for what needs attention.
  */
-export function landingPage({ steps, health, baseline, tokens, commit }) {
+export function landingPage({ steps, health, baseline, tokens, commit, history = null }) {
   const groups = groupSteps(steps);
+  const blocking = steps.filter((step) => (step.mode ?? 'blocking') === 'blocking').length;
+  const gapOf = new Map((health.steps ?? []).filter((step) => step.gap).map((step) => [step.id, step]));
+  const gaps = health.modes?.gaps ?? [];
+  const ai = signalById(health, 'ai.assisted-commits');
+  const sentence = aiSentence(ai, { blocking, floors: Object.keys(baseline.floors).length });
   const floors = Object.keys(baseline.floors).length;
   const floored = health.signals.filter((signal) => signal.floor);
   const reportOnly = health.signals.length - floored.length;
@@ -73,13 +80,21 @@ export function landingPage({ steps, health, baseline, tokens, commit }) {
   const duration = signalById(health, 'ci.workflow-duration');
   const dora = ['dora.deployment-frequency', 'dora.lead-time', 'dora.change-failure-rate', 'dora.time-to-restore']
     .map((id) => signalById(health, id)).filter(Boolean);
+  const chip = (step) => {
+    const mode = step.mode ?? 'blocking';
+    const gap = gapOf.get(step.id);
+    const title = gap ? ` title="${escape(`${mode}, expected ${gap.expected}: ${gap.why}`)}"` : '';
+    return `<li class="mode-${escape(mode)}"${title}><code>${escape(step.id)}</code>${mode === 'blocking' ? '' : ` <small>${escape(mode)}${gap ? ` &rarr; ${escape(gap.expected)}` : ''}</small>`}</li>`;
+  };
+  const trend = (signal) => sparklineSvg(history ? sparkline(history, signal.id) : null, `${signal.name ?? signal.id}, last runs against its floor`);
+  const gapItems = gaps.map((gap) => `<li><code>${escape(gap.key ?? gap.id)}</code> is ${escape(gap.mode)}, expected ${escape(gap.expected)}. <span class="muted">${escape(gap.why ?? '')}</span></li>`).join('');
   const groupCards = groups.map(({ name, steps: members }) => `
         <div class="card">
           <div class="card-head"><h3>${escape(name)}</h3><span class="count">${members.length}</span></div>
-          <ul class="chips">${members.map((step) => `<li><code>${escape(step.id)}</code></li>`).join('')}</ul>
+          <ul class="chips">${members.map(chip).join('')}</ul>
         </div>`).join('');
   const floorRows = floored.map((signal) => `
-            <tr${signal.status === 'worse' ? ' class="worse"' : ''}><td>${escape(signal.name ?? signal.id ?? '')}</td><td class="num">${number(signal.value)}${signal.unit ? ` ${escape(signal.unit)}` : ''}</td><td class="num muted">${floorOf(signal)}</td></tr>`).join('');
+            <tr${signal.status === 'worse' ? ' class="worse"' : ''}><td>${escape(signal.name ?? signal.id ?? '')}</td><td class="num">${number(signal.value)}${signal.unit ? ` ${escape(signal.unit)}` : ''}</td><td class="num muted">${floorOf(signal)}</td><td class="trend">${trend(signal)}</td></tr>`).join('');
   const doraCards = dora.map((signal) => stat(signal.name.replace(/ \(.*\)$/, ''), number(signal.value), signal.value === null ? '' : signal.unit)).join('');
   return `<!doctype html>
 <html lang="en">
@@ -145,6 +160,16 @@ ${tokens}
     .muted { color: var(--muted-foreground); }
     .link { display: block; text-decoration: none; transition: border-color .15s; }
     .link:hover { border-color: var(--input); }
+    .chips li.mode-report { border-style: dashed; }
+    .chips small { color: var(--muted-foreground); }
+    .spark { display: block; margin-left: auto; overflow: visible; }
+    .spark-line { fill: none; stroke: var(--foreground); stroke-width: 1.5; }
+    .spark-floor { fill: none; stroke: var(--muted-foreground); stroke-width: 1; stroke-dasharray: 3 2; }
+    .spark-end { fill: var(--foreground); }
+    td.trend { width: 136px; }
+    .ai { margin: 1rem 0 0; color: var(--muted-foreground); max-width: 68ch; }
+    .gaps { margin: 0; padding-left: 1.25rem; }
+    .gaps li { margin: .25rem 0; }
     .link p { margin: .375rem 0 0; color: var(--muted-foreground); }
     .link h3::after { content: " \\2197"; color: var(--muted-foreground); }
     footer { margin-top: 4rem; border-top: 1px solid var(--border); padding: 1.5rem 0 2.5rem; font-size: .8125rem; color: var(--muted-foreground); }
@@ -173,15 +198,17 @@ ${tokens}
     </div>
 
     <div class="grid stats">
-      ${stat('Steps in aspire do ci', number(steps.length))}
+      ${stat('Blocking steps', number(blocking), `of ${steps.length}`)}
       ${stat('Floors that only rise', number(floors))}
       ${stat('Tests', number(tests?.value))}
+      ${stat('Commits co-written by AI', number(ai?.value), ai?.value === null || ai?.value === undefined ? '' : '%')}
       ${stat('CI on main', number(duration?.value), duration?.value === undefined ? '' : 'min')}
-    </div>
+    </div>${sentence ? `
+    <p class="ai">${escape(sentence)}</p>` : ''}
 
     <section>
       <h2>Every check is a step</h2>
-      <p class="intro"><code>aspire do ci</code> runs ${steps.length} steps in parallel, the same on a laptop and in CI. A step that cannot run says SKIP, and in CI a SKIP fails.</p>
+      <p class="intro"><code>aspire do ci</code> runs ${steps.length} steps in parallel, the same on a laptop and in CI. ${blocking} of them block: a failure fails the build. ${steps.length - blocking === 0 ? 'None only reports.' : `${steps.length - blocking} only ${steps.length - blocking === 1 ? 'reports' : 'report'}, with a dashed border.`} A step that cannot run says SKIP, and in CI a SKIP fails.</p>
       <div class="grid groups">${groupCards}
       </div>
     </section>
@@ -191,12 +218,18 @@ ${tokens}
       <p class="intro"><code>health-baseline.json</code> holds ${floors} floors. The health step fails when a number falls below its floor, when a number has no floor, or when the baseline is looser than in the last commit. Raising a floor is a commit; lowering one fails. In the last build ${worse === 0 ? 'nothing got worse' : `${worse} signals got worse`}, and ${reportOnly} more signals were reported without a floor.</p>
       <div class="card table">
         <table>
-          <thead><tr><th>Signal</th><th class="num">Last build</th><th class="num">Floor</th></tr></thead>
+          <thead><tr><th>Signal</th><th class="num">Last build</th><th class="num">Floor</th><th class="num">Trend</th></tr></thead>
           <tbody>${floorRows}
           </tbody>
         </table>
       </div>
-    </section>
+    </section>${gaps.length ? `
+
+    <section>
+      <h2>Not yet in their mode</h2>
+      <p class="intro">A practice runs in one of three modes: blocking (fails the build), threshold (held to a floor) or report (measured, never fails). <code>health-baseline.json</code> names the ones meant to be stricter than they are, and why.</p>
+      <ul class="gaps">${gapItems}</ul>
+    </section>` : ''}
 
     <section>
       <h2>DORA without deployment</h2>

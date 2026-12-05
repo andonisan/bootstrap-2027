@@ -46,3 +46,35 @@ test('the landing page reads its numbers from the build and escapes them', () =>
   assert.doesNotMatch(html, /<abcdef/);
   for (const href of ['health/', 'architecture/', 'catalog/']) assert.match(html, new RegExp(`href="${href}"`));
 });
+
+test('the landing page shows the mode of each step, the gaps, the AI share next to the checks and the trend of a floor', () => {
+  const reporting = steps.map((step) => (step.id === 'module-coupling' ? { ...step, mode: 'report' } : step));
+  const signals = [
+    { id: 'tests.count', name: 'Tests', value: 300, floor: { min: 278 } },
+    { id: 'ai.assisted-commits', name: 'AI', unit: '%', value: 97.5, count: 78, total: 80 },
+  ];
+  const health = {
+    failures: [], signals,
+    steps: [{ id: 'module-coupling', mode: 'report', expected: 'threshold', why: 'later', gap: true }],
+    modes: { gaps: [{ key: 'step:module-coupling', mode: 'report', expected: 'threshold', why: 'later <soon>' }] },
+  };
+  const run = (commit, value) => ({ commit, date: '2026-12-05', values: { 'tests.count': value }, floors: { 'tests.count': 278 } });
+  const html = landingPage({
+    steps: reporting, health, baseline: { floors: { 'tests.count': {} } }, tokens: '', commit: 'abc',
+    history: { version: 1, runs: [run('a', 280), run('b', 300)] },
+  });
+  assert.match(html, new RegExp(`${steps.length - 1} of them block`));
+  assert.match(html, /class="mode-report" title="report, expected threshold: later"><code>module-coupling<\/code> <small>report &rarr; threshold<\/small>/);
+  assert.match(html, /Not yet in their mode/);
+  assert.match(html, /later &lt;soon&gt;/);
+  assert.match(html, /co-wrote 97\.5% of the commits on main \(78 of 80\)/);
+  assert.match(html, new RegExp(`same ${steps.length - 1} blocking steps and 1 floors`));
+  assert.match(html, /<td class="trend"><svg class="spark"/);
+});
+
+test('without history, gaps or the AI share, the landing page leaves them out', () => {
+  const html = landingPage({ steps, health: { failures: [], signals: [{ floor: { min: 1 } }] }, baseline: { floors: { a: {} } }, tokens: '', commit: 'abc' });
+  assert.doesNotMatch(html, /<svg/);
+  assert.doesNotMatch(html, /Not yet in their mode/);
+  assert.doesNotMatch(html, /co-wrote/);
+});
