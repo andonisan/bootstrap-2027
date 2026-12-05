@@ -5,8 +5,7 @@ status: accepted
 date: 2026-12-05
 supersedes: []
 superseded-by: null
-enforced-by: []
-unenforced-reason: "step public-ready is proposed in docs/integration/hito-7.md"
+enforced-by: [public-ready, loop-test]
 scope: [LICENSE, README.md, scripts/check-public-ready.mjs, "scripts/public-ready/**"]
 modules: []
 tags: [security]

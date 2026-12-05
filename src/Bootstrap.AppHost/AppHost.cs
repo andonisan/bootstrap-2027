@@ -8,11 +8,22 @@ var database = builder.AddSqlServer("sql")
     .WithChaosPauseCommands()
     .AddDatabase("bootstrap");
 
+// Each module opens SQL Server with a login of its own, which sees only its schema; the API creates the logins on start
+// (ModuleConnection, ModuleSqlUser). The last User ID and Password of a connection string are the ones SqlClient uses.
+var todosSqlPassword = builder.AddParameter("todos-sql-password",
+    new GenerateParameterDefault { MinLength = 24, Special = false }, secret: true, persist: true);
+var notificationsSqlPassword = builder.AddParameter("notifications-sql-password",
+    new GenerateParameterDefault { MinLength = 24, Special = false }, secret: true, persist: true);
+
 var mailpit = builder.AddMailPit("mailpit")
     .WithChaosPauseCommands();
 
 var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.csproj")
     .WithReference(database)
+    .WithEnvironment("ConnectionStrings__bootstrap-todos",
+        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};User ID=bootstrap_todos;Password={todosSqlPassword}"))
+    .WithEnvironment("ConnectionStrings__bootstrap-notifications",
+        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};User ID=bootstrap_notifications;Password={notificationsSqlPassword}"))
     .WaitFor(database)
     .WithReference(mailpit)
     .WaitFor(mailpit)

@@ -19,7 +19,17 @@ node scripts/verify.mjs --step <step>   # one check alone, the way aspire do run
 dotnet test --project tests/Bootstrap.ChaosTests   # the chaos cases of docs/chaos.md, against the AppHost (needs a container runtime)
 E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
-node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects
+node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects or the AppHost
+node scripts/model.mjs                  # extract the model from the code and rewrite docs/model, docs/architecture/model.c4 and docs/catalog
+node scripts/model.mjs --check          # the same into a temporary folder, validated, and a failure on any difference
+node scripts/ask.mjs flow <event | route>       # what an endpoint or event sets off, each step with its file and line
+node scripts/ask.mjs who-handles <event>        # the handlers of an integration event, where they are registered and their side effects
+node scripts/ask.mjs events <module>            # what a module raises, publishes and handles
+node scripts/ask.mjs decisions <path>           # the decisions for a file or folder
+node scripts/check-module-coupling.mjs  # per module, the share of commits on main that touch another module too
+node scripts/health.mjs                 # the project's health against health-baseline.json; writes docs/health/index.html
+node scripts/health.mjs --raise         # also move each floor to what was measured, when it is better (never looser)
+node scripts/check-public-ready.mjs     # license, names that must not be public, and gitleaks over the whole history
 node scripts/check-decisions.mjs        # the decisions' frontmatter: fields, enforcing steps, scopes, supersession
 node scripts/check-decisions.mjs --for <path>   # the decisions that govern a file or folder: id, status, title, file
 node scripts/check-change.mjs --base <ref> [--seam <file>]   # tests touched, lost or skipped, and paths outside the declared ones
@@ -29,7 +39,7 @@ node scripts/loop/publish.mjs <issue> [--apply]    # what the loop proposes for 
 dotnet ef migrations add <Name> -p src/Modules/<Module>/Bootstrap.Modules.<Module> -s src/Modules/<Module>/Bootstrap.Modules.<Module> -o Persistence/Migrations
 ```
 
-Before calling a change done: `aspire do ci` is green. A step that cannot run here prints SKIP with the reason. With `CI` set, as in CI, a SKIP fails (`CI=1 aspire do ci` shows what CI would say).
+Before calling a change done: `aspire do ci` is green. A step that cannot run here prints SKIP with the reason. With `CI` set, as in CI, a SKIP fails (`CI=1 aspire do ci` shows what CI would say). CI (`.github/workflows/ci.yml`) runs the same `CI=1 aspire do ci` on every pull request and push to main.
 
 ## Rules
 
@@ -38,6 +48,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 - **Warnings are errors**, from the first commit. Analyzer rules are curated in one file. A suppression states its reason on the same line.
 - **The checks only tighten.** A threshold, a floor or a baseline is never loosened to go green.
 - **Modules talk through events.** A module never references another module's internals; it publishes an integration event through its outbox, and the other module reacts.
+- **The model follows the code.** A change to an endpoint, a domain event, a mapping, a handler, an event's shape or a decision's scope runs `node scripts/model.mjs` before the commit. `aspire do model` fails on a stale model.
 - **The module for tasks is `Todos`, not `Tasks`**, which would clash with `System.Threading.Tasks`.
 - **No dependency on a company platform.** Everything here is this repository's own or a public open-source package.
 - **Commit messages in Spanish; code, comments, docs and identifiers in English.**
@@ -59,12 +70,19 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The mail that was sent | Mailpit, the `mailpit` resource in the Aspire dashboard |
 | The web app | `apps/web/src/` (FSD layers: `app`, `pages`, `features`, `entities`, `shared`) |
 | Every check and its dependencies | `scripts/verify.mjs`; `src/Bootstrap.AppHost/CiPipeline.cs` registers them |
+| CI | `.github/workflows/ci.yml`: one job that runs `aspire do ci` with `CI` set and uploads the reports health reads |
+| The project's health, its floors and its board | `scripts/health.mjs`, `scripts/health/`, `health-baseline.json`; the board is `docs/health/index.html`, generated, and a CI artifact |
+| What must hold before the repository is public | `scripts/check-public-ready.mjs`, the names in `scripts/public-ready/config.json`, `LICENSE` |
 | Analyzer rules | `code-patterns.globalconfig` (Meziantou, Roslynator), `scripts/sonar-rules.mjs` (writes `sonar.globalconfig`), `SonarLint.xml` (thresholds) |
 | The repository's own analyzers (BOOT001, BOOT002, BOOT003) and their exemptions (composition root, test code) | `src/Bootstrap.Analyzers/`, `.editorconfig` |
 | The module diagram | `docs/modules.mmd`, written by `scripts/modules-diagram.mjs` |
+| The model of the code and the views generated from it | `docs/model/model.json`, `docs/model/*.mmd`, `docs/architecture/model.c4`, `docs/catalog/`; written by `scripts/model.mjs` from `tools/Bootstrap.Model` |
+| What an endpoint or an event sets off, with file and line | `node scripts/ask.mjs flow <event or route>` |
+| The context map (which module is downstream of which, and with what pattern) | `[assembly: ContextRelationship]` in each downstream module, checked by `tests/Bootstrap.ArchitectureTests/ContextMapTests.cs`; drawn in `docs/model/context-map.mmd` |
+| The module logins and their rights | `src/Bootstrap.BuildingBlocks/Persistence/ModuleConnection.cs`, `ModuleSqlUser.cs`; the passwords are parameters in `src/Bootstrap.AppHost/AppHost.cs`; proved by `ModuleUserTests` |
 | The pull request template | `.github/pull_request_template.md`, checked by `scripts/check-pr-template.mjs` |
 | Build settings for every project | `Directory.Build.props`, `.editorconfig` |
-| Coverage floors | `quality.config.json`, checked by `scripts/check-coverage.mjs` |
+| Coverage floors | Two: `quality.config.json` (fixed floors, checked by `scripts/check-coverage.mjs`) and `health-baseline.json` (the measured floors that only rise) |
 | The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs`, `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
 | Anti-slop tools and their settings | `.slopwatch/baseline.json`, `.aislop/config.yml`, `.vale.ini`, the `NPX` pins in `scripts/verify.mjs` |
 | End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts`, and `tests/Bootstrap.EndToEnd.Host`, which starts the app for them |

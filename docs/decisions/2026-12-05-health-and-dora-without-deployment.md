@@ -5,8 +5,7 @@ status: accepted
 date: 2026-12-05
 supersedes: []
 superseded-by: null
-enforced-by: []
-unenforced-reason: "step health is proposed in docs/integration/hito-7.md; its parsers and ratchet are tested by loop-test"
+enforced-by: [health, loop-test]
 scope: [scripts/health.mjs, "scripts/health/**", health-baseline.json]
 modules: []
 tags: [ci, quality]

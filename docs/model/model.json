@@ -4,7 +4,7 @@
       "name": "api",
       "type": "DotnetProjectResource",
       "path": "src/Bootstrap.Server/Bootstrap.Server.csproj",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:14"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:21"
     },
     {
       "name": "bootstrap",
@@ -15,7 +15,12 @@
     {
       "name": "mailpit",
       "type": "MailPitContainerResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:11"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:18"
+    },
+    {
+      "name": "notifications-sql-password",
+      "type": "ParameterResource",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:15"
     },
     {
       "name": "sql",
@@ -23,10 +28,15 @@
       "at": "src/Bootstrap.AppHost/AppHost.cs:5"
     },
     {
+      "name": "todos-sql-password",
+      "type": "ParameterResource",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:13"
+    },
+    {
       "name": "web",
       "type": "JavaScriptAppResource",
       "path": "apps/web",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:22"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:33"
     }
   ],
   "resourceReferences": [
@@ -34,37 +44,37 @@
       "from": "api",
       "to": "bootstrap",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:16"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:27"
     },
     {
       "from": "api",
       "to": "bootstrap",
       "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:15"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:22"
     },
     {
       "from": "api",
       "to": "mailpit",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:18"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:29"
     },
     {
       "from": "api",
       "to": "mailpit",
       "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:17"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:28"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:27"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:38"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:25"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:36"
     }
   ],
   "modules": [

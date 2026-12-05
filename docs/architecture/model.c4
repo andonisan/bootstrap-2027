@@ -29,7 +29,7 @@ model {
     description 'The modular monolith and what aspire start runs with it (src/Bootstrap.AppHost/AppHost.cs)'
     api = container 'api' {
       technology 'DotnetProjectResource'
-      description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:14)'
+      description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:21)'
       Notifications = component 'Notifications' {
         technology 'module'
         description 'The Notifications bounded context (src/Modules/Notifications/Bootstrap.Modules.Notifications)'
@@ -41,7 +41,11 @@ model {
     }
     mailpit = container 'mailpit' {
       technology 'MailPitContainerResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:11'
+      description 'src/Bootstrap.AppHost/AppHost.cs:18'
+    }
+    notifications_sql_password = container 'notifications-sql-password' {
+      technology 'ParameterResource'
+      description 'src/Bootstrap.AppHost/AppHost.cs:15'
     }
     sql = database 'sql' {
       technology 'SqlServerServerResource'
@@ -51,9 +55,13 @@ model {
         description 'Schemas notifications, todos (src/Bootstrap.AppHost/AppHost.cs:9)'
       }
     }
+    todos_sql_password = container 'todos-sql-password' {
+      technology 'ParameterResource'
+      description 'src/Bootstrap.AppHost/AppHost.cs:13'
+    }
     web = container 'web' {
       technology 'JavaScriptAppResource'
-      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:22)'
+      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:33)'
     }
   }
 

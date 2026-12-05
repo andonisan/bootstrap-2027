@@ -15,6 +15,8 @@ aspire start
 
 `aspire start` and the functional tests need a container runtime: Docker or Podman.
 
+CI runs the same `aspire do ci` on every pull request and push to `main` (`.github/workflows/ci.yml`). `node scripts/health.mjs` writes the project's health board to `docs/health/index.html`.
+
 ## Milestones
 
 The app grows in steps, each one a tag:
@@ -23,6 +25,9 @@ The app grows in steps, each one a tag:
 2. **Notifications:** the Todos module publishes events through an outbox; a worker turns them into mail, visible in Mailpit.
 3. **Observability:** metrics with telemetry tests (outbox lag, mails sent and failed), read in the Aspire dashboard.
 4. **Chaos:** Aspire commands that break things (Mailpit down, lost or duplicated messages, a stopped worker), with a table of cases: the question, what breaks, and the behaviour before and after.
+5. **The issue loop:** Conductor takes an issue through its stages, from refining it to a reviewed change, with the agent skills in `.agents/`, and checks the change for lost or skipped tests. Only a person publishes to the tracker.
+6. **One model:** a model extracted from the code with Roslyn, and the views generated from it: the event flow, the context map, a LikeC4 model and an event catalog. `node scripts/ask.mjs` answers from it, a trace test holds it to the running app, and each module has its own SQL Server login.
+7. **CI and health:** GitHub Actions runs `aspire do ci`, the project's health is measured against floors that only rise, with DORA adapted to a repository without deployment, and a check says whether the repository is ready to be public.
 
 `AGENTS.md` says how to work in this repository, `ARCHITECTURE.md` how it is built, `DESIGN.md` how it looks, and `docs/decisions/` why it is the way it is.
 

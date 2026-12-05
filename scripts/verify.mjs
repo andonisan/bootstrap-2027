@@ -9,7 +9,7 @@
 // A step that cannot run here prints SKIP and the reason; it never passes silently. With CI set, a SKIP fails.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -251,6 +251,13 @@ async function scanner(cli, image, args) {
   return verdict(run(containers, ['run', '--rm', '-v', `${tree}:/src:Z`, '-w', '/src', '--entrypoint', cli, image, ...args('/src')]));
 }
 
+// Each step appends its verdict and duration here; scripts/health.mjs reads the last line per step.
+const TIMINGS = join(OUT, 'timings.jsonl');
+function recordTiming(id, result, ms) {
+  mkdirSync(OUT, { recursive: true });
+  appendFileSync(TIMINGS, `${JSON.stringify({ id, result, ms, at: new Date().toISOString() })}\n`);
+}
+
 const STEPS = [
   { id: 'install', name: 'pnpm install (frozen lockfile)', run: () => verdict(pnpm('install', '--frozen-lockfile')) },
 
@@ -316,10 +323,15 @@ const STEPS = [
   { id: 'comments', name: 'comment budget on the diff', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
   { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
   { id: 'modules-diagram', name: 'module diagram matches the code', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
+  {
+    id: 'model', name: 'model: docs/model, the LikeC4 model and the event catalog match the code', dependsOn: ['api-build', 'install'],
+    run: () => verdict(run('node', ['scripts/model.mjs', '--check', '--no-build'])),
+  },
+  { id: 'module-coupling', name: 'modules: commits that touch more than one module (report only)', run: () => verdict(run('node', ['scripts/check-module-coupling.mjs'])) },
   { id: 'decisions', name: 'decisions: frontmatter, enforcing steps and scopes', run: () => verdict(run('node', ['scripts/check-decisions.mjs'])) },
   { id: 'loop-lint', name: 'loop: flow, skills, schemas and workflow files lint', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
   {
-    id: 'loop-test', name: 'loop: tests of the loop, change-check and decisions scripts',
+    id: 'loop-test', name: 'tests of the loop, change-check, decisions, health and public-ready scripts',
     run: () => has('check-jsonschema') ? verdict(run('node', ['--test', 'scripts/**/*.test.mjs'])) : [SKIP, 'no check-jsonschema on the PATH: run mise install'],
   },
   {
@@ -346,6 +358,12 @@ const STEPS = [
   { id: 'e2e', name: 'e2e: Playwright and axe against the app Aspire starts', dependsOn: ['install', 'api-build'], run: e2e },
 
   {
+    id: 'health', name: 'project health against health-baseline.json (scripts/health.mjs)',
+    dependsOn: ['install', 'api-restore', 'web-test', 'api-coverage', 'complexity', 'duplication', 'mutation'],
+    run: () => exitStep('node', ['scripts/health.mjs'], 3, 'a signal with a floor could not be measured; its reason is in the list above'),
+  },
+
+  {
     id: 'semgrep', name: 'security: Semgrep',
     run: () => scanner('semgrep', IMAGES.semgrep, (dir) => ['scan', '--error', '--metrics=off', '--disable-version-check',
       '--config', 'p/default', '--config', 'p/csharp', '--config', 'p/typescript', '--config', 'p/react', dir]),
@@ -358,6 +376,10 @@ const STEPS = [
     id: 'trivy', name: 'security: dependencies and misconfiguration (Trivy)',
     run: () => scanner('trivy', IMAGES.trivy, (dir) => ['fs', '--scanners', 'vuln,misconfig,secret', '--severity', 'HIGH,CRITICAL',
       '--exit-code', '1', '--quiet', dir]),
+  },
+  {
+    id: 'public-ready', name: 'public-ready: license, names and secrets in the whole git history',
+    run: () => exitStep('node', ['scripts/check-public-ready.mjs'], 3, 'no gitleaks CLI and no container runtime to run its image'),
   },
 ];
 
@@ -393,7 +415,9 @@ if (stepAt >= 0) {
     console.error(`verify.mjs: no step "${argv[stepAt + 1]}". Steps: ${STEPS.map((s) => s.id).join(', ')}`);
     process.exit(2);
   }
+  const t0 = Date.now();
   const [result, note] = await runStep(step);
+  recordTiming(step.id, result, Date.now() - t0);
   console.log(`${result}  ${step.name}${note ? `  (${note})` : ''}`);
   process.exit(result === FAIL ? 1 : 0);
 }
@@ -416,6 +440,7 @@ for (const step of STEPS) {
   const t0 = Date.now();
   const [result, note] = await runStep(step);
   results.set(step.id, { result, note, ms: Date.now() - t0 });
+  recordTiming(step.id, result, results.get(step.id).ms);
 }
 
 console.log(`\n== summary (${seconds(Date.now() - started)})`);
