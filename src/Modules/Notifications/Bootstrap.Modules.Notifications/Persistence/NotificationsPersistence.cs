@@ -1,6 +1,6 @@
+using Bootstrap.BuildingBlocks.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -15,9 +15,10 @@ internal static class NotificationsPersistence
 
     public static void AddNotificationsPersistence(this IHostApplicationBuilder builder)
     {
-        var connectionString = builder.Configuration.GetConnectionString(ConnectionName)
-            ?? throw new InvalidOperationException($"ConnectionStrings:{ConnectionName} is not set; aspire start sets it.");
+        var connectionString = SqlServerConnectionString.From(builder.Configuration, ConnectionName);
         builder.Services.AddDbContextPool<NotificationsDbContext>(options => options.UseSqlServer(connectionString, SqlServer));
-        builder.EnrichSqlServerDbContext<NotificationsDbContext>();
+        // The database has one health check, outside the pool, instead of one per DbContext on pooled connections.
+        builder.EnrichSqlServerDbContext<NotificationsDbContext>(settings => settings.DisableHealthChecks = true);
+        SqlServerHealthCheck.AddTo(builder.Services, ConnectionName, connectionString);
     }
 }

@@ -1,7 +1,6 @@
-using Microsoft.Data.SqlClient;
+using Bootstrap.BuildingBlocks.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -11,19 +10,15 @@ internal static class TodosPersistence
 {
     public const string ConnectionName = "bootstrap";
 
-    // Opening a connection is not cancellable once the pool starts the login, so it is short: a request can end near its timeout.
-    public const int ConnectTimeoutSeconds = 5;
-
     public static void SqlServer(SqlServerDbContextOptionsBuilder sql) =>
         sql.MigrationsHistoryTable("__EFMigrationsHistory", TodosDbContext.Schema);
 
     public static void AddTodosPersistence(this IHostApplicationBuilder builder)
     {
-        var configured = new SqlConnectionStringBuilder(builder.Configuration.GetConnectionString(ConnectionName)
-            ?? throw new InvalidOperationException($"ConnectionStrings:{ConnectionName} is not set; aspire start sets it."));
-        configured.ConnectTimeout = Math.Min(configured.ConnectTimeout, ConnectTimeoutSeconds);
-        var connectionString = configured.ConnectionString;
+        var connectionString = SqlServerConnectionString.From(builder.Configuration, ConnectionName);
         builder.Services.AddDbContextPool<TodosDbContext>(options => options.UseSqlServer(connectionString, SqlServer));
-        builder.EnrichSqlServerDbContext<TodosDbContext>();
+        // The database has one health check, outside the pool, instead of one per DbContext on pooled connections.
+        builder.EnrichSqlServerDbContext<TodosDbContext>(settings => settings.DisableHealthChecks = true);
+        SqlServerHealthCheck.AddTo(builder.Services, ConnectionName, connectionString);
     }
 }
