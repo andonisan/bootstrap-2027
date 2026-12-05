@@ -18,6 +18,7 @@ node scripts/verify.mjs                 # every check, in order, with a summary 
 node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
 E2E_BASE_URL=<web url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
+node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects
 dotnet ef migrations add <Name> -p src/Modules/<Module>/Bootstrap.Modules.<Module> -s src/Modules/<Module>/Bootstrap.Modules.<Module> -o Persistence/Migrations
 ```
 
@@ -47,6 +48,9 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The web app | `apps/web/src/` (FSD layers: `app`, `pages`, `features`, `entities`, `shared`) |
 | Every check and its dependencies | `scripts/verify.mjs`; `src/Bootstrap.AppHost/CiPipeline.cs` registers them |
 | Analyzer rules | `code-patterns.globalconfig` (Meziantou, Roslynator), `scripts/sonar-rules.mjs` (writes `sonar.globalconfig`), `SonarLint.xml` (thresholds) |
+| The repository's own analyzers (BOOT001, BOOT002) and the composition-root exemption | `src/Bootstrap.Analyzers/`, the end of `.editorconfig` |
+| The module diagram | `docs/modules.mmd`, written by `scripts/modules-diagram.mjs` |
+| The pull request template | `.github/pull_request_template.md`, checked by `scripts/check-pr-template.mjs` |
 | Build settings for every project | `Directory.Build.props`, `.editorconfig` |
 | Coverage floors | `quality.config.json`, checked by `scripts/check-coverage.mjs` |
 | The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs`, `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
