@@ -6,14 +6,16 @@
 //   --artifacts <dir>   read .verify/ and apps/web/coverage/ from another checkout (default: this one)
 //   --out <dir>         where the JSON and the board go (default: docs/health)
 //
-// Exit 1 when a signal got worse, has no floor, or the baseline is looser than in HEAD; 3 when a signal with a
+// Exit 1 when a signal got worse, has no floor, or the baseline (floors or expected modes) is looser than in HEAD; 3 when a signal with a
 // floor could not be measured (the step prints SKIP, which CI turns into a failure); 0 otherwise.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { aiShare, aiSignals } from './health/ai.mjs';
 import { renderBoard } from './health/board.mjs';
 import { dora, readHistory } from './health/dora.mjs';
+import { modes } from './health/modes.mjs';
 import * as parse from './health/parsers.mjs';
 import { evaluate, exitCode, raise } from './health/ratchet.mjs';
 import { isTest, testsIn } from './change/inventory.mjs';
@@ -233,6 +235,17 @@ async function delivery() {
   return [...signals, workflowDuration(github)];
 }
 
+function aiAssisted() {
+  const ref = mainRef();
+  const log = gitOut('log', '--no-merges', '--format=%cI%x1f%B%x1e', ref);
+  if (log === null) throw new Error(`git log ${ref} failed`);
+  const commits = log.split('\x1e').map((r) => r.replace(/^\n/, '')).filter(Boolean)
+    .map((r) => r.split('\x1f')).map(([date, message]) => ({ date: Date.parse(date), message }));
+  return aiSignals(aiShare(commits), `Co-Authored-By trailers of the commits on ${ref}, merges left out (scripts/health/ai.mjs)`);
+}
+
+const steps = () => JSON.parse(spawnSync('node', ['scripts/verify.mjs', '--list'], { cwd: ROOT, encoding: 'utf8' }).stdout);
+
 function readBaseline() {
   const baseline = JSON.parse(readFileSync(join(ROOT, BASELINE), 'utf8'));
   const committed = gitOut('show', `HEAD:${BASELINE}`);
@@ -250,20 +263,28 @@ const safe = (fn) => async () => {
 };
 const groups = await Promise.all([
   () => coverage(opts, baseline), () => mutation(opts), () => complexity(opts), duplication, comments, budget,
-  vale, aislop, slopwatch, tests, npmOutdated, nugetOutdated, () => ciSteps(opts), delivery,
+  vale, aislop, slopwatch, tests, npmOutdated, nugetOutdated, () => ciSteps(opts), delivery, aiAssisted,
 ].map((fn) => safe(fn)()));
-const signals = groups.flat().map((s) => (s.group === 'dora' ? { ...s, direction: null } : s));
+const signals = groups.flat().map((s) => (['dora', 'ai'].includes(s.group) ? { ...s, direction: null } : s));
 
 if (opts.raise) {
   baseline = raise(baseline, signals);
   writeFileSync(join(ROOT, BASELINE), `${JSON.stringify(baseline, null, 2)}\n`);
 }
 const evaluation = evaluate(signals, baseline, committed);
+const held = modes({ steps: steps(), signals: evaluation.results, expected: baseline.expectedModes, committed: committed?.expectedModes });
+evaluation.failures.push(...held.problems);
+const modeOf = new Map(held.practices.map((p) => [p.key, p]));
 const report = {
   measured: new Date().toISOString(),
   commit: gitOut('rev-parse', 'HEAD')?.trim() ?? 'unknown',
   failures: evaluation.failures,
-  signals: evaluation.results,
+  modes: { counts: held.counts, gaps: held.gaps },
+  steps: held.practices.filter((p) => p.kind === 'step').map(({ id, name, mode, expected, why, gap }) => ({ id, name, mode, expected, why, gap })),
+  signals: evaluation.results.map((s) => {
+    const { mode, expected, why, gap } = modeOf.get(s.id);
+    return { ...s, mode, expectedMode: expected, expectedWhy: why, modeGap: gap };
+  }),
 };
 mkdirSync(opts.out, { recursive: true });
 writeFileSync(join(opts.out, 'health.json'), `${JSON.stringify(report, null, 2)}\n`);
@@ -274,6 +295,7 @@ for (const s of report.signals) {
   const floor = s.floor ? `${Object.keys(s.floor)[0]} ${Object.values(s.floor)[0]}` : '';
   console.log(`${s.status.toUpperCase().padEnd(6)} ${s.id.padEnd(width)} ${String(s.value ?? '-').padStart(8)} ${floor.padEnd(12)} ${s.skip ?? s.detail}`);
 }
+for (const gap of report.modes.gaps) console.log(`MODE   ${gap.key} is ${gap.mode}, expected ${gap.expected}: ${gap.why}`);
 for (const failure of report.failures) console.error(`FAIL ${failure}`);
 console.log(`board: ${join(opts.out, 'index.html')}`);
 const code = exitCode(evaluation);

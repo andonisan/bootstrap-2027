@@ -257,6 +257,8 @@ On a push to `main` that passed, two more jobs publish the site at `https://ando
 
 The `health` step (`scripts/health.mjs`) reads the coverage, mutation and complexity reports and runs jscpd, Vale, aislop, slopwatch, the test inventory and the outdated-package commands. It compares each number with its floor in `health-baseline.json`. It fails when a number got worse, when a number has no floor, and when the baseline is looser than in `HEAD`. `--raise` moves the floors to what was measured when that is better. Signals that change without a commit here (outdated packages, durations, the DORA keys) are report-only, each with its reason in the baseline. It writes `docs/health/index.html`, a static board.
 
+A practice declares its mode: `blocking` (a step that fails the build; every step of `verify.mjs` unless it says `mode: 'report'`), `threshold` (a signal with a floor) or `report`. `expectedModes` in `health-baseline.json` names the ones meant to be stricter, and the board lists each gap; an expectation, like a floor, never loosens. The site keeps `/health/history.json`, extended on each build from the one it published last, and draws each signal's trend as an SVG sparkline with its floor. The report-only `ai.*` signals count the commits on `main` with a `Co-Authored-By:` trailer naming an AI assistant, shown next to the blocking steps (`docs/decisions/2026-12-05-modes-trend-and-ai-share.md`).
+
 There is no deployment. For the DORA keys, a merge or push to `main` stands for one: frequency, lead time from a change's first commit to `main`, change failure rate from reverts, `Fixes: <sha>` trailers and red CI on `main`, and time to restore as the time `main` remains red. They come from git, and from this workflow's runs when `gh api` answers (`docs/decisions/2026-12-05-health-and-dora-without-deployment.md`).
 
 ### The issue loop
@@ -282,7 +284,7 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | Observability | `telemetry-tested-against-a-catalog`, `aspire-dashboard-is-enough`, `observability-ideas-from-estimations`, and `grafana-stack-opt-in` (superseded) |
 | Views of the code | `one-model-from-the-code`, `module-diagram-from-code` |
 | Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `anti-slop-layer`, `scanners-cli-or-container` |
-| CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `public-ready`, `public-site-on-pages` |
+| CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `modes-trend-and-ai-share`, `public-ready`, `public-site-on-pages` |
 | Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
 | Agents | `issue-loop-on-conductor` |
 

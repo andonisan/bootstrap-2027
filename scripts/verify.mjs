@@ -337,7 +337,7 @@ const STEPS = [
     id: 'model', name: 'model: docs/model, the LikeC4 model and the event catalog match the code', dependsOn: ['api-build', 'install'],
     run: () => verdict(run('node', ['scripts/model.mjs', '--check', '--no-build'])),
   },
-  { id: 'module-coupling', name: 'modules: commits that touch more than one module (report only)', run: () => verdict(run('node', ['scripts/check-module-coupling.mjs'])) },
+  { id: 'module-coupling', name: 'modules: commits that touch more than one module (report only)', mode: 'report', run: () => verdict(run('node', ['scripts/check-module-coupling.mjs'])) },
   { id: 'decisions', name: 'decisions: frontmatter, enforcing steps and scopes', run: () => verdict(run('node', ['scripts/check-decisions.mjs'])) },
   { id: 'loop-lint', name: 'loop: flow, skills, schemas and workflow files lint', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
   {
@@ -393,12 +393,16 @@ const STEPS = [
   },
 ];
 
-for (const step of STEPS) step.dependsOn ??= [];
+// A step's mode: blocking (fails the build, the default) or report (prints, never fails); see scripts/health/modes.mjs.
+for (const step of STEPS) {
+  step.dependsOn ??= [];
+  step.mode ??= 'blocking';
+}
 
 const argv = process.argv.slice(2);
 
 if (argv.includes('--list')) {
-  console.log(JSON.stringify(STEPS.map(({ id, name, dependsOn }) => ({ id, name, dependsOn }))));
+  console.log(JSON.stringify(STEPS.map(({ id, name, dependsOn, mode }) => ({ id, name, dependsOn, mode }))));
   process.exit(0);
 }
 

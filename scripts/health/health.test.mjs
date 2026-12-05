@@ -4,10 +4,13 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { renderBoard } from './board.mjs';
+import { AI_ASSISTANTS, aiSentence, aiShare, aiSignals, assistantOf } from './ai.mjs';
+import { boardView, renderBoard } from './board.mjs';
 import { dora, fixedByGit, readHistory, redStretches } from './dora.mjs';
+import { modes } from './modes.mjs';
 import * as parse from './parsers.mjs';
 import { evaluate, exitCode, loosened, raise, reportOnly } from './ratchet.mjs';
+import { appendRun, emptyHistory, parseHistory, sparkline, sparklineSvg } from './trend.mjs';
 
 const fixture = (name) => readFileSync(join(import.meta.dirname, 'fixtures', name), 'utf8');
 
@@ -200,4 +203,128 @@ test('the board is one HTML file with the report inside, and no data can close i
   assert.match(html, /prefers-color-scheme: dark/);
   assert.match(html, /name="viewport"/);
   assert.doesNotMatch(html, /<progress|role="progressbar"/);
+});
+
+const steps = [{ id: 'build', name: 'build' }, { id: 'coupling', name: 'coupling', mode: 'report' }];
+const results = [{ id: 'coverage.web', name: 'Coverage', floor: { min: 90 } }, { id: 'dora.lead-time', name: 'Lead time', reportOnly: 'too little history' }];
+const why = 'a reason';
+
+test('modes: a step blocks unless it says report; a signal with a floor is a threshold, a report-only one reports', () => {
+  const m = modes({ steps, signals: results });
+  assert.deepEqual(m.practices.map((p) => [p.key, p.mode]),
+    [['step:build', 'blocking'], ['step:coupling', 'report'], ['coverage.web', 'threshold'], ['dora.lead-time', 'report']]);
+  assert.deepEqual(m.counts, { steps: { blocking: 1, report: 1 }, signals: { threshold: 1, report: 1 } });
+  assert.deepEqual(m.gaps, []);
+  assert.deepEqual(m.problems, []);
+});
+
+test('modes: a practice in a looser mode than expected is a gap, and the gap alone is no problem', () => {
+  const expected = { 'dora.*': { mode: 'threshold', why }, 'step:coupling': { mode: 'blocking', why }, 'coverage.web': { mode: 'threshold', why } };
+  const m = modes({ steps, signals: results, expected });
+  assert.deepEqual(m.gaps.map((g) => [g.key, g.mode, g.expected]), [['step:coupling', 'report', 'blocking'], ['dora.lead-time', 'report', 'threshold']]);
+  assert.equal(m.practices.find((p) => p.key === 'coverage.web').gap, false, 'already in its mode');
+  assert.deepEqual(m.problems, []);
+});
+
+test('modes: an expectation that is invalid, matches nothing, or is gone or looser than in HEAD is a problem', () => {
+  const committed = { 'step:coupling': { mode: 'blocking', why }, 'dora.*': { mode: 'threshold', why } };
+  const expected = { 'step:coupling': { mode: 'threshold', why }, 'step:gone': { mode: 'blocking', why }, 'coverage.web': { mode: 'strict', why } };
+  const { problems } = modes({ steps, signals: results, expected, committed });
+  assert.deepEqual(problems, [
+    'expectedModes step:gone: no step or signal has that id',
+    'expectedModes coverage.web: mode must be one of report, threshold, blocking',
+    'expectedModes step:coupling: threshold is looser than blocking in HEAD',
+    'expectedModes dora.*: the expectation of HEAD (threshold) is gone',
+  ]);
+  assert.match(modes({ steps, signals: results, expected: { 'step:build': { mode: 'blocking' } } }).problems[0], /says no why/);
+});
+
+const report = (commit, values, floors = {}) => ({
+  commit, measured: `2026-12-05T0${commit.length % 10}:00:00Z`,
+  signals: Object.entries(values).map(([id, value]) => ({ id, value, floor: floors[id] ? { min: floors[id] } : null })),
+});
+
+test('trend: a broken or foreign history.json is an empty history, and bad runs and values are dropped', () => {
+  assert.deepEqual(parseHistory('<!doctype html>'), emptyHistory());
+  assert.deepEqual(parseHistory('{"runs": 3}'), emptyHistory());
+  const h = parseHistory(JSON.stringify({ runs: [{ commit: 'a', date: 'd', values: { x: 1, y: 'no' }, floors: {} }, { commit: 1 }] }));
+  assert.deepEqual(h.runs, [{ commit: 'a', date: 'd', values: { x: 1 }, floors: {} }]);
+});
+
+test('trend: a run is appended with its values and floors, the same commit replaced, and the length capped', () => {
+  let h = emptyHistory();
+  for (const [i, c] of ['a', 'b', 'c', 'd'].entries()) h = appendRun(h, report(c, { x: i, skipped: null }, { x: 1 }), 3);
+  assert.deepEqual(h.runs.map((r) => r.commit), ['b', 'c', 'd']);
+  assert.deepEqual(h.runs[2].values, { x: 3 });
+  assert.deepEqual(h.runs[2].floors, { x: 1 });
+  h = appendRun(h, report('d', { x: 9 }), 3);
+  assert.deepEqual(h.runs.map((r) => [r.commit, r.values.x]), [['b', 1], ['c', 2], ['d', 9]]);
+});
+
+test('trend: a sparkline needs two values; the floor line shares the scale, and a missing value breaks the line', () => {
+  const one = appendRun(emptyHistory(), report('a', { x: 1 }));
+  assert.equal(sparkline(one, 'x'), null);
+  assert.equal(sparklineSvg(null, 'x'), '');
+  let h = emptyHistory();
+  for (const [c, v] of [['a', 10], ['b', null], ['c', 20], ['d', 30]]) h = appendRun(h, report(c, { x: v }, { x: 10 }));
+  const s = sparkline(h, 'x', { width: 100, height: 20, pad: 0 });
+  assert.equal(s.line, 'M0 20M66.7 10L100 0');
+  assert.equal(s.floor, 'M0 20L33.3 20L66.7 20L100 20');
+  assert.deepEqual(s.end, [100, 0]);
+  const svg = sparklineSvg(s, 'x <script>');
+  assert.match(svg, /class="spark-floor"/);
+  assert.match(svg, /aria-label="x &lt;script&gt;"/);
+});
+
+const commit = (date, message) => ({ date: Date.parse(date), message });
+
+test('ai share: a Co-Authored-By trailer that names an assistant, over all commits and the last 30 days', () => {
+  assert.equal(assistantOf('Fix\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>'), 'Claude');
+  assert.equal(assistantOf('Fix\n\nco-authored-by: GitHub Copilot <copilot@github.com>'), 'Copilot');
+  assert.equal(assistantOf('Fix\n\nCo-Authored-By: Ana <ana@example.com>'), null);
+  assert.equal(assistantOf('Mentions Claude in the body only'), null);
+  assert.equal(assistantOf('Co-Authored-By: Claudette <c@example.com>'), null, 'a whole word');
+  assert.ok(AI_ASSISTANTS.length <= 8, 'the list stays small and explicit');
+  const now = Date.parse('2026-12-05T00:00:00Z');
+  const r = aiShare([
+    commit('2026-12-04', 'a\n\nCo-Authored-By: Claude <x>'), commit('2026-12-01', 'b'),
+    commit('2026-01-01', 'c\n\nCo-Authored-By: Cursor Agent <x>'), commit('2026-01-02', 'd\n\nCo-Authored-By: Claude <x>'),
+  ], { now });
+  assert.deepEqual(r.all, { ai: 3, total: 4, percent: 75 });
+  assert.deepEqual(r.recent, { ai: 1, total: 2, percent: 50 });
+  assert.deepEqual(r.by, { Claude: 2, Cursor: 1 });
+  const [all, recent] = aiSignals(r, 'git');
+  assert.equal(all.id, 'ai.assisted-commits');
+  assert.equal(all.detail, '3 of 4 commits (Claude 2, Cursor 1)');
+  assert.equal(recent.id, 'ai.assisted-commits.recent');
+  assert.equal(aiShare([], { now }).all.percent, null);
+});
+
+test('the AI sentence sits next to the blocking steps and the floors, and is absent when not measured', () => {
+  assert.equal(aiSentence({ value: 100, count: 79, total: 79 }, { blocking: 39, floors: 16 }),
+    "AI assistants co-wrote 100% of the commits on main (79 of 79). The checks don't ask who wrote a change: since CI started, every push and pull request runs the same 39 blocking steps and 16 floors.");
+  assert.equal(aiSentence({ value: null }, { blocking: 1, floors: 1 }), null);
+  assert.equal(aiSentence(undefined, { blocking: 1, floors: 1 }), null);
+});
+
+test('the board shows modes, the gaps, the AI sentence and a sparkline per signal with history', () => {
+  const r = {
+    measured: '2026-12-05T08:00:00.000Z', commit: 'abcdef1234567', failures: [],
+    modes: { counts: { steps: { blocking: 2, report: 1 }, signals: { threshold: 1, report: 1 } }, gaps: [{ key: 'step:coupling', mode: 'report', expected: 'threshold', why }] },
+    steps: [{ id: 'coupling', name: 'coupling', mode: 'report', expected: 'threshold', why, gap: true }],
+    signals: [
+      { id: 'coverage.web', group: 'coverage', name: 'Coverage', unit: '%', value: 91, floor: { min: 90 }, status: 'better', mode: 'threshold' },
+      { id: 'ai.assisted-commits', group: 'ai', name: 'AI', unit: '%', value: 50, count: 1, total: 2, floor: null, status: 'report', mode: 'report' },
+    ],
+  };
+  let h = appendRun(emptyHistory(), { ...r, commit: 'a', signals: [{ id: 'coverage.web', value: 90, floor: { min: 90 } }] });
+  h = appendRun(h, r);
+  const view = boardView(r, h);
+  assert.deepEqual(Object.keys(view.trend), ['coverage.web']);
+  assert.match(view.ai, /co-wrote 50% .*same 2 blocking steps and 1 floors/);
+  assert.deepEqual(boardView(r, null).trend, {});
+  const html = renderBoard(r, h);
+  assert.match(html, /<script type="application\/json" id="view">/);
+  assert.match(html, /below their expected mode/);
+  assert.match(html, /'Trend', 'Mode'/);
 });

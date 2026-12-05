@@ -74,6 +74,8 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | CI | `.github/workflows/ci.yml`: one job that runs `aspire do ci` with `CI` set and uploads the reports health reads, and on `main` two jobs that build and deploy the site |
 | The public site (`https://andonisan.github.io/bootstrap-2027/`) | `scripts/site.mjs`, `scripts/site/landing.mjs` (the landing page and its step groups) |
 | The project's health, its floors and its board | `scripts/health.mjs`, `scripts/health/`, `health-baseline.json`; the board is `docs/health/index.html`, generated, and a CI artifact |
+| The mode of each check, the modes expected and the gaps | `mode` on a step of `scripts/verify.mjs`, `expectedModes` in `health-baseline.json`, `scripts/health/modes.mjs` |
+| The trend of each signal and the AI share | `/health/history.json` on the site (`scripts/health/trend.mjs`, extended by `scripts/site.mjs --history`), `scripts/health/ai.mjs` |
 | What must hold before the repository is public | `scripts/check-public-ready.mjs`, the names in `scripts/public-ready/config.json`, `LICENSE` |
 | Analyzer rules | `code-patterns.globalconfig` (Meziantou, Roslynator), `scripts/sonar-rules.mjs` (writes `sonar.globalconfig`), `SonarLint.xml` (thresholds) |
 | The repository's own analyzers (BOOT001, BOOT002, BOOT003) and their exemptions (composition root, test code) | `src/Bootstrap.Analyzers/`, `.editorconfig` |

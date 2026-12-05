@@ -154,8 +154,10 @@ jobs:
           name: health-${{ github.run_id }}
           path: ${{ runner.temp }}/health
 
-      - name: Build the site
-        run: node scripts/site.mjs --health "$RUNNER_TEMP/health/docs/health" --out _site
+      - name: Build the site, extending the history the site published last
+        run: >-
+          node scripts/site.mjs --health "$RUNNER_TEMP/health/docs/health" --out _site
+          --history https://andonisan.github.io/bootstrap-2027/health/history.json
 
       - name: Upload the site
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
