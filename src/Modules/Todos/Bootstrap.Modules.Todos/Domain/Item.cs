@@ -2,12 +2,12 @@ using Bootstrap.BuildingBlocks.Domain;
 
 namespace Bootstrap.Modules.Todos.Domain;
 
-internal sealed class TodoItem : Entity
+internal sealed class Item : Entity
 {
     public const int TitleMaxLength = 200;
     public const int AssigneeMaxLength = 64;
 
-    private TodoItem(Guid id, Guid listId, string title, DateTimeOffset createdAt)
+    private Item(Guid id, Guid listId, string title, DateTimeOffset createdAt)
     {
         Id = id;
         ListId = listId;
@@ -31,9 +31,9 @@ internal sealed class TodoItem : Entity
 
     public bool IsDone => CompletedAt is not null;
 
-    internal static TodoItem Create(Guid listId, string title, DateOnly? dueDate, string? assignee, DateTimeOffset now)
+    internal static Item Create(Guid listId, string title, DateOnly? dueDate, string? assignee, DateTimeOffset now)
     {
-        var item = new TodoItem(Guid.CreateVersion7(now), listId, Text.Required(title, TitleMaxLength, "item.title", "item title"), now)
+        var item = new Item(Guid.CreateVersion7(now), listId, Text.Required(title, TitleMaxLength, "item.title", "item title"), now)
         {
             DueDate = dueDate,
         };
@@ -63,7 +63,7 @@ internal sealed class TodoItem : Entity
         Raise(new ItemAssigned(ListId, Id, Title, next, DueDate, now));
     }
 
-    public void Schedule(DateOnly? dueDate) => DueDate = dueDate;
+    public void SetDueDate(DateOnly? dueDate) => DueDate = dueDate;
 
     public bool IsOverdue(DateOnly today) => !IsDone && DueDate < today;
 }

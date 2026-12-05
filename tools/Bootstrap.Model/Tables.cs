@@ -9,7 +9,7 @@ internal sealed class Tables(IReadOnlyDictionary<string, IReadOnlyDictionary<(st
     /// <summary>The table of an entity in a DbContext, both by full type name: <c>db.Notifications.Add(...)</c>.</summary>
     public string? Of(string context, string entity) => All.FirstOrDefault(each => each.Context == context && each.Entity == entity).Table;
 
-    /// <summary>The table an entity created in an assembly goes to, if that assembly maps it: <c>new TodoItem(...)</c> in Todos.</summary>
+    /// <summary>The table an entity created in an assembly goes to, if that assembly maps it: <c>new Item(...)</c> in Todos.</summary>
     public string? Created(string assembly, string entity) =>
         byAssembly.TryGetValue(assembly, out var tables) ? tables.FirstOrDefault(pair => pair.Key.Entity == entity).Value : null;
 }

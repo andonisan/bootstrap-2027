@@ -41,15 +41,15 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
         builder.UseSetting("Outbox:PollInterval", "00:00:00.100");
         builder.ConfigureTestServices(services => services
             .AddSingleton(Deliveries)
-            .AddIntegrationEventHandler<TodoItemAssigned, DeliveryProbe>()
-            .AddIntegrationEventHandler<TodoItemCompleted, DeliveryProbe>());
+            .AddIntegrationEventHandler<Assignment, DeliveryProbe>()
+            .AddIntegrationEventHandler<Completion, DeliveryProbe>());
     }
 
     /// <summary>Waits until every event the outbox holds for the item has gone through the handlers, its mail included.</summary>
     public async Task HandledAsync(Guid itemId, CancellationToken cancellationToken)
     {
-        await HandledAsync<TodoItemAssigned>(itemId, cancellationToken);
-        await HandledAsync<TodoItemCompleted>(itemId, cancellationToken);
+        await HandledAsync<Assignment>(itemId, cancellationToken);
+        await HandledAsync<Completion>(itemId, cancellationToken);
     }
 
     /// <summary>Publishes the item's event again, as a second delivery of the same outbox message, once the first is handled.</summary>

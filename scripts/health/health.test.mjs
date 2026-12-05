@@ -30,7 +30,7 @@ test('complexity offenders are the methods over the gate, with the worst listed'
   const r = parse.complexityOffenders(fixture('cobertura.xml'));
   assert.equal(r.offenders, 1);
   assert.equal(r.methods, 2);
-  assert.match(r.worst[0], /^TodoEndpoints\.Tangled CC 16 CRAP 272$/);
+  assert.match(r.worst[0], /^TodosEndpoints\.Tangled CC 16 CRAP 272$/);
 });
 
 test('jscpd, vale, aislop and slopwatch reports', () => {

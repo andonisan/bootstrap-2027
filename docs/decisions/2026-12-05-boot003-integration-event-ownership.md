@@ -15,7 +15,7 @@ tags: [analyzers, messaging]
 
 ## Context
 
-Milestone 1 promised BOOT003 for when modules publish events. A Contracts project is public by design, so any module that references it can call `new TodoItemCompleted(...)` and write it to its own outbox. That module would then speak for Todos, and the architecture tests cannot see it, because the reference itself is allowed.
+Milestone 1 promised BOOT003 for when modules publish events. A Contracts project is public by design, so any module that references it can call `new Completion(...)` and write it to its own outbox. That module would then speak for Todos, and the architecture tests cannot see it, because the reference itself is allowed.
 
 ## Decision
 

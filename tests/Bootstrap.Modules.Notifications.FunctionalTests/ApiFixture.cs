@@ -1,5 +1,5 @@
 using Bootstrap.BuildingBlocks.Messaging;
-using Bootstrap.Modules.Notifications.Email;
+using Bootstrap.Modules.Notifications.Mail;
 using Bootstrap.Modules.Notifications.Persistence;
 using Bootstrap.Modules.Todos.Contracts;
 using Microsoft.AspNetCore.Hosting;
@@ -42,8 +42,8 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Outbox:PollInterval", "00:00:00.100");
         builder.ConfigureTestServices(services => services
             .AddSingleton(Deliveries)
-            .AddIntegrationEventHandler<TodoItemAssigned, DeliveryProbe>()
-            .AddIntegrationEventHandler<TodoItemCompleted, DeliveryProbe>());
+            .AddIntegrationEventHandler<Assignment, DeliveryProbe>()
+            .AddIntegrationEventHandler<Completion, DeliveryProbe>());
     }
 
     public async ValueTask InitializeAsync()

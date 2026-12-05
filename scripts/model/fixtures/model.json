@@ -60,7 +60,7 @@
       "name": "InvoiceOrder", "module": "Billing", "event": "OrderPlaced", "at": "src/Modules/Billing/Bootstrap.Modules.Billing/Handlers/InvoiceOrder.cs:14",
       "summary": "Invoices a placed order.", "registeredAt": ["src/Modules/Billing/Bootstrap.Modules.Billing/BillingModule.cs:20"],
       "effects": [
-        { "kind": "mail", "target": "SMTP", "at": "src/Modules/Billing/Bootstrap.Modules.Billing/Email/SmtpSender.cs:22", "path": ["InvoiceOrder.HandleAsync", "ISender.SendAsync", "SmtpSender.SendAsync"] },
+        { "kind": "mail", "target": "SMTP", "at": "src/Modules/Billing/Bootstrap.Modules.Billing/Mail/SmtpSender.cs:22", "path": ["InvoiceOrder.HandleAsync", "ISender.SendAsync", "SmtpSender.SendAsync"] },
         { "kind": "write", "target": "billing.Invoices", "at": "src/Modules/Billing/Bootstrap.Modules.Billing/Handlers/InvoiceOrder.cs:20", "path": ["InvoiceOrder.HandleAsync"] }
       ],
       "decisions": []

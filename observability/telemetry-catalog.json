@@ -50,9 +50,9 @@
     "todos.item.complete",
     "todos.item.reopen",
     "todos.item.assign",
-    "todos.item.schedule",
-    "process TodoItemAssigned",
-    "process TodoItemCompleted",
+    "todos.item.set_due_date",
+    "process Assignment",
+    "process Completion",
     "notifications.mail.send"
   ]
 }

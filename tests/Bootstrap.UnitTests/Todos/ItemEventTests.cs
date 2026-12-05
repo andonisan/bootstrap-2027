@@ -2,12 +2,12 @@ using Bootstrap.Modules.Todos.Domain;
 
 namespace Bootstrap.UnitTests.Todos;
 
-public sealed class TodoItemEventTests
+public sealed class ItemEventTests
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly Due = new(2027, 3, 4);
 
-    private static TodoItem NewItem(string? assignee = null)
+    private static Item NewItem(string? assignee = null)
     {
         var item = TodoList.Create("Home", Now).AddItem("Fix the door", Due, assignee, Now);
         item.ClearDomainEvents();

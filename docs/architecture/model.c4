@@ -69,7 +69,7 @@ model {
   bootstrap.api -> bootstrap.sql.bootstrap 'WaitFor, WithReference'
   bootstrap.api -> bootstrap.mailpit 'WaitFor, WithReference'
   bootstrap.web -> bootstrap.api 'WaitFor, WithEnvironment'
-  bootstrap.api.Todos -[async]-> bootstrap.api.Notifications 'TodoItemAssigned, TodoItemCompleted through the outbox (AntiCorruptionLayer)'
+  bootstrap.api.Todos -[async]-> bootstrap.api.Notifications 'Assignment, Completion through the outbox (AntiCorruptionLayer)'
   bootstrap.api.Notifications -> bootstrap.sql.bootstrap 'schema notifications'
   bootstrap.api.Todos -> bootstrap.sql.bootstrap 'schema todos'
   bootstrap.api.Notifications -> bootstrap.mailpit 'mail over SMTP'

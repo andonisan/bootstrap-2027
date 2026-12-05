@@ -70,7 +70,7 @@ public sealed class TelemetryTests(ApiFixture api)
         await PostOkAsync($"/api/lists/{listId}/items/{itemId}/reopen");
 
         Assert.Equal(reopened + 1, Counter(ItemsReopened));
-        var log = Assert.Single(api.Telemetry.Logs, log => log.EventName == "TodoItemReopened" && Equals(log.Attributes["ItemId"], itemId));
+        var log = Assert.Single(api.Telemetry.Logs, log => log.EventName == "ItemReopened" && Equals(log.Attributes["ItemId"], itemId));
         var spans = SpansOf("todos.item.reopen", listId);
         Assert.Contains(spans, span => span.TraceId == log.TraceId);
     }
@@ -110,7 +110,7 @@ public sealed class TelemetryTests(ApiFixture api)
         var complete = Assert.Single(SpansOf("todos.item.complete", list.Id));
         var request = complete.Parent!;
         Assert.Equal(ActivityKind.Server, request.Kind);
-        var process = await api.Telemetry.SpanAsync(span => span.DisplayName == "process TodoItemCompleted" && span.TraceId == complete.TraceId, OutboxWait, Ct);
+        var process = await api.Telemetry.SpanAsync(span => span.DisplayName == "process Completion" && span.TraceId == complete.TraceId, OutboxWait, Ct);
         Assert.Equal(ActivityKind.Consumer, process.Kind);
         Assert.Equal("Bootstrap.BuildingBlocks", process.Source.Name);
         Assert.Equal(complete.SpanId, process.ParentSpanId);

@@ -8,15 +8,15 @@ namespace Bootstrap.Modules.Notifications.FunctionalTests;
 /// its inbox row. The tests wait on it instead of polling: <see cref="DeliveredAsync"/> completes on the nth
 /// delivery of an item's event.
 /// </summary>
-public sealed class DeliveryProbe : IIntegrationEventHandler<TodoItemAssigned>, IIntegrationEventHandler<TodoItemCompleted>
+public sealed class DeliveryProbe : IIntegrationEventHandler<Assignment>, IIntegrationEventHandler<Completion>
 {
     private readonly Lock _gate = new();
     private readonly List<(Guid ItemId, Type Event)> _deliveries = [];
     private readonly List<(Guid ItemId, Type Event, int Count, TaskCompletionSource Done)> _waiters = [];
 
-    public Task HandleAsync(TodoItemAssigned integrationEvent, CancellationToken cancellationToken) => Record(integrationEvent.ItemId, typeof(TodoItemAssigned));
+    public Task HandleAsync(Assignment integrationEvent, CancellationToken cancellationToken) => Record(integrationEvent.ItemId, typeof(Assignment));
 
-    public Task HandleAsync(TodoItemCompleted integrationEvent, CancellationToken cancellationToken) => Record(integrationEvent.ItemId, typeof(TodoItemCompleted));
+    public Task HandleAsync(Completion integrationEvent, CancellationToken cancellationToken) => Record(integrationEvent.ItemId, typeof(Completion));
 
     public Task DeliveredAsync<TEvent>(Guid itemId, int count, CancellationToken cancellationToken)
         where TEvent : IIntegrationEvent

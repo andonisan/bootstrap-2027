@@ -8,9 +8,9 @@ summary: >-
   The Todos module of the modular monolith,
   src/Modules/Todos/Bootstrap.Modules.Todos.
 sends:
-  - id: TodoItemAssigned
+  - id: Assignment
     version: 1.0.0
-  - id: TodoItemCompleted
+  - id: Completion
     version: 1.0.0
 receives: []
 writesTo:
@@ -28,14 +28,14 @@ Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:13`. Th
 
 ## Endpoints
 
-- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:19`)
-- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:21`)
-- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:24`)
-- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:27`): sends TodoItemAssigned through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:40`): sends TodoItemAssigned through `todos.OutboxMessages`
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:32`): sends TodoItemCompleted through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:45`)
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:36`)
+- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:19`)
+- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21`)
+- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:24`)
+- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:27`): sends Assignment through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:40`): sends Assignment through `todos.OutboxMessages`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:32`): sends Completion through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:45`)
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:36`)
 
 ## Decisions
 

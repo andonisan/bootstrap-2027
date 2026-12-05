@@ -10,18 +10,18 @@ flowchart LR
     de_ItemAssigned(["ItemAssigned"])
     de_ItemCompleted(["ItemCompleted"])
   end
-  ie_TodoItemAssigned{{"TodoItemAssigned"}}
-  ie_TodoItemCompleted{{"TodoItemCompleted"}}
+  ie_Assignment{{"Assignment"}}
+  ie_Completion{{"Completion"}}
   fx_mail_SMTP[/"mail: SMTP"/]
   fx_write_notifications_InboxMessages[("notifications.InboxMessages")]
   fx_write_notifications_Notifications[("notifications.Notifications")]
   ep_POST__api_lists__listId_guid__items --> de_ItemAssigned
   ep_PUT__api_lists__listId_guid__items__itemId_guid__assignee --> de_ItemAssigned
   ep_POST__api_lists__listId_guid__items__itemId_guid__complete --> de_ItemCompleted
-  de_ItemAssigned -- "outbox todos.OutboxMessages" --> ie_TodoItemAssigned
-  de_ItemCompleted -- "outbox todos.OutboxMessages" --> ie_TodoItemCompleted
-  ie_TodoItemAssigned --> h_Notifications_NotifyAssignee
+  de_ItemAssigned -- "outbox todos.OutboxMessages" --> ie_Assignment
+  de_ItemCompleted -- "outbox todos.OutboxMessages" --> ie_Completion
+  ie_Assignment --> h_Notifications_NotifyAssignee
   h_Notifications_NotifyAssignee -. mail .-> fx_mail_SMTP
   h_Notifications_NotifyAssignee -. write .-> fx_write_notifications_InboxMessages
   h_Notifications_NotifyAssignee -. write .-> fx_write_notifications_Notifications
-  ie_TodoItemCompleted --> h_Notifications_NotifyAssignee
+  ie_Completion --> h_Notifications_NotifyAssignee

@@ -83,10 +83,10 @@ internal sealed partial class TodosTelemetry
 
     private static partial class Log
     {
-        [LoggerMessage(EventId = 1001, EventName = "TodoItemCompleted", Level = LogLevel.Information, Message = "Item {ItemId} of list {ListId} completed")]
+        [LoggerMessage(EventId = 1001, EventName = "ItemCompleted", Level = LogLevel.Information, Message = "Item {ItemId} of list {ListId} completed")]
         public static partial void ItemCompleted(ILogger logger, Guid itemId, Guid listId);
 
-        [LoggerMessage(EventId = 1002, EventName = "TodoItemReopened", Level = LogLevel.Information, Message = "Item {ItemId} of list {ListId} reopened")]
+        [LoggerMessage(EventId = 1002, EventName = "ItemReopened", Level = LogLevel.Information, Message = "Item {ItemId} of list {ListId} reopened")]
         public static partial void ItemReopened(ILogger logger, Guid itemId, Guid listId);
     }
 }

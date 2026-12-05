@@ -31,10 +31,10 @@ public sealed class MailSteps(ScenarioState state)
     }
 
     [When("the assignment of {string} arrives a second time")]
-    public Task WhenTheAssignmentArrivesAgain(string title) => App.RedeliverAsync<TodoItemAssigned>(state.Item(title), Ct);
+    public Task WhenTheAssignmentArrivesAgain(string title) => App.RedeliverAsync<Assignment>(state.Item(title), Ct);
 
     [When("the completion of {string} arrives a second time")]
-    public Task WhenTheCompletionArrivesAgain(string title) => App.RedeliverAsync<TodoItemCompleted>(state.Item(title), Ct);
+    public Task WhenTheCompletionArrivesAgain(string title) => App.RedeliverAsync<Completion>(state.Item(title), Ct);
 
     private async Task<string[]> MailsToAsync(string person)
     {

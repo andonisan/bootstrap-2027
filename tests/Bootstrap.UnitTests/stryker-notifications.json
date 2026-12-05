@@ -3,7 +3,7 @@
     "project": "Bootstrap.Modules.Notifications.csproj",
     "configuration": "Mutation",
     "test-runner": "mtp",
-    "mutate": ["**/Domain/**/*.cs", "**/Handlers/**/*.cs", "**/Email/SmtpEndpoint.cs"],
+    "mutate": ["**/Domain/**/*.cs", "**/Handlers/**/*.cs", "**/Mail/SmtpEndpoint.cs"],
     "reporters": ["progress", "cleartext", "json"],
     "thresholds": { "high": 100, "low": 95, "break": 95 }
   }

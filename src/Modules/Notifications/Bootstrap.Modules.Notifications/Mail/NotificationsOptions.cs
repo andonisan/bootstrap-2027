@@ -1,4 +1,4 @@
-namespace Bootstrap.Modules.Notifications.Email;
+namespace Bootstrap.Modules.Notifications.Mail;
 
 /// <summary>The <c>Notifications</c> configuration section.</summary>
 internal sealed class NotificationsOptions

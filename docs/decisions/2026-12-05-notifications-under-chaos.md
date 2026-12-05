@@ -6,7 +6,7 @@ date: 2026-12-05
 supersedes: []
 superseded-by: null
 enforced-by: [test-chaos, test-unit, mutation-api]
-scope: ["src/Bootstrap.BuildingBlocks/Messaging/**", src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs, tests/Bootstrap.ChaosTests/NotificationsTests.cs, docs/chaos.md]
+scope: ["src/Bootstrap.BuildingBlocks/Messaging/**", src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs, tests/Bootstrap.ChaosTests/NotificationsTests.cs, docs/chaos.md]
 modules: [Notifications]
 tags: [messaging, chaos, resilience]
 ---
@@ -19,7 +19,7 @@ Milestone 4 broke the API and SQL Server on purpose. Once Notifications was merg
 
 ## Decision
 
-- **A send gives up after `Notifications:SendTimeout`**, 10 s by default. `SmtpEmailSender` cancels the send when it runs out and throws a `TimeoutException`, which the outbox records as a failed attempt and retries. A send cancelled by the host stopping stays a cancellation.
+- **A send gives up after `Notifications:SendTimeout`**, 10 s by default. `SmtpMailSender` cancels the send when it runs out and throws a `TimeoutException`, which the outbox records as a failed attempt and retries. A send cancelled by the host stopping stays a cancellation.
 - **Transient failures are retried, poison messages are given up at once.** The publisher reads the payload before it calls a handler. A payload that doesn't read as the event type (a `JsonException`, a `NotSupportedException`, or `null`) is a `PoisonMessageException`. The outbox processor marks it failed on that first attempt (`OutboxMessage.MarkPoisoned`) and logs it at Error. Anything else a handler throws, such as a timeout, an `SmtpException` or a `SqlException`, may pass, so it keeps the doubling wait and the maximum of attempts. An event type nobody subscribes to is still not an error.
 - **Processed rows are deleted after `MessageRetention:Retention`**, 7 days by default. `MessageRetention<TContext>`, a hosted service, deletes the processed outbox rows and the inbox rows older than that, at start and then every `MessageRetention:PurgeInterval` (an hour), in batches of `MessageRetention:BatchSize` (500). `AddOutbox<TContext>()` registers it, and a consuming module adds it with `AddMessageRetention<TContext>()`, as Notifications does. Failed rows stay for a person to look at. The outbox retries a message for about 8 minutes with the defaults, and its inbox row is needed only until then, well within a week.
 - **Each case has its test against the AppHost** in `tests/Bootstrap.ChaosTests/NotificationsTests.cs`, and its row in `docs/chaos.md`. The Mailpit container has the pause and resume commands, like SQL Server.

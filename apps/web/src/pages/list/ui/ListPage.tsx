@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { ItemRow, listQuery } from '@/entities/todo';
+import { ItemRow, listQuery } from '@/entities/list';
 import { AddItemForm } from '@/features/add-item';
 import { DoneToggle, ItemFields } from '@/features/update-item';
 import { Card } from '@/shared/ui';

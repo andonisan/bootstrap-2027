@@ -56,7 +56,7 @@ public sealed class TodosApiTests(ApiFixture api)
     }
 
     [Fact]
-    public async Task An_item_is_reopened_reassigned_and_rescheduled()
+    public async Task An_item_is_reopened_reassigned_and_given_another_due_date()
     {
         var list = await CreateListAsync("Garden");
         var item = await AddItemAsync(list.Id, new { title = "Cut the grass" });
@@ -65,9 +65,9 @@ public sealed class TodosApiTests(ApiFixture api)
 
         await _client.PostAsync($"{itemUrl}/reopen", null, Ct);
         await _client.PutAsJsonAsync($"{itemUrl}/assignee", new { assignee = "user-2" }, Ct);
-        var rescheduled = await _client.PutAsJsonAsync($"{itemUrl}/due-date", new { dueDate = "2000-01-01" }, Ct);
+        var dueDateSet = await _client.PutAsJsonAsync($"{itemUrl}/due-date", new { dueDate = "2000-01-01" }, Ct);
 
-        var view = await rescheduled.Content.ReadFromJsonAsync<ItemView>(Ct);
+        var view = await dueDateSet.Content.ReadFromJsonAsync<ItemView>(Ct);
         Assert.False(view!.IsDone);
         Assert.Equal("user-2", view.Assignee);
         Assert.True(view.IsOverdue);
@@ -90,7 +90,7 @@ public sealed class TodosApiTests(ApiFixture api)
         var item = await AddItemAsync(list.Id, new { title = "Post a letter" });
 
         var response = await _client.PutAsJsonAsync(
-            $"/api/lists/{list.Id}/items/{item.Id}/assignee", new { assignee = new string('u', TodoItem.AssigneeMaxLength + 1) }, Ct);
+            $"/api/lists/{list.Id}/items/{item.Id}/assignee", new { assignee = new string('u', Item.AssigneeMaxLength + 1) }, Ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }

@@ -9,7 +9,6 @@ A **Mail** sent to a **Recipient** because of an **Assignment** or a **Completio
 
 **Mail**:
 A message with a subject and a body, sent to one **Recipient**.
-_Avoid_: Email
 
 **Recipient**:
 The mail address a **Notification** goes to, worked out from the **Assignee** of the item. An **Assignee** without a valid address has no recipient, and Notifications sends them nothing.

@@ -141,8 +141,8 @@
       "pattern": "AntiCorruptionLayer",
       "publishedLanguage": "Bootstrap.Modules.Todos.Contracts",
       "events": [
-        "TodoItemAssigned",
-        "TodoItemCompleted"
+        "Assignment",
+        "Completion"
       ],
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/ContextMap.cs:4"
     }
@@ -152,8 +152,8 @@
       "module": "Todos",
       "method": "GET",
       "route": "/api/lists",
-      "handler": "TodoEndpoints.GetListsAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:19",
+      "handler": "TodosEndpoints.GetListsAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:19",
       "domainMethods": [],
       "domainEvents": [],
       "integrationEvents": [],
@@ -163,8 +163,8 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists",
-      "handler": "TodoEndpoints.CreateListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:21",
+      "handler": "TodosEndpoints.CreateListAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21",
       "domainMethods": [
         {
           "name": "Text.Bounded",
@@ -189,12 +189,12 @@
       "module": "Todos",
       "method": "GET",
       "route": "/api/lists/{listId:guid}",
-      "handler": "TodoEndpoints.GetListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:24",
+      "handler": "TodosEndpoints.GetListAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:24",
       "domainMethods": [
         {
-          "name": "TodoItem.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+          "name": "Item.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
         }
       ],
       "domainEvents": [],
@@ -205,9 +205,21 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items",
-      "handler": "TodoEndpoints.AddItemAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:27",
+      "handler": "TodosEndpoints.AddItemAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:27",
       "domainMethods": [
+        {
+          "name": "Item.AssignTo",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:54"
+        },
+        {
+          "name": "Item.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:34"
+        },
+        {
+          "name": "Item.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
+        },
         {
           "name": "Text.Bounded",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:21"
@@ -221,18 +233,6 @@
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:7"
         },
         {
-          "name": "TodoItem.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:54"
-        },
-        {
-          "name": "TodoItem.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:34"
-        },
-        {
-          "name": "TodoItem.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
-        },
-        {
           "name": "TodoList.AddItem",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:30"
         }
@@ -241,7 +241,7 @@
         "ItemAssigned"
       ],
       "integrationEvents": [
-        "TodoItemAssigned"
+        "Assignment"
       ],
       "writes": [
         "todos.Items",
@@ -252,9 +252,17 @@
       "module": "Todos",
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/assignee",
-      "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:40",
+      "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:40",
       "domainMethods": [
+        {
+          "name": "Item.AssignTo",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:54"
+        },
+        {
+          "name": "Item.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
+        },
         {
           "name": "Text.Bounded",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:21"
@@ -262,14 +270,6 @@
         {
           "name": "Text.Optional",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:15"
-        },
-        {
-          "name": "TodoItem.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:54"
-        },
-        {
-          "name": "TodoItem.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
         },
         {
           "name": "TodoList.FindItem",
@@ -280,7 +280,7 @@
         "ItemAssigned"
       ],
       "integrationEvents": [
-        "TodoItemAssigned"
+        "Assignment"
       ],
       "writes": [
         "todos.OutboxMessages"
@@ -290,16 +290,16 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/complete",
-      "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:32",
+      "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:32",
       "domainMethods": [
         {
-          "name": "TodoItem.Complete",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:44"
+          "name": "Item.Complete",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:44"
         },
         {
-          "name": "TodoItem.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+          "name": "Item.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
         },
         {
           "name": "TodoList.FindItem",
@@ -310,7 +310,7 @@
         "ItemCompleted"
       ],
       "integrationEvents": [
-        "TodoItemCompleted"
+        "Completion"
       ],
       "writes": [
         "todos.OutboxMessages"
@@ -320,16 +320,16 @@
       "module": "Todos",
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/due-date",
-      "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:45",
+      "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:45",
       "domainMethods": [
         {
-          "name": "TodoItem.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+          "name": "Item.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
         },
         {
-          "name": "TodoItem.Schedule",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:66"
+          "name": "Item.SetDueDate",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:66"
         },
         {
           "name": "TodoList.FindItem",
@@ -344,16 +344,16 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/reopen",
-      "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:36",
+      "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:36",
       "domainMethods": [
         {
-          "name": "TodoItem.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+          "name": "Item.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
         },
         {
-          "name": "TodoItem.Reopen",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:52"
+          "name": "Item.Reopen",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:52"
         },
         {
           "name": "TodoList.FindItem",
@@ -369,41 +369,41 @@
     {
       "name": "ItemAssigned",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItemEvents.cs:5",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:5",
       "raisedBy": [
         {
-          "name": "TodoItem.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:54"
+          "name": "Item.AssignTo",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:54"
         }
       ],
       "mapsTo": {
-        "name": "TodoItemAssigned",
+        "name": "Assignment",
         "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:13"
       }
     },
     {
       "name": "ItemCompleted",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItemEvents.cs:7",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:7",
       "raisedBy": [
         {
-          "name": "TodoItem.Complete",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:44"
+          "name": "Item.Complete",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:44"
         }
       ],
       "mapsTo": {
-        "name": "TodoItemCompleted",
+        "name": "Completion",
         "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:14"
       }
     }
   ],
   "integrationEvents": [
     {
-      "name": "TodoItemAssigned",
-      "fullName": "Bootstrap.Modules.Todos.Contracts.TodoItemAssigned",
+      "name": "Assignment",
+      "fullName": "Bootstrap.Modules.Todos.Contracts.Assignment",
       "owner": "Todos",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemAssigned.cs:6",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Assignment.cs:6",
       "summary": "An item got an assignee, either when it is added with one or when the assignee changes to someone else.",
       "mappedFrom": [
         "ItemAssigned"
@@ -450,7 +450,7 @@
           "assignee",
           "dueDate"
         ],
-        "title": "TodoItemAssigned"
+        "title": "Assignment"
       },
       "decisions": [
         "boot003-integration-event-ownership",
@@ -459,11 +459,11 @@
       ]
     },
     {
-      "name": "TodoItemCompleted",
-      "fullName": "Bootstrap.Modules.Todos.Contracts.TodoItemCompleted",
+      "name": "Completion",
+      "fullName": "Bootstrap.Modules.Todos.Contracts.Completion",
       "owner": "Todos",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemCompleted.cs:6",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs:6",
       "summary": "An open item was completed. Completing a done item again is not a new completion.",
       "mappedFrom": [
         "ItemCompleted"
@@ -505,7 +505,7 @@
           "title",
           "assignee"
         ],
-        "title": "TodoItemCompleted"
+        "title": "Completion"
       },
       "decisions": [
         "boot003-integration-event-ownership",
@@ -518,7 +518,7 @@
     {
       "name": "NotifyAssignee",
       "module": "Notifications",
-      "event": "TodoItemAssigned",
+      "event": "Assignment",
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21",
       "summary": "Mails an item's assignee when the item is assigned to them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
@@ -528,12 +528,12 @@
         {
           "kind": "mail",
           "target": "SMTP",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs:27",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:27",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync",
-            "IEmailSender.SendAsync",
-            "SmtpEmailSender.SendAsync"
+            "IMailSender.SendAsync",
+            "SmtpMailSender.SendAsync"
           ]
         },
         {
@@ -563,7 +563,7 @@
     {
       "name": "NotifyAssignee",
       "module": "Notifications",
-      "event": "TodoItemCompleted",
+      "event": "Completion",
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26",
       "summary": "Mails an item's assignee when the item is assigned to them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
@@ -573,12 +573,12 @@
         {
           "kind": "mail",
           "target": "SMTP",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs:27",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:27",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync",
-            "IEmailSender.SendAsync",
-            "SmtpEmailSender.SendAsync"
+            "IMailSender.SendAsync",
+            "SmtpMailSender.SendAsync"
           ]
         },
         {

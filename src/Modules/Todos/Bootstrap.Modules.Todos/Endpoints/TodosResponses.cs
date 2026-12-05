@@ -15,6 +15,6 @@ internal sealed record ItemView(
     DateTimeOffset? CompletedAt,
     bool IsOverdue)
 {
-    public static ItemView From(TodoItem item, DateOnly today) =>
+    public static ItemView From(Item item, DateOnly today) =>
         new(item.Id, item.Title, item.DueDate, item.Assignee, item.IsDone, item.CompletedAt, item.IsOverdue(today));
 }

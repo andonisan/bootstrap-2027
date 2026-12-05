@@ -7,11 +7,11 @@ internal sealed record CreateListRequest(
     [property: Required, StringLength(TodoList.NameMaxLength)] string Name);
 
 internal sealed record AddItemRequest(
-    [property: Required, StringLength(TodoItem.TitleMaxLength)] string Title,
+    [property: Required, StringLength(Item.TitleMaxLength)] string Title,
     DateOnly? DueDate,
-    [property: StringLength(TodoItem.AssigneeMaxLength)] string? Assignee);
+    [property: StringLength(Item.AssigneeMaxLength)] string? Assignee);
 
 internal sealed record AssignItemRequest(
-    [property: StringLength(TodoItem.AssigneeMaxLength)] string? Assignee);
+    [property: StringLength(Item.AssigneeMaxLength)] string? Assignee);
 
-internal sealed record ScheduleItemRequest(DateOnly? DueDate);
+internal sealed record SetDueDateRequest(DateOnly? DueDate);

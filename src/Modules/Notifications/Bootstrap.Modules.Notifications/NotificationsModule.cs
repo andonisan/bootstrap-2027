@@ -1,6 +1,6 @@
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.BuildingBlocks.Modules;
-using Bootstrap.Modules.Notifications.Email;
+using Bootstrap.Modules.Notifications.Mail;
 using Bootstrap.Modules.Notifications.Handlers;
 using Bootstrap.Modules.Notifications.Persistence;
 using Bootstrap.Modules.Todos.Contracts;
@@ -24,11 +24,11 @@ public sealed class NotificationsModule : IModule
             ?? throw new InvalidOperationException($"ConnectionStrings:{SmtpEndpoint.ConnectionName} is not set; aspire start sets it.");
         builder.Services.AddOptions<NotificationsOptions>().BindConfiguration(NotificationsOptions.Section);
         builder.Services.AddSingleton(SmtpEndpoint.Parse(smtp));
-        builder.Services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
 
         builder.Services
-            .AddIntegrationEventHandler<TodoItemAssigned, NotifyAssignee>()
-            .AddIntegrationEventHandler<TodoItemCompleted, NotifyAssignee>()
+            .AddIntegrationEventHandler<Assignment, NotifyAssignee>()
+            .AddIntegrationEventHandler<Completion, NotifyAssignee>()
             .AddMessageRetention<NotificationsDbContext>();
     }
 

@@ -1,18 +1,18 @@
 using System.Net;
 using System.Net.Sockets;
-using Bootstrap.Modules.Notifications.Email;
+using Bootstrap.Modules.Notifications.Mail;
 using Microsoft.Extensions.Options;
 
 namespace Bootstrap.UnitTests.Notifications;
 
-public sealed class SmtpEmailSenderTests : IDisposable
+public sealed class SmtpMailSenderTests : IDisposable
 {
     // A server that takes the connection and never answers, like a paused Mailpit.
     private readonly TcpListener _silent = new(IPAddress.Loopback, 0);
 
-    public SmtpEmailSenderTests() => _silent.Start();
+    public SmtpMailSenderTests() => _silent.Start();
 
-    private SmtpEmailSender Sender(TimeSpan timeout) => new(
+    private SmtpMailSender Sender(TimeSpan timeout) => new(
         new SmtpEndpoint("127.0.0.1", ((IPEndPoint)_silent.LocalEndpoint).Port),
         Options.Create(new NotificationsOptions { SendTimeout = timeout }));
 

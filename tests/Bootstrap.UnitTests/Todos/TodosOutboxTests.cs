@@ -25,7 +25,7 @@ public sealed class TodosOutboxTests
         await db.SaveChangesAsync(TestContext.Current.CancellationToken);
 
         var types = await db.Outbox.OrderBy(message => message.Type).Select(message => message.Type).ToListAsync(TestContext.Current.CancellationToken);
-        Assert.Equal([typeof(TodoItemAssigned).FullName!, typeof(TodoItemCompleted).FullName!], types);
+        Assert.Equal([typeof(Assignment).FullName!, typeof(Completion).FullName!], types);
         Assert.Empty(item.DomainEvents);
     }
 
@@ -40,6 +40,6 @@ public sealed class TodosOutboxTests
         db.SaveChanges();
 
         var message = Assert.Single(db.Set<OutboxMessage>());
-        Assert.Equal(typeof(TodoItemAssigned).FullName, message.Type);
+        Assert.Equal(typeof(Assignment).FullName, message.Type);
     }
 }

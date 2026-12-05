@@ -1,6 +1,6 @@
-namespace Bootstrap.Modules.Notifications.Email;
+namespace Bootstrap.Modules.Notifications.Mail;
 
-internal interface IEmailSender
+internal interface IMailSender
 {
     Task SendAsync(string to, string subject, string body, CancellationToken cancellationToken);
 }

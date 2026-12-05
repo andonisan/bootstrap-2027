@@ -1,6 +1,6 @@
 using System.Data.Common;
 
-namespace Bootstrap.Modules.Notifications.Email;
+namespace Bootstrap.Modules.Notifications.Mail;
 
 /// <summary>The SMTP server, from the <c>mailpit</c> connection string that Aspire sets: <c>Endpoint=smtp://host:port</c>.</summary>
 internal sealed record SmtpEndpoint(string Host, int Port)

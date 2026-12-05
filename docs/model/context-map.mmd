@@ -2,4 +2,4 @@
 flowchart LR
   Notifications["Notifications bounded context<br/>downstream of Todos, AntiCorruptionLayer"]
   Todos["Todos bounded context<br/>upstream, Published Language"]
-  Todos -- "U to D, AntiCorruptionLayer: Bootstrap.Modules.Todos.Contracts (TodoItemAssigned, TodoItemCompleted)" --> Notifications
+  Todos -- "U to D, AntiCorruptionLayer: Bootstrap.Modules.Todos.Contracts (Assignment, Completion)" --> Notifications

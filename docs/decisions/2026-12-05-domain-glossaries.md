@@ -41,4 +41,4 @@ Decisions stay in `docs/decisions/<date>-<id>.md`, with this repository's frontm
 
 - A new module needs its `GLOSSARY.md` before `node scripts/model.mjs` runs, and a change to a glossary's first paragraph, to an integration event, to a handler or to the context map changes `GLOSSARY-MAP.md`.
 - The facts a `CONTEXT.md` gave about one module are in `docs/model/model.json` (its endpoints, events, handlers, tables, relationships and decisions) and in `node scripts/ask.mjs events <module>`.
-- Where the code calls a concept by another word (`TodoItem` and `todo` for an **Item**, `Schedule` for setting a **Due date**, `Email` for a **Mail**), the glossary keeps one term and lists the others under `_Avoid_`, and renaming the code is a change of its own.
+- Where the code calls a concept by another word, the glossary keeps one term and lists the others under `_Avoid_`, and renaming the code is a change of its own. The first such change made the code say **Item**, **Due date** and **Mail**.

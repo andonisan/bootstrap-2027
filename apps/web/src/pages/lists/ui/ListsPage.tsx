@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
-import { listsQuery } from '@/entities/todo';
+import { listsQuery } from '@/entities/list';
 import { CreateListForm } from '@/features/create-list';
 import { Card } from '@/shared/ui';
 

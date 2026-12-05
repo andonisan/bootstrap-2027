@@ -21,7 +21,7 @@ public sealed class TodosModule : IModule
         builder.Services.AddSingleton<TodosTelemetry>();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapTodoEndpoints();
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapTodosEndpoints();
 
     public Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken) =>
         TodosPersistence.MigrateAsync(services, cancellationToken);

@@ -24,9 +24,9 @@ test('a step without a group, or a group entry without a step, fails', () => {
 });
 
 test('decision links point at GitHub; other links stay', () => {
-  const text = '- [Mail](../../../decisions/2026-12-05-mail-through-mailpit.md) and [the event](../events/TodoItemAssigned)';
+  const text = '- [Mail](../../../decisions/2026-12-05-mail-through-mailpit.md) and [the event](../events/Assignment)';
   assert.equal(rewriteDecisionLinks(text),
-    '- [Mail](https://github.com/andonisan/bootstrap-2027/blob/main/docs/decisions/2026-12-05-mail-through-mailpit.md) and [the event](../events/TodoItemAssigned)');
+    '- [Mail](https://github.com/andonisan/bootstrap-2027/blob/main/docs/decisions/2026-12-05-mail-through-mailpit.md) and [the event](../events/Assignment)');
 });
 
 test('the catalog fails its build on a broken link or anchor, without telemetry', () => {
@@ -158,11 +158,11 @@ test('the architecture, events and decisions views list what the model and the f
       resources: [{ name: 'api', type: 'ProjectResource', at: 'src/AppHost.cs:22' }, { name: 'sql', type: 'SqlServer' }],
       resourceReferences: [{ from: 'api', to: 'sql', kind: 'WaitFor' }, { from: 'api', to: 'sql', kind: 'WithReference' }],
       modules: [{ name: 'Todos', project: 'src/Modules/Todos/Bootstrap.Modules.Todos', schema: 'todos', tables: ['todos.Items'], outbox: 'todos.OutboxMessages' }],
-      relationships: [{ upstream: 'Todos', downstream: 'Notifications', pattern: 'AntiCorruptionLayer', events: ['TodoItemAssigned'] }],
+      relationships: [{ upstream: 'Todos', downstream: 'Notifications', pattern: 'AntiCorruptionLayer', events: ['Assignment'] }],
       endpoints: [{ module: 'Todos', method: 'GET', route: '/api/lists', writes: [] }],
-      domainEvents: [{ name: 'ItemAssigned', module: 'Todos', raisedBy: [{ name: 'TodoItem.AssignTo' }], mapsTo: { name: 'TodoItemAssigned' } }],
-      integrationEvents: [{ name: 'TodoItemAssigned', owner: 'Todos', mappedFrom: ['ItemAssigned'], at: 'src/Contracts/TodoItemAssigned.cs:6' }],
-      handlers: [{ name: 'NotifyAssignee', module: 'Notifications', event: 'TodoItemAssigned', effects: [{ kind: 'mail', target: 'SMTP' }] }],
+      domainEvents: [{ name: 'ItemAssigned', module: 'Todos', raisedBy: [{ name: 'Item.AssignTo' }], mapsTo: { name: 'Assignment' } }],
+      integrationEvents: [{ name: 'Assignment', owner: 'Todos', mappedFrom: ['ItemAssigned'], at: 'src/Contracts/Assignment.cs:6' }],
+      handlers: [{ name: 'NotifyAssignee', module: 'Notifications', event: 'Assignment', effects: [{ kind: 'mail', target: 'SMTP' }] }],
     },
     decisions: [{ id: 'one', title: 'One "model"', status: 'accepted', date: '2026-12-05', enforcedBy: ['model'], tags: ['docs', 'ci'], modules: ['Todos'], file: 'docs/decisions/one.md' }],
     glossaries: { Todos: 9 },
@@ -188,12 +188,12 @@ test('the contracts view groups the endpoints by tag and lists each event with w
       '/api/other': { delete: { responses: { 204: {} } }, parameters: [] },
     } },
     asyncApi: {
-      channels: { TodoItemAssigned: { address: 'Bootstrap.Modules.Todos.Contracts.TodoItemAssigned' } },
+      channels: { Assignment: { address: 'Bootstrap.Modules.Todos.Contracts.Assignment' } },
       operations: {
-        'Todos.send.TodoItemAssigned': { action: 'send', channel: { $ref: '#/channels/TodoItemAssigned' }, tags: [{ name: 'Todos' }] },
-        'Notifications.receive.TodoItemAssigned': { action: 'receive', channel: { $ref: '#/channels/TodoItemAssigned' }, tags: [{ name: 'Notifications' }] },
+        'Todos.send.Assignment': { action: 'send', channel: { $ref: '#/channels/Assignment' }, tags: [{ name: 'Todos' }] },
+        'Notifications.receive.Assignment': { action: 'receive', channel: { $ref: '#/channels/Assignment' }, tags: [{ name: 'Notifications' }] },
       },
-      components: { messages: { TodoItemAssigned: { summary: 'An item got an assignee' } }, schemas: { TodoItemAssigned: { properties: { itemId: {}, assignee: {} } } } },
+      components: { messages: { Assignment: { summary: 'An item got an assignee' } }, schemas: { Assignment: { properties: { itemId: {}, assignee: {} } } } },
     },
   };
   const html = page({ contracts });

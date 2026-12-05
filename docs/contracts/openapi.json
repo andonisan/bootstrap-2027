@@ -382,7 +382,7 @@
           "Todos"
         ],
         "summary": "Sets or clears an item's due date.",
-        "operationId": "ScheduleItem",
+        "operationId": "SetItemDueDate",
         "parameters": [
           {
             "name": "listId",
@@ -407,7 +407,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ScheduleItemRequest"
+                "$ref": "#/components/schemas/SetDueDateRequest"
               }
             }
           },
@@ -688,7 +688,7 @@
           }
         }
       },
-      "ScheduleItemRequest": {
+      "SetDueDateRequest": {
         "required": [
           "dueDate"
         ],

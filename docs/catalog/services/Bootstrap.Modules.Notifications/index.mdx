@@ -9,9 +9,9 @@ summary: >-
   src/Modules/Notifications/Bootstrap.Modules.Notifications.
 sends: []
 receives:
-  - id: TodoItemAssigned
+  - id: Assignment
     version: 1.0.0
-  - id: TodoItemCompleted
+  - id: Completion
     version: 1.0.0
 writesTo:
   - id: notifications-schema
@@ -25,8 +25,8 @@ Generated from `src/Modules/Notifications/Bootstrap.Modules.Notifications/Notifi
 
 ## Handlers
 
-- `NotifyAssignee` handles TodoItemAssigned (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
-- `NotifyAssignee` handles TodoItemCompleted (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
+- `NotifyAssignee` handles Assignment (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
+- `NotifyAssignee` handles Completion (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
 
 ## Decisions
 

@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { type NewItem, todoApi, todoKeys } from '@/entities/todo';
+import { listApi, listKeys, type NewItem } from '@/entities/list';
 
 export function useAddItem(listId: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (item: NewItem) => todoApi.addItem(listId, item),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: todoKeys.all }),
+    mutationFn: (item: NewItem) => listApi.addItem(listId, item),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: listKeys.all }),
   });
 }

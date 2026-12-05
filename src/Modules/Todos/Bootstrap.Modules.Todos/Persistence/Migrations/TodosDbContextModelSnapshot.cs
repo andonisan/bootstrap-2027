@@ -16,7 +16,7 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205065725_AddOutboxTraceContext";
+    public override string LastMigrationId => "20261205231538_RenameIntegrationEventTypes";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -79,7 +79,7 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("OutboxMessages", "todos");
             });
 
-        modelBuilder.Entity("Bootstrap.Modules.Todos.Domain.TodoItem", b =>
+        modelBuilder.Entity("Bootstrap.Modules.Todos.Domain.Item", b =>
             {
                 b.Property<Guid>("Id")
                     .HasColumnType("uniqueidentifier");
@@ -130,7 +130,7 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Lists", "todos");
             });
 
-        modelBuilder.Entity("Bootstrap.Modules.Todos.Domain.TodoItem", b =>
+        modelBuilder.Entity("Bootstrap.Modules.Todos.Domain.Item", b =>
             {
                 b.HasOne("Bootstrap.Modules.Todos.Domain.TodoList", null)
                     .WithMany("Items")

@@ -268,7 +268,7 @@ public sealed class MessagingTelemetryTests : IAsyncDisposable
     }
 
     [Theory]
-    [InlineData("Bootstrap.Modules.Todos.Contracts.TodoItemCompleted", "TodoItemCompleted")]
+    [InlineData("Bootstrap.Modules.Todos.Contracts.Completion", "Completion")]
     [InlineData("Ping", "Ping")]
     public void The_span_names_the_event_without_its_namespace(string type, string expected) =>
         Assert.Equal(expected, MessagingTelemetry.ShortName(type));

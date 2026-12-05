@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Item } from '@/entities/todo';
+import type { Item } from '@/entities/list';
 import { Checkbox, TextInput } from '@/shared/ui';
 import { useUpdateItem } from '../model/useUpdateItem';
 

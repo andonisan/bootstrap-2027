@@ -4,10 +4,10 @@ using System.Net.Mail;
 using Bootstrap.Modules.Notifications.Telemetry;
 using Microsoft.Extensions.Options;
 
-namespace Bootstrap.Modules.Notifications.Email;
+namespace Bootstrap.Modules.Notifications.Mail;
 
 /// <summary>Sends plain-text mail over SMTP with System.Net.Mail: docs/decisions/2026-12-05-mail-through-mailpit.md says why.</summary>
-internal sealed class SmtpEmailSender(SmtpEndpoint endpoint, IOptions<NotificationsOptions> options) : IEmailSender
+internal sealed class SmtpMailSender(SmtpEndpoint endpoint, IOptions<NotificationsOptions> options) : IMailSender
 {
     /// <summary>
     /// A send gives up after <see cref="NotificationsOptions.SendTimeout"/> with a <see cref="TimeoutException"/>, which the

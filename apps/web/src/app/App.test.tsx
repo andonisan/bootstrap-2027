@@ -66,7 +66,7 @@ describe('the todo app', () => {
     expect(api.lists[1]?.items[0]).toMatchObject({ title: 'Book the van', assignee: 'user-1', isDone: true });
   });
 
-  it('reassigns, reschedules and reopens an item', async () => {
+  it('reassigns an item, changes its due date and reopens it', async () => {
     const user = userEvent.setup();
     api.lists[0]?.items[0] && Object.assign(api.lists[0].items[0], { isDone: true });
     renderApp('/lists/office');

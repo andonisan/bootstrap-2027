@@ -13,7 +13,7 @@ public sealed record OutboxRow(Guid Id, int Attempts, DateTimeOffset? ProcessedA
 /// <summary>Drives Todos through its API and reads what Notifications did: the Todos outbox in SQL Server and the mail in Mailpit.</summary>
 internal static class Outbox
 {
-    private const string Completed = "Bootstrap.Modules.Todos.Contracts.TodoItemCompleted";
+    private const string Completed = "Bootstrap.Modules.Todos.Contracts.Completion";
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan Interval = TimeSpan.FromMilliseconds(250);
 
@@ -42,7 +42,7 @@ internal static class Outbox
         return (response, TimeProvider.System.GetElapsedTime(started));
     }
 
-    /// <summary>The TodoItemCompleted row of the item, once it matches; fails after a minute.</summary>
+    /// <summary>The Completion row of the item, once it matches; fails after a minute.</summary>
     public static Task<OutboxRow> CompletedRowAsync(this ChaosApp chaos, Guid item, Func<OutboxRow, bool> until) =>
         chaos.RowAsync("Type = @type AND Payload LIKE @item", [new("@type", Completed), new("@item", $"%{item}%")], until);
 

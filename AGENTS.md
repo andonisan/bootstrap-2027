@@ -70,7 +70,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The Todos domain | `src/Modules/Todos/Bootstrap.Modules.Todos/Domain/` |
 | The events Todos publishes | `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/`, mapped from domain events in `Persistence/TodosIntegrationEvents.cs` |
 | The outbox, the inbox and the dispatcher | `src/Bootstrap.BuildingBlocks/Messaging/`; how events flow, in `ARCHITECTURE.md` |
-| The Notifications module and its mail | `src/Modules/Notifications/Bootstrap.Modules.Notifications/` (`Handlers/NotifyAssignee.cs`, `Email/`) |
+| The Notifications module and its mail | `src/Modules/Notifications/Bootstrap.Modules.Notifications/` (`Handlers/NotifyAssignee.cs`, `Mail/`) |
 | The mail that was sent | Mailpit, the `mailpit` resource in the Aspire dashboard |
 | The web app | `apps/web/src/` (FSD layers: `app`, `pages`, `features`, `entities`, `shared`) |
 | Every check and its dependencies | `scripts/verify.mjs`; `src/Bootstrap.AppHost/CiPipeline.cs` registers them |

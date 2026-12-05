@@ -10,8 +10,8 @@ internal static class TodosIntegrationEvents
 {
     public static IIntegrationEvent? From(IDomainEvent domainEvent) => domainEvent switch
     {
-        ItemAssigned e => new TodoItemAssigned(Guid.CreateVersion7(e.OccurredAt), e.OccurredAt, e.ListId, e.ItemId, e.Title, e.Assignee, e.DueDate),
-        ItemCompleted e => new TodoItemCompleted(Guid.CreateVersion7(e.OccurredAt), e.OccurredAt, e.ListId, e.ItemId, e.Title, e.Assignee),
+        ItemAssigned e => new Assignment(Guid.CreateVersion7(e.OccurredAt), e.OccurredAt, e.ListId, e.ItemId, e.Title, e.Assignee, e.DueDate),
+        ItemCompleted e => new Completion(Guid.CreateVersion7(e.OccurredAt), e.OccurredAt, e.ListId, e.ItemId, e.Title, e.Assignee),
         _ => null,
     };
 }

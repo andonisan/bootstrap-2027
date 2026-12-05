@@ -64,7 +64,7 @@ internal static partial class ModelEdges
         return edges;
     }
 
-    /// <summary>The endpoint (<c>POST /api/lists</c>) or event (<c>event TodoItemCompleted</c>) a span works for.</summary>
+    /// <summary>The endpoint (<c>POST /api/lists</c>) or event (<c>event Completion</c>) a span works for.</summary>
     private static string? Owner(Activity span, IReadOnlyDictionary<ActivitySpanId, Activity> bySpan)
     {
         for (var current = bySpan.GetValueOrDefault(span.ParentSpanId); current is not null; current = bySpan.GetValueOrDefault(current.ParentSpanId))

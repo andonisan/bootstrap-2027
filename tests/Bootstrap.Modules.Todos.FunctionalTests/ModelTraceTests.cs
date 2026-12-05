@@ -39,8 +39,8 @@ public sealed class ModelTraceTests(ApiFixture api)
         var model = ModelEdges.FromModel(LoadModel(), endpoints, events);
 
         Assert.Equal(3, endpoints.Count);
-        Assert.Equal(["TodoItemAssigned", "TodoItemCompleted"], events.Order(StringComparer.Ordinal));
-        Assert.Contains("event TodoItemCompleted -> mail SMTP", runtime);
+        Assert.Equal(["Assignment", "Completion"], events.Order(StringComparer.Ordinal));
+        Assert.Contains("event Completion -> mail SMTP", runtime);
         var unknown = runtime.Except(model, StringComparer.Ordinal).ToArray();
         Assert.True(unknown.Length == 0, $"The trace shows edges docs/model/model.json lacks (run node scripts/model.mjs, or teach tools/Bootstrap.Model the convention):\n{string.Join('\n', unknown)}");
         foreach (var unexercised in model.Except(runtime, StringComparer.Ordinal))

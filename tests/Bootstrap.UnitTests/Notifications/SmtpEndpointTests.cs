@@ -1,4 +1,4 @@
-using Bootstrap.Modules.Notifications.Email;
+using Bootstrap.Modules.Notifications.Mail;
 
 namespace Bootstrap.UnitTests.Notifications;
 

@@ -44,7 +44,7 @@ The system context, its containers and the modules inside the API, generated as 
 | --- | --- |
 | A person | The web (`apps/web`), which calls the API's `/api` endpoints |
 | SQL Server | The `bootstrap` database, one schema per module (`todos`, `notifications`) |
-| Mailpit | SMTP, from Notifications' `SmtpEmailSender` |
+| Mailpit | SMTP, from Notifications' `SmtpMailSender` |
 | The Aspire dashboard | OpenTelemetry from the API (section 8) |
 | GitHub Actions | `.github/workflows/ci.yml` runs `aspire do ci` on every pull request and push to `main` (section 8) |
 | GitHub Pages | The public site at `https://andonisan.github.io/bootstrap-2027/`: the dashboard of the last build, the health board, the LikeC4 views and the event catalog, built on `main` by `scripts/site.mjs` (section 8) |
@@ -69,7 +69,7 @@ The system context, its containers and the modules inside the API, generated as 
 | `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, domain events (`Entity`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their SQL logins (`Persistence/`), the validation filter, the ProblemDetails handler for broken domain rules, the request timeout, the chaos switch (`Chaos/`) and the `ContextRelationship` attribute (`Modules/`) |
 | `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
-| `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `TodoItemAssigned`, `TodoItemCompleted` |
+| `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `Assignment`, `Completion` |
 | `src/Modules/Notifications/Bootstrap.Modules.Notifications` | The Notifications module: mails an item's assignee when it is assigned or done, with an inbox against redelivery |
 | `tools/Bootstrap.Model` | The model extractor: reads the solution with Roslyn through MSBuild and writes the code facts that `scripts/model.mjs` turns into `docs/model/model.json` |
 | `tests/Bootstrap.UnitTests` | Domain tests, no I/O |
@@ -143,7 +143,7 @@ Modules do not reference each other. When one needs to react to another, the pub
 
 | Folder | Holds | May use |
 | --- | --- | --- |
-| `Domain/` | Entities and their rules: `TodoList.AddItem`, `TodoItem.Complete` | The BCL and `Bootstrap.BuildingBlocks.Domain` only |
+| `Domain/` | Entities and their rules: `TodoList.AddItem`, `Item.Complete` | The BCL and `Bootstrap.BuildingBlocks.Domain` only |
 | `Persistence/` | The `DbContext`, entity configurations, migrations and the development seed | `Domain/` and EF Core |
 | `Endpoints/` | Minimal-API endpoints, request and response records | Everything above |
 | `Telemetry/` | The module's `ActivitySource` and `Meter`, named after its assembly, and its log messages | The BCL and `Microsoft.Extensions.Logging` |
@@ -176,13 +176,13 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 
 ### Web
 
-`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`todo`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api` to the API URL that Aspire passes in `API_URL`. `DESIGN.md` has the tokens and the components.
+`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`list`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api` to the API URL that Aspire passes in `API_URL`. `DESIGN.md` has the tokens and the components.
 
 ## 6. Runtime view
 
 ### Events between modules
 
-Every endpoint, domain event, integration event, handler and side effect, generated: `docs/model/events.mmd`. The event catalog, with each event's JSON Schema written by the outbox's own serializer options, generated: `docs/catalog/`. The contracts, generated: `docs/contracts/openapi.json`, the OpenAPI document ASP.NET Core writes on a Release build of the API, and `docs/contracts/asyncapi.json`, an AsyncAPI 3.0 document with a channel per integration event, a `send` operation for its module and a `receive` operation per handling module. The catalog shows both on the service pages and in its schema explorer ([why](docs/decisions/2026-12-05-contracts-from-the-code.md)). `node scripts/ask.mjs flow TodoItemCompleted` prints the same path as text, each step with its file and line. Each module has a `GLOSSARY.md` with the words of its domain, written by hand (`src/Modules/<Name>/GLOSSARY.md`), and `GLOSSARY-MAP.md` at the root, generated from the glossaries and the model, with each context and the events between them ([why](docs/decisions/2026-12-05-domain-glossaries.md)).
+Every endpoint, domain event, integration event, handler and side effect, generated: `docs/model/events.mmd`. The event catalog, with each event's JSON Schema written by the outbox's own serializer options, generated: `docs/catalog/`. The contracts, generated: `docs/contracts/openapi.json`, the OpenAPI document ASP.NET Core writes on a Release build of the API, and `docs/contracts/asyncapi.json`, an AsyncAPI 3.0 document with a channel per integration event, a `send` operation for its module and a `receive` operation per handling module. The catalog shows both on the service pages and in its schema explorer ([why](docs/decisions/2026-12-05-contracts-from-the-code.md)). `node scripts/ask.mjs flow Completion` prints the same path as text, each step with its file and line. Each module has a `GLOSSARY.md` with the words of its domain, written by hand (`src/Modules/<Name>/GLOSSARY.md`), and `GLOSSARY-MAP.md` at the root, generated from the glossaries and the model, with each context and the events between them ([why](docs/decisions/2026-12-05-domain-glossaries.md)).
 
 ```mermaid
 sequenceDiagram
@@ -202,7 +202,7 @@ sequenceDiagram
   end
 ```
 
-1. A domain method raises a domain event (`TodoItem.Complete` raises `ItemCompleted`).
+1. A domain method raises a domain event (`Item.Complete` raises `ItemCompleted`).
 2. The module's `DbContext` maps it in `SaveChanges` (`TodosIntegrationEvents.From`) to an integration event from its Contracts project and adds it to the outbox table in its own schema (`todos.OutboxMessages`), in the same transaction as the change.
 3. `OutboxDispatcher<TContext>`, registered with `services.AddOutbox<TContext>()`, publishes due messages in process to every handler registered with `AddIntegrationEventHandler<TEvent, THandler>()`. A failure is retried with a doubling wait, and after the last attempt the message is marked failed. A payload that doesn't read as its event type is a poison message, marked failed on its first attempt. `Outbox` in the configuration sets the numbers. `MessageRetention<TContext>` deletes processed outbox and inbox rows after `MessageRetention:Retention` (7 days).
 4. A handler checks and writes its module's inbox (`modelBuilder.AddInbox()`), so a redelivered message does nothing.
@@ -242,7 +242,7 @@ A request has a timeout, whatever its endpoint (`Http:RequestTimeoutSeconds`, 10
 
 ### Observability
 
-The API promises the telemetry in `observability/telemetry-catalog.json`: its metrics with their type, unit and labels, and its spans. `TelemetryTests` in the Todos functional tests reads what the OpenTelemetry pipeline exports, through in-memory exporters, and fails when a catalog entry is not emitted, a metric's type or unit differs from the catalog, a metric has a label the catalog does not declare, or an entry appears twice. Counters start at zero, a metric is recorded after the save and only when the state changed, and labels take values from code, never from a request. Background work traces what it does, not that it looked: the outbox's polls and the retention's reads run with instrumentation suppressed, and `TelemetryTests` checks that idle polls don't export a span and that completing an assigned item yields one trace from the request through `process TodoItemCompleted` to `notifications.mail.send`.
+The API promises the telemetry in `observability/telemetry-catalog.json`: its metrics with their type, unit and labels, and its spans. `TelemetryTests` in the Todos functional tests reads what the OpenTelemetry pipeline exports, through in-memory exporters, and fails when a catalog entry is not emitted, a metric's type or unit differs from the catalog, a metric has a label the catalog does not declare, or an entry appears twice. Counters start at zero, a metric is recorded after the save and only when the state changed, and labels take values from code, never from a request. Background work traces what it does, not that it looked: the outbox's polls and the retention's reads run with instrumentation suppressed, and `TelemetryTests` checks that idle polls don't export a span and that completing an assigned item yields one trace from the request through `process Completion` to `notifications.mail.send`.
 
 `aspire start` sends the telemetry to the Aspire dashboard, the one place to read traces, logs and metrics. The repository has no deployment, so it doesn't keep dashboards or alerts of its own ([why](docs/decisions/2026-12-05-aspire-dashboard-is-enough.md)).
 
@@ -381,7 +381,7 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 | Module | A project `Bootstrap.Modules.<Name>` whose only public type is its `IModule` class, with its own schema, `DbContext` and migrations |
 | Contracts | `Bootstrap.Modules.<Name>.Contracts`: the integration events a module publishes, the only module project another module may reference |
 | Domain event | An event an entity raises inside its module (`ItemCompleted`) |
-| Integration event | An event another module can read (`TodoItemCompleted`), mapped from a domain event in `SaveChanges` |
+| Integration event | An event another module can read (`Completion`), mapped from a domain event in `SaveChanges` |
 | Outbox | The table in the publisher's schema where integration events wait for the dispatcher, written in the transaction of the change |
 | Inbox | The table in the consumer's schema that records each handled message, so a redelivery does nothing |
 | Poison message | An outbox row whose payload doesn't read as its event type, given up on its first attempt |

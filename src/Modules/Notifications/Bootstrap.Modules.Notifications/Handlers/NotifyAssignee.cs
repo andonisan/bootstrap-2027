@@ -1,6 +1,6 @@
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.Modules.Notifications.Domain;
-using Bootstrap.Modules.Notifications.Email;
+using Bootstrap.Modules.Notifications.Mail;
 using Bootstrap.Modules.Notifications.Persistence;
 using Bootstrap.Modules.Todos.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -13,17 +13,17 @@ namespace Bootstrap.Modules.Notifications.Handlers;
 /// redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two
 /// sends it again on the next attempt: at least once, never zero times.
 /// </summary>
-internal sealed class NotifyAssignee(NotificationsDbContext db, IEmailSender email, TimeProvider clock, IOptions<NotificationsOptions> options)
-    : IIntegrationEventHandler<TodoItemAssigned>, IIntegrationEventHandler<TodoItemCompleted>
+internal sealed class NotifyAssignee(NotificationsDbContext db, IMailSender mail, TimeProvider clock, IOptions<NotificationsOptions> options)
+    : IIntegrationEventHandler<Assignment>, IIntegrationEventHandler<Completion>
 {
     public const string Name = nameof(NotifyAssignee);
 
-    public Task HandleAsync(TodoItemAssigned integrationEvent, CancellationToken cancellationToken) =>
+    public Task HandleAsync(Assignment integrationEvent, CancellationToken cancellationToken) =>
         NotifyAsync(integrationEvent, integrationEvent.Assignee,
             (recipient, now) => Notification.ItemAssigned(integrationEvent.Id, recipient, integrationEvent.Title, integrationEvent.DueDate, now),
             cancellationToken);
 
-    public Task HandleAsync(TodoItemCompleted integrationEvent, CancellationToken cancellationToken) =>
+    public Task HandleAsync(Completion integrationEvent, CancellationToken cancellationToken) =>
         NotifyAsync(integrationEvent, integrationEvent.Assignee,
             (recipient, now) => Notification.ItemCompleted(integrationEvent.Id, recipient, integrationEvent.Title, now),
             cancellationToken);
@@ -38,7 +38,7 @@ internal sealed class NotifyAssignee(NotificationsDbContext db, IEmailSender ema
         if (Recipient.FromAssignee(assignee, options.Value.AssigneeDomain) is { } recipient)
         {
             var notification = compose(recipient, now);
-            await email.SendAsync(notification.Recipient, notification.Subject, notification.Body, cancellationToken);
+            await mail.SendAsync(notification.Recipient, notification.Subject, notification.Body, cancellationToken);
             db.Notifications.Add(notification);
         }
 

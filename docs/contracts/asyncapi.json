@@ -12,39 +12,39 @@
   },
   "defaultContentType": "application/json",
   "channels": {
-    "TodoItemAssigned": {
-      "address": "Bootstrap.Modules.Todos.Contracts.TodoItemAssigned",
-      "title": "TodoItemAssigned",
-      "description": "Rows of todos.OutboxMessages whose type is Bootstrap.Modules.Todos.Contracts.TodoItemAssigned. The dispatcher of the same process reads them and calls the handlers of Notifications.",
+    "Assignment": {
+      "address": "Bootstrap.Modules.Todos.Contracts.Assignment",
+      "title": "Assignment",
+      "description": "Rows of todos.OutboxMessages whose type is Bootstrap.Modules.Todos.Contracts.Assignment. The dispatcher of the same process reads them and calls the handlers of Notifications.",
       "messages": {
-        "TodoItemAssigned": {
-          "$ref": "#/components/messages/TodoItemAssigned"
+        "Assignment": {
+          "$ref": "#/components/messages/Assignment"
         }
       }
     },
-    "TodoItemCompleted": {
-      "address": "Bootstrap.Modules.Todos.Contracts.TodoItemCompleted",
-      "title": "TodoItemCompleted",
-      "description": "Rows of todos.OutboxMessages whose type is Bootstrap.Modules.Todos.Contracts.TodoItemCompleted. The dispatcher of the same process reads them and calls the handlers of Notifications.",
+    "Completion": {
+      "address": "Bootstrap.Modules.Todos.Contracts.Completion",
+      "title": "Completion",
+      "description": "Rows of todos.OutboxMessages whose type is Bootstrap.Modules.Todos.Contracts.Completion. The dispatcher of the same process reads them and calls the handlers of Notifications.",
       "messages": {
-        "TodoItemCompleted": {
-          "$ref": "#/components/messages/TodoItemCompleted"
+        "Completion": {
+          "$ref": "#/components/messages/Completion"
         }
       }
     }
   },
   "operations": {
-    "Todos.send.TodoItemAssigned": {
+    "Todos.send.Assignment": {
       "action": "send",
       "channel": {
-        "$ref": "#/channels/TodoItemAssigned"
+        "$ref": "#/channels/Assignment"
       },
       "messages": [
         {
-          "$ref": "#/channels/TodoItemAssigned/messages/TodoItemAssigned"
+          "$ref": "#/channels/Assignment/messages/Assignment"
         }
       ],
-      "summary": "Todos sends TodoItemAssigned.",
+      "summary": "Todos sends Assignment.",
       "description": "Mapped from ItemAssigned when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
       "tags": [
         {
@@ -52,17 +52,17 @@
         }
       ]
     },
-    "Notifications.receive.TodoItemAssigned": {
+    "Notifications.receive.Assignment": {
       "action": "receive",
       "channel": {
-        "$ref": "#/channels/TodoItemAssigned"
+        "$ref": "#/channels/Assignment"
       },
       "messages": [
         {
-          "$ref": "#/channels/TodoItemAssigned/messages/TodoItemAssigned"
+          "$ref": "#/channels/Assignment/messages/Assignment"
         }
       ],
-      "summary": "Notifications handles TodoItemAssigned with NotifyAssignee.",
+      "summary": "Notifications handles Assignment with NotifyAssignee.",
       "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:30. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
       "tags": [
         {
@@ -70,17 +70,17 @@
         }
       ]
     },
-    "Todos.send.TodoItemCompleted": {
+    "Todos.send.Completion": {
       "action": "send",
       "channel": {
-        "$ref": "#/channels/TodoItemCompleted"
+        "$ref": "#/channels/Completion"
       },
       "messages": [
         {
-          "$ref": "#/channels/TodoItemCompleted/messages/TodoItemCompleted"
+          "$ref": "#/channels/Completion/messages/Completion"
         }
       ],
-      "summary": "Todos sends TodoItemCompleted.",
+      "summary": "Todos sends Completion.",
       "description": "Mapped from ItemCompleted when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
       "tags": [
         {
@@ -88,17 +88,17 @@
         }
       ]
     },
-    "Notifications.receive.TodoItemCompleted": {
+    "Notifications.receive.Completion": {
       "action": "receive",
       "channel": {
-        "$ref": "#/channels/TodoItemCompleted"
+        "$ref": "#/channels/Completion"
       },
       "messages": [
         {
-          "$ref": "#/channels/TodoItemCompleted/messages/TodoItemCompleted"
+          "$ref": "#/channels/Completion/messages/Completion"
         }
       ],
-      "summary": "Notifications handles TodoItemCompleted with NotifyAssignee.",
+      "summary": "Notifications handles Completion with NotifyAssignee.",
       "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:31. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
       "tags": [
         {
@@ -109,29 +109,29 @@
   },
   "components": {
     "messages": {
-      "TodoItemAssigned": {
-        "name": "TodoItemAssigned",
-        "title": "TodoItemAssigned",
+      "Assignment": {
+        "name": "Assignment",
+        "title": "Assignment",
         "summary": "An item got an assignee, either when it is added with one or when the assignee changes to someone else.",
-        "description": "Bootstrap.Modules.Todos.Contracts.TodoItemAssigned (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemAssigned.cs:6), serialized with the outbox's JSON options.",
+        "description": "Bootstrap.Modules.Todos.Contracts.Assignment (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Assignment.cs:6), serialized with the outbox's JSON options.",
         "contentType": "application/json",
         "payload": {
-          "$ref": "#/components/schemas/TodoItemAssigned"
+          "$ref": "#/components/schemas/Assignment"
         }
       },
-      "TodoItemCompleted": {
-        "name": "TodoItemCompleted",
-        "title": "TodoItemCompleted",
+      "Completion": {
+        "name": "Completion",
+        "title": "Completion",
         "summary": "An open item was completed. Completing a done item again is not a new completion.",
-        "description": "Bootstrap.Modules.Todos.Contracts.TodoItemCompleted (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemCompleted.cs:6), serialized with the outbox's JSON options.",
+        "description": "Bootstrap.Modules.Todos.Contracts.Completion (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs:6), serialized with the outbox's JSON options.",
         "contentType": "application/json",
         "payload": {
-          "$ref": "#/components/schemas/TodoItemCompleted"
+          "$ref": "#/components/schemas/Completion"
         }
       }
     },
     "schemas": {
-      "TodoItemAssigned": {
+      "Assignment": {
         "type": "object",
         "properties": {
           "id": {
@@ -173,9 +173,9 @@
           "assignee",
           "dueDate"
         ],
-        "title": "TodoItemAssigned"
+        "title": "Assignment"
       },
-      "TodoItemCompleted": {
+      "Completion": {
         "type": "object",
         "properties": {
           "id": {
@@ -212,7 +212,7 @@
           "title",
           "assignee"
         ],
-        "title": "TodoItemCompleted"
+        "title": "Completion"
       }
     }
   }

@@ -19,7 +19,7 @@ internal sealed class MethodFacts
 
 /// <summary>
 /// The calls between the methods of the loaded projects. A call through an interface declared in the solution reaches
-/// every implementation of it in the solution, so a handler's <c>IEmailSender.SendAsync</c> reaches the SMTP client.
+/// every implementation of it in the solution, so a handler's <c>IMailSender.SendAsync</c> reaches the SMTP client.
 /// </summary>
 internal sealed class CallGraph
 {
@@ -138,7 +138,7 @@ internal sealed class CallGraph
             if (SinkOf(model, invocation, target) is { } sink)
                 facts.Sinks.Add(sink);
         }
-        // A mapped entity created in its module's code is a row its DbContext inserts: new TodoItem(...) in TodoList.AddItem.
+        // A mapped entity created in its module's code is a row its DbContext inserts: new Item(...) in TodoList.AddItem.
         var assembly = model.Compilation.AssemblyName ?? string.Empty;
         foreach (var (type, at) in facts.Creates)
         {

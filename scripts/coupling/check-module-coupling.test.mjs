@@ -30,10 +30,10 @@ function repoWith(commits) {
 }
 
 test('a path belongs to the module of its source, its Contracts, its functional tests or its unit test folder', () => {
-  assert.equal(moduleOf('src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs', MODULES), 'Todos');
-  assert.equal(moduleOf('src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemCompleted.cs', MODULES), 'Todos');
+  assert.equal(moduleOf('src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs', MODULES), 'Todos');
+  assert.equal(moduleOf('src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs', MODULES), 'Todos');
   assert.equal(moduleOf('tests/Bootstrap.Modules.Notifications.FunctionalTests/ApiFixture.cs', MODULES), 'Notifications');
-  assert.equal(moduleOf('tests/Bootstrap.UnitTests/Todos/TodoItemTests.cs', MODULES), 'Todos');
+  assert.equal(moduleOf('tests/Bootstrap.UnitTests/Todos/ItemTests.cs', MODULES), 'Todos');
   assert.equal(moduleOf('tests/Bootstrap.UnitTests/Messaging/OutboxProcessorTests.cs', MODULES), null);
   assert.equal(moduleOf('src/Bootstrap.BuildingBlocks/Messaging/OutboxMessage.cs', MODULES), null);
 });

@@ -1,4 +1,4 @@
-using Bootstrap.Modules.Notifications.Email;
+using Bootstrap.Modules.Notifications.Mail;
 using Bootstrap.Modules.Notifications.Handlers;
 using Bootstrap.Modules.Notifications.Persistence;
 using Bootstrap.Modules.Todos.Contracts;
@@ -12,14 +12,14 @@ public sealed class NotifyAssigneeTests : IAsyncDisposable
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
 
     private readonly string _database = Guid.NewGuid().ToString();
-    private readonly FakeEmailSender _email = new();
+    private readonly FakeMailSender _mail = new();
     private readonly NotificationsDbContext _db;
     private readonly NotifyAssignee _handler;
 
     public NotifyAssigneeTests()
     {
         _db = NewContext();
-        _handler = new NotifyAssignee(_db, _email, new Messaging.Clock(Now), Options.Create(new NotificationsOptions()));
+        _handler = new NotifyAssignee(_db, _mail, new Messaging.Clock(Now), Options.Create(new NotificationsOptions()));
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -27,10 +27,10 @@ public sealed class NotifyAssigneeTests : IAsyncDisposable
     private NotificationsDbContext NewContext() =>
         new(new DbContextOptionsBuilder<NotificationsDbContext>().UseInMemoryDatabase(_database).Options);
 
-    private static TodoItemAssigned Assigned(string assignee = "ana") =>
+    private static Assignment Assigned(string assignee = "ana") =>
         new(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), Guid.NewGuid(), "Book the van", assignee, null);
 
-    private sealed class FakeEmailSender : IEmailSender
+    private sealed class FakeMailSender : IMailSender
     {
         public List<(string To, string Subject)> Sent { get; } = [];
 
@@ -52,7 +52,7 @@ public sealed class NotifyAssigneeTests : IAsyncDisposable
 
         await _handler.HandleAsync(assigned, Ct);
 
-        Assert.Equal([("ana@bootstrap.test", "Assigned to you: Book the van")], _email.Sent);
+        Assert.Equal([("ana@bootstrap.test", "Assigned to you: Book the van")], _mail.Sent);
         await using var db = NewContext();
         var notification = await db.Notifications.SingleAsync(Ct);
         Assert.Equal(assigned.Id, notification.MessageId);
@@ -69,7 +69,7 @@ public sealed class NotifyAssigneeTests : IAsyncDisposable
         await _handler.HandleAsync(assigned, Ct);
         await _handler.HandleAsync(assigned with { }, Ct);
 
-        Assert.Single(_email.Sent);
+        Assert.Single(_mail.Sent);
         await using var db = NewContext();
         Assert.Equal(1, await db.Notifications.CountAsync(Ct));
         Assert.Equal(1, await db.Inbox.CountAsync(Ct));
@@ -79,19 +79,19 @@ public sealed class NotifyAssigneeTests : IAsyncDisposable
     public async Task Another_event_for_the_same_item_is_a_new_mail()
     {
         await _handler.HandleAsync(Assigned(), Ct);
-        await _handler.HandleAsync(new TodoItemCompleted(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), Guid.NewGuid(), "Book the van", "ana@example.com"), Ct);
+        await _handler.HandleAsync(new Completion(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), Guid.NewGuid(), "Book the van", "ana@example.com"), Ct);
 
-        Assert.Equal([("ana@bootstrap.test", "Assigned to you: Book the van"), ("ana@example.com", "Done: Book the van")], _email.Sent);
+        Assert.Equal([("ana@bootstrap.test", "Assigned to you: Book the van"), ("ana@example.com", "Done: Book the van")], _mail.Sent);
     }
 
     [Fact]
     public async Task A_completion_without_an_assignee_is_recorded_without_mail()
     {
-        var completed = new TodoItemCompleted(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), Guid.NewGuid(), "Book the van", null);
+        var completed = new Completion(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), Guid.NewGuid(), "Book the van", null);
 
         await _handler.HandleAsync(completed, Ct);
 
-        Assert.Empty(_email.Sent);
+        Assert.Empty(_mail.Sent);
         await using var db = NewContext();
         Assert.Empty(await db.Notifications.ToListAsync(Ct));
         Assert.Equal(completed.Id, (await db.Inbox.SingleAsync(Ct)).MessageId);
@@ -101,13 +101,13 @@ public sealed class NotifyAssigneeTests : IAsyncDisposable
     public async Task A_mail_that_cannot_be_sent_leaves_the_message_unhandled_for_the_retry()
     {
         var assigned = Assigned();
-        _email.Down = true;
+        _mail.Down = true;
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _handler.HandleAsync(assigned, Ct));
-        _email.Down = false;
-        await new NotifyAssignee(NewContext(), _email, new Messaging.Clock(Now), Options.Create(new NotificationsOptions())).HandleAsync(assigned, Ct);
+        _mail.Down = false;
+        await new NotifyAssignee(NewContext(), _mail, new Messaging.Clock(Now), Options.Create(new NotificationsOptions())).HandleAsync(assigned, Ct);
 
-        Assert.Single(_email.Sent);
+        Assert.Single(_mail.Sent);
         await using var db = NewContext();
         Assert.Equal(1, await db.Inbox.CountAsync(Ct));
     }

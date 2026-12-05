@@ -3,12 +3,12 @@ using Bootstrap.Modules.Todos.Domain;
 
 namespace Bootstrap.UnitTests.Todos;
 
-public sealed class TodoItemTests
+public sealed class ItemTests
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly Today = new(2027, 3, 1);
 
-    private static TodoItem NewItem(DateOnly? dueDate = null) =>
+    private static Item NewItem(DateOnly? dueDate = null) =>
         TodoList.Create("Home", Now).AddItem("Fix the door", dueDate, null, Now);
 
     [Fact]
@@ -53,7 +53,7 @@ public sealed class TodoItemTests
     {
         var item = NewItem();
 
-        var error = Assert.Throws<DomainRuleException>(() => item.AssignTo(new string('u', TodoItem.AssigneeMaxLength + 1), Now));
+        var error = Assert.Throws<DomainRuleException>(() => item.AssignTo(new string('u', Item.AssigneeMaxLength + 1), Now));
 
         Assert.Equal("item.assignee", error.Rule);
     }
@@ -69,11 +69,11 @@ public sealed class TodoItemTests
     }
 
     [Fact]
-    public void Scheduling_changes_the_due_date()
+    public void Setting_the_due_date_changes_it()
     {
         var item = NewItem(Today);
 
-        item.Schedule(null);
+        item.SetDueDate(null);
 
         Assert.Null(item.DueDate);
     }

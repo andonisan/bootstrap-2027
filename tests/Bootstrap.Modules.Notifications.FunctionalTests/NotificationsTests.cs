@@ -51,7 +51,7 @@ public sealed class NotificationsTests(ApiFixture api)
 
         var (_, item) = await AddItemAsync("Book the van", assignee, "2027-03-01");
 
-        await api.Deliveries.DeliveredAsync<TodoItemAssigned>(item, 1, Ct);
+        await api.Deliveries.DeliveredAsync<Assignment>(item, 1, Ct);
         Assert.Equal(["Assigned to you: Book the van"], await api.Mailpit.SubjectsSentToAsync($"{assignee}@bootstrap.test", Ct));
     }
 
@@ -65,7 +65,7 @@ public sealed class NotificationsTests(ApiFixture api)
         await _client.PostAsync($"/api/lists/{list}/items/{item}/complete", null, Ct);
 
         Assert.Equal(HttpStatusCode.OK, completed.StatusCode);
-        await api.Deliveries.DeliveredAsync<TodoItemCompleted>(item, 1, Ct);
+        await api.Deliveries.DeliveredAsync<Completion>(item, 1, Ct);
         var subjects = await api.Mailpit.SubjectsSentToAsync(address, Ct);
         Assert.Equal(["Assigned to you: Send the invites", "Done: Send the invites"], subjects.Order(StringComparer.Ordinal));
     }
@@ -76,13 +76,13 @@ public sealed class NotificationsTests(ApiFixture api)
         var assignee = NewAssignee("carla");
         var address = $"{assignee}@bootstrap.test";
         var (_, item) = await AddItemAsync("Water the plants", assignee);
-        await api.Deliveries.DeliveredAsync<TodoItemAssigned>(item, 1, Ct);
-        var stored = await OutboxMessageAsync<TodoItemAssigned>(item);
+        await api.Deliveries.DeliveredAsync<Assignment>(item, 1, Ct);
+        var stored = await OutboxMessageAsync<Assignment>(item);
 
         var handlers = await api.Services.GetRequiredService<IntegrationEventPublisher>().PublishAsync(stored.Type, stored.Payload, Ct);
 
         Assert.Equal(2, handlers);
-        await api.Deliveries.DeliveredAsync<TodoItemAssigned>(item, 2, Ct);
+        await api.Deliveries.DeliveredAsync<Assignment>(item, 2, Ct);
         Assert.Equal(["Assigned to you: Water the plants"], await api.Mailpit.SubjectsSentToAsync(address, Ct));
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
@@ -97,8 +97,8 @@ public sealed class NotificationsTests(ApiFixture api)
 
         await _client.PostAsync($"/api/lists/{list}/items/{item}/complete", null, Ct);
 
-        await api.Deliveries.DeliveredAsync<TodoItemCompleted>(item, 1, Ct);
-        var stored = await OutboxMessageAsync<TodoItemCompleted>(item);
+        await api.Deliveries.DeliveredAsync<Completion>(item, 1, Ct);
+        var stored = await OutboxMessageAsync<Completion>(item);
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
         Assert.True(await db.Inbox.AnyAsync(message => message.MessageId == stored.Id, Ct));

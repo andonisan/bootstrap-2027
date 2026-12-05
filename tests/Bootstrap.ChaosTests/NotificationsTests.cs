@@ -109,7 +109,7 @@ public sealed class NotificationsTests(ChaosApp chaos)
     [Fact]
     public async Task A_message_that_cannot_be_read_is_given_up_at_once_and_the_messages_behind_it_go_out()
     {
-        var poison = await chaos.WriteRowAsync("Bootstrap.Modules.Todos.Contracts.TodoItemAssigned", """{"id":"not a guid"}""");
+        var poison = await chaos.WriteRowAsync("Bootstrap.Modules.Todos.Contracts.Assignment", """{"id":"not a guid"}""");
         var address = Outbox.NewAddress("poison");
 
         await chaos.AssignedItemAsync("Behind the poison", address);
@@ -117,6 +117,6 @@ public sealed class NotificationsTests(ChaosApp chaos)
         var given = await chaos.RowAsync(poison, row => row.FailedAt is not null);
         Assert.Equal(1, given.Attempts);
         Assert.Null(given.ProcessedAt);
-        Assert.StartsWith("PoisonMessageException: The payload of TodoItemAssigned cannot be read", given.LastError, StringComparison.Ordinal);
+        Assert.StartsWith("PoisonMessageException: The payload of Assignment cannot be read", given.LastError, StringComparison.Ordinal);
     }
 }

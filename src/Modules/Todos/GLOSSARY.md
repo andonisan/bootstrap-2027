@@ -21,7 +21,6 @@ An **Item** getting a new **Assignee**, either when it is added with one or when
 
 **Due date**:
 The day by which an **Item** is meant to be **Done**.
-_Avoid_: Schedule
 
 **Overdue**:
 An **Open** **Item** whose **Due date** has passed. A **Done** item is never overdue.

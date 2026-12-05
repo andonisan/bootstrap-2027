@@ -12,21 +12,21 @@ public sealed class TodosIntegrationEventsTests
     private static readonly Guid ItemId = Guid.CreateVersion7(Now);
 
     [Fact]
-    public void An_assignment_becomes_a_TodoItemAssigned_with_a_new_message_id()
+    public void An_assignment_becomes_an_Assignment_with_a_new_message_id()
     {
-        var mapped = Assert.IsType<TodoItemAssigned>(TodosIntegrationEvents.From(new ItemAssigned(ListId, ItemId, "Door", "ana", new DateOnly(2027, 3, 4), Now)));
+        var mapped = Assert.IsType<Assignment>(TodosIntegrationEvents.From(new ItemAssigned(ListId, ItemId, "Door", "ana", new DateOnly(2027, 3, 4), Now)));
 
-        Assert.Equal(new TodoItemAssigned(mapped.Id, Now, ListId, ItemId, "Door", "ana", new DateOnly(2027, 3, 4)), mapped);
+        Assert.Equal(new Assignment(mapped.Id, Now, ListId, ItemId, "Door", "ana", new DateOnly(2027, 3, 4)), mapped);
         Assert.NotEqual(Guid.Empty, mapped.Id);
         Assert.NotEqual(ItemId, mapped.Id);
     }
 
     [Fact]
-    public void A_completion_becomes_a_TodoItemCompleted()
+    public void A_completion_becomes_a_Completion()
     {
-        var mapped = Assert.IsType<TodoItemCompleted>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, "Door", null, Now)));
+        var mapped = Assert.IsType<Completion>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, "Door", null, Now)));
 
-        Assert.Equal(new TodoItemCompleted(mapped.Id, Now, ListId, ItemId, "Door", null), mapped);
+        Assert.Equal(new Completion(mapped.Id, Now, ListId, ItemId, "Door", null), mapped);
     }
 
     [Fact]

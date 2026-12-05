@@ -46,6 +46,6 @@ internal static class MessagingTelemetry
             .AddException(error);
     }
 
-    /// <summary>The event type without its namespace: <c>Bootstrap.Modules.Todos.Contracts.TodoItemCompleted</c> is <c>TodoItemCompleted</c>.</summary>
+    /// <summary>The event type without its namespace: <c>Bootstrap.Modules.Todos.Contracts.Completion</c> is <c>Completion</c>.</summary>
     public static string ShortName(string type) => type[(type.LastIndexOf('.', StringComparison.Ordinal) + 1)..];
 }
