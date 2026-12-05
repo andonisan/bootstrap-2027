@@ -47,6 +47,8 @@ public static class MessagingExtensions
             outbox.Property(message => message.Id).ValueGeneratedNever();
             outbox.Property(message => message.Type).HasMaxLength(OutboxMessage.TypeMaxLength);
             outbox.Property(message => message.LastError).HasMaxLength(OutboxMessage.ErrorMaxLength);
+            outbox.Property(message => message.TraceParent).HasMaxLength(OutboxMessage.TraceParentMaxLength).IsUnicode(false);
+            outbox.Property(message => message.TraceState).HasMaxLength(OutboxMessage.TraceStateMaxLength).IsUnicode(false);
             outbox.HasIndex(message => new { message.NextAttemptAt, message.OccurredAt }).HasFilter("[ProcessedAt] IS NULL AND [FailedAt] IS NULL");
         });
         return modelBuilder;

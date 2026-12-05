@@ -23,6 +23,10 @@ public sealed class TelemetryTests(ApiFixture api)
     private const string ItemsReopened = "bootstrap.todos.items.reopened";
     private const string TimeToComplete = "bootstrap.todos.items.time_to_complete";
     private const string RulesBroken = "bootstrap.domain_rules.broken";
+    private const string MailSend = "notifications.mail.send";
+
+    // The outbox dispatches after the request has returned; its spans come within a poll or two.
+    private static readonly TimeSpan OutboxWait = TimeSpan.FromSeconds(30);
 
     private readonly HttpClient _client = api.CreateClient();
 
@@ -85,6 +89,38 @@ public sealed class TelemetryTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task An_idle_outbox_polls_without_emitting_a_span()
+    {
+        var before = api.Telemetry.Spans.Count;
+
+        // Before the polls were suppressed, each one was a root span.
+        await api.OutboxPolls.NextAsync(3, OutboxWait, Ct);
+
+        Assert.DoesNotContain(api.Telemetry.Spans.Skip(before), span => span.ParentSpanId == default);
+    }
+
+    [Fact]
+    public async Task Completing_an_assigned_item_continues_its_trace_through_the_outbox_to_the_mail()
+    {
+        var list = await ReadCreatedAsync<ListSummary>(await _client.PostAsJsonAsync("/api/lists", new { name = "Traced" }, Ct));
+        var item = await ReadCreatedAsync<ItemView>(await _client.PostAsJsonAsync($"/api/lists/{list.Id}/items", new { title = "Traced", assignee = "ines" }, Ct));
+
+        await PostOkAsync($"/api/lists/{list.Id}/items/{item.Id}/complete");
+
+        var complete = Assert.Single(SpansOf("todos.item.complete", list.Id));
+        var request = complete.Parent!;
+        Assert.Equal(ActivityKind.Server, request.Kind);
+        var process = await api.Telemetry.SpanAsync(span => span.DisplayName == "process TodoItemCompleted" && span.TraceId == complete.TraceId, OutboxWait, Ct);
+        Assert.Equal(ActivityKind.Consumer, process.Kind);
+        Assert.Equal("Bootstrap.BuildingBlocks", process.Source.Name);
+        Assert.Equal(complete.SpanId, process.ParentSpanId);
+        var mail = await api.Telemetry.SpanAsync(span => span.DisplayName == MailSend && span.ParentSpanId == process.SpanId, OutboxWait, Ct);
+        Assert.Equal(ActivityKind.Client, mail.Kind);
+        Assert.Equal(request.TraceId, mail.TraceId);
+        Assert.Contains(api.Telemetry.Spans, span => span.ParentSpanId == process.SpanId && span.Kind == ActivityKind.Client && span.DisplayName != MailSend);
+    }
+
+    [Fact]
     public async Task Every_metric_and_span_in_the_catalog_is_emitted_with_only_the_labels_it_declares()
     {
         var (listId, itemId) = await NewItemAsync("Catalog");
@@ -97,6 +133,8 @@ public sealed class TelemetryTests(ApiFixture api)
         api.FlushMetrics();
 
         var catalog = Catalog.Load();
+        foreach (var name in catalog.Spans)
+            _ = await api.Telemetry.SpanAsync(span => span.DisplayName == name, OutboxWait, Ct);
         var emittedSpans = api.Telemetry.Spans.Select(span => span.DisplayName).ToHashSet(StringComparer.Ordinal);
         Assert.Empty(catalog.Spans.Except(emittedSpans, StringComparer.Ordinal));
         Assert.Empty(catalog.Metrics.Select(metric => metric.Name).Except(api.Telemetry.MetricNames, StringComparer.Ordinal));

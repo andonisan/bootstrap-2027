@@ -24,6 +24,8 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TelemetryCapture Telemetry { get; } = new();
 
+    public OutboxPolls OutboxPolls { get; } = new();
+
     /// <summary>Exports every metric the API has recorded so far into <see cref="Telemetry"/>.</summary>
     public void FlushMetrics() =>
         _ = Services.GetRequiredService<MeterProvider>().ForceFlush(); // Its bool is false here even when every metric arrives; the tests assert on what arrived.
@@ -35,6 +37,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:mailpit", _smtp);
         builder.ConfigureServices(services =>
         {
+            services.ConfigureDbContext<TodosDbContext>(options => options.AddInterceptors(OutboxPolls));
             services.AddOpenTelemetry()
                 .WithTracing(tracing => tracing.AddInMemoryExporter(Telemetry.SpanSink))
                 .WithMetrics(metrics => metrics.AddInMemoryExporter(Telemetry.MetricSink));

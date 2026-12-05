@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
@@ -7,6 +8,12 @@ public sealed class OutboxMessage
 {
     public const int TypeMaxLength = 256;
     public const int ErrorMaxLength = 2000;
+
+    /// <summary>A W3C traceparent: version, trace id, span id and flags.</summary>
+    public const int TraceParentMaxLength = 55;
+
+    /// <summary>The length W3C Trace Context asks every vendor to keep; a longer tracestate is not stored.</summary>
+    public const int TraceStateMaxLength = 512;
 
     private OutboxMessage(Guid id, string type, string payload, DateTimeOffset occurredAt)
     {
@@ -35,10 +42,23 @@ public sealed class OutboxMessage
 
     public string? LastError { get; private set; }
 
+    /// <summary>The W3C traceparent of the span that raised the event, so its dispatch continues that trace.</summary>
+    public string? TraceParent { get; private set; }
+
+    public string? TraceState { get; private set; }
+
+    /// <summary>The message for an event, with the trace context of <see cref="Activity.Current"/> when it is a W3C one.</summary>
     public static OutboxMessage From(IIntegrationEvent integrationEvent)
     {
         var type = integrationEvent.GetType();
-        return new(integrationEvent.Id, IntegrationEventName.Of(type), JsonSerializer.Serialize(integrationEvent, type, IntegrationEventName.Json), integrationEvent.OccurredAt);
+        var message = new OutboxMessage(
+            integrationEvent.Id, IntegrationEventName.Of(type), JsonSerializer.Serialize(integrationEvent, type, IntegrationEventName.Json), integrationEvent.OccurredAt);
+        if (Activity.Current is { IdFormat: ActivityIdFormat.W3C } creation)
+        {
+            message.TraceParent = creation.Id;
+            message.TraceState = creation.TraceStateString is { Length: <= TraceStateMaxLength } state ? state : null;
+        }
+        return message;
     }
 
     public void MarkProcessed(DateTimeOffset now)

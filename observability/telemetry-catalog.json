@@ -51,6 +51,9 @@
     "todos.item.complete",
     "todos.item.reopen",
     "todos.item.assign",
-    "todos.item.schedule"
+    "todos.item.schedule",
+    "process TodoItemAssigned",
+    "process TodoItemCompleted",
+    "notifications.mail.send"
   ]
 }

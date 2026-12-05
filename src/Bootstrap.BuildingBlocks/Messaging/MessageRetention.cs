@@ -8,7 +8,8 @@ namespace Bootstrap.BuildingBlocks.Messaging;
 
 /// <summary>
 /// The background worker that deletes a module's processed outbox and inbox rows once they are older than the retention:
-/// at start, then once per purge interval, in batches. A context without one of the tables skips it.
+/// at start, then once per purge interval, in batches. A context without one of the tables skips it. Looking for rows
+/// emits no span; only a delete does.
 /// </summary>
 public sealed partial class MessageRetention<TContext>(
     IServiceScopeFactory scopes, TimeProvider clock, IOptions<MessageRetentionOptions> options, ILogger<MessageRetention<TContext>> logger)
@@ -54,7 +55,7 @@ public sealed partial class MessageRetention<TContext>(
         var deleted = 0;
         while (true)
         {
-            var batch = await rows.Take(batchSize).ToListAsync(cancellationToken);
+            var batch = await MessagingTelemetry.UnobservedAsync(() => rows.Take(batchSize).ToListAsync(cancellationToken));
             if (batch.Count == 0)
                 return deleted;
             db.RemoveRange(batch);

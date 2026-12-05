@@ -15,6 +15,10 @@ public sealed record CapturedLog(string? Category, string? EventName, ActivityTr
 public sealed class TelemetryCapture
 {
     private readonly SynchronizedList<Activity> _spans = new();
+    private readonly Lock _gate = new();
+    private readonly List<(Func<Activity, bool> Match, TaskCompletionSource<Activity> Found)> _waiters = [];
+
+    public TelemetryCapture() => _spans.Added = Release;
     private readonly SynchronizedList<MetricSnapshot> _metrics = new();
     private readonly SynchronizedList<CapturedLog> _logs = new();
 
@@ -27,6 +31,34 @@ public sealed class TelemetryCapture
     public IReadOnlyList<Activity> Spans => _spans.Snapshot();
 
     public IReadOnlyList<CapturedLog> Logs => _logs.Snapshot();
+
+    /// <summary>
+    /// The first exported span that matches, already exported or yet to come: the outbox dispatches after the
+    /// request returns, so its spans arrive later. Fails after <paramref name="timeout"/>.
+    /// </summary>
+    public Task<Activity> SpanAsync(Func<Activity, bool> match, TimeSpan timeout, CancellationToken cancellationToken)
+    {
+        var found = new TaskCompletionSource<Activity>(TaskCreationOptions.RunContinuationsAsynchronously);
+        lock (_gate)
+        {
+            if (_spans.Snapshot().FirstOrDefault(match) is { } span)
+                return Task.FromResult(span);
+            _waiters.Add((match, found));
+        }
+        return found.Task.WaitAsync(timeout, cancellationToken);
+    }
+
+    private void Release(Activity span)
+    {
+        lock (_gate)
+        {
+            foreach (var waiter in _waiters.Where(waiter => waiter.Match(span)).ToArray())
+            {
+                waiter.Found.TrySetResult(span);
+                _waiters.Remove(waiter);
+            }
+        }
+    }
 
     /// <summary>The latest cumulative snapshot of a metric, or null if it was never exported.</summary>
     public MetricSnapshot? Latest(string metric) => _metrics.Snapshot().LastOrDefault(snapshot => snapshot.Name == metric);
@@ -64,10 +96,14 @@ public sealed class TelemetryCapture
 
         public bool IsReadOnly => false;
 
+        /// <summary>Called after each item is added, outside the list's lock.</summary>
+        public Action<T>? Added { get; set; }
+
         public void Add(T item)
         {
             lock (_gate)
                 _items.Add(item);
+            Added?.Invoke(item);
         }
 
         public void Clear()

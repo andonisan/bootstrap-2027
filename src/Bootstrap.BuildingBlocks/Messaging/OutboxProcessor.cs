@@ -1,10 +1,14 @@
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
 
-/// <summary>Publishes one batch of a module's due outbox messages and records each attempt.</summary>
+/// <summary>
+/// Publishes one batch of a module's due outbox messages and records each attempt. The poll emits no span; each
+/// message's publish and the save of its attempt run under its own <c>process</c> span (<see cref="MessagingTelemetry"/>).
+/// </summary>
 public sealed partial class OutboxProcessor<TContext>(
     TContext db, IntegrationEventPublisher publisher, TimeProvider clock, IOptions<OutboxOptions> options, ILogger<OutboxProcessor<TContext>> logger)
     where TContext : DbContext
@@ -13,21 +17,22 @@ public sealed partial class OutboxProcessor<TContext>(
     {
         var settings = options.Value;
         var now = clock.GetUtcNow();
-        var due = await db.Set<OutboxMessage>()
+        var due = await MessagingTelemetry.UnobservedAsync(() => db.Set<OutboxMessage>()
             .Where(message => message.ProcessedAt == null && message.FailedAt == null && message.NextAttemptAt <= now)
             .OrderBy(message => message.OccurredAt).ThenBy(message => message.Id)
             .Take(settings.BatchSize)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken));
 
         foreach (var message in due)
         {
-            await DispatchAsync(message, settings, cancellationToken);
+            using var activity = MessagingTelemetry.StartProcess(message);
+            await DispatchAsync(message, settings, activity, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
         }
         return due.Count;
     }
 
-    private async Task DispatchAsync(OutboxMessage message, OutboxOptions settings, CancellationToken cancellationToken)
+    private async Task DispatchAsync(OutboxMessage message, OutboxOptions settings, Activity? activity, CancellationToken cancellationToken)
     {
         try
         {
@@ -36,11 +41,13 @@ public sealed partial class OutboxProcessor<TContext>(
         }
         catch (PoisonMessageException error)
         {
+            MessagingTelemetry.Failed(activity, error);
             message.MarkPoisoned(error, clock.GetUtcNow());
             LogPoisoned(logger, error, message.Type, message.Id);
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested) // Any other failure may pass (a timeout, a server down): retried after a backoff.
         {
+            MessagingTelemetry.Failed(activity, error);
             message.MarkFailed(error, clock.GetUtcNow(), settings);
             if (message.FailedAt is null)
                 LogRetry(logger, error, message.Type, message.Id, message.Attempts, message.NextAttemptAt);

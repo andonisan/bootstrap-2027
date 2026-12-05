@@ -85,10 +85,10 @@ sequenceDiagram
   participant D as OutboxDispatcher
   participant N as Notifications (NotifyAssignee)
   participant M as Mailpit
-  API->>DB: SaveChanges: the item and its OutboxMessages row, one transaction
+  API->>DB: SaveChanges: the item and its OutboxMessages row with the request's traceparent, one transaction
   loop every second
-    D->>DB: the oldest due messages
-    D->>N: publish in process
+    D->>DB: the oldest due messages, with no span
+    D->>N: publish in process, under a process span in the request's trace
     N->>DB: already in InboxMessages? then stop
     N->>M: SMTP
     N->>DB: Notifications and InboxMessages rows
@@ -100,6 +100,7 @@ sequenceDiagram
 2. The module's `DbContext` maps it in `SaveChanges` (`TodosIntegrationEvents.From`) to an integration event from its Contracts project and adds it to the outbox table in its own schema (`todos.OutboxMessages`), in the same transaction as the change.
 3. `OutboxDispatcher<TContext>`, registered with `services.AddOutbox<TContext>()`, publishes due messages in process to every handler registered with `AddIntegrationEventHandler<TEvent, THandler>()`. A failure is retried with a doubling wait, and after the last attempt the message is marked failed. A payload that doesn't read as its event type is a poison message, marked failed on its first attempt. `Outbox` in the configuration sets the numbers. `MessageRetention<TContext>` deletes processed outbox and inbox rows after `MessageRetention:Retention` (7 days).
 4. A handler checks and writes its module's inbox (`modelBuilder.AddInbox()`), so a redelivered message does nothing.
+5. The trace follows the message. The outbox row keeps the `traceparent` and `tracestate` of the span that raised the event. A poll doesn't emit a span, so an idle outbox is silent. Each message it publishes gets a `process {EventType}` span (`Bootstrap.BuildingBlocks`, OpenTelemetry messaging conventions) whose parent is the stored context: the request, the dispatch, the handler's SQL and `notifications.mail.send` form one trace. `docs/decisions/2026-12-05-outbox-traces.md` says why it is a parent and not a link.
 
 `docs/decisions/2026-12-05-outbox-in-process.md` says why there is no broker and when to add one.
 
@@ -149,7 +150,7 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 
 ## Observability
 
-The API promises the telemetry in `observability/telemetry-catalog.json`: its metrics with their type, unit and labels, and its spans. `TelemetryTests` in the Todos functional tests reads what the OpenTelemetry pipeline exports, through in-memory exporters, and fails when a catalog entry is not emitted or a metric has a label the catalog does not declare. Counters start at zero, a metric is recorded after the save and only when the state changed, and labels take values from code, never from a request.
+The API promises the telemetry in `observability/telemetry-catalog.json`: its metrics with their type, unit and labels, and its spans. `TelemetryTests` in the Todos functional tests reads what the OpenTelemetry pipeline exports, through in-memory exporters, and fails when a catalog entry is not emitted or a metric has a label the catalog does not declare. Counters start at zero, a metric is recorded after the save and only when the state changed, and labels take values from code, never from a request. Background work traces what it does, not that it looked: the outbox's polls and the retention's reads run with instrumentation suppressed, and `TelemetryTests` checks that idle polls don't export a span and that completing an assigned item yields one trace from the request through `process TodoItemCompleted` to `notifications.mail.send`.
 
 `aspire start` sends the telemetry to the Aspire dashboard. `Observability__Grafana=true aspire start` adds an OpenTelemetry Collector, which forwards everything to the Aspire dashboard and the metrics to Prometheus, and Grafana with the dashboards in `observability/grafana/dashboards/`. Prometheus evaluates the alerts in `observability/prometheus/rules/`. Each alert has two rule tests. In one, a bad series triggers it. In the other, a good series doesn't.
 

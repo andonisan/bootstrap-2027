@@ -31,6 +31,13 @@ public sealed class MessagingModelTests
         Assert.Equal(ValueGenerated.Never, outbox.FindProperty(nameof(OutboxMessage.Id))!.ValueGenerated);
         Assert.Equal(OutboxMessage.TypeMaxLength, outbox.FindProperty(nameof(OutboxMessage.Type))!.GetMaxLength());
         Assert.Equal(OutboxMessage.ErrorMaxLength, outbox.FindProperty(nameof(OutboxMessage.LastError))!.GetMaxLength());
+        foreach (var (name, length) in new[] { (nameof(OutboxMessage.TraceParent), 55), (nameof(OutboxMessage.TraceState), 512) })
+        {
+            var trace = outbox.FindProperty(name)!;
+            Assert.Equal(length, trace.GetMaxLength());
+            Assert.False(trace.IsUnicode());
+            Assert.True(trace.IsNullable);
+        }
         var index = Assert.Single(outbox.GetIndexes());
         Assert.Equal([nameof(OutboxMessage.NextAttemptAt), nameof(OutboxMessage.OccurredAt)], index.Properties.Select(p => p.Name));
         Assert.Equal("[ProcessedAt] IS NULL AND [FailedAt] IS NULL", index.GetFilter());

@@ -16,7 +16,7 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205045155_AddTodosOutbox";
+    public override string LastMigrationId => "20261205065725_AddOutboxTraceContext";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -55,6 +55,16 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset?>("ProcessedAt")
                     .HasColumnType("datetimeoffset");
+
+                b.Property<string>("TraceParent")
+                    .HasMaxLength(55)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(55)");
+
+                b.Property<string>("TraceState")
+                    .HasMaxLength(512)
+                    .IsUnicode(false)
+                    .HasColumnType("varchar(512)");
 
                 b.Property<string>("Type")
                     .IsRequired()
