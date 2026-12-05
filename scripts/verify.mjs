@@ -87,6 +87,23 @@ async function prose() {
   return verdict(all(() => vale('sync'), () => vale('--output=line', ...files)));
 }
 
+// scripts/check-observability.mjs exits 3 when a tool could not run; the last line of its output says why.
+async function observability() {
+  const r = spawnSync('node', ['scripts/check-observability.mjs'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  process.stdout.write(r.stdout ?? '');
+  if (r.status === 3) return [SKIP, r.stdout.trim().split('\n').pop().replace(/^SKIP /, '')];
+  return r.status === 0 ? PASS : FAIL;
+}
+
+// A script whose exit code says SKIP: lint-loop exits 3 when a linter is missing, check-change 2 when it cannot read the change.
+const exitStep = (cmd, args, skipCode, why) => {
+  const r = spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit' });
+  if (r.status === 0) return PASS;
+  return r.status === skipCode ? [SKIP, why] : FAIL;
+};
+const changeBase = () => process.env.BASE_REF
+  ?? (quiet('git', ['rev-parse', '--verify', '-q', 'origin/main'], { cwd: ROOT }) ? quiet('git', ['merge-base', 'HEAD', 'origin/main'], { cwd: ROOT })?.trim() : 'HEAD');
+
 async function slopwatch() {
   const baseline = JSON.parse(readFileSync(join(ROOT, '.slopwatch/baseline.json'), 'utf8'));
   if (baseline.entries.length) {
@@ -297,6 +314,19 @@ const STEPS = [
   { id: 'comments', name: 'comment budget on the diff', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
   { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
   { id: 'modules-diagram', name: 'module diagram matches the code', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
+  {
+    id: 'observability', name: 'observability: catalog, dashboards, alert rules and their tests (promtool)', dependsOn: ['install'],
+    run: observability,
+  },
+  { id: 'loop-lint', name: 'loop: flow, skills, schemas and workflow files lint', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
+  {
+    id: 'loop-test', name: 'loop: tests of the loop and change-check scripts',
+    run: () => has('check-jsonschema') ? verdict(run('node', ['--test', 'scripts/**/*.test.mjs'])) : [SKIP, 'no check-jsonschema on the PATH: run mise install'],
+  },
+  {
+    id: 'change-checks', name: 'change: no test lost or skipped against the base',
+    run: () => exitStep('node', ['scripts/check-change.mjs', '--base', changeBase(), '--only', 'tests-lost-or-skipped'], 2, 'check-change could not read the change against its base'),
+  },
   { id: 'pr-template', name: 'pull request template sections', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
 
   { id: 'slopwatch', name: 'anti-slop: .NET shortcuts (slopwatch, empty baseline)', dependsOn: ['api-restore'], run: slopwatch },

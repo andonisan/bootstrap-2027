@@ -6,9 +6,9 @@ Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loa
 
 | Project | What it holds |
 | --- | --- |
-| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, and the `aspire do ci` steps (`CiPipeline.cs`) |
+| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, the opt-in Grafana stack (`Observability.cs`), and the `aspire do ci` steps (`CiPipeline.cs`) |
 | `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
-| `src/Bootstrap.ServiceDefaults` | OpenTelemetry, health checks, service discovery and resilience, shared by every service |
+| `src/Bootstrap.ServiceDefaults` | OpenTelemetry (listening to every `Bootstrap.*` source and meter), health checks, service discovery and resilience, shared by every service |
 | `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, domain events (`Entity`), the outbox, the inbox and the dispatcher (`Messaging/`), the validation filter and the ProblemDetails handler for broken domain rules |
 | `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
@@ -109,6 +109,7 @@ sequenceDiagram
 | `Domain/` | Entities and their rules: `TodoList.AddItem`, `TodoItem.Complete` | The BCL and `Bootstrap.BuildingBlocks.Domain` only |
 | `Persistence/` | The `DbContext`, entity configurations, migrations and the development seed | `Domain/` and EF Core |
 | `Endpoints/` | Minimal-API endpoints, request and response records | Everything above |
+| `Telemetry/` | The module's `ActivitySource` and `Meter`, named after its assembly, and its log messages | The BCL and `Microsoft.Extensions.Logging` |
 
 Endpoints validate the fields of a request (DataAnnotations, through `ValidationFilter<T>`; a failure is a 400 ValidationProblem), load the aggregate, call a domain method and save. A broken domain rule throws `DomainRuleException`, which `DomainRuleExceptionHandler` turns into a 422 ProblemDetails whose `type` names the rule. A missing list or item is a 404 ProblemDetails.
 
@@ -121,6 +122,7 @@ Endpoints validate the fields of a request (DataAnnotations, through `Validation
 3. Reference it from `Bootstrap.Server` and add it to the `modules` array in `Program.cs`.
 4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one, Contracts included).
 5. Add `tests/Bootstrap.Modules.<Name>.FunctionalTests`. `verify.mjs` finds it by its suffix and gives it its own database.
+6. Call the module's `ActivitySource` and `Meter` `Bootstrap.Modules.<Name>`. The service defaults listen to every `Bootstrap.*` source and meter. Add each metric and span to `observability/telemetry-catalog.json`. The catalog test fails until the module emits them.
 
 ## Analyzers
 
@@ -137,6 +139,12 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 ## Web
 
 `apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`todo`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api` to the API URL that Aspire passes in `API_URL`. `DESIGN.md` has the tokens and the components.
+
+## Observability
+
+The API promises the telemetry in `observability/telemetry-catalog.json`: its metrics with their type, unit and labels, and its spans. `TelemetryTests` in the Todos functional tests reads what the OpenTelemetry pipeline exports, through in-memory exporters, and fails when a catalog entry is not emitted or a metric has a label the catalog does not declare. Counters start at zero, a metric is recorded after the save and only when the state changed, and labels take values from code, never from a request.
+
+`aspire start` sends the telemetry to the Aspire dashboard. `Observability__Grafana=true aspire start` adds an OpenTelemetry Collector, which forwards everything to the Aspire dashboard and the metrics to Prometheus, and Grafana with the dashboards in `observability/grafana/dashboards/`. Prometheus evaluates the alerts in `observability/prometheus/rules/`. Each alert has two rule tests. In one, a bad series triggers it. In the other, a good series doesn't.
 
 ## The pipeline
 
@@ -164,6 +172,10 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 | `comments` | The diff adds at most 2 comment lines plus 10% of its code lines, and every C# suppression has its reason on the same line |
 | `markdown` | markdownlint, with one paragraph per line |
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
+| `observability` | Dashboards, alert rules and rule tests query only what the telemetry catalog declares. Each alert has a test that triggers it and one that doesn't. promtool checks the config, the rules and the dashboard queries, and runs the rule tests. `otelcol-contrib validate` checks the collector config. CLI when installed (`mise install`), else its container |
+| `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill |
+| `loop-test` | `node --test` over the loop's scripts and the change checks, with fixture repositories |
+| `change-checks` | No test lost by name, and no skip or `.only` added, against the merge base |
 | `pr-template` | `.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks) |
 | `slopwatch` | dotnet-slopwatch over the C# and MSBuild files, with an empty baseline |
 | `aislop` | aislop's `ai-slop` engine over the repository (`.aislop/config.yml`) |
@@ -177,3 +189,9 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 A step that cannot run here (no container runtime for the functional tests or a scanner) prints `SKIP` with the reason. When the `CI` environment variable is set, a `SKIP` fails the step instead. When the functional tests skip, the coverage and complexity steps skip too, since their numbers would be wrong. NuGet vulnerabilities are checked by the build itself (`NuGetAudit`, with warnings as errors).
 
 The thresholds only tighten. A coverage floor in `quality.config.json` lower than in the last commit fails `web-test` or `api-coverage`, and a Sonar threshold in `SonarLint.xml` higher than in the last commit fails `sonar-rules`.
+
+## The issue loop
+
+`.conductor/workflows/issue-loop.yaml` takes one issue through refine, propose, implement, verify, review-diff and retro. Each stage but verify is an agent that follows its skill in `.agents/skills/` and ends with a done record that `scripts/loop/done.mjs` checks against `.agents/schemas/done.v1.json`. After each agent, a script step (`scripts/loop/read-done.mjs`) validates the record and the flow routes on its outcome. Verify is a script, `scripts/loop/verify.mjs`: `aspire do ci` with `CI` set, then `scripts/check-change.mjs` against the base, with no credential in the environment. A rejected review goes back to implement twice at most.
+
+`scripts/loop/run.mjs <issue>` runs it in three phases: `context.mjs` reads the issue with the person's `gh`; Conductor runs the agents without the tracker's credential, in the issue's worktree on `loop/<issue>`; `publish.mjs` prints what the done records propose and writes it only with `--apply`. Publishing refuses a branch that changes the loop, the CI pipeline or the thresholds.
