@@ -21,7 +21,7 @@ node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after chang
 dotnet ef migrations add <Name> -p src/Modules/<Module>/Bootstrap.Modules.<Module> -s src/Modules/<Module>/Bootstrap.Modules.<Module> -o Persistence/Migrations
 ```
 
-Before calling a change done: `aspire do ci` is green.
+Before calling a change done: `aspire do ci` is green. A step that cannot run here prints SKIP with the reason. With `CI` set, as in CI, a SKIP fails (`CI=1 aspire do ci` shows what CI would say).
 
 ## Rules
 

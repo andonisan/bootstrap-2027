@@ -6,7 +6,7 @@
 //   node scripts/verify.mjs --list        the steps and their dependencies, as JSON
 //   node scripts/verify.mjs --step <id>   one step; exit 1 if it fails
 //
-// A step that cannot run here prints SKIP and the reason; it never passes silently.
+// A step that cannot run here prints SKIP and the reason; it never passes silently. With CI set, a SKIP fails.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -314,10 +314,14 @@ if (argv.includes('--list')) {
   process.exit(0);
 }
 
+// In CI (the CI variable is set) a step that cannot run fails: CI has to provide what every step needs.
+const inCi = Boolean(process.env.CI);
+
 async function runStep(step) {
   try {
     const result = await step.run();
-    return Array.isArray(result) ? result : [result, ''];
+    const [verdictOf, note] = Array.isArray(result) ? result : [result, ''];
+    return verdictOf === SKIP && inCi ? [FAIL, `SKIP is a failure in CI: ${note}`] : [verdictOf, note];
   } catch (error) {
     return [FAIL, error.message];
   } finally {

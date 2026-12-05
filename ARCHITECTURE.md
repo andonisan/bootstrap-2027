@@ -131,6 +131,6 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 | `e2e` | Playwright and axe (`apps/web/e2e/`) against the running AppHost, or an isolated one that the step starts and stops |
 | `semgrep`, `gitleaks`, `trivy` | Code, secrets, and dependencies and misconfiguration; the CLI when installed (`mise install`), else its container |
 
-A step that cannot run here (no container runtime for the functional tests or a scanner) prints `SKIP` with the reason. When the functional tests skip, the coverage and complexity steps skip too, since their numbers would be wrong. NuGet vulnerabilities are checked by the build itself (`NuGetAudit`, with warnings as errors).
+A step that cannot run here (no container runtime for the functional tests or a scanner) prints `SKIP` with the reason. When the `CI` environment variable is set, a `SKIP` fails the step instead. When the functional tests skip, the coverage and complexity steps skip too, since their numbers would be wrong. NuGet vulnerabilities are checked by the build itself (`NuGetAudit`, with warnings as errors).
 
 The thresholds only tighten. A coverage floor in `quality.config.json` lower than in the last commit fails `web-test` or `api-coverage`, and a Sonar threshold in `SonarLint.xml` higher than in the last commit fails `sonar-rules`.
