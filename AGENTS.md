@@ -74,7 +74,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | Dashboards, alert rules and their tests, the collector and Prometheus config | `observability/`, checked by `scripts/check-observability.mjs` |
 | The opt-in Grafana stack | `src/Bootstrap.AppHost/Observability.cs` |
 | A module's spans and metrics | `src/Modules/<Module>/Bootstrap.Modules.<Module>/Telemetry/` |
-| The agent skills (refine, propose, implement, review-diff, retro) and their rules | `.agents/README.md`, `.agents/skills/<name>/SKILL.md` (open skill format, any agent reads them); Claude Code's slash commands in `.claude/commands/`; Conductor loads the folder through `runtime.skills` |
+| The agent skills (`refine`, `propose`, `implement`, `review-diff`, `retro`) and their rules | `.agents/README.md`, `.agents/skills/<name>/SKILL.md` (open skill format, any agent reads them); Claude Code's slash commands in `.claude/commands/`; Conductor loads the folder through `runtime.skills` |
 | The issue loop | `.conductor/workflows/issue-loop.yaml`, `scripts/loop/` |
 | Change checks (tests touched, lost or skipped, outside the declared paths) | `scripts/check-change.mjs`, `scripts/change/` |
 | The chaos cases: what breaks, how to trigger it, what the user sees and the test | `docs/chaos.md`, the commands in `src/Bootstrap.AppHost/Chaos.cs`, the API's switch in `src/Bootstrap.BuildingBlocks/Chaos/`, the tests in `tests/Bootstrap.ChaosTests` |

@@ -127,7 +127,7 @@ Endpoints validate the fields of a request (DataAnnotations, through `Validation
 
 ## Timeouts and chaos
 
-Every request has a timeout (`Http:RequestTimeoutSeconds`, 10 s): past it the API answers 503 ProblemDetails `urn:bootstrap:timeout` with `Retry-After`, and an exception thrown after the timeout fired is reported as the timeout. A module's connection string gets a 5 s connect timeout, so a stopped SQL Server cannot hold a request for long. The web gives up after 15 s and shows its error state.
+A request has a timeout, whatever its endpoint (`Http:RequestTimeoutSeconds`, 10 s): past it the API answers 503 ProblemDetails `urn:bootstrap:timeout` with `Retry-After`, and an exception thrown after the timeout fired is reported as the timeout. A module's connection string gets a 5 s connect timeout, so a stopped SQL Server cannot hold a request for long. The web gives up after 15 s and shows its error state.
 
 `aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `sql`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
 
@@ -200,6 +200,6 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 
 ## The issue loop
 
-`.conductor/workflows/issue-loop.yaml` takes one issue through refine, propose, implement, verify, review-diff and retro. Each stage but verify is an agent that follows its skill in `.agents/skills/` and ends with a done record that `scripts/loop/done.mjs` checks against `.agents/schemas/done.v1.json`. After each agent, a script step (`scripts/loop/read-done.mjs`) validates the record and the flow routes on its outcome. Verify is a script, `scripts/loop/verify.mjs`: `aspire do ci` with `CI` set, then `scripts/check-change.mjs` against the base, with no credential in the environment. A rejected review goes back to implement twice at most.
+`.conductor/workflows/issue-loop.yaml` takes one issue through the stages `refine`, `propose`, `implement`, `verify`, `review-diff` and `retro`. Each stage but verify is an agent that follows its skill in `.agents/skills/` and ends with a done record that `scripts/loop/done.mjs` checks against `.agents/schemas/done.v1.json`. After each agent, a script step (`scripts/loop/read-done.mjs`) validates the record and the flow routes on its outcome. Verify is a script, `scripts/loop/verify.mjs`: `aspire do ci` with `CI` set, then `scripts/check-change.mjs` against the base, with no credential in the environment. A rejected review goes back to `implement` twice at most.
 
-`scripts/loop/run.mjs <issue>` runs it in three phases: `context.mjs` reads the issue with the person's `gh`; Conductor runs the agents without the tracker's credential, in the issue's worktree on `loop/<issue>`; `publish.mjs` prints what the done records propose and writes it only with `--apply`. Publishing refuses a branch that changes the loop, the CI pipeline or the thresholds.
+`scripts/loop/run.mjs <issue>` runs it in three phases. `context.mjs` reads the issue with the person's `gh`. Conductor runs the agents without the tracker's credential, in the issue's worktree on `loop/<issue>`. `publish.mjs` prints what the done records propose and writes it only with `--apply`. Publishing refuses a branch that changes the loop, the CI pipeline or the thresholds.
