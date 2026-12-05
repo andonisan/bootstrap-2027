@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<coverage line-rate="0.9" branch-rate="0.8" lines-covered="9" lines-valid="10" version="0">
+  <packages>
+    <package name="Bootstrap.Modules.Todos" line-rate="0.9958" branch-rate="1" complexity="20">
+      <classes>
+        <class name="Bootstrap.Modules.Todos.Domain.TodoItem" filename="src/TodoItem.cs" line-rate="1" branch-rate="1" complexity="4">
+          <methods>
+            <method name="Complete" signature="()" line-rate="1" branch-rate="1" complexity="4">
+              <lines><line number="3" hits="1" branch="false" /></lines>
+            </method>
+          </methods>
+        </class>
+        <class name="Bootstrap.Modules.Todos.Endpoints.TodoEndpoints" filename="src/TodoEndpoints.cs" line-rate="0" branch-rate="0" complexity="16">
+          <methods>
+            <method name="Tangled" signature="()" line-rate="0" branch-rate="0" complexity="16">
+              <lines><line number="9" hits="0" branch="false" /></lines>
+            </method>
+          </methods>
+        </class>
+      </classes>
+    </package>
+    <package name="Bootstrap.BuildingBlocks" line-rate="0.98" branch-rate="0.9" complexity="2">
+      <classes />
+    </package>
+  </packages>
+</coverage>

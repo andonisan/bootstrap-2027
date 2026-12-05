@@ -19,3 +19,4 @@ jscpd-report/
 .verify/
 .vale/
 .loop/
+docs/health/
