@@ -11,6 +11,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Bootstrap.Analyzers.Tests/Bootstrap.Analyzers.Tests.csproj" />
+    <Project Path="tests/Bootstrap.EndToEnd.Host/Bootstrap.EndToEnd.Host.csproj" />
     <Project Path="tests/Bootstrap.ArchitectureTests/Bootstrap.ArchitectureTests.csproj" />
     <Project Path="tests/Bootstrap.Modules.Todos.FunctionalTests/Bootstrap.Modules.Todos.FunctionalTests.csproj" />
     <Project Path="tests/Bootstrap.UnitTests/Bootstrap.UnitTests.csproj" />

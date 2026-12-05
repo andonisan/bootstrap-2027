@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A console app, not a test project: it starts the AppHost for the Playwright tests in apps/web/e2e. -->
+  <PropertyGroup>
+    <IsTestProject>false</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Remove="xunit.v3" />
+    <PackageReference Remove="coverlet.MTP" />
+    <Using Remove="Xunit" />
+    <PackageReference Include="Aspire.Hosting.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bootstrap.AppHost/Bootstrap.AppHost.csproj" />
+  </ItemGroup>
+
+</Project>

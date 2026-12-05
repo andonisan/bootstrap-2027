@@ -94,40 +94,39 @@ async function slopwatch() {
   return verdict(dotnet('tool', 'run', 'slopwatch', '--', 'analyze', '--fail-on', 'warning'));
 }
 
-const APPHOST = 'src/Bootstrap.AppHost/Bootstrap.AppHost.csproj';
-const aspire = (...args) => quiet('aspire', [...args, '--apphost', APPHOST, '--nologo', '--non-interactive'], { cwd: ROOT, timeout: 600_000 });
-
-function webUrl() {
-  const described = aspire('describe', 'web', '--format', 'Json');
-  const web = described && JSON.parse(described).resources?.find((r) => r.displayName === 'web' && r.healthStatus === 'Healthy');
-  return web?.urls?.find((u) => u.name === 'http')?.url ?? null;
+// Starts the AppHost through tests/Bootstrap.EndToEnd.Host (Aspire.Hosting.Testing, in its own
+// process) and resolves with the web URL it prints, and a function that stops it.
+function startAppHost() {
+  return new Promise((resolve, reject) => {
+    const host = spawn('dotnet', ['run', '--project', 'tests/Bootstrap.EndToEnd.Host', '--no-build', '-c', 'Release'],
+      { cwd: ROOT, stdio: ['pipe', 'pipe', 'inherit'] });
+    const stop = () => new Promise((done) => {
+      if (host.exitCode !== null) return done();
+      const kill = setTimeout(() => host.kill('SIGKILL'), 60_000);
+      host.on('close', () => { clearTimeout(kill); done(); });
+      host.stdin.end();
+    });
+    let out = '';
+    host.stdout.on('data', (chunk) => {
+      process.stdout.write(chunk);
+      out += chunk;
+      const url = /^E2E_BASE_URL=(\S+)$/m.exec(out)?.[1];
+      if (url) resolve({ url, stop });
+    });
+    host.on('close', (code) => reject(new Error(`the end-to-end AppHost exited (${code}) before printing the web URL`)));
+  });
 }
 
-// Playwright against the app that Aspire started: the one already running (`aspire start`), else an
-// isolated one with random ports that this step starts and stops.
 async function e2e() {
-  if (!has('aspire')) return [SKIP, 'no aspire CLI to start the app'];
   if (!containers) return noContainers;
-  let started = null;
-  let url = webUrl();
+  const { url, stop } = await startAppHost();
   try {
-    if (!url) {
-      const out = aspire('start', '--isolated', '--format', 'Json');
-      started = out && JSON.parse(out.slice(out.indexOf('{'))).appHostPid;
-      if (!started) throw new Error('aspire start did not start the AppHost');
-      for (const resource of ['api', 'web']) {
-        if (aspire('wait', resource, '--timeout', '300') === null) throw new Error(`${resource} did not become healthy`);
-      }
-      url = webUrl();
-      if (!url) throw new Error('no URL for the web resource');
-    }
-    console.log(`e2e against ${url}${started ? ` (isolated AppHost, pid ${started})` : ' (the running AppHost)'}`);
     return await verdict(all(
       () => web('playwright', 'install', 'chromium'),
       () => run('pnpm', ['--filter', '@bootstrap/web', 'exec', 'playwright', 'test'], { env: { ...process.env, E2E_BASE_URL: url } }),
     ));
   } finally {
-    if (started) aspire('stop', '--pid', String(started));
+    await stop();
   }
 }
 

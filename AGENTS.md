@@ -55,6 +55,6 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | Coverage floors | `quality.config.json`, checked by `scripts/check-coverage.mjs` |
 | The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs`, `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
 | Anti-slop tools and their settings | `.slopwatch/baseline.json`, `.aislop/config.yml`, `.vale.ini`, the `NPX` pins in `scripts/verify.mjs` |
-| End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts` |
+| End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts`, and `tests/Bootstrap.EndToEnd.Host`, which starts the app for them |
 | Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json`, `apps/web/stryker.config.json` |
 | Tests | `tests/` (unit, architecture, one functional project per module), `apps/web/src/**/*.test.ts(x)` and `apps/web/e2e/` |
