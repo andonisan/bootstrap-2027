@@ -8,6 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainRuleExceptionHandler>();
+builder.AddRequestTimeout();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);
 
@@ -19,6 +20,7 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseRequestTimeout();
 
 foreach (var module in modules)
     await module.MigrateAsync(app.Services, app.Lifetime.ApplicationStopping);
