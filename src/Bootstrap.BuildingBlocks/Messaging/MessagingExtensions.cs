@@ -2,6 +2,7 @@ using Bootstrap.BuildingBlocks.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
 
@@ -12,10 +13,19 @@ public static class MessagingExtensions
         where TContext : DbContext
     {
         services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.Section);
-        services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IntegrationEventPublisher>();
         services.AddScoped<OutboxProcessor<TContext>>();
         services.AddHostedService<OutboxDispatcher<TContext>>();
+        return services.AddMessageRetention<TContext>();
+    }
+
+    /// <summary>Registers the worker that deletes the processed outbox and inbox rows of <typeparamref name="TContext"/> after the retention.</summary>
+    public static IServiceCollection AddMessageRetention<TContext>(this IServiceCollection services)
+        where TContext : DbContext
+    {
+        services.AddOptions<MessageRetentionOptions>().BindConfiguration(MessageRetentionOptions.Section);
+        services.TryAddSingleton(TimeProvider.System);
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, MessageRetention<TContext>>());
         return services;
     }
 

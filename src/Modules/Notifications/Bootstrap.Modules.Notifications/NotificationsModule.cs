@@ -28,7 +28,8 @@ public sealed class NotificationsModule : IModule
 
         builder.Services
             .AddIntegrationEventHandler<TodoItemAssigned, NotifyAssignee>()
-            .AddIntegrationEventHandler<TodoItemCompleted, NotifyAssignee>();
+            .AddIntegrationEventHandler<TodoItemCompleted, NotifyAssignee>()
+            .AddMessageRetention<NotificationsDbContext>();
     }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints)
