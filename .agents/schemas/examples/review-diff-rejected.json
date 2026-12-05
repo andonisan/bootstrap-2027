@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "stage": "review-diff",
+  "issue": 12,
+  "outcome": "rejected",
+  "problems": ["tests/Bootstrap.UnitTests/Todos/TodoItemTests.cs:88: the test named for a past due date sets a future one"],
+  "evidence": [{ "command": "dotnet test --project tests/Bootstrap.UnitTests/Bootstrap.UnitTests.csproj -c Release", "result": "passed" }],
+  "proposals": [{ "type": "review-comment", "file": ".loop/12/review.md" }],
+  "at": "2026-12-05T11:30:00Z"
+}

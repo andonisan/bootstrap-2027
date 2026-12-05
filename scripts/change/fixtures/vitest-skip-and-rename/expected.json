@@ -1,0 +1,17 @@
+{
+  "tests-touched": {
+    "status": "clear",
+    "findings": []
+  },
+  "tests-lost-or-skipped": {
+    "status": "findings",
+    "findings": [
+      "skip added in src/cart.test.ts: it.skip('starts empty', () => {",
+      "lost test: cart > adds a line"
+    ]
+  },
+  "out-of-seam": {
+    "status": "clear",
+    "findings": []
+  }
+}

@@ -1,0 +1,11 @@
+import { describe, expect, it } from 'vitest';
+
+describe('cart', () => {
+  it.skip('starts empty', () => {
+    expect([]).toEqual([]);
+  });
+
+  it('adds one line', () => {
+    expect([1]).toHaveLength(1);
+  });
+});

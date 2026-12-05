@@ -1,0 +1,16 @@
+{
+  "tests-touched": {
+    "status": "clear",
+    "findings": []
+  },
+  "tests-lost-or-skipped": {
+    "status": "findings",
+    "findings": [
+      "skip added in e2e/cart.spec.ts: test.only('opens the cart', async ({ page }) => {"
+    ]
+  },
+  "out-of-seam": {
+    "status": "clear",
+    "findings": []
+  }
+}

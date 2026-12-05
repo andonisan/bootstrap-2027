@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "stage": "implement",
+  "issue": 14,
+  "outcome": "blocked",
+  "reason": "plan step not done: add the Notifications module: milestone 2 has not merged the outbox it needs",
+  "evidence": [],
+  "at": "2026-12-05T13:00:00Z"
+}

@@ -1,0 +1,17 @@
+namespace Shop.Tests;
+
+public sealed class CartTests
+{
+    [Fact(Skip = "flaky on CI")]
+    public void An_empty_cart_costs_nothing()
+    {
+        Assert.Equal(0, new Cart().Total);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    public void A_line_adds_its_price(int price)
+    {
+        Assert.Equal(price, new Cart().Add(price).Total);
+    }
+}

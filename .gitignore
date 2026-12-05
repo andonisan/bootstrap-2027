@@ -18,3 +18,4 @@ jscpd-report/
 *.tsbuildinfo
 .verify/
 .vale/
+.loop/

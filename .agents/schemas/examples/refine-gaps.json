@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "stage": "refine",
+  "issue": 12,
+  "outcome": "gaps",
+  "reason": "The issue does not say what a due date in the past should show.",
+  "evidence": [],
+  "proposals": [{ "type": "issue-comment", "file": ".loop/12/refine.md" }],
+  "at": "2026-12-05T09:12:00Z"
+}

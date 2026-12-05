@@ -1,0 +1,5 @@
+{
+  "name": "loop",
+  "description": "The issue loop's skills: refine, propose, implement, review-diff and retro.",
+  "version": "1.0.0"
+}

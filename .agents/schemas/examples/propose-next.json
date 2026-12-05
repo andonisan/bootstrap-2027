@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "stage": "propose",
+  "issue": 12,
+  "outcome": "next",
+  "evidence": [{ "command": "git grep -n DueDate src/Modules/Todos", "result": "passed" }],
+  "proposals": [{ "type": "issue-comment", "file": ".loop/12/plan.md" }],
+  "at": "2026-12-05T09:40:00Z"
+}

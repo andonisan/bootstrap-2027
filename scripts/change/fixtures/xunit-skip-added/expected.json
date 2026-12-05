@@ -1,0 +1,18 @@
+{
+  "tests-touched": {
+    "status": "findings",
+    "findings": [
+      "existing test M: tests/Shop.Tests/CartTests.cs"
+    ]
+  },
+  "tests-lost-or-skipped": {
+    "status": "findings",
+    "findings": [
+      "skip added in tests/Shop.Tests/CartTests.cs: [Fact(Skip = \"flaky on CI\")]"
+    ]
+  },
+  "out-of-seam": {
+    "status": "not-applicable",
+    "findings": []
+  }
+}
