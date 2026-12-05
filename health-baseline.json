@@ -1,0 +1,60 @@
+{
+  "$comment": "Floors (min) and ceilings (max) for scripts/health.mjs. Only `node scripts/health.mjs --raise` moves them, and only towards better; the script fails when this file is looser than in HEAD. report-only lists the signals that have no floor, with the reason.",
+  "floors": {
+    "complexity.offenders": {
+      "max": 0
+    },
+    "coverage.api.Bootstrap.BuildingBlocks": {
+      "min": 98.25
+    },
+    "coverage.api.Bootstrap.Modules.Notifications": {
+      "min": 99.05
+    },
+    "coverage.api.Bootstrap.Modules.Todos": {
+      "min": 99.58
+    },
+    "coverage.api.Bootstrap.Modules.Todos.Contracts": {
+      "min": 100
+    },
+    "coverage.web": {
+      "min": 98.13
+    },
+    "duplication.percentage": {
+      "max": 0
+    },
+    "mutation.messaging": {
+      "min": 100
+    },
+    "mutation.notifications": {
+      "min": 100
+    },
+    "mutation.todos": {
+      "min": 100
+    },
+    "mutation.web": {
+      "min": 65.93
+    },
+    "slop.aislop": {
+      "max": 0
+    },
+    "slop.slopwatch": {
+      "max": 0
+    },
+    "slop.vale": {
+      "max": 0
+    },
+    "tests.count": {
+      "min": 249
+    },
+    "tests.skipped": {
+      "max": 0
+    }
+  },
+  "reportOnly": {
+    "dora.*": "Too little history to set a floor: the repository started on 2026-12-05. Set floors once main has a quarter of merges and CI runs (docs/decisions/2026-12-05-health-and-dora-without-deployment.md).",
+    "deps.*": "The count grows when a package is released upstream, without a commit here; a floor would fail a build nobody broke.",
+    "ci.*": "Durations depend on the runner and the cache; they are watched, not gated.",
+    "comments.budget-used": "It measures one change against its base, not the repository; the comments step already gates it.",
+    "comments.ratio": "A ceiling at the measured ratio would fail any change that adds a comment; the comments step gates each change's budget instead."
+  }
+}

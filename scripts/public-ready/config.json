@@ -1,0 +1,5 @@
+{
+  "$comment": "What scripts/check-public-ready.mjs requires before the repository can be public. names: words that must not appear in the tracked files, their paths or any commit message (and, with --identities, in an author or committer); a space also matches no space, a dot, a dash or an underscore. This file is the only place they may appear.",
+  "licenseFiles": ["LICENSE", "LICENSE.md", "LICENSE.txt"],
+  "names": ["txoko", "plain concepts", "plainconcept"]
+}

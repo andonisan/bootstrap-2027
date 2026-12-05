@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "1",
+  "thresholds": { "high": 80, "low": 60 },
+  "files": {
+    "src/a.ts": {
+      "language": "typescript",
+      "source": "",
+      "mutants": [
+        { "id": "1", "mutatorName": "BooleanLiteral", "status": "Killed", "location": {} },
+        { "id": "2", "mutatorName": "BooleanLiteral", "status": "Timeout", "location": {} },
+        { "id": "3", "mutatorName": "BlockStatement", "status": "Survived", "location": {} },
+        { "id": "4", "mutatorName": "BlockStatement", "status": "NoCoverage", "location": {} },
+        { "id": "5", "mutatorName": "StringLiteral", "status": "CompileError", "location": {} },
+        { "id": "6", "mutatorName": "StringLiteral", "status": "Ignored", "location": {} }
+      ]
+    },
+    "src/b.ts": {
+      "language": "typescript",
+      "source": "",
+      "mutants": [
+        { "id": "7", "mutatorName": "EqualityOperator", "status": "Killed", "location": {} },
+        { "id": "8", "mutatorName": "EqualityOperator", "status": "Killed", "location": {} }
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+---
+id: ci-on-github-actions
+title: "CI on GitHub Actions: one job that runs aspire do ci"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [loop-lint]
+scope: [".github/workflows/ci.yml"]
+modules: []
+tags: [ci, security]
+---
+
+# CI on GitHub Actions: one job that runs aspire do ci
+
+## Context
+
+Until now `aspire do ci` ran only on laptops, and "green before a merge" was a promise. The repository is hosted on GitHub, has no deployment and never will, so CI has one job: run the same checks on every pull request and on every push to `main`. A workflow is code that runs with a token, so it has to pass the same linters as the rest of the repository.
+
+## Decision
+
+- `.github/workflows/ci.yml` has one job on `ubuntu-24.04`: check out the whole history, install every tool of `mise.toml` with `jdx/mise-action`, install the packages and Chromium's system libraries, run `aspire do ci` with `CI` set, and upload the reports that `scripts/health.mjs` reads. The steps of `scripts/verify.mjs` stay the only definition of the checks. The workflow adds none.
+- One job runs every step: `aspire do ci` already runs the steps in parallel along their dependencies, and the steps share the build, the coverage and the containers. Splitting them would rebuild the solution in every job.
+- The workflow pins its actions to commit SHAs, with the version in a comment, at versions at least a week old: `actions/checkout` v7.0.1, `jdx/mise-action` v5.3.0 (v5.4.0 was a week old to the hour), `actions/cache` v6.1.0, `actions/upload-artifact` v7.0.2. The mise binary is pinned too, 2026.11.14.
+- The workflow has no permissions by default. The job gets `contents: read` for the checkout and `actions: read` so that the health step can read this workflow's runs on `main`, and the checkout drops its credentials after cloning. `GH_TOKEN` is set only on the step that runs `aspire do ci`.
+- One run per ref at a time. A new push to a pull request cancels the run in progress; a push to `main` waits, so every commit on `main` gets its verdict. The job stops after 60 minutes.
+- Caches: NuGet packages by the hash of the project and package files, the pnpm store and the Playwright browser by the lockfile, and the tools by `mise-action`'s own key. StrykerJS's incremental file is not cached, so CI mutates everything, as `docs/decisions/2026-12-05-mutation-testing-in-ci.md` says.
+- The `loop-lint` step runs actionlint and zizmor (pedantic) over every file in `.github/workflows/`, this one included.
+
+## Consequences
+
+- The first real run is pending: nothing here has run on GitHub's runners yet. The workflow passes actionlint and zizmor, and the commands it runs pass on macOS. Linux differences (paths, the container runtime, `mise install` of the `dotnet:` and `pipx:` tools) show up on that first run.
+- A pull request cannot merge on a SKIP: GitHub sets `CI`, and `docs/decisions/2026-12-05-skip-fails-in-ci.md` turns a SKIP into a failure.
+- Making the check required on `main` is a repository setting, outside this repository's files.

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "parameters": "--outdated",
+  "projects": [
+    { "path": "a.csproj", "frameworks": [{ "framework": "net11.0", "topLevelPackages": [
+      { "id": "Microsoft.Data.SqlClient", "requestedVersion": "6.1.0", "resolvedVersion": "6.1.0", "latestVersion": "6.2.0" },
+      { "id": "Polly.Core", "requestedVersion": "8.0.0", "resolvedVersion": "8.0.0", "latestVersion": "8.6.0" }
+    ] }] },
+    { "path": "b.csproj", "frameworks": [{ "framework": "net11.0", "topLevelPackages": [
+      { "id": "Microsoft.Data.SqlClient", "requestedVersion": "6.1.0", "resolvedVersion": "6.1.0", "latestVersion": "6.2.0" }
+    ] }] },
+    { "path": "c.csproj" }
+  ]
+}

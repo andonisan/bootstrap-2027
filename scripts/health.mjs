@@ -1,0 +1,281 @@
+#!/usr/bin/env node
+// The project's health, measured from real commands and reports, against the floors in health-baseline.json.
+//
+//   node scripts/health.mjs                    measure, compare, write docs/health/health.json and docs/health/index.html
+//   node scripts/health.mjs --raise            also move each floor to what was measured when it is better, never looser
+//   --artifacts <dir>   read .verify/ and apps/web/coverage/ from another checkout (default: this one)
+//   --out <dir>         where the JSON and the board go (default: docs/health)
+//
+// Exit 1 when a signal got worse, has no floor, or the baseline is looser than in HEAD; 3 when a signal with a
+// floor could not be measured (the step prints SKIP, which CI turns into a failure); 0 otherwise.
+import { spawn, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { renderBoard } from './health/board.mjs';
+import { dora, readHistory } from './health/dora.mjs';
+import * as parse from './health/parsers.mjs';
+import { evaluate, exitCode, raise } from './health/ratchet.mjs';
+import { isTest, testsIn } from './change/inventory.mjs';
+import { CC_MAX, CRAP_MAX } from './check-complexity.mjs';
+
+const ROOT = resolve(import.meta.dirname, '..');
+const BASELINE = 'health-baseline.json';
+const AISLOP = 'aislop@0.24.0';
+
+function options(argv) {
+  const opts = { raise: false, artifacts: ROOT, out: join(ROOT, 'docs/health') };
+  for (let i = 0; i < argv.length; i += 1) {
+    if (argv[i] === '--raise') opts.raise = true;
+    else if (['--artifacts', '--out'].includes(argv[i]) && argv[i + 1]) opts[argv[i].slice(2)] = resolve(argv[++i]);
+    else throw new Error(`unknown or incomplete option ${argv[i]}`);
+  }
+  return opts;
+}
+
+const exec = (cmd, args, { cwd = ROOT, env = process.env } = {}) => new Promise((done) => {
+  const child = spawn(cmd, args, { cwd, env: { ...env, FORCE_COLOR: '0', NO_COLOR: '1' } });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', (chunk) => { stdout += chunk; });
+  child.stderr.on('data', (chunk) => { stderr += chunk; });
+  child.on('error', (error) => done({ status: null, stdout, stderr: error.message, missing: error.code === 'ENOENT' }));
+  child.on('close', (status) => done({ status, stdout, stderr }));
+});
+const gitOut = (...args) => {
+  const r = spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
+  return r.status === 0 ? r.stdout : null;
+};
+const tracked = (...patterns) => (gitOut('ls-files', '-z', '-co', '--exclude-standard', '--deduplicate', '--', ...patterns) ?? '')
+  .split('\0').filter((f) => f && existsSync(join(ROOT, f)));
+const firstLine = (text) => text.trim().split('\n').find((l) => l.trim())?.trim().slice(0, 200) ?? 'no output';
+
+const make = (group, id, name, unit, direction, source) => ({
+  measured: (value, detail = '') => ({ id, group, name, unit, direction, source, value, detail }),
+  skipped: (reason) => ({ id, group, name, unit, direction, source, value: null, detail: '', skip: reason }),
+});
+
+/** A probe that throws becomes a skip of each signal it would have given, with the reason. */
+async function probe(signals, measure) {
+  try {
+    return await measure();
+  } catch (error) {
+    return signals.map((s) => s.skipped(firstLine(String(error.message))));
+  }
+}
+
+function coverage(opts, baseline) {
+  const merged = join(opts.artifacts, '.verify/coverage/merged/Cobertura.xml');
+  const web = join(opts.artifacts, 'apps/web/coverage/cobertura-coverage.xml');
+  const api = (name) => make('coverage', `coverage.api.${name}`, `Coverage ${name}`, '%', 'min', '.verify/coverage/merged/Cobertura.xml (api-coverage)');
+  const webSignal = make('coverage', 'coverage.web', 'Coverage web', '%', 'min', 'apps/web/coverage/cobertura-coverage.xml (web-test)');
+  const signals = [];
+  if (existsSync(merged)) signals.push(...Object.entries(parse.coberturaPackages(readFileSync(merged, 'utf8'))).map(([name, rate]) => api(name).measured(rate)));
+  else {
+    const known = Object.keys(baseline.floors ?? {}).filter((id) => id.startsWith('coverage.api.')).map((id) => id.slice('coverage.api.'.length));
+    signals.push(...(known.length ? known : ['*']).map((name) => api(name).skipped('no merged coverage: run the api-coverage step')));
+  }
+  signals.push(existsSync(web) ? webSignal.measured(parse.coberturaTotal(readFileSync(web, 'utf8'))) : webSignal.skipped('no web coverage: run the web-test step'));
+  return signals;
+}
+
+const MUTATION = [
+  ['todos', 'Todos domain', '.verify/stryker/api/reports/mutation-report.json'],
+  ['messaging', 'Outbox (BuildingBlocks)', '.verify/stryker/messaging/reports/mutation-report.json'],
+  ['notifications', 'Notifications', '.verify/stryker/notifications/reports/mutation-report.json'],
+  ['web', 'Web', '.verify/stryker/web-incremental.json'],
+];
+const mutation = (opts) => MUTATION.map(([key, label, file]) => {
+  const s = make('mutation', `mutation.${key}`, `Mutation score ${label}`, '%', 'min', `${file} (mutation)`);
+  const path = join(opts.artifacts, file);
+  if (!existsSync(path)) return s.skipped(`no ${file}: run the mutation step`);
+  const r = parse.mutationScore(readFileSync(path, 'utf8'));
+  return s.measured(r.score, `${r.detected} detected, ${r.survived} survived, ${r.noCoverage} without coverage`);
+});
+
+function complexity(opts) {
+  const s = make('code', 'complexity.offenders', `Methods over CC ${CC_MAX} or CRAP ${CRAP_MAX}`, '', 'max', 'check-complexity.mjs over the merged Cobertura');
+  const merged = join(opts.artifacts, '.verify/coverage/merged/Cobertura.xml');
+  if (!existsSync(merged)) return [s.skipped('no merged coverage: run the api-coverage step')];
+  const r = parse.complexityOffenders(readFileSync(merged, 'utf8'));
+  return [s.measured(r.offenders, `${r.methods} methods; worst: ${r.worst.join(', ')}`)];
+}
+
+const duplicationSignal = make('code', 'duplication.percentage', 'Duplicated lines', '%', 'max', 'jscpd (.jscpd.json) over src and apps/web/src');
+const duplication = () => probe([duplicationSignal], async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'health-jscpd-'));
+  try {
+    const r = await exec('pnpm', ['exec', 'jscpd', '-c', '.jscpd.json', '--reporters', 'json', '--output', dir, '--silent', 'src', 'apps/web/src']);
+    if (!existsSync(join(dir, 'jscpd-report.json'))) throw new Error(`jscpd: ${firstLine(r.stderr || r.stdout)}`);
+    const d = parse.duplication(readFileSync(join(dir, 'jscpd-report.json'), 'utf8'));
+    return [duplicationSignal.measured(d.percentage, `${d.clones} clones in ${d.lines} lines`)];
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+const GENERATED = /(\/Migrations\/|\.g\.cs$|\.gen\.ts$)/;
+function comments() {
+  const s = make('code', 'comments.ratio', 'Comment lines per 100 code lines', '%', 'max', 'tracked .cs, .ts, .tsx, .mjs, .js and .css files');
+  let total = { comments: 0, code: 0 };
+  for (const file of tracked('*.cs', '*.ts', '*.tsx', '*.mjs', '*.js', '*.css').filter((f) => !GENERATED.test(f) && !f.includes('/fixtures/'))) {
+    const c = parse.commentLines(readFileSync(join(ROOT, file), 'utf8'));
+    total = { comments: total.comments + c.comments, code: total.code + c.code };
+  }
+  return [s.measured(parse.round((total.comments / total.code) * 100), `${total.comments} comment lines, ${total.code} code lines`)];
+}
+
+const budgetSignal = make('code', 'comments.budget-used', 'Comment budget used by this change', '%', 'max', 'scripts/check-comments.mjs');
+const budget = () => probe([budgetSignal], async () => {
+  const r = await exec('node', ['scripts/check-comments.mjs']);
+  const b = parse.commentBudget(r.stdout);
+  return [budgetSignal.measured(b.used, `${b.comments} of ${b.budget} comment lines, for ${b.code} code lines`)];
+});
+
+const valeSignal = make('slop', 'slop.vale', 'Vale findings (ai-tells)', '', 'max', 'vale --output=JSON over the tracked Markdown');
+const vale = () => probe([valeSignal], async () => {
+  const files = tracked('*.md', ':!src/Bootstrap.Analyzers/AnalyzerReleases.*.md');
+  if (!existsSync(join(ROOT, '.vale'))) {
+    const sync = await exec('vale', ['sync']);
+    if (sync.missing) return [valeSignal.skipped('no vale CLI: run mise install')];
+  }
+  const r = await exec('vale', ['--output=JSON', ...files]);
+  if (r.missing) return [valeSignal.skipped('no vale CLI: run mise install')];
+  return [valeSignal.measured(parse.valeAlerts(r.stdout), `${files.length} files`)];
+});
+
+const aislopSignal = make('slop', 'slop.aislop', 'aislop findings', '', 'max', `npx ${AISLOP} scan --json (.aislop/config.yml)`);
+const aislop = () => probe([aislopSignal], async () => {
+  const r = await exec('npx', ['--yes', AISLOP, 'scan', '.', '--json'], { env: { ...process.env, DO_NOT_TRACK: '1', AISLOP_NO_TELEMETRY: '1' } });
+  if (r.missing) return [aislopSignal.skipped('no npx on the PATH')];
+  return [aislopSignal.measured(parse.aislopIssues(r.stdout))];
+});
+
+const slopwatchSignal = make('slop', 'slop.slopwatch', 'slopwatch findings', '', 'max', 'dotnet tool run slopwatch -- analyze -o json');
+const slopwatch = () => probe([slopwatchSignal], async () => {
+  const r = await exec('dotnet', ['tool', 'run', 'slopwatch', '--', 'analyze', '-o', 'json']);
+  if (r.missing) return [slopwatchSignal.skipped('no dotnet on the PATH')];
+  return [slopwatchSignal.measured(parse.slopwatchIssues(r.stdout))];
+});
+
+function tests() {
+  const count = make('tests', 'tests.count', 'Tests', '', 'min', 'test files tracked by git, read by scripts/change/inventory.mjs');
+  const skipped = make('tests', 'tests.skipped', 'Lines that skip a test', '', 'max', 'the skip patterns of scripts/change/inventory.mjs');
+  const by = { csharp: 0, typescript: 0 };
+  let skips = 0;
+  for (const file of tracked().filter((f) => isTest(f) && !f.includes('/fixtures/'))) {
+    const source = readFileSync(join(ROOT, file), 'utf8');
+    const found = testsIn(file, source);
+    if (found) by[file.endsWith('.cs') ? 'csharp' : 'typescript'] += found.length;
+    skips += parse.skippedLines(file, source);
+  }
+  return [count.measured(by.csharp + by.typescript, `${by.csharp} .NET, ${by.typescript} web and e2e`), skipped.measured(skips)];
+}
+
+const OFFLINE = /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|Unable to load the service index|No such host|network/i;
+const npmSignal = make('dependencies', 'deps.npm-outdated', 'npm packages with a newer release', '', 'max', 'pnpm outdated -r --format json');
+const npmOutdated = () => probe([npmSignal], async () => {
+  const r = await exec('pnpm', ['outdated', '-r', '--format', 'json']);
+  if (OFFLINE.test(r.stderr)) return [npmSignal.skipped(`no network: ${firstLine(r.stderr)}`)];
+  const names = parse.pnpmOutdated(r.stdout);
+  return [npmSignal.measured(names.length, names.slice(0, 8).join(', '))];
+});
+const nugetSignal = make('dependencies', 'deps.nuget-outdated', 'NuGet packages with a newer release', '', 'max', 'dotnet list package --outdated --format json');
+const nugetOutdated = () => probe([nugetSignal], async () => {
+  const r = await exec('dotnet', ['list', 'Bootstrap.slnx', 'package', '--outdated', '--format', 'json']);
+  if (r.missing) return [nugetSignal.skipped('no dotnet on the PATH')];
+  if (OFFLINE.test(r.stdout + r.stderr)) return [nugetSignal.skipped('no network to reach the NuGet feed')];
+  const ids = parse.nugetOutdated(r.stdout);
+  return [nugetSignal.measured(ids.length, ids.slice(0, 8).join(', '))];
+});
+
+function ciSteps(opts) {
+  const file = join(opts.artifacts, '.verify/timings.jsonl');
+  if (!existsSync(file)) return [make('ci', 'ci.step.*', 'Duration per pipeline step', 's', 'max', '.verify/timings.jsonl').skipped('no .verify/timings.jsonl: the pipeline has not written one')];
+  return Object.values(parse.timings(readFileSync(file, 'utf8'))).sort((a, b) => b.ms - a.ms)
+    .map((t) => make('ci', `ci.step.${t.id}`, `Step ${t.id}`, 's', 'max', '.verify/timings.jsonl').measured(parse.round(t.ms / 1000, 1), t.result ?? ''));
+}
+
+function repoSlug() {
+  if (process.env.GITHUB_REPOSITORY) return process.env.GITHUB_REPOSITORY;
+  const url = gitOut('remote', 'get-url', 'origin')?.trim() ?? '';
+  return /github\.com[:/]([^/]+\/[^/]+?)(\.git)?$/.exec(url)?.[1] ?? null;
+}
+
+/** main's push runs of .github/workflows/ci.yml, or the reason there are none. */
+async function ciRuns() {
+  const slug = repoSlug();
+  if (!slug) return { runs: null, why: 'origin is not a GitHub repository' };
+  const r = await exec('gh', ['api', '-X', 'GET', `repos/${slug}/actions/workflows/ci.yml/runs`, '-f', 'branch=main', '-f', 'event=push', '-f', 'per_page=100']);
+  if (r.missing) return { runs: null, why: 'no gh CLI on the PATH' };
+  if (/HTTP 404/.test(r.stderr + r.stdout)) return { runs: null, why: `no ci.yml workflow on GitHub for ${slug} yet, or no access to it (404)` };
+  if (r.status !== 0) return { runs: null, why: `gh api: ${firstLine(r.stderr || r.stdout)}` };
+  return { runs: JSON.parse(r.stdout).workflow_runs ?? [], why: '' };
+}
+
+function workflowDuration({ runs, why }) {
+  const s = make('ci', 'ci.workflow-duration', 'CI workflow on main (median of the last 20 green runs)', 'min', 'max', 'GitHub Actions runs of ci.yml');
+  if (!runs) return s.skipped(why);
+  const green = runs.filter((r) => r.conclusion === 'success').slice(0, 20)
+    .map((r) => (Date.parse(r.updated_at) - Date.parse(r.run_started_at ?? r.created_at)) / 60_000);
+  return green.length ? s.measured(parse.round(parse.median(green), 1), `${green.length} runs`) : s.skipped('no green run of ci.yml on main yet');
+}
+
+const mainRef = () => process.env.HEALTH_MAIN_REF
+  ?? ['origin/main', 'main'].find((ref) => gitOut('rev-parse', '--verify', '-q', ref) !== null) ?? 'HEAD';
+
+async function delivery() {
+  const github = await ciRuns();
+  const ref = mainRef();
+  const signals = dora(readHistory(ROOT, ref), github.runs).map((s) => ({
+    ...s, detail: `${s.detail}; ${ref}${github.runs ? '' : `; GitHub Actions not used: ${github.why}`}`,
+  }));
+  return [...signals, workflowDuration(github)];
+}
+
+function readBaseline() {
+  const baseline = JSON.parse(readFileSync(join(ROOT, BASELINE), 'utf8'));
+  const committed = gitOut('show', `HEAD:${BASELINE}`);
+  return { baseline, committed: committed ? JSON.parse(committed) : null };
+}
+
+const opts = options(process.argv.slice(2));
+let { baseline, committed } = readBaseline();
+const safe = (fn) => async () => {
+  try {
+    return await fn();
+  } catch (error) {
+    return [make('code', `error.${fn.name}`, fn.name, '', 'max', '').skipped(firstLine(String(error.message)))];
+  }
+};
+const groups = await Promise.all([
+  () => coverage(opts, baseline), () => mutation(opts), () => complexity(opts), duplication, comments, budget,
+  vale, aislop, slopwatch, tests, npmOutdated, nugetOutdated, () => ciSteps(opts), delivery,
+].map((fn) => safe(fn)()));
+const signals = groups.flat().map((s) => (s.group === 'dora' ? { ...s, direction: null } : s));
+
+if (opts.raise) {
+  baseline = raise(baseline, signals);
+  writeFileSync(join(ROOT, BASELINE), `${JSON.stringify(baseline, null, 2)}\n`);
+}
+const evaluation = evaluate(signals, baseline, committed);
+const report = {
+  measured: new Date().toISOString(),
+  commit: gitOut('rev-parse', 'HEAD')?.trim() ?? 'unknown',
+  failures: evaluation.failures,
+  signals: evaluation.results,
+};
+mkdirSync(opts.out, { recursive: true });
+writeFileSync(join(opts.out, 'health.json'), `${JSON.stringify(report, null, 2)}\n`);
+writeFileSync(join(opts.out, 'index.html'), renderBoard(report));
+
+const width = Math.max(...report.signals.map((s) => s.id.length));
+for (const s of report.signals) {
+  const floor = s.floor ? `${Object.keys(s.floor)[0]} ${Object.values(s.floor)[0]}` : '';
+  console.log(`${s.status.toUpperCase().padEnd(6)} ${s.id.padEnd(width)} ${String(s.value ?? '-').padStart(8)} ${floor.padEnd(12)} ${s.skip ?? s.detail}`);
+}
+for (const failure of report.failures) console.error(`FAIL ${failure}`);
+console.log(`board: ${join(opts.out, 'index.html')}`);
+const code = exitCode(evaluation);
+if (code === 3) console.log('SKIP a signal with a floor could not be measured; its reason is in the list above');
+process.exit(code);
