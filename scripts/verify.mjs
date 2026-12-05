@@ -97,7 +97,7 @@ async function slopwatch() {
 }
 
 // Starts the AppHost through tests/Bootstrap.EndToEnd.Host (Aspire.Hosting.Testing, in its own
-// process) and resolves with the web URL it prints, and a function that stops it.
+// process) and resolves with the web and Mailpit URLs it prints, and a function that stops it.
 function startAppHost() {
   return new Promise((resolve, reject) => {
     const host = spawn('dotnet', ['run', '--project', 'tests/Bootstrap.EndToEnd.Host', '--no-build', '-c', 'Release'],
@@ -113,7 +113,8 @@ function startAppHost() {
       process.stdout.write(chunk);
       out += chunk;
       const url = /^E2E_BASE_URL=(\S+)$/m.exec(out)?.[1];
-      if (url) resolve({ url, stop });
+      const mailpit = /^E2E_MAILPIT_URL=(\S+)$/m.exec(out)?.[1];
+      if (url && mailpit) resolve({ url, mailpit, stop });
     });
     host.on('close', (code) => reject(new Error(`the end-to-end AppHost exited (${code}) before printing the web URL`)));
   });
@@ -121,11 +122,11 @@ function startAppHost() {
 
 async function e2e() {
   if (!containers) return noContainers;
-  const { url, stop } = await startAppHost();
+  const { url, mailpit, stop } = await startAppHost();
   try {
     return await verdict(all(
       () => web('playwright', 'install', 'chromium'),
-      () => run('pnpm', ['--filter', '@bootstrap/web', 'exec', 'playwright', 'test'], { env: { ...process.env, E2E_BASE_URL: url } }),
+      () => run('pnpm', ['--filter', '@bootstrap/web', 'exec', 'playwright', 'test'], { env: { ...process.env, E2E_BASE_URL: url, E2E_MAILPIT_URL: mailpit } }),
     ));
   } finally {
     await stop();

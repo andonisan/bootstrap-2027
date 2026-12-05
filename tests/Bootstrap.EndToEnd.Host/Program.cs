@@ -19,6 +19,7 @@ await app.StartAsync();
 using var startup = new CancellationTokenSource(TimeSpan.FromMinutes(5));
 await app.ResourceNotifications.WaitForResourceHealthyAsync("api", startup.Token);
 await app.ResourceNotifications.WaitForResourceHealthyAsync("web", startup.Token);
+await Console.Out.WriteLineAsync($"E2E_MAILPIT_URL={app.GetEndpoint("mailpit", "http")}");
 await Console.Out.WriteLineAsync($"E2E_BASE_URL={app.GetEndpoint("web", "http")}");
 
 await Console.In.ReadToEndAsync();

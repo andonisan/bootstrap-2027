@@ -1,29 +1,5 @@
-import { expect, type Page, test } from '@playwright/test';
-
-const unique = (name: string) => `${name} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-
-// The link's name is the list name followed by its count, and every list name here is unique.
-const listLink = (page: Page, name: string) => page.getByRole('link').filter({ hasText: name });
-
-async function createList(page: Page, name: string) {
-  await page.goto('/');
-  await page.getByLabel('New list name').fill(name);
-  await page.getByRole('button', { name: 'Create list' }).click();
-  await expect(listLink(page, name)).toBeVisible();
-}
-
-async function openNewList(page: Page) {
-  const name = unique('E2E list');
-  await createList(page, name);
-  await listLink(page, name).click();
-  await expect(page.getByRole('heading', { name })).toBeVisible();
-}
-
-async function addItem(page: Page, title: string) {
-  await page.getByLabel('New item title').fill(title);
-  await page.getByRole('button', { name: 'Add', exact: true }).click();
-  await expect(page.getByText(title, { exact: true })).toBeVisible();
-}
+import { expect, test } from '@playwright/test';
+import { addItem, createList, listLink, openNewList, unique } from './lists';
 
 test('creates a list, which starts empty', async ({ page }) => {
   const name = unique('Groceries');
