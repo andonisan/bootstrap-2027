@@ -2,10 +2,16 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="OpenTelemetry.Exporter.InMemory" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../../src/Bootstrap.Server/Bootstrap.Server.csproj" />
+  </ItemGroup>
+
+  <!-- The telemetry the API promises; TelemetryTests checks that every entry is emitted. -->
+  <ItemGroup>
+    <None Include="../../observability/telemetry-catalog.json" Link="telemetry-catalog.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

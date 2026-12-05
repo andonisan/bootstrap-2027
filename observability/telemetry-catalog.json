@@ -1,0 +1,56 @@
+{
+  "$comment": "The telemetry the API promises. The functional tests (TelemetryTests) prove every entry is emitted; scripts/check-observability.mjs lets dashboards, alerts and rule tests query only these metrics and labels. Prometheus names are derived from these: dots become underscores, a unit outside braces adds its suffix (s: _seconds), a counter adds _total, a histogram has _bucket, _count and _sum.",
+  "resourceLabels": ["job", "instance"],
+  "metrics": [
+    {
+      "name": "bootstrap.todos.lists.created",
+      "type": "counter",
+      "unit": "{list}",
+      "labels": []
+    },
+    {
+      "name": "bootstrap.todos.items.added",
+      "type": "counter",
+      "unit": "{item}",
+      "labels": []
+    },
+    {
+      "name": "bootstrap.todos.items.completed",
+      "type": "counter",
+      "unit": "{item}",
+      "labels": []
+    },
+    {
+      "name": "bootstrap.todos.items.reopened",
+      "type": "counter",
+      "unit": "{item}",
+      "labels": []
+    },
+    {
+      "name": "bootstrap.todos.items.time_to_complete",
+      "type": "histogram",
+      "unit": "s",
+      "labels": []
+    },
+    {
+      "name": "bootstrap.domain_rules.broken",
+      "type": "counter",
+      "unit": "{rule}",
+      "labels": ["rule"]
+    },
+    {
+      "name": "http.server.request.duration",
+      "type": "histogram",
+      "unit": "s",
+      "labels": ["http_request_method", "http_route", "http_response_status_code", "url_scheme", "network_protocol_name", "network_protocol_version", "error_type"]
+    }
+  ],
+  "spans": [
+    "todos.list.create",
+    "todos.item.add",
+    "todos.item.complete",
+    "todos.item.reopen",
+    "todos.item.assign",
+    "todos.item.schedule"
+  ]
+}

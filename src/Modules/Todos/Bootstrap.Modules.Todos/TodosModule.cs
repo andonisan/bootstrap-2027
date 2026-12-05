@@ -1,6 +1,7 @@
 using Bootstrap.BuildingBlocks.Modules;
 using Bootstrap.Modules.Todos.Endpoints;
 using Bootstrap.Modules.Todos.Persistence;
+using Bootstrap.Modules.Todos.Telemetry;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -12,7 +13,11 @@ public sealed class TodosModule : IModule
 {
     public string Name => "Todos";
 
-    public void Add(IHostApplicationBuilder builder) => builder.AddTodosPersistence();
+    public void Add(IHostApplicationBuilder builder)
+    {
+        builder.AddTodosPersistence();
+        builder.Services.AddSingleton<TodosTelemetry>();
+    }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapTodoEndpoints();
 
