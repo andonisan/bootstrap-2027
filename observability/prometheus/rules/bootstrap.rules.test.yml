@@ -1,0 +1,142 @@
+# promtool test rules: every alert fires on a bad series and stays silent on a good one.
+rule_files:
+  - bootstrap.rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: ApiServerErrors fires when 10% of requests fail
+    interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{http_route="/api/lists", http_response_status_code="500"}'
+        values: '0+10x20'
+      - series: 'http_server_request_duration_seconds_count{http_route="/api/lists", http_response_status_code="200"}'
+        values: '0+90x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ApiServerErrors
+        exp_alerts:
+          - exp_labels:
+              severity: page
+            exp_annotations:
+              summary: More than 5% of API requests fail with a 5xx
+              description: Open the API dashboard in Grafana, then the failing requests' traces in the Aspire dashboard.
+
+  - name: ApiServerErrors stays silent at 1%
+    interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_count{http_route="/api/lists", http_response_status_code="500"}'
+        values: '0+1x20'
+      - series: 'http_server_request_duration_seconds_count{http_route="/api/lists", http_response_status_code="200"}'
+        values: '0+99x20'
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: ApiServerErrors
+        exp_alerts: []
+
+  - name: ApiSlowRequests fires when requests take between 1 and 2.5 seconds
+    interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_bucket{le="0.1"}'
+        values: '0x30'
+      - series: 'http_server_request_duration_seconds_bucket{le="0.5"}'
+        values: '0x30'
+      - series: 'http_server_request_duration_seconds_bucket{le="1"}'
+        values: '0x30'
+      - series: 'http_server_request_duration_seconds_bucket{le="2.5"}'
+        values: '0+10x30'
+      - series: 'http_server_request_duration_seconds_bucket{le="+Inf"}'
+        values: '0+10x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ApiSlowRequests
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: The API's p95 latency is above 500 ms
+              description: The API dashboard shows which route is slow; its traces show where the time goes.
+
+  - name: ApiSlowRequests stays silent when requests take under 100 ms
+    interval: 1m
+    input_series:
+      - series: 'http_server_request_duration_seconds_bucket{le="0.1"}'
+        values: '0+10x30'
+      - series: 'http_server_request_duration_seconds_bucket{le="0.5"}'
+        values: '0+10x30'
+      - series: 'http_server_request_duration_seconds_bucket{le="1"}'
+        values: '0+10x30'
+      - series: 'http_server_request_duration_seconds_bucket{le="2.5"}'
+        values: '0+10x30'
+      - series: 'http_server_request_duration_seconds_bucket{le="+Inf"}'
+        values: '0+10x30'
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: ApiSlowRequests
+        exp_alerts: []
+
+  - name: TodosListsFillingUp fires at 12 refused items an hour
+    interval: 5m
+    input_series:
+      - series: 'bootstrap_domain_rules_broken_total{rule="list.full"}'
+        values: '0+1x24'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: TodosListsFillingUp
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: People keep hitting the limit of items in a list
+              description: More than 10 items an hour are refused because their list is full. Revisit TodoList.MaxItems.
+
+  - name: TodosListsFillingUp stays silent at 2 refused items an hour, or when another rule is broken
+    interval: 5m
+    input_series:
+      - series: 'bootstrap_domain_rules_broken_total{rule="list.full"}'
+        values: '0+0.2x24'
+      - series: 'bootstrap_domain_rules_broken_total{rule="item.title"}'
+        values: '0+5x24'
+    alert_rule_test:
+      - eval_time: 90m
+        alertname: TodosListsFillingUp
+        exp_alerts: []
+
+  - name: TodosNothingCompleted fires when items arrive and none is completed for a day
+    interval: 10m
+    input_series:
+      - series: 'bootstrap_todos_items_added_total'
+        values: '0+1x180'
+      - series: 'bootstrap_todos_items_completed_total'
+        values: '0x180'
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: TodosNothingCompleted
+        exp_alerts:
+          - exp_labels:
+              severity: ticket
+            exp_annotations:
+              summary: Items are being added and none has been completed for a day
+              description: Check that completing an item works, in the web and in the API's traces.
+
+  - name: TodosNothingCompleted stays silent while items are completed
+    interval: 10m
+    input_series:
+      - series: 'bootstrap_todos_items_added_total'
+        values: '0+1x180'
+      - series: 'bootstrap_todos_items_completed_total'
+        values: '0+1x180'
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: TodosNothingCompleted
+        exp_alerts: []
+
+  - name: TodosNothingCompleted is blind when the completed counter does not start at zero
+    interval: 10m
+    input_series:
+      - series: 'bootstrap_todos_items_added_total'
+        values: '0+1x180'
+    alert_rule_test:
+      - eval_time: 25h
+        alertname: TodosNothingCompleted
+        exp_alerts: []
