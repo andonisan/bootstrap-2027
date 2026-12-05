@@ -1,7 +1,7 @@
 {
   "stryker-config": {
     "project": "Bootstrap.Modules.Notifications.csproj",
-    "configuration": "Release",
+    "configuration": "Mutation",
     "test-runner": "mtp",
     "mutate": ["**/Domain/**/*.cs", "**/Handlers/**/*.cs", "**/Email/SmtpEndpoint.cs"],
     "reporters": ["progress", "cleartext", "json"],

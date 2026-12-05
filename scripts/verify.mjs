@@ -10,7 +10,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,7 +19,7 @@ const OUT = join(ROOT, '.verify');
 const COVERAGE = join(OUT, 'coverage');
 const MERGED = join(COVERAGE, 'merged/Cobertura.xml');
 const FUNCTIONAL_SKIPPED = join(OUT, 'functional-skipped');
-const SQL_IMAGE = 'mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04';
+const SQL_IMAGE = `mcr.microsoft.com/mssql/server:${sqlServerTag()}`;
 // The image and tag that CommunityToolkit.Aspire.Hosting.MailPit 17.0.0 runs for `aspire start`.
 const MAILPIT_IMAGE = 'docker.io/axllent/mailpit:v1.31.2';
 const IMAGES = {
@@ -35,6 +35,12 @@ const NPX = {
   slopcheck: 'slopcheck@0.2.0',
   aiGuard: ['eslint-plugin-ai-guard@1.4.7', '@typescript-eslint/parser@8.74.0', 'typescript@6.0.3', 'eslint@10.15.0'],
 };
+function sqlServerTag() {
+  const source = readFileSync(join(ROOT, 'src/Bootstrap.AppHost/SqlServerImage.cs'), 'utf8');
+  const tag = /const string Tag = "([^"]+)";/.exec(source)?.[1];
+  if (!tag) throw new Error('src/Bootstrap.AppHost/SqlServerImage.cs has no `const string Tag = "...";`');
+  return tag;
+}
 const NO_TELEMETRY = { ...process.env, DO_NOT_TRACK: '1', AISLOP_NO_TELEMETRY: '1' };
 // The e2e and chaos steps start AppHosts of their own. Under `aspire do`, each would inherit the CLI's backchannel
 // socket path and try to bind it, and when both start at once one of them fails with "Address already in use".
@@ -106,7 +112,9 @@ async function slopwatch() {
     console.error(`.slopwatch/baseline.json has ${baseline.entries.length} entries: fix them instead of accepting them`);
     return FAIL;
   }
-  return verdict(dotnet('tool', 'run', 'slopwatch', '--', 'analyze', '--fail-on', 'warning'));
+  // Its default patterns, on the repository's files: walking the tree, it follows StrykerJS's sandbox links forever.
+  const files = tracked('*.cs', '*.razor', '*.cshtml', '*.csproj', '*.props', '*.targets');
+  return verdict(dotnet('tool', 'run', 'slopwatch', '--', 'analyze', '--fail-on', 'warning', '--files', ...files));
 }
 
 // Starts the AppHost through tests/Bootstrap.EndToEnd.Host (Aspire.Hosting.Testing, in its own
@@ -147,9 +155,11 @@ async function e2e() {
 }
 
 // One Stryker.NET run per mutated project: the Todos domain, the outbox in BuildingBlocks, and Notifications.
+// They build in their own configuration, Mutation, so their `dotnet build` writes bin/Mutation and obj/Mutation and never
+// the Release output that test-chaos, e2e and model run from while mutation-api runs. Concurrency is every core here.
 const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json' };
-const strykerNet = (config, out) => () => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out)],
-  { cwd: join(ROOT, 'tests/Bootstrap.UnitTests') });
+const strykerNet = (config, out) => () => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
+  '--concurrency', String(availableParallelism())], { cwd: join(ROOT, 'tests/Bootstrap.UnitTests') });
 const strykerJs = () => web('stryker', 'run');
 
 function testProjects(suffix) {
@@ -350,16 +360,16 @@ const STEPS = [
     run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(stagedTree(), 'apps/web') }),
   },
   {
-    id: 'mutation', name: 'mutation testing (Stryker.NET on Todos, the outbox and Notifications, StrykerJS on the web)',
-    dependsOn: ['web-test', 'test-unit', 'test-architecture', 'test-analyzers', 'test-functional', 'api-coverage'],
-    run: () => verdict(all(...Object.entries(STRYKER_NET).map(([out, config]) => strykerNet(config, out)), strykerJs)),
+    id: 'mutation-api', name: 'mutation testing (Stryker.NET on Todos, the outbox and Notifications)', dependsOn: ['test-unit'],
+    run: () => verdict(all(...Object.entries(STRYKER_NET).map(([out, config]) => strykerNet(config, out)))),
   },
+  { id: 'mutation-web', name: 'mutation testing (StrykerJS on the web)', dependsOn: ['web-test'], run: () => verdict(strykerJs()) },
 
   { id: 'e2e', name: 'e2e: Playwright and axe against the app Aspire starts', dependsOn: ['install', 'api-build'], run: e2e },
 
   {
     id: 'health', name: 'project health against health-baseline.json (scripts/health.mjs)',
-    dependsOn: ['install', 'api-restore', 'web-test', 'api-coverage', 'complexity', 'duplication', 'mutation'],
+    dependsOn: ['install', 'api-restore', 'web-test', 'api-coverage', 'complexity', 'duplication', 'mutation-api', 'mutation-web'],
     run: () => exitStep('node', ['scripts/health.mjs'], 3, 'a signal with a floor could not be measured; its reason is in the list above'),
   },
 

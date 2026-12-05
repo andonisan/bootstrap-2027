@@ -1,17 +1,17 @@
 ---
 id: mutation-testing-in-ci
-title: "Mutation testing runs in `ci`, as its own step"
+title: "Mutation testing runs in `ci`, as two steps"
 status: accepted
 date: 2026-12-05
 supersedes: []
 superseded-by: null
-enforced-by: [mutation]
+enforced-by: [mutation-api, mutation-web]
 scope: ["tests/Bootstrap.UnitTests/stryker-*.json", apps/web/stryker.config.json]
 modules: []
 tags: [tests, quality]
 ---
 
-# Mutation testing runs in `ci`, as its own step
+# Mutation testing runs in `ci`, as two steps
 
 ## Context
 
@@ -19,8 +19,11 @@ Coverage says a line ran. It does not say a test would fail if the line were wro
 
 ## Decision
 
-- The `mutation` step runs Stryker.NET 5.1.0 on the Todos domain (`tests/Bootstrap.UnitTests/stryker-config.json`, the MTP test runner) and then StrykerJS 10.1.1 on the web (`apps/web/stryker.config.json`, the Vitest runner).
-- The whole step took 75 seconds from scratch on an M-series laptop when run alone, and 91 seconds inside a clean `aspire do ci` (2 minutes 42 seconds in all), so it stays in `aspire do ci`. It runs after the test steps, because Stryker.NET builds the same projects.
+- Two steps. `mutation-api` runs Stryker.NET 5.1.0 three times, one after the other: the Todos domain (`tests/Bootstrap.UnitTests/stryker-config.json`), the outbox in BuildingBlocks (`stryker-messaging.json`) and Notifications (`stryker-notifications.json`), with the MTP test runner. `mutation-web` runs StrykerJS 10.1.1 on the web (`apps/web/stryker.config.json`, the Vitest runner). Each run has its break threshold, and `health` depends on both steps.
+- The first version, Todos and the web alone, took 75 seconds from scratch on an M-series laptop and 91 seconds inside a clean `aspire do ci`, so mutation testing stays in `aspire do ci`.
+- They were one step, which ran the four runs in a row after every API test step. On GitHub's 2-vCPU runner that step took 611 seconds (97 Todos, 177 the outbox, 45 Notifications, 287 the web) and was the end of the longest path of `aspire do ci`. Split, each step waits only for what it needs: `mutation-api` for `test-unit` and `mutation-web` for `web-test`. Each mutates code whose tests have passed. The web's run starts a minute in, alongside the API's build and tests.
+- Stryker.NET builds the test project before it mutates. It used to build it in Release, the configuration `test-chaos`, `e2e` and `model` run from with `--no-build`, so its build could rewrite their assemblies while they ran. It now builds in a configuration of its own, `Mutation`, which writes `bin/Mutation` and `obj/Mutation` and nothing those steps read. A configuration of its own, rather than waiting for those steps, keeps mutation testing off the longest path. No project sets anything by configuration, so `Mutation` builds as Release does, without the optimizer, which mutation testing does not need.
+- Stryker.NET runs as many mutants at once as the machine has cores (`--concurrency`, from `os.availableParallelism()` when the step starts), not its default of half of them.
 - The break threshold sits just under the measured score: 95 for the API, which scored 100 (37 mutants killed, after tests for every rule message), and 65 for the web, which scored 65.63 (65.93 after the e2e commit added a test). Like the other floors, the thresholds only go up.
 - StrykerJS keeps an incremental file in `.verify/stryker/`, which git ignores. A second run reuses it and takes a few seconds. A clean run, as in CI, mutates everything.
 

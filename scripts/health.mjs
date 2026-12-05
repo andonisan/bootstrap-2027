@@ -80,15 +80,15 @@ function coverage(opts, baseline) {
 }
 
 const MUTATION = [
-  ['todos', 'Todos domain', '.verify/stryker/api/reports/mutation-report.json'],
-  ['messaging', 'Outbox (BuildingBlocks)', '.verify/stryker/messaging/reports/mutation-report.json'],
-  ['notifications', 'Notifications', '.verify/stryker/notifications/reports/mutation-report.json'],
-  ['web', 'Web', '.verify/stryker/web-incremental.json'],
+  ['todos', 'Todos domain', '.verify/stryker/api/reports/mutation-report.json', 'mutation-api'],
+  ['messaging', 'Outbox (BuildingBlocks)', '.verify/stryker/messaging/reports/mutation-report.json', 'mutation-api'],
+  ['notifications', 'Notifications', '.verify/stryker/notifications/reports/mutation-report.json', 'mutation-api'],
+  ['web', 'Web', '.verify/stryker/web-incremental.json', 'mutation-web'],
 ];
-const mutation = (opts) => MUTATION.map(([key, label, file]) => {
+const mutation = (opts) => MUTATION.map(([key, label, file, step]) => {
   const s = make('mutation', `mutation.${key}`, `Mutation score ${label}`, '%', 'min', `${file} (mutation)`);
   const path = join(opts.artifacts, file);
-  if (!existsSync(path)) return s.skipped(`no ${file}: run the mutation step`);
+  if (!existsSync(path)) return s.skipped(`no ${file}: run the ${step} step`);
   const r = parse.mutationScore(readFileSync(path, 'utf8'));
   return s.measured(r.score, `${r.detected} detected, ${r.survived} survived, ${r.noCoverage} without coverage`);
 });

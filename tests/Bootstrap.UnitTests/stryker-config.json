@@ -1,7 +1,7 @@
 {
   "stryker-config": {
     "project": "Bootstrap.Modules.Todos.csproj",
-    "configuration": "Release",
+    "configuration": "Mutation",
     "test-runner": "mtp",
     "mutate": ["**/Domain/**/*.cs"],
     "reporters": ["progress", "cleartext", "json"],

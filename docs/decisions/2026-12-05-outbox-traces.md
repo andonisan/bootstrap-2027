@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-05
 supersedes: []
 superseded-by: null
-enforced-by: [test-unit, test-functional, mutation]
+enforced-by: [test-unit, test-functional, mutation-api]
 scope: ["src/Bootstrap.BuildingBlocks/Messaging/**", "src/Modules/Notifications/Bootstrap.Modules.Notifications/Telemetry/**", src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs, "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/Migrations/**", observability/telemetry-catalog.json]
 modules: [Todos, Notifications]
 tags: [messaging, observability]

@@ -3,6 +3,7 @@ using Bootstrap.AppHost;
 var builder = DistributedApplication.CreateBuilder(args);
 
 var database = builder.AddSqlServer("sql")
+    .WithImageTag(SqlServerImage.Tag)
     .WithLifetime(ContainerLifetime.Persistent)
     .WithDataVolume()
     .WithChaosPauseCommands()

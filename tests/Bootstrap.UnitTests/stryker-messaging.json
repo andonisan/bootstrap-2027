@@ -1,7 +1,7 @@
 {
   "stryker-config": {
     "project": "Bootstrap.BuildingBlocks.csproj",
-    "configuration": "Release",
+    "configuration": "Mutation",
     "test-runner": "mtp",
     "mutate": ["**/Domain/Entity.cs", "**/Messaging/**/*.cs"],
     "reporters": ["progress", "cleartext", "json"],

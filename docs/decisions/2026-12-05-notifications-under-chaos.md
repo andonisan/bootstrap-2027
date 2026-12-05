@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-05
 supersedes: []
 superseded-by: null
-enforced-by: [test-chaos, test-unit, mutation]
+enforced-by: [test-chaos, test-unit, mutation-api]
 scope: ["src/Bootstrap.BuildingBlocks/Messaging/**", src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs, tests/Bootstrap.ChaosTests/NotificationsTests.cs, docs/chaos.md]
 modules: [Notifications]
 tags: [messaging, chaos, resilience]

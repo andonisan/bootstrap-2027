@@ -216,7 +216,7 @@ sequenceDiagram
 
 | Resource | What it runs |
 | --- | --- |
-| `sql` | A SQL Server container with a persistent lifetime and a data volume, and the `bootstrap` database |
+| `sql` | A SQL Server container with a persistent lifetime and a data volume, and the `bootstrap` database. Its image tag is fixed in `src/Bootstrap.AppHost/SqlServerImage.cs`, the one the functional tests' container uses too, so no run pulls `latest` |
 | `mailpit` | Mailpit, for SMTP and its web inbox |
 | `todos-sql-password`, `notifications-sql-password` | Parameters: each module login's password, generated on the first start and kept in the AppHost's user secrets |
 | `api` | `Bootstrap.Server`, with references to `bootstrap` and `mailpit`, a connection string per module and a health check on `/health` |
@@ -340,7 +340,8 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `prose` | Vale with vale-ai-tells over the Markdown docs (`.vale.ini`) |
 | `slopcheck` | Every package that a doc or config installs exists on npm |
 | `ai-guard` | eslint-plugin-ai-guard's CLI over `apps/web`, failing on high |
-| `mutation` | Stryker.NET on the Todos domain, the outbox in BuildingBlocks and the Notifications domain and handler (`tests/Bootstrap.UnitTests/stryker-*.json`), then StrykerJS on the web, each with a break threshold |
+| `mutation-api` | Stryker.NET on the Todos domain, the outbox in BuildingBlocks and the Notifications domain and handler (`tests/Bootstrap.UnitTests/stryker-*.json`), one after the other, each with its break threshold, as many mutants at once as the machine has cores, built in a configuration of their own (`Mutation`) so they never write the Release output other steps run from |
+| `mutation-web` | StrykerJS on the web (`apps/web/stryker.config.json`), with its break threshold, after `web-test` and alongside the API steps |
 | `e2e` | Playwright and axe (`apps/web/e2e/`) against the AppHost that `tests/Bootstrap.EndToEnd.Host` starts and stops |
 | `health` | Every signal of `scripts/health.mjs` against its floor in `health-baseline.json`, which only tightens; writes `docs/health/health.json` and the board |
 | `semgrep`, `gitleaks`, `trivy` | Code, secrets, and dependencies and misconfiguration; the CLI when installed (`mise install`), else its container |

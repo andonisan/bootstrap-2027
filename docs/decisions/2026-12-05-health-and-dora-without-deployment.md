@@ -33,6 +33,6 @@ Each check of `aspire do ci` says pass or fail. None says whether the repository
 
 ## Consequences
 
-- Health reads the reports of `api-coverage`, `web-test` and `mutation`. Its step depends on those three. With no container runtime they skip, and the signals that need them skip too.
+- Health reads the reports of `api-coverage`, `web-test`, `mutation-api` and `mutation-web`. Its step depends on those four. With no container runtime they skip, and the signals that need them skip too.
 - Commits that fix a change on `main` should end with a `Fixes: <sha>` trailer, or the change failure rate cannot see them.
 - A deliberate drop (deleting a dead module's tests) needs a commit that lowers the floor, and the script refuses it. That is on purpose: such a change says why in its pull request and is merged with the check red, or the signal is removed with its code.
