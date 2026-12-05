@@ -7,11 +7,13 @@ Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loa
 | Project | What it holds |
 | --- | --- |
 | `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, the API and the web for `aspire start`, and the `aspire do ci` steps (`CiPipeline.cs`) |
+| `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
 | `src/Bootstrap.ServiceDefaults` | OpenTelemetry, health checks, service discovery and resilience, shared by every service |
 | `src/Bootstrap.BuildingBlocks` | What every module uses: `IModule`, `DomainRuleException`, the validation filter and the ProblemDetails handler for broken domain rules |
 | `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items |
 | `tests/Bootstrap.UnitTests` | Domain tests, no I/O |
+| `tests/Bootstrap.Analyzers.Tests` | The analyzers, run on small sources |
 | `tests/Bootstrap.ArchitectureTests` | Module boundaries and layering, as tests |
 | `tests/Bootstrap.Modules.Todos.FunctionalTests` | The module's HTTP API against a real SQL Server |
 
@@ -41,6 +43,18 @@ Endpoints validate the shape of a request (DataAnnotations, through `ValidationF
 4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one).
 5. Add `tests/Bootstrap.Modules.<Name>.FunctionalTests`; `verify.mjs` finds it by its suffix and gives it its own database.
 
+## Analyzers
+
+`src/Bootstrap.Analyzers` holds rules no package has. Each is a build error.
+
+| Rule | What it forbids |
+| --- | --- |
+| `BOOT001` | A constructor (or primary constructor) that takes `IServiceProvider`. Composition-root files may: `.editorconfig` marks them with `bootstrap_composition_root = true` (the server's `Program.cs` and the module classes) |
+| `BOOT002` | A `catch` whose body only returns a default (`null`, `default`, `false`, an empty collection, `Array.Empty`, `Enumerable.Empty`), or that calls a `Microsoft.Extensions.Logging` method without passing an exception |
+| `BOOT003` | TODO for milestone 2, not implemented: only the module that owns an integration event may publish it |
+
+A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and a test in `tests/Bootstrap.Analyzers.Tests`.
+
 ## Web
 
 `apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`todo`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state; every mutation invalidates the `lists` queries. In development, Vite proxies `/api` to the API URL that Aspire passes in `API_URL`. `DESIGN.md` has the tokens and the components.
@@ -63,6 +77,7 @@ Endpoints validate the shape of a request (DataAnnotations, through `ValidationF
 | `api-build` | Release build, warnings as errors, code style enforced, curated analyzers |
 | `test-unit` | Unit tests, with coverage |
 | `test-architecture` | Architecture tests |
+| `test-analyzers` | The BOOT analyzers' tests |
 | `test-functional` | Every `*.FunctionalTests` project in parallel against one SQL Server container, one database each, with coverage |
 | `api-coverage` | Merges the coverage and checks a floor per assembly |
 | `complexity` | Every API method: cyclomatic complexity at most 15, CRAP at most 30 |

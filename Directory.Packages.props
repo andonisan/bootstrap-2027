@@ -28,6 +28,10 @@
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
+
+    <!-- The Roslyn the analyzers build against: not newer than the SDK compiler (5.12 in 11.0.100), and the one EF Core Design pins (transitive pinning makes them one). -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0" />
   </ItemGroup>
 
   <!-- Build-time analyzers in every project, never a runtime dependency. -->

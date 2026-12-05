@@ -171,6 +171,11 @@ const STEPS = [
     run: () => verdict(all(...testProjects('.ArchitectureTests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
+  {
+    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001, BOOT002)', dependsOn: ['api-build'],
+    run: () => verdict(all(...testProjects('.Analyzers.Tests').map((project) =>
+      () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
+  },
   { id: 'test-functional', name: 'api: functional tests (one SQL Server container)', dependsOn: ['api-build'], run: functionalTests },
   {
     id: 'api-coverage', name: 'api: coverage floors (merged)', dependsOn: ['test-unit', 'test-functional'],

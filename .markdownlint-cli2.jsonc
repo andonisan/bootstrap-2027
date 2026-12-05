@@ -1,6 +1,6 @@
 {
   "globs": ["**/*.md"],
-  "ignores": ["**/node_modules/**", "**/bin/**", "**/obj/**", ".verify/**"],
+  "ignores": ["**/node_modules/**", "**/bin/**", "**/obj/**", ".verify/**", "**/AnalyzerReleases.*.md"],
   "config": {
     "default": true,
     "MD013": false,

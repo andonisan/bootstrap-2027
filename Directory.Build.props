@@ -22,4 +22,11 @@
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)SonarLint.xml" Visible="false" />
   </ItemGroup>
 
+  <!-- The repository's own analyzers (BOOT001, BOOT002), in every project but themselves and their tests. -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' != 'Bootstrap.Analyzers' And '$(MSBuildProjectName)' != 'Bootstrap.Analyzers.Tests'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)src/Bootstrap.Analyzers/Bootstrap.Analyzers.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
 </Project>
