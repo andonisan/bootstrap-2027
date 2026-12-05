@@ -251,7 +251,7 @@ function runPromtool(queries, tests) {
 }
 
 function runCollectorValidate() {
-  const env = { ASPIRE_ENDPOINT: 'https://host.docker.internal:4317', ASPIRE_API_KEY: 'check', PROMETHEUS_URL: 'http://prometheus:9090' };
+  const env = { OTEL_EXPORTER_OTLP_ENDPOINT: 'https://host.docker.internal:4317', ASPIRE_API_KEY: 'check', PROMETHEUS_URL: 'http://prometheus:9090' };
   const collector = tool('otelcol-contrib', `docker.io/otel/opentelemetry-collector-contrib:${tag('CollectorTag')}`, '/otelcol-contrib', env);
   if (!collector) return skips.push('no otelcol-contrib CLI and no container runtime: the collector config was not validated');
   if (!collector(['validate', '--config=observability/otel-collector/config.yaml'])) fail('otel-collector', 'otelcol-contrib validate failed');

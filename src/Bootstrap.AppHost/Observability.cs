@@ -24,8 +24,6 @@ internal static class Observability
             return;
 
         var folder = Path.GetFullPath(Path.Combine(builder.AppHostDirectory, "..", "..", "observability"));
-        var dashboardOtlp = builder.Configuration["ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL"]
-            ?? throw new InvalidOperationException($"{Switch} needs the Aspire dashboard: ASPIRE_DASHBOARD_OTLP_ENDPOINT_URL is not set.");
 
         var prometheus = builder.AddContainer("prometheus", "prom/prometheus", PrometheusTag)
             .WithImageRegistry("docker.io")
@@ -49,7 +47,7 @@ internal static class Observability
         var collector = builder.AddContainer("otel-collector", "otel/opentelemetry-collector-contrib", CollectorTag)
             .WithImageRegistry("docker.io")
             .WithBindMount(Path.Combine(folder, "otel-collector", "config.yaml"), "/etc/otelcol-contrib/config.yaml", isReadOnly: true)
-            .WithEnvironment("ASPIRE_ENDPOINT", new HostUrl(dashboardOtlp))
+            .WithOtlpExporter()
             .WithEnvironment("ASPIRE_API_KEY", builder.Configuration["AppHost:OtlpApiKey"] ?? string.Empty)
             .WithEnvironment("PROMETHEUS_URL", prometheus.GetEndpoint("http"))
             .WithEndpoint(targetPort: 4317, name: "otlp", scheme: "http")

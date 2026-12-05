@@ -12,7 +12,7 @@ processors:
 
 exporters:
   otlp/aspire:
-    endpoint: ${env:ASPIRE_ENDPOINT}
+    endpoint: ${env:OTEL_EXPORTER_OTLP_ENDPOINT}
     headers:
       x-otlp-api-key: ${env:ASPIRE_API_KEY}
     tls:
