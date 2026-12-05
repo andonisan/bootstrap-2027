@@ -29,6 +29,10 @@ The app grows in steps, each one a tag:
 6. **One model:** a model extracted from the code with Roslyn, and the views generated from it: the event flow, the context map, a LikeC4 model and an event catalog. `node scripts/ask.mjs` answers from it, a trace test holds it to the running app, and each module has its own SQL Server login.
 7. **CI and health:** GitHub Actions runs `aspire do ci`, the project's health is measured against floors that only rise, with DORA adapted to a repository without deployment, and a check says whether the repository is ready to be public.
 
+## The site
+
+`https://andonisan.github.io/bootstrap-2027/` shows the project's health board, the architecture views and the event catalog, rebuilt from `main` after every green CI run. `node scripts/site.mjs` builds it locally into `_site/` after `aspire do ci`.
+
 `AGENTS.md` says how to work in this repository, `ARCHITECTURE.md` how it is built, `DESIGN.md` how it looks, and `docs/decisions/` why it is the way it is.
 
 ## License

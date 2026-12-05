@@ -20,3 +20,4 @@ jscpd-report/
 .vale/
 .loop/
 docs/health/
+_site/

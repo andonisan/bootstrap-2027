@@ -16,6 +16,7 @@ exclude:
   - bin
   - obj
   - .verify
+  - _site
 telemetry:
   enabled: false
 ci:

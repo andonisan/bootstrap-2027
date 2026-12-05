@@ -47,6 +47,7 @@ The system context, its containers and the modules inside the API, generated as 
 | Mailpit | SMTP, from Notifications' `SmtpEmailSender` |
 | The Aspire dashboard | OpenTelemetry from the API (section 8) |
 | GitHub Actions | `.github/workflows/ci.yml` runs `aspire do ci` on every pull request and push to `main` (section 8) |
+| GitHub Pages | The public site at `https://andonisan.github.io/bootstrap-2027/`: the health board, the LikeC4 views and the event catalog, built on `main` by `scripts/site.mjs` (section 8) |
 
 ## 4. Solution strategy
 
@@ -224,7 +225,7 @@ sequenceDiagram
 
 The API migrates each module's schema at start and seeds in Development. Each module can run on a SQL Server login of its own. `ConnectionStrings:bootstrap` is the deploy connection, which migrates and creates the module logins. `ConnectionStrings:bootstrap-<schema>`, when set, is the module's login, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on its schema and nothing else. `aspire start` sets both: `bootstrap-todos` logs in as `bootstrap_todos` and `bootstrap-notifications` as `bootstrap_notifications`, each with its password parameter. The functional and chaos tests run the same way (`docs/decisions/2026-12-05-module-boundaries.md`).
 
-There is no production deployment yet. Migrations at startup suit one instance, and the outbox dispatcher assumes one replica (section 11).
+There is no production deployment yet. The documentation site on GitHub Pages is the one thing published (section 8). Migrations at startup suit one instance, and the outbox dispatcher assumes one replica (section 11).
 
 ## 8. Crosscutting concepts
 
@@ -251,6 +252,8 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 ### CI and project health
 
 `.github/workflows/ci.yml` runs `aspire do ci` with `CI` set on every pull request and push to `main`, in one job on Ubuntu with the tools of `mise.toml`, and uploads the reports.
+
+On a push to `main` that passed, two more jobs publish the site at `https://andonisan.github.io/bootstrap-2027/`. `pages-build`, with read access only, runs `scripts/site.mjs` on the health artifact of the same run: the board at `/health/`, `likec4 build` of `docs/architecture` at `/architecture/`, an EventCatalog build of `docs/catalog` at `/catalog/` (its links to the decisions point at GitHub, and a broken link fails the build), and a landing page whose numbers come from `scripts/verify.mjs --list`, `health-baseline.json` and `health.json`. `pages-deploy` holds the Pages permissions and only deploys. `node scripts/site.mjs` builds the same site in `_site/` after `aspire do ci` (`docs/decisions/2026-12-05-public-site-on-pages.md`).
 
 The `health` step (`scripts/health.mjs`) reads the coverage, mutation and complexity reports and runs jscpd, Vale, aislop, slopwatch, the test inventory and the outdated-package commands. It compares each number with its floor in `health-baseline.json`. It fails when a number got worse, when a number has no floor, and when the baseline is looser than in `HEAD`. `--raise` moves the floors to what was measured when that is better. Signals that change without a commit here (outdated packages, durations, the DORA keys) are report-only, each with its reason in the baseline. It writes `docs/health/index.html`, a static board.
 
@@ -279,7 +282,7 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | Observability | `telemetry-tested-against-a-catalog`, `aspire-dashboard-is-enough`, `observability-ideas-from-estimations`, and `grafana-stack-opt-in` (superseded) |
 | Views of the code | `one-model-from-the-code`, `module-diagram-from-code` |
 | Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `anti-slop-layer`, `scanners-cli-or-container` |
-| CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `public-ready` |
+| CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `public-ready`, `public-site-on-pages` |
 | Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
 | Agents | `issue-loop-on-conductor` |
 
@@ -363,7 +366,7 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 | A handler bug retries | A handler that throws on every attempt for a reason other than its payload takes its eight attempts before it is given up | `notifications-under-chaos` | A list of exception types, which would drift |
 | The purge scans | No index covers `ProcessedAt`. The retention scans the tables once an hour | `notifications-under-chaos` | An index on `ProcessedAt` and `ExecuteDeleteAsync` |
 | Coupling without a threshold | Notifications has 6 commits on `main`, too few to tell a normal share of cross-module commits from a bad one | `module-boundaries` | A threshold once each module has a few dozen commits |
-| CI not yet run on GitHub | The workflow passes actionlint and zizmor but has not run on GitHub's runners. The DORA keys come from git alone, and the workflow's duration is not measured | `ci-on-github-actions`, `health-and-dora-without-deployment` | The first runs on `main` |
+| DORA without floors | `main` has one week of merges and CI runs, so the DORA signals and the workflow's duration are reported but not gated | `health-and-dora-without-deployment`, `health-baseline.json` | Floors once `main` has a quarter of merges and CI runs |
 | One catalog version | Every catalog resource is at 1.0.0 and has one owner team. A schema change shows in the diff, not in a version number | `one-model-from-the-code` | Event versioning and CODEOWNERS |
 
 ## 12. Glossary

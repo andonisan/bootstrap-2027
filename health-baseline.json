@@ -5,7 +5,7 @@
       "max": 0
     },
     "coverage.api.Bootstrap.BuildingBlocks": {
-      "min": 98.25
+      "min": 98.44
     },
     "coverage.api.Bootstrap.Modules.Notifications": {
       "min": 99.05
@@ -32,7 +32,7 @@
       "min": 100
     },
     "mutation.web": {
-      "min": 65.93
+      "min": 69.49
     },
     "slop.aislop": {
       "max": 0
@@ -44,7 +44,7 @@
       "max": 0
     },
     "tests.count": {
-      "min": 249
+      "min": 278
     },
     "tests.skipped": {
       "max": 0

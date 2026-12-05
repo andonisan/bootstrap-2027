@@ -35,3 +35,4 @@ Until now `aspire do ci` ran only on laptops, and "green before a merge" was a p
 - The step that frees the disk depends on the paths of the runner image. When an image update moves a toolchain, `rm` does not delete anything and the job is back to about 13 GB free. Its `df` lines before and after show it.
 - A pull request cannot merge on a SKIP: GitHub sets `CI`, and `docs/decisions/2026-12-05-skip-fails-in-ci.md` turns a SKIP into a failure.
 - Making the check required on `main` is a repository setting, outside this repository's files.
+- On `main`, two jobs after this one publish the documentation site to GitHub Pages: `docs/decisions/2026-12-05-public-site-on-pages.md`. The app itself is still never deployed.
