@@ -9,7 +9,7 @@ Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loa
 | `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, the opt-in Grafana stack (`Observability.cs`), and the `aspire do ci` steps (`CiPipeline.cs`) |
 | `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
 | `src/Bootstrap.ServiceDefaults` | OpenTelemetry (listening to every `Bootstrap.*` source and meter), health checks, service discovery and resilience, shared by every service |
-| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, domain events (`Entity`), the outbox, the inbox and the dispatcher (`Messaging/`), the validation filter and the ProblemDetails handler for broken domain rules |
+| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, domain events (`Entity`), the outbox, the inbox and the dispatcher (`Messaging/`), the validation filter, the ProblemDetails handler for broken domain rules, the request timeout and the chaos switch (`Chaos/`) |
 | `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
 | `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `TodoItemAssigned`, `TodoItemCompleted` |
@@ -19,6 +19,7 @@ Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loa
 | `tests/Bootstrap.ArchitectureTests` | Module boundaries and layering, as tests |
 | `tests/Bootstrap.Modules.Todos.FunctionalTests` | The module's HTTP API against a real SQL Server |
 | `tests/Bootstrap.Modules.Notifications.FunctionalTests` | Todos changes through the API end in one mail in a real Mailpit, and a redelivered event in none |
+| `tests/Bootstrap.ChaosTests` | The chaos cases of `docs/chaos.md`, against the AppHost started with Aspire.Hosting.Testing |
 | `tests/Bootstrap.EndToEnd.Host` | A console app that starts the AppHost with Aspire.Hosting.Testing for the Playwright tests in `apps/web/e2e/` |
 
 ## Modules
@@ -124,6 +125,12 @@ Endpoints validate the fields of a request (DataAnnotations, through `Validation
 5. Add `tests/Bootstrap.Modules.<Name>.FunctionalTests`. `verify.mjs` finds it by its suffix and gives it its own database.
 6. Call the module's `ActivitySource` and `Meter` `Bootstrap.Modules.<Name>`. The service defaults listen to every `Bootstrap.*` source and meter. Add each metric and span to `observability/telemetry-catalog.json`. The catalog test fails until the module emits them.
 
+## Timeouts and chaos
+
+Every request has a timeout (`Http:RequestTimeoutSeconds`, 10 s): past it the API answers 503 ProblemDetails `urn:bootstrap:timeout` with `Retry-After`, and an exception thrown after the timeout fired is reported as the timeout. A module's connection string gets a 5 s connect timeout, so a stopped SQL Server cannot hold a request for long. The web gives up after 15 s and shows its error state.
+
+`aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `sql`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
+
 ## Analyzers
 
 `src/Bootstrap.Analyzers` holds rules no package has. Each is a build error.
@@ -166,6 +173,7 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 | `test-architecture` | Architecture tests |
 | `test-analyzers` | The BOOT001, BOOT002 and BOOT003 analyzers' tests |
 | `test-functional` | Every `*.FunctionalTests` project in parallel against one SQL Server container (one database each) and one Mailpit container, with coverage |
+| `test-chaos` | The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own SQL Server |
 | `api-coverage` | Merges the coverage and checks a floor per assembly |
 | `complexity` | Every API method: cyclomatic complexity at most 15, CRAP at most 30 |
 | `duplication` | jscpd: no clone of 10 lines and 70 tokens in `src` or `apps/web/src` |

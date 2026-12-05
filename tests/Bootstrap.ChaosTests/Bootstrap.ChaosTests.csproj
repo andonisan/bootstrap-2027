@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The chaos cases of docs/chaos.md, against the AppHost started with Aspire.Hosting.Testing. They need a container runtime. -->
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bootstrap.AppHost/Bootstrap.AppHost.csproj" />
+  </ItemGroup>
+
+</Project>

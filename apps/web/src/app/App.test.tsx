@@ -98,6 +98,22 @@ describe('the todo app', () => {
     expect((await screen.findByRole('alert')).textContent).toBe('One or more validation errors occurred.');
   });
 
+  it('says when the API is unavailable instead of loading forever', async () => {
+    const timeout = {
+      type: 'urn:bootstrap:timeout',
+      title: 'The request did not finish within 10 seconds.',
+      status: 503,
+    };
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response(JSON.stringify(timeout), { status: 503 }))),
+    );
+    renderApp();
+
+    expect(await screen.findByText('The lists could not be loaded.')).toBeTruthy();
+    expect(screen.queryByText('Loading…')).toBeNull();
+  });
+
   it('says when a list does not exist', async () => {
     renderApp('/lists/missing');
 

@@ -17,6 +17,7 @@ aspire do ci                            # every check, in parallel; what must pa
 aspire do <step>                        # one check and the steps it needs; node scripts/verify.mjs --list lists them
 node scripts/verify.mjs                 # every check, in order, with a summary and timings
 node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
+dotnet test --project tests/Bootstrap.ChaosTests   # the chaos cases of docs/chaos.md, against the AppHost (needs a container runtime)
 E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
 node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects
@@ -76,3 +77,4 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The agent skills (refine, propose, implement, review-diff, retro) and their rules | `.agents/README.md`, `.agents/skills/<name>/SKILL.md` (open skill format, any agent reads them); Claude Code's slash commands in `.claude/commands/`; Conductor loads the folder through `runtime.skills` |
 | The issue loop | `.conductor/workflows/issue-loop.yaml`, `scripts/loop/` |
 | Change checks (tests touched, lost or skipped, outside the declared paths) | `scripts/check-change.mjs`, `scripts/change/` |
+| The chaos cases: what breaks, how to trigger it, what the user sees and the test | `docs/chaos.md`, the commands in `src/Bootstrap.AppHost/Chaos.cs`, the API's switch in `src/Bootstrap.BuildingBlocks/Chaos/`, the tests in `tests/Bootstrap.ChaosTests` |

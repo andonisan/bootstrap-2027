@@ -5,6 +5,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 var database = builder.AddSqlServer("sql")
     .WithLifetime(ContainerLifetime.Persistent)
     .WithDataVolume()
+    .WithChaosPauseCommands()
     .AddDatabase("bootstrap");
 
 var mailpit = builder.AddMailPit("mailpit");
@@ -14,7 +15,8 @@ var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.
     .WaitFor(database)
     .WithReference(mailpit)
     .WaitFor(mailpit)
-    .WithHttpHealthCheck("/health");
+    .WithHttpHealthCheck("/health")
+    .WithChaosFaultCommands();
 
 builder.AddJavaScriptApp("web", "../../apps/web", "dev")
     .WithPnpm()

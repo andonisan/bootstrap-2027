@@ -297,6 +297,12 @@ const STEPS = [
   },
   { id: 'test-functional', name: 'api: functional tests (one SQL Server and one Mailpit container)', dependsOn: ['api-build'], run: functionalTests },
   {
+    id: 'test-chaos', name: 'api: chaos cases against the app Aspire starts (docs/chaos.md)', dependsOn: ['api-build'],
+    run: () => containers
+      ? verdict(dotnet('test', '--project', 'tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj', '--no-build', '-c', 'Release'))
+      : noContainers,
+  },
+  {
     id: 'api-coverage', name: 'api: coverage floors (merged)', dependsOn: ['test-unit', 'test-functional'],
     run: () => functionalWasSkipped() ?? verdict(all(
       async () => rmSync(dirname(MERGED), { recursive: true, force: true }) ?? true,

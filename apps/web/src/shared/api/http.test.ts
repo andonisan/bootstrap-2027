@@ -13,6 +13,7 @@ describe('http', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: '{"name":"Home"}',
+      signal: expect.any(AbortSignal),
     });
   });
 
@@ -45,5 +46,38 @@ describe('http', () => {
     );
 
     await expect(http('/api/lists')).rejects.toMatchObject({ status: 502, message: 'Bad Gateway' });
+  });
+
+  it('gives up after the request timeout with an ApiError', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new DOMException('signal timed out', 'TimeoutError'))),
+    );
+
+    await expect(http('/api/lists')).rejects.toMatchObject({
+      status: 0,
+      message: 'The server did not answer in time.',
+    });
+  });
+
+  it('turns a network failure into an ApiError', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
+    );
+
+    const error = await http('/api/lists').catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 0, message: 'The server could not be reached.' });
+  });
+
+  it('tells an abort that is not the timeout from the timeout', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new DOMException('aborted', 'AbortError'))),
+    );
+
+    await expect(http('/api/lists')).rejects.toMatchObject({ status: 0, message: 'The server could not be reached.' });
   });
 });
