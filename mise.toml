@@ -16,3 +16,4 @@ zizmor = "latest"
 shellcheck = "latest"
 yamllint = "latest"
 vale = "3.29.0"             # prose lint with vale-ai-tells; see .vale.ini
+promtool = "3.16.0"         # Prometheus config, alert rules and their tests; see scripts/check-observability.mjs
