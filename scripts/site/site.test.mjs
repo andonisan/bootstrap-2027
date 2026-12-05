@@ -9,7 +9,7 @@ import { supplyChain } from './supply.mjs';
 
 const ROOT = join(import.meta.dirname, '../..');
 const steps = JSON.parse(spawnSync('node', ['scripts/verify.mjs', '--list'], { cwd: ROOT, encoding: 'utf8' }).stdout);
-const VIEWS = ['overview', 'pipeline', 'signals', 'delivery', 'architecture', 'events', 'decisions', 'specs', 'supply-chain'];
+const VIEWS = ['overview', 'pipeline', 'signals', 'delivery', 'architecture', 'events', 'contracts', 'decisions', 'specs', 'supply-chain'];
 const page = (data = {}) => dashboardPage({ steps, health: { failures: [], signals: [] }, baseline: { floors: {} }, tokens: '', commit: 'abc', ...data });
 const count = (html, text) => html.split(text).length - 1;
 
@@ -177,6 +177,38 @@ test('the architecture, events and decisions views list what the model and the f
   assert.ok(html.includes('href="https://github.com/andonisan/bootstrap-2027/blob/main/docs/decisions/one.md">One &quot;model&quot;</a>'));
   assert.ok(html.includes('<a class="tag" href="#pipeline"><code>model</code></a>'));
   assert.ok(html.includes('data-chip="ci" aria-pressed="false">ci 1</button>'));
+});
+
+test('the contracts view groups the endpoints by tag and lists each event with who sends and receives it', () => {
+  const contracts = {
+    openApi: { paths: {
+      '/api/lists': { get: { tags: ['Todos'], operationId: 'GetLists', summary: 'Every <list>', responses: { 200: {} } }, post: { tags: ['Todos'], responses: { 201: {}, 400: {} } } },
+      '/api/other': { delete: { responses: { 204: {} } }, parameters: [] },
+    } },
+    asyncApi: {
+      channels: { TodoItemAssigned: { address: 'Bootstrap.Modules.Todos.Contracts.TodoItemAssigned' } },
+      operations: {
+        'Todos.send.TodoItemAssigned': { action: 'send', channel: { $ref: '#/channels/TodoItemAssigned' }, tags: [{ name: 'Todos' }] },
+        'Notifications.receive.TodoItemAssigned': { action: 'receive', channel: { $ref: '#/channels/TodoItemAssigned' }, tags: [{ name: 'Notifications' }] },
+      },
+      components: { messages: { TodoItemAssigned: { summary: 'An item got an assignee' } }, schemas: { TodoItemAssigned: { properties: { itemId: {}, assignee: {} } } } },
+    },
+  };
+  const html = page({ contracts });
+  assert.ok(html.includes('<p>3 HTTP endpoints, 1 integration event</p>'));
+  assert.ok(html.includes('<code>GET /api/lists</code><small>GetLists</small>'));
+  assert.ok(html.includes('Every &lt;list&gt;'));
+  assert.ok(html.includes('<span class="tag"><code>201</code></span><span class="tag"><code>400</code></span>'));
+  assert.ok(html.includes('Todos <span class="muted small">2</span>'));
+  assert.ok(html.includes('Untagged <span class="muted small">1</span>'));
+  assert.ok(html.includes('<td><span class="tag">Todos</span></td><td><span class="tag">Notifications</span></td>'));
+  assert.ok(html.includes('<span class="tag"><code>itemId</code></span><span class="tag"><code>assignee</code></span>'));
+  assert.ok(html.includes('href="contracts/openapi.json" download'));
+  assert.ok(html.includes('href="contracts/asyncapi.json" download'));
+  const without = page();
+  assert.ok(without.includes('This build has no OpenAPI document.'));
+  assert.ok(without.includes('This build has no AsyncAPI document.'));
+  assert.ok(without.includes('<p>0 HTTP endpoints, 0 integration events</p>'));
 });
 
 const FEATURE = `# a comment

@@ -91,6 +91,7 @@
       "inbox": "notifications.InboxMessages",
       "decisions": [
         "context-map-declared-in-code",
+        "contracts-from-the-code",
         "executable-specifications-in-gherkin",
         "mail-through-mailpit",
         "module-boundaries",
@@ -118,6 +119,7 @@
       "outbox": "todos.OutboxMessages",
       "decisions": [
         "context-map-declared-in-code",
+        "contracts-from-the-code",
         "executable-specifications-in-gherkin",
         "module-boundaries",
         "module-diagram-from-code",
@@ -160,7 +162,7 @@
       "method": "POST",
       "route": "/api/lists",
       "handler": "TodoEndpoints.CreateListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:20",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:21",
       "domainMethods": [
         {
           "name": "Text.Bounded",
@@ -186,7 +188,7 @@
       "method": "GET",
       "route": "/api/lists/{listId:guid}",
       "handler": "TodoEndpoints.GetListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:21",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:24",
       "domainMethods": [
         {
           "name": "TodoItem.IsOverdue",
@@ -202,7 +204,7 @@
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items",
       "handler": "TodoEndpoints.AddItemAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:22",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:27",
       "domainMethods": [
         {
           "name": "Text.Bounded",
@@ -249,7 +251,7 @@
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/assignee",
       "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:29",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:40",
       "domainMethods": [
         {
           "name": "Text.Bounded",
@@ -287,7 +289,7 @@
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/complete",
       "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:25",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:32",
       "domainMethods": [
         {
           "name": "TodoItem.Complete",
@@ -317,7 +319,7 @@
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/due-date",
       "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:32",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:45",
       "domainMethods": [
         {
           "name": "TodoItem.IsOverdue",
@@ -341,7 +343,7 @@
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/reopen",
       "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:27",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:36",
       "domainMethods": [
         {
           "name": "TodoItem.IsOverdue",
@@ -614,6 +616,12 @@
       "title": "The context map's patterns are declared in the downstream module and checked against its references",
       "status": "accepted",
       "file": "docs/decisions/2026-12-05-context-map-declared-in-code.md"
+    },
+    {
+      "id": "contracts-from-the-code",
+      "title": "The OpenAPI and AsyncAPI contracts are generated from the code and checked",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-contracts-from-the-code.md"
     },
     {
       "id": "executable-specifications-in-gherkin",

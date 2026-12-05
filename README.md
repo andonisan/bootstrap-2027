@@ -26,13 +26,13 @@ The app grows in steps, each one a tag:
 3. **Observability:** metrics with telemetry tests (outbox lag, mails sent and failed), read in the Aspire dashboard.
 4. **Chaos:** Aspire commands that break things (Mailpit down, lost or duplicated messages, a stopped worker), with a table of cases: the question, what breaks, and the behaviour before and after.
 5. **The issue loop:** Conductor takes an issue through its stages, from refining it to a reviewed change, with the agent skills in `.agents/`, and checks the change for lost or skipped tests. Only a person publishes to the tracker.
-6. **One model:** a model extracted from the code with Roslyn, and the views generated from it: the event flow, the context map, a LikeC4 model and an event catalog. `node scripts/ask.mjs` answers from it, a trace test holds it to the running app, and each module has its own SQL Server login.
+6. **One model:** a model extracted from the code with Roslyn, and the views generated from it: the event flow, the context map, a LikeC4 model, an event catalog, and the contracts: OpenAPI for the HTTP API, written by ASP.NET Core on build, and AsyncAPI for the integration events. `node scripts/ask.mjs` answers from it, a trace test holds it to the running app, and each module has its own SQL Server login.
 7. **CI and health:** GitHub Actions runs `aspire do ci`, the project's health is measured against floors that only rise, with DORA adapted to a repository without deployment, and a check says whether the repository is ready to be public.
 8. **Specifications and supply chain:** the behaviour of lists, items and their mail as Gherkin scenarios that run in `aspire do ci`, and a CycloneDX SBOM of every package with each licence checked against a policy.
 
 ## The site
 
-`https://andonisan.github.io/bootstrap-2027/` is a dashboard of the last green build of `main`: the pipeline, the signals and their floors, delivery, the architecture, the events, the decisions, the specifications and the SBOM, each rendered from the build's data, with the LikeC4 views and the event catalog embedded. The signals view shows the mode of every check (blocking, threshold or report), each signal's trend against its floor, and the share of commits co-written by an AI assistant next to the checks they all run. `node scripts/site.mjs` builds it locally into `_site/` after `aspire do ci`.
+`https://andonisan.github.io/bootstrap-2027/` is a dashboard of the last green build of `main`: the pipeline, the signals and their floors, delivery, the architecture, the events, the contracts, the decisions, the specifications and the SBOM, each rendered from the build's data, with the LikeC4 views and the event catalog embedded. The signals view shows the mode of every check (blocking, threshold or report), each signal's trend against its floor, and the share of commits co-written by an AI assistant next to the checks they all run. `node scripts/site.mjs` builds it locally into `_site/` after `aspire do ci`.
 
 `AGENTS.md` says how to work in this repository, `ARCHITECTURE.md` how it is built, `DESIGN.md` how it looks, and `docs/decisions/` why it is the way it is.
 

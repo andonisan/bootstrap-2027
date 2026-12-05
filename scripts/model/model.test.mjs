@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { events, flow, whoHandles } from '../ask.mjs';
 import { writeCatalog } from './catalog.mjs';
+import { asyncApi, asyncApiProblems, openApiProblems } from './contracts.mjs';
 import { contextMapMermaid, eventsMermaid, likeC4, withDecisions } from './views.mjs';
 
 const FIXTURE = fileURLToPath(new URL('fixtures/model.json', import.meta.url));
@@ -109,6 +110,42 @@ test('the catalog has a domain and a service per module, and each event with its
     assert.match(billing, /receives:\n {2}- id: OrderPlaced/);
     assert.match(billing, /\[Billing sends invoices by mail\]\(\.\.\/\.\.\/\.\.\/decisions\/2026-12-05-billing-by-mail\.md\)/);
     assert.equal(JSON.parse(readFileSync(join(dir, 'events/OrderPlaced/schema.json'), 'utf8')).title, 'OrderPlaced');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the AsyncAPI document has a channel per event, a send for its owner and a receive per handling module, and is valid', () => {
+  const document = asyncApi(model);
+  assert.deepEqual(asyncApiProblems(document), []);
+  assert.equal(document.asyncapi, '3.0.0');
+  assert.equal(document.servers, undefined);
+  assert.match(document.info.description, /There is no broker/);
+  assert.equal(document.channels.OrderPlaced.address, 'Bootstrap.Modules.Orders.Contracts.OrderPlaced');
+  assert.match(document.channels.OrderPlaced.description, /^Rows of orders\.OutboxMessages /);
+  assert.deepEqual(Object.entries(document.operations).map(([id, o]) => [id, o.action, o.tags[0].name]),
+    [['Orders.send.OrderPlaced', 'send', 'Orders'], ['Billing.receive.OrderPlaced', 'receive', 'Billing']]);
+  assert.match(document.operations['Billing.receive.OrderPlaced'].description, /InvoiceOrder \(src\/.*InvoiceOrder\.cs:14\).*billing\.InboxMessages/);
+  assert.equal(document.components.schemas.OrderPlaced, model.integrationEvents[0].schema);
+  assert.notDeepEqual(asyncApiProblems({ ...document, operations: { x: { action: 'publish' } } }), []);
+});
+
+test('an OpenAPI document with a broken reference is refused', async () => {
+  const document = { openapi: '3.1.1', info: { title: 'x', version: '1' }, paths: { '/a': { get: { responses: { 200: { $ref: '#/components/responses/none' } } } } } };
+  assert.notDeepEqual(await openApiProblems(document), []);
+  assert.deepEqual(await openApiProblems({ ...document, paths: {} }), []);
+});
+
+test('the catalog attaches the OpenAPI document to a module with endpoints and the AsyncAPI one to each module with events', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'catalog-'));
+  try {
+    await writeCatalog(model, dir, { openApi: '{"openapi":"3.1.1"}\n', asyncApi: '{"asyncapi":"3.0.0"}\n' });
+    const service = (name) => readFileSync(join(dir, `services/Bootstrap.Modules.${name}/index.mdx`), 'utf8');
+    assert.match(service('Orders'), /specifications:\n {2}- type: openapi\n {4}path: openapi\.json\n[\s\S]*- type: asyncapi\n {4}path: asyncapi\.json/);
+    assert.doesNotMatch(service('Billing'), /type: openapi/);
+    assert.match(service('Billing'), /type: asyncapi/);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir, 'services/Bootstrap.Modules.Orders/openapi.json'), 'utf8')), { openapi: '3.1.1' });
+    assert.ok(!existsSync(join(dir, 'services/Bootstrap.Modules.Billing/openapi.json')));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

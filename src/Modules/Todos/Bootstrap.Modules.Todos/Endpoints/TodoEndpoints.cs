@@ -16,21 +16,36 @@ internal static class TodoEndpoints
     {
         var lists = endpoints.MapGroup("/api/lists").WithTags("Todos");
 
-        lists.MapGet("/", GetListsAsync);
-        lists.MapPost("/", CreateListAsync).AddEndpointFilter<ValidationFilter<CreateListRequest>>();
-        lists.MapGet("/{listId:guid}", GetListAsync);
-        lists.MapPost("/{listId:guid}/items", AddItemAsync).AddEndpointFilter<ValidationFilter<AddItemRequest>>();
+        lists.MapGet("/", GetListsAsync)
+            .WithName("GetLists").WithSummary("Every list, oldest first, with how many items it has and how many are done.");
+        lists.MapPost("/", CreateListAsync).AddEndpointFilter<ValidationFilter<CreateListRequest>>()
+            .WithName("CreateList").WithSummary("Creates an empty list.")
+            .ProducesValidationProblem().ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+        lists.MapGet("/{listId:guid}", GetListAsync)
+            .WithName("GetList").WithSummary("A list and its items, oldest first, each with whether it is overdue today.")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+        lists.MapPost("/{listId:guid}/items", AddItemAsync).AddEndpointFilter<ValidationFilter<AddItemRequest>>()
+            .WithName("AddItem").WithSummary("Adds an item to a list, with an optional due date and assignee.")
+            .ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         var item = lists.MapGroup("/{listId:guid}/items/{itemId:guid}");
         item.MapPost("/complete", (Guid listId, Guid itemId, [AsParameters] TodoServices services, CancellationToken ct) =>
-            ChangeItemAsync(new ItemRef(listId, itemId, "todos.item.complete"), services, todo => todo.Complete(services.Clock.GetUtcNow()), ct));
+            ChangeItemAsync(new ItemRef(listId, itemId, "todos.item.complete"), services, todo => todo.Complete(services.Clock.GetUtcNow()), ct))
+            .WithName("CompleteItem").WithSummary("Marks an item as done. Completing a done item changes nothing.")
+            .ProducesProblem(StatusCodes.Status404NotFound);
         item.MapPost("/reopen", (Guid listId, Guid itemId, [AsParameters] TodoServices services, CancellationToken ct) =>
-            ChangeItemAsync(new ItemRef(listId, itemId, "todos.item.reopen"), services, todo => todo.Reopen(), ct));
+            ChangeItemAsync(new ItemRef(listId, itemId, "todos.item.reopen"), services, todo => todo.Reopen(), ct))
+            .WithName("ReopenItem").WithSummary("Marks a done item as not done.")
+            .ProducesProblem(StatusCodes.Status404NotFound);
         item.MapPut("/assignee", (Guid listId, Guid itemId, AssignItemRequest request, [AsParameters] TodoServices services, CancellationToken ct) =>
             ChangeItemAsync(new ItemRef(listId, itemId, "todos.item.assign"), services, todo => todo.AssignTo(request.Assignee, services.Clock.GetUtcNow()), ct))
-            .AddEndpointFilter<ValidationFilter<AssignItemRequest>>();
+            .AddEndpointFilter<ValidationFilter<AssignItemRequest>>()
+            .WithName("AssignItem").WithSummary("Sets or clears an item's assignee.")
+            .ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
         item.MapPut("/due-date", (Guid listId, Guid itemId, ScheduleItemRequest request, [AsParameters] TodoServices services, CancellationToken ct) =>
-            ChangeItemAsync(new ItemRef(listId, itemId, "todos.item.schedule"), services, todo => todo.Schedule(request.DueDate), ct));
+            ChangeItemAsync(new ItemRef(listId, itemId, "todos.item.schedule"), services, todo => todo.Schedule(request.DueDate), ct))
+            .WithName("ScheduleItem").WithSummary("Sets or clears an item's due date.")
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static async Task<Ok<ListSummary[]>> GetListsAsync(TodosDbContext db, CancellationToken ct)

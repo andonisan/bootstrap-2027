@@ -35,12 +35,13 @@ export function groupSteps(steps) {
 const NAV = [
   [null, [['overview', 'Overview']]],
   ['Quality', [['pipeline', 'Pipeline'], ['signals', 'Signals'], ['delivery', 'Delivery']]],
-  ['Design', [['architecture', 'Architecture'], ['events', 'Events'], ['decisions', 'Decisions']]],
+  ['Design', [['architecture', 'Architecture'], ['events', 'Events'], ['contracts', 'Contracts'], ['decisions', 'Decisions']]],
   ['Behaviour', [['specs', 'Specifications']]],
   ['Supply chain', [['supply-chain', 'SBOM']]],
 ];
 const DORA = ['dora.deployment-frequency', 'dora.lead-time', 'dora.change-failure-rate', 'dora.time-to-restore'];
 const HOW_TO_REPORT = 'Run <code>aspire do ci</code>, then <code>node scripts/site.mjs</code> again.';
+const HTTP_METHODS = ['get', 'put', 'post', 'delete', 'patch', 'options', 'head', 'trace'];
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const number = (value) => (value === null || value === undefined ? '-' : escape(Number.isInteger(value) ? value : Number(value).toFixed(2).replace(/\.?0+$/, '')));
@@ -86,9 +87,29 @@ function view(id, title, body) {
       </section>`;
 }
 
+/** Every operation of an OpenAPI document: method, path, tag, name, summary and response codes. */
+function httpOperations(document) {
+  return Object.entries(document?.paths ?? {}).flatMap(([path, item]) => HTTP_METHODS.filter((method) => item[method]).map((method) => {
+    const operation = item[method];
+    return { method: method.toUpperCase(), path, tag: operation.tags?.[0] ?? 'Untagged', id: operation.operationId ?? '', summary: operation.summary ?? '', responses: Object.keys(operation.responses ?? {}) };
+  }));
+}
+
+/** Every channel of an AsyncAPI 3 document, with the modules that send on it and the ones that receive from it (the operations' tags). */
+function eventChannels(document) {
+  const operations = Object.values(document?.operations ?? {});
+  const modulesOf = (name, action) => [...new Set(operations.filter((o) => o.action === action && o.channel?.$ref === `#/channels/${name}`)
+    .flatMap((o) => (o.tags ?? []).map((t) => t.name)))];
+  return Object.entries(document?.channels ?? {}).map(([name, channel]) => {
+    const message = document.components?.messages?.[name];
+    const payload = document.components?.schemas?.[name];
+    return { name, address: channel.address ?? '', summary: message?.summary ?? '', senders: modulesOf(name, 'send'), receivers: modulesOf(name, 'receive'), fields: Object.keys(payload?.properties ?? {}) };
+  });
+}
+
 /** What every view reads, worked out once from the data scripts/site.mjs gathered. */
 function context(data) {
-  const { steps, health, baseline, commit, history = null, published = {}, model = {}, decisions = [], features = [], supply = null } = data;
+  const { steps, health, baseline, commit, history = null, published = {}, model = {}, decisions = [], features = [], supply = null, contracts = {} } = data;
   const signals = health.signals ?? [];
   const byId = new Map(signals.map((signal) => [signal.id, signal]));
   const blocking = steps.filter((step) => modeOf(step) === 'blocking').length;
@@ -96,6 +117,7 @@ function context(data) {
   const scenarios = features.flatMap((feature) => feature.scenarios);
   return {
     steps, health, commit, history, published, decisions, features, supply, signals, byId, blocking, floors, scenarios,
+    operations: httpOperations(contracts.openApi), channels: eventChannels(contracts.asyncApi),
     groups: groupSteps(steps),
     gapOf: new Map((health.steps ?? []).filter((step) => step.gap).map((step) => [step.id, step])),
     gaps: health.modes?.gaps ?? [],
@@ -136,6 +158,7 @@ function viewCards(c) {
     ['delivery', 'Delivery', frequency ? `${withUnit(frequency.value, frequency.unit)} merged to main` : 'Not measured in this build'],
     ['architecture', 'Architecture', `${plural(model.modules.length, 'module')}, ${plural(model.resources.length, 'resource')}`],
     ['events', 'Events', `${plural(model.integrationEvents.length + model.domainEvents.length, 'event')}, ${plural(model.handlers.length, 'handler')}`],
+    ['contracts', 'Contracts', `${plural(c.operations.length, 'HTTP endpoint')}, ${plural(c.channels.length, 'integration event')}`],
     ['decisions', 'Decisions', plural(c.decisions.length, 'decision')],
     ['specs', 'Specifications', `${plural(c.scenarios.length, 'scenario')}, ${plural(c.cases, 'case')} with their examples`],
     ['supply-chain', 'SBOM', supply ? `${plural(supply.summary?.components ?? supply.packages.length, 'package')}, ${plural(accepted, 'accepted exception')}` : 'Not in this build'],
@@ -302,6 +325,34 @@ function events(c) {
         ${embed('catalog/', 'Event catalog, by EventCatalog', 'Open the catalog')}`);
 }
 
+function contractsView(c) {
+  const responses = (codes) => tags(codes, code) || '<span class="muted">none</span>';
+  const modules = (names) => tags(names) || '<span class="muted">none</span>';
+  const byTag = [...new Set(c.operations.map((o) => o.tag))].map((tag) => {
+    const rows = c.operations.filter((o) => o.tag === tag).map((o) => `<tr><td>${code(`${o.method} ${o.path}`)}${o.id ? `<small>${escape(o.id)}</small>` : ''}</td>`
+      + `<td class="wrap wide">${escape(o.summary) || '<span class="muted">no summary</span>'}</td><td class="wrap">${responses(o.responses)}</td></tr>`);
+    return `
+        <h3 style="margin:1rem 0 .375rem">${escape(tag)} <span class="muted small">${rows.length}</span></h3>
+        ${table(['Endpoint', 'Summary', 'Responses'], rows)}`;
+  }).join('');
+  const events = c.channels.map((e) => `<tr><td class="wide">${code(e.name)}<small>${escape(e.summary)}</small></td>`
+    + `<td>${modules(e.senders)}</td><td>${modules(e.receivers)}</td><td class="wrap">${tags(e.fields, code) || '<span class="muted">none</span>'}</td></tr>`);
+  return view('contracts', 'Contracts', `
+        <p class="intro">The contracts of the app, generated from the code and committed in <code>docs/contracts/</code>. ASP.NET Core writes the OpenAPI document on a Release build of the API. <code>node scripts/model.mjs</code> writes the AsyncAPI document of the integration events from the model. The <code>model</code> step validates both against their specification and fails when the committed files differ from what the code gives.</p>
+        <div class="grid stats">
+          ${stat('HTTP endpoints', number(c.operations.length))}${stat('Integration events', number(c.channels.length))}
+        </div>
+        <h2>HTTP API</h2>
+        <p class="intro">The endpoints by tag, one tag per module, with the status codes the code declares or returns.</p>
+        <p class="actions"><a class="btn" href="contracts/openapi.json" download>Download openapi.json</a></p>${byTag || `
+        <p>This build has no OpenAPI document.</p>`}
+        <h2>Integration events</h2>
+        <p class="intro">There is no broker. The sending module writes each event to its outbox table, and a dispatcher in the same process calls the handlers of the receiving modules.</p>
+        <p class="actions"><a class="btn" href="contracts/asyncapi.json" download>Download asyncapi.json</a></p>${events.length ? `
+        ${table(['Event', 'Sent by', 'Received by', 'Payload'], events)}` : `
+        <p>This build has no AsyncAPI document.</p>`}`);
+}
+
 function gherkinSteps(steps) {
   const grid = (rows) => `<div class="table"><table><thead><tr>${rows[0].map((cell) => `<th>${escape(cell)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map((r) => `<tr>${r.map((cell) => `<td>${escape(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
   const items = steps.map((step) => `<li><span class="kw">${escape(step.keyword)}</span> ${escape(step.text)}${step.doc ? `<pre>${escape(step.doc.join('\n'))}</pre>` : ''}${step.table ? grid(step.table) : ''}</li>`).join('');
@@ -395,7 +446,7 @@ function sidebar() {
 
 /**
  * The dashboard. Every number on it is read from the build: the steps from `verify.mjs --list`, the signals from
- * health.json, the floors from health-baseline.json, the model, the decisions, the feature files and the SBOM.
+ * health.json, the floors from health-baseline.json, the model, the contracts, the decisions, the feature files and the SBOM.
  * `tokens` is apps/web's tokens.css, so the page wears the app's design system (DESIGN.md).
  */
 export function dashboardPage(data) {
@@ -406,7 +457,7 @@ export function dashboardPage(data) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Bootstrap: project health as code</title>
-  <meta name="description" content="Bootstrap, a repository whose health is kept as code: the pipeline, the signals and their floors, the architecture, the events, the specifications, the SBOM and the decisions of its last build.">
+  <meta name="description" content="Bootstrap, a repository whose health is kept as code: the pipeline, the signals and their floors, the architecture, the events, the contracts, the specifications, the SBOM and the decisions of its last build.">
   <style>
 ${data.tokens}${STYLE}
   </style>
@@ -420,7 +471,7 @@ ${data.tokens}${STYLE}
   </header>
   <div class="shell">
     ${sidebar()}
-    <main class="main">${[overview, pipeline, signalsView, delivery, architecture, events, decisionsView, specs, supplyChain].map((render) => render(c)).join('')}
+    <main class="main">${[overview, pipeline, signalsView, delivery, architecture, events, contractsView, decisionsView, specs, supplyChain].map((render) => render(c)).join('')}
       <footer>Built from <a href="${REPOSITORY}/commit/${escape(encodeURIComponent(c.commit))}"><code>${c.short}</code></a>. MIT licensed.</footer>
     </main>
   </div>

@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 // One model of the code, and every view generated from it: tools/Bootstrap.Model extracts the code facts, this script
-// adds the decisions and writes docs/model/ (model.json, events.mmd, context-map.mmd), docs/architecture/model.c4 and
-// docs/catalog/. --views: only the views, from the committed model. --check: generate into a temporary folder, validate
-// with likec4 and the EventCatalog linter, and fail on any difference. --no-build: run the extractor as api-build left it.
+// adds the decisions and writes docs/model/ (model.json, events.mmd, context-map.mmd), docs/architecture/model.c4,
+// docs/catalog/ and docs/contracts/ (the OpenAPI document the Release build of the API wrote, and the AsyncAPI document
+// of the integration events). --views: only the views, from the committed model and OpenAPI document. --check: generate
+// into a temporary folder, validate with likec4, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI,
+// and fail on any difference. --no-build: run the extractor, and read the OpenAPI document, as api-build left them.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -10,11 +12,12 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readDecisions, trackedFiles } from './check-decisions.mjs';
 import { writeCatalog } from './model/catalog.mjs';
+import { ASYNCAPI, BUILT_OPENAPI, OPENAPI, asyncApiProblems, asyncApiText, openApiProblems, openApiText } from './model/contracts.mjs';
 import { contextMapMermaid, eventsMermaid, likeC4, withDecisions } from './model/views.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MODEL = 'docs/model/model.json';
-const OUTPUTS = [MODEL, 'docs/model/events.mmd', 'docs/model/context-map.mmd', 'docs/architecture/model.c4', 'docs/catalog'];
+const OUTPUTS = [MODEL, 'docs/model/events.mmd', 'docs/model/context-map.mmd', 'docs/architecture/model.c4', 'docs/catalog', 'docs/contracts'];
 const argv = process.argv.slice(2);
 
 function extract(out) {
@@ -25,8 +28,15 @@ function extract(out) {
   return JSON.parse(readFileSync(out, 'utf8'));
 }
 
-/** Writes every output of a model under a root folder. */
-async function generate(model, root) {
+/** The OpenAPI document of the last Release build of the API, as the committed file holds it. */
+function builtOpenApi() {
+  const file = join(ROOT, BUILT_OPENAPI);
+  if (!existsSync(file)) throw new Error(`${BUILT_OPENAPI} is missing: build the API in Release (dotnet build -c Release)`);
+  return openApiText(readFileSync(file, 'utf8'));
+}
+
+/** Writes every output of a model, and the OpenAPI document given, under a root folder. */
+async function generate(model, root, openApi) {
   const write = (path, text) => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -35,8 +45,10 @@ async function generate(model, root) {
   write('docs/model/events.mmd', eventsMermaid(model));
   write('docs/model/context-map.mmd', contextMapMermaid(model));
   write('docs/architecture/model.c4', likeC4(model));
+  write(OPENAPI, openApi);
+  write(ASYNCAPI, asyncApiText(model));
   rmSync(join(root, 'docs/catalog'), { recursive: true, force: true });
-  await writeCatalog(model, join(root, 'docs/catalog'));
+  await writeCatalog(model, join(root, 'docs/catalog'), { openApi, asyncApi: asyncApiText(model) });
 }
 
 function filesUnder(root, path) {
@@ -60,20 +72,27 @@ function differences(generated) {
   return found;
 }
 
-function validate(root) {
+async function validate(root) {
   const bin = (name) => join(ROOT, 'node_modules/.bin', name);
   const checks = [
     [bin('likec4'), ['validate', '--max-warnings', '0', join(root, 'docs/architecture')]],
     [bin('eventcatalog-linter'), ['--fail-on-warning', join(root, 'docs/catalog')]],
   ];
-  return checks.every(([cmd, args]) => spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit', env: { ...process.env, CI: 'true' } }).status === 0);
+  const tools = checks.every(([cmd, args]) => spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit', env: { ...process.env, CI: 'true' } }).status === 0);
+  const read = (path) => JSON.parse(readFileSync(join(root, path), 'utf8'));
+  const contracts = [
+    ...(await openApiProblems(read(OPENAPI))).map((problem) => `${OPENAPI}: ${problem}`),
+    ...asyncApiProblems(read(ASYNCAPI)).map((problem) => `${ASYNCAPI}: ${problem}`),
+  ];
+  for (const problem of contracts) console.error(`FAIL ${problem}`);
+  return tools && !contracts.length;
 }
 
 async function main() {
   const decisions = readDecisions(ROOT);
   const files = trackedFiles(ROOT);
   if (argv.includes('--views')) {
-    await generate(JSON.parse(readFileSync(join(ROOT, MODEL), 'utf8')), ROOT);
+    await generate(JSON.parse(readFileSync(join(ROOT, MODEL), 'utf8')), ROOT, readFileSync(join(ROOT, OPENAPI), 'utf8'));
     console.log(`wrote the views of ${MODEL}`);
     return 0;
   }
@@ -81,13 +100,13 @@ async function main() {
   try {
     const model = withDecisions(extract(join(temp, 'facts.json')), decisions, files);
     if (!argv.includes('--check')) {
-      await generate(model, ROOT);
+      await generate(model, ROOT, builtOpenApi());
       console.log(`wrote ${OUTPUTS.join(', ')}`);
       return 0;
     }
     const generated = join(temp, 'out');
-    await generate(model, generated);
-    const valid = validate(generated);
+    await generate(model, generated, builtOpenApi());
+    const valid = await validate(generated);
     const found = differences(generated);
     for (const problem of found) console.error(`FAIL ${problem}: run node scripts/model.mjs`);
     if (valid && !found.length) console.log(`the model and its views match the code (${relative(ROOT, join(ROOT, MODEL))})`);

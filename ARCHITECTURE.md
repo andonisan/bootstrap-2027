@@ -182,7 +182,7 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 
 ### Events between modules
 
-Every endpoint, domain event, integration event, handler and side effect, generated: `docs/model/events.mmd`. The event catalog, with each event's JSON Schema written by the outbox's own serializer options, generated: `docs/catalog/`. `node scripts/ask.mjs flow TodoItemCompleted` prints the same path as text, each step with its file and line.
+Every endpoint, domain event, integration event, handler and side effect, generated: `docs/model/events.mmd`. The event catalog, with each event's JSON Schema written by the outbox's own serializer options, generated: `docs/catalog/`. The contracts, generated: `docs/contracts/openapi.json`, the OpenAPI document ASP.NET Core writes on a Release build of the API, and `docs/contracts/asyncapi.json`, an AsyncAPI 3.0 document with a channel per integration event, a `send` operation for its module and a `receive` operation per handling module. The catalog shows both on the service pages and in its schema explorer ([why](docs/decisions/2026-12-05-contracts-from-the-code.md)). `node scripts/ask.mjs flow TodoItemCompleted` prints the same path as text, each step with its file and line.
 
 ```mermaid
 sequenceDiagram
@@ -254,7 +254,7 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 
 `.github/workflows/ci.yml` runs `aspire do ci` with `CI` set on every pull request and push to `main`, in one job on Ubuntu with the tools of `mise.toml`, and uploads the reports, among them the SBOM and the scenarios' report.
 
-On a push to `main` that passed, two more jobs publish the site at `https://andonisan.github.io/bootstrap-2027/`. `pages-build`, with read access only, runs `scripts/site.mjs` on the health artifact of the same run: the board at `/health/`, `likec4 build` of `docs/architecture` at `/architecture/`, an EventCatalog build of `docs/catalog` at `/catalog/` (its links to the decisions point at GitHub, and a broken link fails the build), and at the root a dashboard that renders the pipeline, the signals, the model, the decisions, the specifications and the SBOM from the build's data and embeds the LikeC4 views and the catalog. `pages-deploy` holds the Pages permissions and only deploys. `node scripts/site.mjs` builds the same site in `_site/` after `aspire do ci` (`docs/decisions/2026-12-05-public-site-on-pages.md`).
+On a push to `main` that passed, two more jobs publish the site at `https://andonisan.github.io/bootstrap-2027/`. `pages-build`, with read access only, runs `scripts/site.mjs` on the health artifact of the same run: the board at `/health/`, `likec4 build` of `docs/architecture` at `/architecture/`, an EventCatalog build of `docs/catalog` at `/catalog/` (its links to the decisions point at GitHub, and a broken link fails the build), and at the root a dashboard that renders the pipeline, the signals, the model, the contracts, the decisions, the specifications and the SBOM from the build's data and embeds the LikeC4 views and the catalog. `pages-deploy` holds the Pages permissions and only deploys. `node scripts/site.mjs` builds the same site in `_site/` after `aspire do ci` (`docs/decisions/2026-12-05-public-site-on-pages.md`).
 
 The `health` step (`scripts/health.mjs`) reads the coverage, mutation and complexity reports and runs jscpd, Vale, aislop, slopwatch, the test inventory and the outdated-package commands. It compares each number with its floor in `health-baseline.json`. It fails when a number got worse, when a number has no floor, and when the baseline is looser than in `HEAD`. `--raise` moves the floors to what was measured when that is better. Signals that change without a commit here (outdated packages, durations, the DORA keys) are report-only, each with its reason in the baseline. It writes `docs/health/index.html`, a static board.
 
@@ -283,7 +283,7 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | Messaging | `outbox-in-process`, `outbox-traces`, `notifications-under-chaos`, `mail-through-mailpit` |
 | Resilience | `request-timeout-and-sql-limits`, `chaos-from-the-dashboard` |
 | Observability | `telemetry-tested-against-a-catalog`, `aspire-dashboard-is-enough`, `observability-ideas-from-estimations`, and `grafana-stack-opt-in` (superseded) |
-| Views of the code | `one-model-from-the-code`, `module-diagram-from-code` |
+| Views of the code | `one-model-from-the-code`, `module-diagram-from-code`, `contracts-from-the-code` |
 | Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `executable-specifications-in-gherkin`, `anti-slop-layer`, `scanners-cli-or-container`, `sbom-and-license-policy` |
 | CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `modes-trend-and-ai-share`, `public-ready`, `public-site-on-pages` |
 | Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
@@ -335,7 +335,7 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `comments` | The diff adds at most 2 comment lines plus 10% of its code lines, and every C# suppression has its reason on the same line |
 | `markdown` | markdownlint, with one paragraph per line |
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
-| `model` | `docs/model/`, `docs/architecture/model.c4` and `docs/catalog/` are what `scripts/model.mjs` generates from the code, and pass `likec4 validate` and the EventCatalog linter |
+| `model` | `docs/model/`, `docs/architecture/model.c4`, `docs/catalog/` and `docs/contracts/` are what `scripts/model.mjs` generates from the code, and pass `likec4 validate`, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI |
 | `module-coupling` | Report only: the share of the commits on `main` that touch each module and another one too |
 | `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`) |
 | `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill |

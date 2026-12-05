@@ -384,7 +384,7 @@ const STEPS = [
   { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
   { id: 'modules-diagram', name: 'module diagram matches the code', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
   {
-    id: 'model', name: 'model: docs/model, the LikeC4 model and the event catalog match the code', dependsOn: ['api-build', 'install'],
+    id: 'model', name: 'model: docs/model, the LikeC4 model, the event catalog and the contracts match the code', dependsOn: ['api-build', 'install'],
     run: () => verdict(run('node', ['scripts/model.mjs', '--check', '--no-build'])),
   },
   { id: 'module-coupling', name: 'modules: commits that touch more than one module (report only)', mode: 'report', run: () => verdict(run('node', ['scripts/check-module-coupling.mjs'])) },

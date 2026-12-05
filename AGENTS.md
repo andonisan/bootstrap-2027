@@ -22,7 +22,7 @@ node scripts/verify.mjs --step sbom     # the CycloneDX SBOM in .verify/sbom/, a
 E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
 node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects or the AppHost
-node scripts/model.mjs                  # extract the model from the code and rewrite docs/model, docs/architecture/model.c4 and docs/catalog
+node scripts/model.mjs                  # extract the model from the code and rewrite docs/model, docs/architecture/model.c4, docs/catalog and docs/contracts
 node scripts/model.mjs --check          # the same into a temporary folder, validated, and a failure on any difference
 node scripts/ask.mjs flow <event | route>       # what an endpoint or event sets off, each step with its file and line
 node scripts/ask.mjs who-handles <event>        # the handlers of an integration event, where they are registered and their side effects
@@ -31,7 +31,7 @@ node scripts/ask.mjs decisions <path>           # the decisions for a file or fo
 node scripts/check-module-coupling.mjs  # per module, the share of commits on main that touch another module too
 node scripts/health.mjs                 # the project's health against health-baseline.json; writes docs/health/index.html
 node scripts/health.mjs --raise         # also move each floor to what was measured, when it is better (never looser)
-node scripts/site.mjs                   # the public site in _site/: the dashboard, the health board, the LikeC4 views and the event catalog (after aspire do ci)
+node scripts/site.mjs                   # the public site in _site/: the dashboard, the health board, the LikeC4 views, the event catalog and the contracts (after aspire do ci)
 node scripts/check-public-ready.mjs     # license, names that must not be public, and gitleaks over the whole history
 node scripts/check-decisions.mjs        # the decisions' frontmatter: fields, enforcing steps, scopes, supersession
 node scripts/check-decisions.mjs --for <path>   # the decisions that govern a file or folder: id, status, title, file
@@ -51,7 +51,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 - **Warnings are errors**, from the first commit. Analyzer rules are curated in one file. A suppression states its reason on the same line.
 - **The checks only tighten.** A threshold, a floor or a baseline is never loosened to go green.
 - **Modules talk through events.** A module never references another module's internals; it publishes an integration event through its outbox, and the other module reacts.
-- **The model follows the code.** A change to an endpoint, a domain event, a mapping, a handler, an event's shape or a decision's scope runs `node scripts/model.mjs` before the commit. `aspire do model` fails on a stale model.
+- **The model follows the code.** A change to an endpoint, a domain event, a mapping, a handler, an event's shape or a decision's scope runs `node scripts/model.mjs` before the commit. `aspire do model` fails on a stale model or stale contracts.
 - **The module for tasks is `Todos`, not `Tasks`**, which would clash with `System.Threading.Tasks`.
 - **No dependency on a company platform.** Everything here is this repository's own or a public open-source package.
 - **Commit messages in Spanish; code, comments, docs and identifiers in English.**
@@ -83,6 +83,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The repository's own analyzers (BOOT001, BOOT002, BOOT003) and their exemptions (composition root, test code) | `src/Bootstrap.Analyzers/`, `.editorconfig` |
 | The module diagram | `docs/modules.mmd`, written by `scripts/modules-diagram.mjs` |
 | The model of the code and the views generated from it | `docs/model/model.json`, `docs/model/*.mmd`, `docs/architecture/model.c4`, `docs/catalog/`; written by `scripts/model.mjs` from `tools/Bootstrap.Model` |
+| The contracts: the HTTP API (OpenAPI) and the integration events (AsyncAPI) | `docs/contracts/openapi.json`, written by a Release build of `src/Bootstrap.Server` and copied by `scripts/model.mjs`; `docs/contracts/asyncapi.json`, written by `scripts/model/contracts.mjs` from the model |
 | What an endpoint or an event sets off, with file and line | `node scripts/ask.mjs flow <event or route>` |
 | The context map (which module is downstream of which, and with what pattern) | `[assembly: ContextRelationship]` in each downstream module, checked by `tests/Bootstrap.ArchitectureTests/ContextMapTests.cs`; drawn in `docs/model/context-map.mmd` |
 | The module logins and their rights | `src/Bootstrap.BuildingBlocks/Persistence/ModuleConnection.cs`, `ModuleSqlUser.cs`; the passwords are parameters in `src/Bootstrap.AppHost/AppHost.cs`; proved by `ModuleUserTests` |

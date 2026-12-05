@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The public site, for GitHub Pages: a dashboard at the root that renders the build's data and embeds the LikeC4
-// views and the event catalog, which also keep their own paths next to the health board.
+// views and the event catalog, which also keep their own paths next to the health board and the contracts.
 // The pages job of .github/workflows/ci.yml runs it on main, after `aspire do ci`; on a laptop it runs after
 // `aspire do ci` or `node scripts/health.mjs`, which write docs/health/.
 //
@@ -97,6 +97,18 @@ function catalog(to, base) {
   }
 }
 
+/** The OpenAPI and AsyncAPI documents of docs/contracts, copied to contracts/ for download, and parsed for the dashboard. */
+function contracts(to) {
+  const files = { openApi: 'openapi.json', asyncApi: 'asyncapi.json' };
+  mkdirSync(to, { recursive: true });
+  return Object.fromEntries(Object.entries(files).map(([key, name]) => {
+    const from = join(ROOT, 'docs/contracts', name);
+    if (!existsSync(from)) throw new Error(`docs/contracts/${name} is missing: run node scripts/model.mjs`);
+    cpSync(from, join(to, name));
+    return [key, readJson(from)];
+  }));
+}
+
 /** The history published last, or an empty one when there is none yet or it can't be read; never a failure. */
 async function previousHistory(source) {
   if (!source) return emptyHistory();
@@ -162,6 +174,7 @@ async function main() {
   const published = reports(opts.reports, opts.out);
   writeFileSync(join(opts.out, 'index.html'), dashboardPage({
     published,
+    contracts: contracts(join(opts.out, 'contracts')),
     model: readJson(join(ROOT, 'docs/model/model.json')),
     decisions: decisions(),
     features: features(),
