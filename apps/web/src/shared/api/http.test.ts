@@ -16,7 +16,7 @@ describe('http', () => {
     });
   });
 
-  it('turns a problem into an ApiError with its field errors', async () => {
+  it('turns a problem into an ApiError whose message is the first field error', async () => {
     const problem = { title: 'Invalid', errors: { Name: ['Required'] } };
     vi.stubGlobal(
       'fetch',
@@ -26,7 +26,16 @@ describe('http', () => {
     const error = await http('/api/lists').catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ status: 400, message: 'Invalid', errors: { Name: ['Required'] } });
+    expect(error).toMatchObject({ status: 400, message: 'Required', errors: { Name: ['Required'] } });
+  });
+
+  it('uses the problem title when there are no field errors', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.resolve(new Response('{"title":"List is full"}', { status: 422 }))),
+    );
+
+    await expect(http('/api/lists')).rejects.toMatchObject({ status: 422, message: 'List is full' });
   });
 
   it('falls back to the status text when the body is not a problem', async () => {

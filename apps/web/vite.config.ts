@@ -15,6 +15,7 @@ export default defineConfig({
     proxy: { '/api': { target: apiUrl, changeOrigin: true } },
   },
   test: {
+    include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',
     setupFiles: ['./src/shared/testing/setup.ts'],
     restoreMocks: true,

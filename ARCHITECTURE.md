@@ -128,6 +128,7 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 | `slopcheck` | Every package that a doc or config installs exists on npm |
 | `ai-guard` | eslint-plugin-ai-guard's CLI over `apps/web`, failing on high |
 | `mutation` | Stryker.NET on the Todos domain, then StrykerJS on the web, each with a break threshold |
+| `e2e` | Playwright and axe (`apps/web/e2e/`) against the running AppHost, or an isolated one that the step starts and stops |
 | `semgrep`, `gitleaks`, `trivy` | Code, secrets, and dependencies and misconfiguration; the CLI when installed (`mise install`), else its container |
 
 A step that cannot run here (no container runtime for the functional tests or a scanner) prints `SKIP` with the reason. When the functional tests skip, the coverage and complexity steps skip too, since their numbers would be wrong. NuGet vulnerabilities are checked by the build itself (`NuGetAudit`, with warnings as errors).

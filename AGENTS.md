@@ -16,6 +16,7 @@ aspire do ci                            # every check, in parallel; what must pa
 aspire do <step>                        # one check and the steps it needs; node scripts/verify.mjs --list lists them
 node scripts/verify.mjs                 # every check, in order, with a summary and timings
 node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
+E2E_BASE_URL=<web url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
 dotnet ef migrations add <Name> -p src/Modules/<Module>/Bootstrap.Modules.<Module> -s src/Modules/<Module>/Bootstrap.Modules.<Module> -o Persistence/Migrations
 ```
@@ -50,5 +51,6 @@ Before calling a change done: `aspire do ci` is green.
 | Coverage floors | `quality.config.json`, checked by `scripts/check-coverage.mjs` |
 | The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs`, `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
 | Anti-slop tools and their settings | `.slopwatch/baseline.json`, `.aislop/config.yml`, `.vale.ini`, the `NPX` pins in `scripts/verify.mjs` |
+| End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts` |
 | Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json`, `apps/web/stryker.config.json` |
-| Tests | `tests/` (unit, architecture, one functional project per module) and `apps/web/src/**/*.test.ts(x)` |
+| Tests | `tests/` (unit, architecture, one functional project per module), `apps/web/src/**/*.test.ts(x)` and `apps/web/e2e/` |

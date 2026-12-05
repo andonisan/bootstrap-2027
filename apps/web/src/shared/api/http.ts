@@ -15,7 +15,8 @@ interface Problem {
 
 async function toError(response: Response): Promise<ApiError> {
   const problem: Problem = await response.json().catch(() => ({}));
-  return new ApiError(response.status, problem.title ?? response.statusText, problem.errors);
+  const firstFieldError = Object.values(problem.errors ?? {}).flat()[0];
+  return new ApiError(response.status, firstFieldError ?? problem.title ?? response.statusText, problem.errors);
 }
 
 export async function http<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
