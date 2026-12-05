@@ -7,9 +7,13 @@ var database = builder.AddSqlServer("sql")
     .WithDataVolume()
     .AddDatabase("bootstrap");
 
+var mailpit = builder.AddMailPit("mailpit");
+
 var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.csproj")
     .WithReference(database)
     .WaitFor(database)
+    .WithReference(mailpit)
+    .WaitFor(mailpit)
     .WithHttpHealthCheck("/health");
 
 builder.AddJavaScriptApp("web", "../../apps/web", "dev")

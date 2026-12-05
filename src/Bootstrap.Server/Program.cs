@@ -1,5 +1,6 @@
 using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.BuildingBlocks.Modules;
+using Bootstrap.Modules.Notifications;
 using Bootstrap.Modules.Todos;
 using Bootstrap.ServiceDefaults;
 
@@ -11,7 +12,7 @@ builder.Services.AddExceptionHandler<DomainRuleExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);
 
-IModule[] modules = [new TodosModule()];
+IModule[] modules = [new TodosModule(), new NotificationsModule()];
 foreach (var module in modules)
     module.Add(builder);
 

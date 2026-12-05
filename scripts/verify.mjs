@@ -20,6 +20,8 @@ const COVERAGE = join(OUT, 'coverage');
 const MERGED = join(COVERAGE, 'merged/Cobertura.xml');
 const FUNCTIONAL_SKIPPED = join(OUT, 'functional-skipped');
 const SQL_IMAGE = 'mcr.microsoft.com/mssql/server:2022-CU27-ubuntu-22.04';
+// The image and tag that CommunityToolkit.Aspire.Hosting.MailPit 17.0.0 runs for `aspire start`.
+const MAILPIT_IMAGE = 'docker.io/axllent/mailpit:v1.31.2';
 const IMAGES = {
   semgrep: 'docker.io/semgrep/semgrep:1.188.0',
   gitleaks: 'docker.io/zricethezav/gitleaks:v8.30.1',
@@ -130,8 +132,8 @@ async function e2e() {
   }
 }
 
-// One Stryker.NET run per mutated project: the Todos domain and the outbox in BuildingBlocks.
-const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json' };
+// One Stryker.NET run per mutated project: the Todos domain, the outbox in BuildingBlocks, and Notifications.
+const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json' };
 const strykerNet = (config, out) => () => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out)],
   { cwd: join(ROOT, 'tests/Bootstrap.UnitTests') });
 const strykerJs = () => web('stryker', 'run');
@@ -172,6 +174,23 @@ async function withSqlServer(use) {
   }
 }
 
+async function withMailpit(use) {
+  const id = quiet(containers, ['run', '-d', '--rm', '-p', '127.0.0.1::1025', '-p', '127.0.0.1::8025', MAILPIT_IMAGE])?.trim();
+  if (!id) throw new Error(`${containers} could not start ${MAILPIT_IMAGE}`);
+  try {
+    const port = (inner) => quiet(containers, ['port', id, inner])?.trim().split('\n')[0].split(':').pop();
+    const http = `http://127.0.0.1:${port('8025')}`;
+    const until = Date.now() + 60_000;
+    while (!(await fetch(`${http}/readyz`).then((r) => r.ok, () => false))) {
+      if (Date.now() > until) throw new Error('Mailpit did not answer within a minute');
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    return await use({ smtp: `Endpoint=smtp://127.0.0.1:${port('1025')}`, http });
+  } finally {
+    quiet(containers, ['rm', '-f', id]);
+  }
+}
+
 async function functionalTests() {
   rmSync(FUNCTIONAL_SKIPPED, { force: true });
   if (!containers) {
@@ -180,10 +199,15 @@ async function functionalTests() {
     return noContainers;
   }
   const projects = testProjects('.FunctionalTests');
-  const results = await withSqlServer((server) => Promise.all(projects.map((project) => {
+  const results = await withSqlServer((server) => withMailpit((mail) => Promise.all(projects.map((project) => {
     const database = `test_${project.replace(/^Bootstrap\.(Modules\.)?/, '').replace(/\.FunctionalTests$/, '').replaceAll('.', '_').toLowerCase()}`;
-    return dotnetTest(project, { ...process.env, BOOTSTRAP_TEST_CONNECTION: `${server};Initial Catalog=${database}` });
-  })));
+    return dotnetTest(project, {
+      ...process.env,
+      BOOTSTRAP_TEST_CONNECTION: `${server};Initial Catalog=${database}`,
+      BOOTSTRAP_TEST_SMTP: mail.smtp,
+      BOOTSTRAP_TEST_MAILPIT: mail.http,
+    });
+  }))));
   return verdict(results.every(Boolean));
 }
 
@@ -253,7 +277,7 @@ const STEPS = [
     run: () => verdict(all(...testProjects('.Analyzers.Tests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
-  { id: 'test-functional', name: 'api: functional tests (one SQL Server container)', dependsOn: ['api-build'], run: functionalTests },
+  { id: 'test-functional', name: 'api: functional tests (one SQL Server and one Mailpit container)', dependsOn: ['api-build'], run: functionalTests },
   {
     id: 'api-coverage', name: 'api: coverage floors (merged)', dependsOn: ['test-unit', 'test-functional'],
     run: () => functionalWasSkipped() ?? verdict(all(
@@ -283,7 +307,7 @@ const STEPS = [
     run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(ROOT, 'apps/web') }),
   },
   {
-    id: 'mutation', name: 'mutation testing (Stryker.NET on Todos and the outbox, StrykerJS on the web)',
+    id: 'mutation', name: 'mutation testing (Stryker.NET on Todos, the outbox and Notifications, StrykerJS on the web)',
     dependsOn: ['web-test', 'test-unit', 'test-architecture', 'test-analyzers', 'test-functional', 'api-coverage'],
     run: () => verdict(all(...Object.entries(STRYKER_NET).map(([out, config]) => strykerNet(config, out)), strykerJs)),
   },

@@ -9,7 +9,7 @@ public sealed class ModuleBoundaryTests
     [Fact]
     public void The_server_hosts_the_expected_modules()
     {
-        Assert.Equal(["Bootstrap.Modules.Todos"], Modules.Assemblies.Select(Modules.NameOf).Order(StringComparer.Ordinal));
+        Assert.Equal(["Bootstrap.Modules.Notifications", "Bootstrap.Modules.Todos"], Modules.Assemblies.Select(Modules.NameOf).Order(StringComparer.Ordinal));
     }
 
     [Fact]
@@ -18,7 +18,7 @@ public sealed class ModuleBoundaryTests
         var crossings = Modules.Assemblies
             .SelectMany(module => module.GetReferencedAssemblies()
                 .Where(reference => reference.Name!.StartsWith(Modules.Prefix, StringComparison.Ordinal)
-                    && !reference.Name.EndsWith(".Contracts", StringComparison.Ordinal))
+                    && !Modules.IsContracts(reference.Name))
                 .Select(reference => $"{Modules.NameOf(module)} -> {reference.Name}"))
             .ToArray();
 

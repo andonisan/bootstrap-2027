@@ -33,6 +33,9 @@ flowchart LR
     Bootstrap_Server["Bootstrap.Server"]
     Bootstrap_ServiceDefaults["Bootstrap.ServiceDefaults"]
   end
+  subgraph Module_Notifications["Module Notifications"]
+    Bootstrap_Modules_Notifications["Bootstrap.Modules.Notifications"]
+  end
   subgraph Module_Todos["Module Todos"]
     Bootstrap_Modules_Todos_Contracts["Bootstrap.Modules.Todos.Contracts"]
     Bootstrap_Modules_Todos["Bootstrap.Modules.Todos"]
@@ -40,18 +43,24 @@ flowchart LR
   Bootstrap_Server --> Bootstrap_ServiceDefaults
   Bootstrap_Server --> Bootstrap_BuildingBlocks
   Bootstrap_Server --> Bootstrap_Modules_Todos
+  Bootstrap_Server --> Bootstrap_Modules_Notifications
+  Bootstrap_Modules_Notifications --> Bootstrap_BuildingBlocks
+  Bootstrap_Modules_Notifications --> Bootstrap_Modules_Todos_Contracts
   Bootstrap_Modules_Todos_Contracts --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Todos --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Todos --> Bootstrap_Modules_Todos_Contracts
   subgraph AppHost_resources["AppHost resources"]
     res_sql[("sql")]
     res_bootstrap[("bootstrap")]
+    res_mailpit["mailpit"]
     res_api["api"]
     res_web["web"]
   end
   res_sql --- res_bootstrap
   res_api -. WithReference .-> res_bootstrap
   res_api -. WaitFor .-> res_bootstrap
+  res_api -. WithReference .-> res_mailpit
+  res_api -. WaitFor .-> res_mailpit
   res_web -. WaitFor .-> res_api
   res_web -. endpoint .-> res_api
   res_api -. runs .-> Bootstrap_Server

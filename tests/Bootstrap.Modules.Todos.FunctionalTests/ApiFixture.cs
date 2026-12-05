@@ -9,16 +9,18 @@ namespace Bootstrap.Modules.Todos.FunctionalTests;
 
 public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private const string Variable = "BOOTSTRAP_TEST_CONNECTION";
+    private readonly string _connectionString = Required("BOOTSTRAP_TEST_CONNECTION");
+    private readonly string _smtp = Required("BOOTSTRAP_TEST_SMTP");
 
-    private readonly string _connectionString = Environment.GetEnvironmentVariable(Variable)
+    private static string Required(string variable) => Environment.GetEnvironmentVariable(variable)
         ?? throw new InvalidOperationException(
-            $"{Variable} is not set. Run the functional tests with `node scripts/verify.mjs --step test-functional`, which starts SQL Server and sets it.");
+            $"{variable} is not set. Run the functional tests with `node scripts/verify.mjs --step test-functional`, which starts SQL Server and Mailpit and sets it.");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
         builder.UseSetting($"ConnectionStrings:{TodosPersistence.ConnectionName}", _connectionString);
+        builder.UseSetting("ConnectionStrings:mailpit", _smtp);
     }
 
     public async ValueTask InitializeAsync()
