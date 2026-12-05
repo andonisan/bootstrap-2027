@@ -71,4 +71,13 @@ describe('http', () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error).toMatchObject({ status: 0, message: 'The server could not be reached.' });
   });
+
+  it('tells an abort that is not the timeout from the timeout', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new DOMException('aborted', 'AbortError'))),
+    );
+
+    await expect(http('/api/lists')).rejects.toMatchObject({ status: 0, message: 'The server could not be reached.' });
+  });
 });
