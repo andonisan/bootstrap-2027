@@ -12,9 +12,8 @@ internal static class Extractor
     {
         var compilations = await Solution.LoadAsync(repository, cancellationToken);
         var modules = compilations.Where(compilation => compilation.SyntaxTrees.Any(tree => repository.ModuleOf(tree.FilePath) is not null)).ToArray();
-        var tables = modules.SelectMany(compilation => Runtime.TablesOf(compilation.AssemblyName!))
-            .ToDictionary(pair => pair.Key, pair => pair.Value);
-        var graph = CallGraph.Build(compilations, (context, entity) => tables.GetValueOrDefault((context, entity)));
+        var tables = new Tables(modules.ToDictionary(compilation => compilation.AssemblyName!, compilation => Runtime.TablesOf(compilation.AssemblyName!), StringComparer.Ordinal));
+        var graph = CallGraph.Build(compilations, tables);
         var context = new ReadContext(repository, compilations, graph, tables);
 
         var events = Events.Read(context);
@@ -36,8 +35,7 @@ internal static class Extractor
 }
 
 /// <summary>What every reader needs: the repository, the compilations, the call graph and the tables.</summary>
-internal sealed record ReadContext(
-    Repository Repository, IReadOnlyList<Compilation> Compilations, CallGraph Graph, IReadOnlyDictionary<(string Context, string Entity), string> Tables)
+internal sealed record ReadContext(Repository Repository, IReadOnlyList<Compilation> Compilations, CallGraph Graph, Tables Tables)
 {
     /// <summary>The types declared in a module's projects (its Contracts included), in a stable order.</summary>
     public IEnumerable<INamedTypeSymbol> ModuleTypes => Graph.Types

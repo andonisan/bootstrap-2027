@@ -14,4 +14,9 @@
     <None Include="../../observability/telemetry-catalog.json" Link="telemetry-catalog.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- The model extracted from the code; ModelTraceTests compares a real trace with it. -->
+  <ItemGroup>
+    <None Include="../../docs/model/model.json" Link="model.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

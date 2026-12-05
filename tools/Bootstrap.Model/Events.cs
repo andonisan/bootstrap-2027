@@ -35,7 +35,7 @@ internal static class Events
     /// <summary>The methods whose body creates the domain event: <c>Raise(new ItemCompleted(...))</c>.</summary>
     private static CodeRef[] RaisersOf(ReadContext context, INamedTypeSymbol domainEvent) =>
         [.. context.Graph.Methods
-            .Where(method => method.Facts.Creates.Contains(domainEvent))
+            .Where(method => method.Facts.Creates.ContainsKey(domainEvent))
             .Select(method => new CodeRef(CallGraph.Name(method.Method), context.Repository.At(method.Method)))
             .OrderBy(raiser => raiser.Name, StringComparer.Ordinal)];
 
@@ -80,7 +80,7 @@ internal static class Events
                 {
                     continue;
                 }
-                var table = context.Tables.GetValueOrDefault((dbContext.ToDisplayString(), OutboxMessage))
+                var table = context.Tables.Of(dbContext.ToDisplayString(), OutboxMessage)
                     ?? throw new ExtractionException($"{dbContext.Name} calls {enqueue.Name} but maps no {OutboxMessage}");
                 outboxes[context.Repository.ModuleOf(tree.FilePath)!] = table;
             }

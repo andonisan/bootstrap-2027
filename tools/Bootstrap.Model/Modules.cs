@@ -19,13 +19,13 @@ internal static class Modules
             var dbContext = context.Graph.Types.FirstOrDefault(each => SymbolEqualityComparer.Default.Equals(each.ContainingAssembly, type.ContainingAssembly)
                 && each.BaseType?.ToDisplayString() == "Microsoft.EntityFrameworkCore.DbContext");
             var schema = dbContext?.GetMembers("Schema").OfType<IFieldSymbol>().FirstOrDefault()?.ConstantValue as string;
-            var tables = dbContext is null ? [] : context.Tables.Where(pair => pair.Key.Context == dbContext.ToDisplayString()).ToArray();
+            var tables = dbContext is null ? [] : context.Tables.All.Where(each => each.Context == dbContext.ToDisplayString()).ToArray();
             var project = Path.GetDirectoryName(type.Locations.First(location => location.IsInSource).SourceTree!.FilePath)!;
             modules.Add(new ModuleFact(
                 name, context.Repository.Relative(project), type.Name, context.Repository.At(type), Docs.Summary(type), contracts?.AssemblyName, schema,
-                [.. tables.Select(pair => pair.Value).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
+                [.. tables.Select(each => each.Table).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
                 outboxes.GetValueOrDefault(name),
-                tables.Where(pair => pair.Key.Entity == Inbox).Select(pair => pair.Value).FirstOrDefault()));
+                tables.Where(each => each.Entity == Inbox).Select(each => each.Table).FirstOrDefault()));
         }
         return [.. modules.OrderBy(module => module.Name, StringComparer.Ordinal)];
     }

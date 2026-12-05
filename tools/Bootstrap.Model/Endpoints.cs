@@ -45,7 +45,7 @@ internal static class Endpoints
         var root = context.Graph.Root(model, arguments[1].Expression);
         var reached = context.Graph.Reach(root).Select(pair => pair.Method).ToArray();
         var domainEvents = reached
-            .SelectMany(method => context.Graph.FactsOf(method)?.Creates ?? [])
+            .SelectMany(method => context.Graph.FactsOf(method)?.Creates.Keys ?? Enumerable.Empty<INamedTypeSymbol>())
             .Where(type => Extractor.Implements(type, Extractor.DomainEvent))
             .Select(type => type.ToDisplayString()).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         var module = context.Repository.ModuleOf(map.SyntaxTree.FilePath)!;

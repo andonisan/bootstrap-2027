@@ -226,6 +226,7 @@
         "TodoItemAssigned"
       ],
       "writes": [
+        "todos.Items",
         "todos.OutboxMessages"
       ]
     },

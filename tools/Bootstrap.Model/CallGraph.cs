@@ -11,7 +11,8 @@ internal sealed class MethodFacts
 {
     public HashSet<IMethodSymbol> Calls { get; } = new(SymbolEqualityComparer.Default);
 
-    public HashSet<INamedTypeSymbol> Creates { get; } = new(SymbolEqualityComparer.Default);
+    /// <summary>The types it creates with <c>new</c>, each with its first creation.</summary>
+    public Dictionary<INamedTypeSymbol, Location> Creates { get; } = new(SymbolEqualityComparer.Default);
 
     public List<Sink> Sinks { get; } = [];
 }
@@ -24,16 +25,15 @@ internal sealed class CallGraph
 {
     private readonly Dictionary<IMethodSymbol, MethodFacts> _facts = new(SymbolEqualityComparer.Default);
     private readonly List<INamedTypeSymbol> _types = [];
-    private readonly Func<string, string, string?> _table;
+    private readonly Tables _tables;
 
-    private CallGraph(Func<string, string, string?> table) => _table = table;
+    private CallGraph(Tables tables) => _tables = tables;
 
     public IReadOnlyList<INamedTypeSymbol> Types => _types;
 
-    /// <param name="table">The table of an entity in a DbContext, both by full type name, or null.</param>
-    public static CallGraph Build(IReadOnlyList<Compilation> compilations, Func<string, string, string?> table)
+    public static CallGraph Build(IReadOnlyList<Compilation> compilations, Tables tables)
     {
-        var graph = new CallGraph(table);
+        var graph = new CallGraph(tables);
         foreach (var compilation in compilations)
         {
             foreach (var tree in compilation.SyntaxTrees)
@@ -125,7 +125,7 @@ internal sealed class CallGraph
         foreach (var creation in body.DescendantNodes().OfType<BaseObjectCreationExpressionSyntax>())
         {
             if (model.GetTypeInfo(creation).Type is INamedTypeSymbol created)
-                facts.Creates.Add(created.OriginalDefinition);
+                facts.Creates.TryAdd(created.OriginalDefinition, creation.GetLocation());
         }
         foreach (var invocation in body.DescendantNodes().OfType<InvocationExpressionSyntax>())
         {
@@ -137,6 +137,13 @@ internal sealed class CallGraph
                 facts.Calls.Add(called);
             if (SinkOf(model, invocation, target) is { } sink)
                 facts.Sinks.Add(sink);
+        }
+        // A mapped entity created in its module's code is a row its DbContext inserts: new TodoItem(...) in TodoList.AddItem.
+        var assembly = model.Compilation.AssemblyName ?? string.Empty;
+        foreach (var (type, at) in facts.Creates)
+        {
+            if (_tables.Created(assembly, type.ToDisplayString()) is { } table)
+                facts.Sinks.Add(new Sink("write", table, at));
         }
         return facts;
     }
@@ -152,7 +159,7 @@ internal sealed class CallGraph
         var context = invocation.Expression is MemberAccessExpressionSyntax { Expression: var set } && model.GetSymbolInfo(set).Symbol is IPropertySymbol property
             ? property.ContainingType.ToDisplayString()
             : null;
-        var table = context is null ? null : _table(context, entity);
+        var table = context is null ? null : _tables.Of(context, entity);
         return new Sink("write", table ?? type.TypeArguments[0].Name, invocation.GetLocation());
     }
 

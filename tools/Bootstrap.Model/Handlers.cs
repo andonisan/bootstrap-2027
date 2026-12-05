@@ -28,7 +28,7 @@ internal static class Handlers
         return [.. handlers.OrderBy(handler => handler.Event, StringComparer.Ordinal).ThenBy(handler => handler.Name, StringComparer.Ordinal)];
     }
 
-    /// <summary>Every mail and table write reachable from a method, each once, with the shortest chain of calls to it.</summary>
+    /// <summary>Every mail and table write reachable from a method, each once, at the nearest place that does it, with the chain of calls to it.</summary>
     public static IReadOnlyList<EffectFact> EffectsOf(ReadContext context, IMethodSymbol method)
     {
         var effects = new List<EffectFact>();
@@ -36,9 +36,8 @@ internal static class Handlers
         {
             foreach (var sink in context.Graph.FactsOf(reached)?.Sinks ?? [])
             {
-                var at = context.Repository.At(sink.At);
-                if (!effects.Exists(effect => effect.At == at))
-                    effects.Add(new EffectFact(sink.Kind, sink.Target, at, [.. path.Select(CallGraph.Name)]));
+                if (!effects.Exists(effect => effect.Kind == sink.Kind && effect.Target == sink.Target))
+                    effects.Add(new EffectFact(sink.Kind, sink.Target, context.Repository.At(sink.At), [.. path.Select(CallGraph.Name)]));
             }
         }
         return [.. effects.OrderBy(effect => effect.Kind, StringComparer.Ordinal).ThenBy(effect => effect.Target, StringComparer.Ordinal)];
