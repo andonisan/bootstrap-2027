@@ -36,6 +36,10 @@ const NPX = {
   aiGuard: ['eslint-plugin-ai-guard@1.4.7', '@typescript-eslint/parser@8.74.0', 'typescript@6.0.3', 'eslint@10.15.0'],
 };
 const NO_TELEMETRY = { ...process.env, DO_NOT_TRACK: '1', AISLOP_NO_TELEMETRY: '1' };
+// The e2e and chaos steps start AppHosts of their own. Under `aspire do`, each would inherit the CLI's backchannel
+// socket path and try to bind it, and when both start at once one of them fails with "Address already in use".
+const OWN_APPHOST = Object.fromEntries(Object.entries(process.env)
+  .filter(([name]) => name !== 'ASPIRE_BACKCHANNEL_PATH' && !name.startsWith('ASPIRE_CLI_')));
 
 const PASS = 'PASS';
 const FAIL = 'FAIL';
@@ -118,7 +122,7 @@ async function slopwatch() {
 function startAppHost() {
   return new Promise((resolve, reject) => {
     const host = spawn('dotnet', ['run', '--project', 'tests/Bootstrap.EndToEnd.Host', '--no-build', '-c', 'Release'],
-      { cwd: ROOT, stdio: ['pipe', 'pipe', 'inherit'] });
+      { cwd: ROOT, env: OWN_APPHOST, stdio: ['pipe', 'pipe', 'inherit'] });
     const stop = () => new Promise((done) => {
       if (host.exitCode !== null) return done();
       const kill = setTimeout(() => host.kill('SIGKILL'), 60_000);
@@ -299,7 +303,7 @@ const STEPS = [
   {
     id: 'test-chaos', name: 'api: chaos cases against the app Aspire starts (docs/chaos.md)', dependsOn: ['api-build'],
     run: () => containers
-      ? verdict(dotnet('test', '--project', 'tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj', '--no-build', '-c', 'Release'))
+      ? verdict(run('dotnet', ['test', '--project', 'tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj', '--no-build', '-c', 'Release'], { env: OWN_APPHOST }))
       : noContainers,
   },
   {
