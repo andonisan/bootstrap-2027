@@ -1,0 +1,231 @@
+using System.Globalization;
+using Bootstrap.BuildingBlocks.Messaging;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+
+namespace Bootstrap.UnitTests.Messaging;
+
+public sealed class OutboxProcessorTests : IAsyncDisposable
+{
+    private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
+
+    private readonly Clock _clock = new(Now);
+    private readonly PingHandler _handler = new();
+    private readonly RecordingLoggerProvider _logs = new();
+    private readonly ServiceProvider _services;
+
+    public OutboxProcessorTests()
+    {
+        var database = Guid.NewGuid().ToString();
+        _services = new ServiceCollection()
+            .AddLogging(logging => logging.AddProvider(_logs))
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("Outbox:PollInterval", "00:00:00.010")]).Build())
+            .AddSingleton<TimeProvider>(_clock)
+            .AddSingleton(_handler)
+            .AddDbContext<MessagingDbContext>(options => options.UseInMemoryDatabase(database))
+            .AddOutbox<MessagingDbContext>()
+            .Configure<OutboxOptions>(options =>
+            {
+                options.BatchSize = 2;
+                options.MaxAttempts = 2;
+            })
+            .AddIntegrationEventHandler<Ping, PingHandler>()
+            .BuildServiceProvider();
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private async Task<Ping> EnqueueAsync(string text, DateTimeOffset? at = null)
+    {
+        var ping = new Ping(Guid.NewGuid(), at ?? Now, text);
+        await using var scope = _services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<MessagingDbContext>();
+        db.Set<OutboxMessage>().Add(OutboxMessage.From(ping));
+        await db.SaveChangesAsync(Ct);
+        return ping;
+    }
+
+    private async Task<int> ProcessAsync()
+    {
+        await using var scope = _services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<OutboxProcessor<MessagingDbContext>>().ProcessBatchAsync(Ct);
+    }
+
+    private async Task<OutboxMessage> StoredAsync(Guid id)
+    {
+        await using var scope = _services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<MessagingDbContext>().Set<OutboxMessage>().SingleAsync(message => message.Id == id, Ct);
+    }
+
+    [Fact]
+    public async Task A_due_message_is_published_to_its_handler_once_and_marked_processed()
+    {
+        var ping = await EnqueueAsync("hello");
+
+        Assert.Equal(1, await ProcessAsync());
+        Assert.Equal(0, await ProcessAsync());
+
+        Assert.Equal([ping], _handler.Handled);
+        var stored = await StoredAsync(ping.Id);
+        Assert.Equal(Now, stored.ProcessedAt);
+        Assert.Equal(1, stored.Attempts);
+    }
+
+    [Fact]
+    public async Task Messages_go_out_oldest_first_one_batch_at_a_time()
+    {
+        var third = await EnqueueAsync("third", Now.AddSeconds(-1));
+        var first = await EnqueueAsync("first", Now.AddSeconds(-3));
+        var second = await EnqueueAsync("second", Now.AddSeconds(-2));
+
+        Assert.Equal(2, await ProcessAsync());
+        Assert.Equal([first, second], _handler.Handled);
+        Assert.Equal(1, await ProcessAsync());
+        Assert.Equal([first, second, third], _handler.Handled);
+    }
+
+    [Fact]
+    public async Task A_message_from_the_future_waits()
+    {
+        await EnqueueAsync("later", Now.AddMinutes(1));
+
+        Assert.Equal(0, await ProcessAsync());
+        _clock.Now = Now.AddMinutes(1);
+        Assert.Equal(1, await ProcessAsync());
+    }
+
+    [Fact]
+    public async Task A_failed_attempt_is_recorded_and_retried_after_the_backoff()
+    {
+        _handler.Failures = 1;
+        var ping = await EnqueueAsync("hello");
+
+        Assert.Equal(1, await ProcessAsync());
+        var failed = await StoredAsync(ping.Id);
+        Assert.Equal(1, failed.Attempts);
+        Assert.Equal("InvalidOperationException: The mail server is down.", failed.LastError);
+        Assert.Equal(Now.AddSeconds(2), failed.NextAttemptAt);
+        var retry = Assert.Single(_logs.Entries, entry => entry.Level == LogLevel.Warning);
+        Assert.Equal(string.Create(CultureInfo.InvariantCulture, $"Outbox message {typeof(Ping).FullName} {ping.Id} failed on attempt 1; next attempt at {Now.AddSeconds(2)}"), retry.Message);
+        Assert.IsType<InvalidOperationException>(retry.Exception);
+
+        Assert.Equal(0, await ProcessAsync());
+        _clock.Now = Now.AddSeconds(2);
+        Assert.Equal(1, await ProcessAsync());
+
+        Assert.Equal([ping], _handler.Handled);
+        Assert.Equal(Now.AddSeconds(2), (await StoredAsync(ping.Id)).ProcessedAt);
+    }
+
+    [Fact]
+    public async Task A_message_that_keeps_failing_is_given_up_and_not_picked_again()
+    {
+        _handler.Failures = 10;
+        var ping = await EnqueueAsync("hello");
+
+        await ProcessAsync();
+        _clock.Now = Now.AddMinutes(10);
+        await ProcessAsync();
+        _clock.Now = Now.AddMinutes(20);
+
+        Assert.Equal(0, await ProcessAsync());
+        var given = await StoredAsync(ping.Id);
+        Assert.Equal(Now.AddMinutes(10), given.FailedAt);
+        Assert.Null(given.ProcessedAt);
+        Assert.Empty(_handler.Handled);
+        var gaveUp = Assert.Single(_logs.Entries, entry => entry.Level == LogLevel.Error);
+        Assert.Equal($"Outbox message {typeof(Ping).FullName} {ping.Id} failed 2 times and is given up", gaveUp.Message);
+        Assert.NotNull(gaveUp.Exception);
+    }
+
+    [Fact]
+    public async Task The_dispatcher_survives_a_failed_poll()
+    {
+        await using var broken = new ServiceCollection().BuildServiceProvider();
+        var dispatcher = ActivatorUtilities.CreateInstance<OutboxDispatcher<MessagingDbContext>>(_services, broken.GetRequiredService<IServiceScopeFactory>());
+
+        Assert.Equal(0, await dispatcher.DispatchOnceAsync(Ct));
+        var failed = Assert.Single(_logs.Entries, entry => entry.Level == LogLevel.Error);
+        Assert.Equal("Reading the MessagingDbContext outbox failed; the next poll retries", failed.Message);
+        Assert.IsType<InvalidOperationException>(failed.Exception);
+    }
+
+    [Fact]
+    public async Task A_failed_poll_while_stopping_stops_the_dispatcher()
+    {
+        await using var broken = new ServiceCollection().BuildServiceProvider();
+        var dispatcher = ActivatorUtilities.CreateInstance<OutboxDispatcher<MessagingDbContext>>(_services, broken.GetRequiredService<IServiceScopeFactory>());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => dispatcher.DispatchOnceAsync(new CancellationToken(canceled: true)));
+        Assert.Empty(_logs.Entries);
+    }
+
+    [Fact]
+    public async Task The_dispatcher_drains_the_outbox_once_started()
+    {
+        var ping = await EnqueueAsync("hello");
+        var dispatcher = _services.GetServices<IHostedService>().OfType<OutboxDispatcher<MessagingDbContext>>().Single();
+
+        await dispatcher.StartAsync(Ct);
+        var pause = await _clock.Sleeping.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, Ct);
+        await dispatcher.StopAsync(Ct);
+
+        Assert.Equal([ping], _handler.Handled);
+        Assert.Equal(TimeSpan.FromMilliseconds(10), pause);
+    }
+
+    [Fact]
+    public async Task Messages_that_occurred_together_go_out_in_id_order()
+    {
+        var low = new Ping(new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1), Now, "low");
+        var high = new Ping(new Guid(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2), Now, "high");
+        await using (var scope = _services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<MessagingDbContext>();
+            db.Set<OutboxMessage>().AddRange(OutboxMessage.From(high), OutboxMessage.From(low));
+            await db.SaveChangesAsync(Ct);
+        }
+
+        await ProcessAsync();
+
+        Assert.Equal([low, high], _handler.Handled);
+    }
+
+    [Fact]
+    public async Task The_dispatcher_takes_the_next_batch_at_once_and_waits_only_when_the_outbox_is_drained()
+    {
+        var database = Guid.NewGuid().ToString();
+        await using var slow = new ServiceCollection()
+            .AddLogging()
+            .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("Outbox:PollInterval", "01:00:00"), new("Outbox:BatchSize", "2")]).Build())
+            .AddSingleton<TimeProvider>(_clock)
+            .AddSingleton(_handler)
+            .AddDbContext<MessagingDbContext>(options => options.UseInMemoryDatabase(database))
+            .AddOutbox<MessagingDbContext>()
+            .AddIntegrationEventHandler<Ping, PingHandler>()
+            .BuildServiceProvider();
+        async Task Enqueue(string text)
+        {
+            await using var scope = slow.CreateAsyncScope();
+            var db = scope.ServiceProvider.GetRequiredService<MessagingDbContext>();
+            db.Set<OutboxMessage>().Add(OutboxMessage.From(new Ping(Guid.NewGuid(), Now, text)));
+            await db.SaveChangesAsync(Ct);
+        }
+        foreach (var text in new[] { "one", "two", "three" })
+            await Enqueue(text);
+        var dispatcher = slow.GetServices<IHostedService>().OfType<OutboxDispatcher<MessagingDbContext>>().Single();
+
+        await dispatcher.StartAsync(Ct);
+        var pause = await _clock.Sleeping.WaitAsync(TimeSpan.FromSeconds(10), TimeProvider.System, Ct);
+        var handledBeforeThePause = _handler.Handled.Select(ping => ping.Text).Order(StringComparer.Ordinal).ToArray();
+        await dispatcher.StopAsync(Ct);
+
+        Assert.Equal(["one", "three", "two"], handledBeforeThePause);
+        Assert.Equal(TimeSpan.FromHours(1), pause);
+    }
+
+    public ValueTask DisposeAsync() => _services.DisposeAsync();
+}

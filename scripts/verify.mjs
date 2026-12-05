@@ -130,7 +130,9 @@ async function e2e() {
   }
 }
 
-const strykerNet = () => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', 'stryker-config.json', '-O', join(OUT, 'stryker/api')],
+// One Stryker.NET run per mutated project: the Todos domain and the outbox in BuildingBlocks.
+const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json' };
+const strykerNet = (config, out) => () => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out)],
   { cwd: join(ROOT, 'tests/Bootstrap.UnitTests') });
 const strykerJs = () => web('stryker', 'run');
 
@@ -281,9 +283,9 @@ const STEPS = [
     run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(ROOT, 'apps/web') }),
   },
   {
-    id: 'mutation', name: 'mutation testing (Stryker.NET on Todos, StrykerJS on the web)',
+    id: 'mutation', name: 'mutation testing (Stryker.NET on Todos and the outbox, StrykerJS on the web)',
     dependsOn: ['web-test', 'test-unit', 'test-architecture', 'test-analyzers', 'test-functional', 'api-coverage'],
-    run: () => verdict(all(strykerNet, strykerJs)),
+    run: () => verdict(all(...Object.entries(STRYKER_NET).map(([out, config]) => strykerNet(config, out)), strykerJs)),
   },
 
   { id: 'e2e', name: 'e2e: Playwright and axe against the app Aspire starts', dependsOn: ['install', 'api-build'], run: e2e },

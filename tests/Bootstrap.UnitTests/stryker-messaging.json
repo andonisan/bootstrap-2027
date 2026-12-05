@@ -1,0 +1,10 @@
+{
+  "stryker-config": {
+    "project": "Bootstrap.BuildingBlocks.csproj",
+    "configuration": "Release",
+    "test-runner": "mtp",
+    "mutate": ["**/Domain/Entity.cs", "**/Messaging/**/*.cs"],
+    "reporters": ["progress", "cleartext", "json"],
+    "thresholds": { "high": 100, "low": 95, "break": 95 }
+  }
+}

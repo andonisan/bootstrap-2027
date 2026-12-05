@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bootstrap.BuildingBlocks/Bootstrap.BuildingBlocks.csproj" />
     <ProjectReference Include="../../src/Modules/Todos/Bootstrap.Modules.Todos/Bootstrap.Modules.Todos.csproj" />
   </ItemGroup>
 

@@ -1,0 +1,62 @@
+using System.Text.Json;
+
+namespace Bootstrap.BuildingBlocks.Messaging;
+
+/// <summary>An integration event waiting in a module's outbox table, written in the same transaction as the change.</summary>
+public sealed class OutboxMessage
+{
+    public const int TypeMaxLength = 256;
+    public const int ErrorMaxLength = 2000;
+
+    private OutboxMessage(Guid id, string type, string payload, DateTimeOffset occurredAt)
+    {
+        Id = id;
+        Type = type;
+        Payload = payload;
+        OccurredAt = occurredAt;
+        NextAttemptAt = occurredAt;
+    }
+
+    public Guid Id { get; private set; }
+
+    public string Type { get; private set; }
+
+    public string Payload { get; private set; }
+
+    public DateTimeOffset OccurredAt { get; private set; }
+
+    public int Attempts { get; private set; }
+
+    public DateTimeOffset NextAttemptAt { get; private set; }
+
+    public DateTimeOffset? ProcessedAt { get; private set; }
+
+    public DateTimeOffset? FailedAt { get; private set; }
+
+    public string? LastError { get; private set; }
+
+    public static OutboxMessage From(IIntegrationEvent integrationEvent)
+    {
+        var type = integrationEvent.GetType();
+        return new(integrationEvent.Id, IntegrationEventName.Of(type), JsonSerializer.Serialize(integrationEvent, type, IntegrationEventName.Json), integrationEvent.OccurredAt);
+    }
+
+    public void MarkProcessed(DateTimeOffset now)
+    {
+        Attempts++;
+        ProcessedAt = now;
+        LastError = null;
+    }
+
+    /// <summary>Records a failed attempt: the next one waits twice as long as the last, and after the last attempt the message is given up.</summary>
+    public void MarkFailed(Exception error, DateTimeOffset now, OutboxOptions options)
+    {
+        Attempts++;
+        var message = $"{error.GetType().Name}: {error.Message}";
+        LastError = message[..Math.Min(message.Length, ErrorMaxLength)];
+        if (Attempts >= options.MaxAttempts)
+            FailedAt = now;
+        else
+            NextAttemptAt = now + options.DelayAfter(Attempts);
+    }
+}
