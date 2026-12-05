@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/andonisan/bootstrap-2027/.agents/schemas/done.v1.json",
+  "title": "Done record, version 1",
+  "description": "What every loop skill writes when it ends, through `node scripts/loop/done.mjs`. The loop reads it as untrusted input: it routes on `outcome` and publishes only the files listed in `proposals`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "stage", "issue", "outcome", "evidence", "at"],
+  "properties": {
+    "version": { "const": 1, "description": "The schema version. A reader refuses any other." },
+    "stage": {
+      "description": "The skill that wrote the record.",
+      "enum": ["refine", "propose", "implement", "review-diff", "retro"]
+    },
+    "issue": { "description": "The issue number.", "type": "integer", "minimum": 1 },
+    "outcome": {
+      "description": "What the loop routes on. The outcomes each stage may give are listed in allOf below; blocked means the agent could not go on.",
+      "type": "string",
+      "pattern": "^[a-z][a-z-]*$"
+    },
+    "reason": { "description": "Why, in one or two sentences. Required for blocked and gaps.", "type": "string", "minLength": 1, "maxLength": 4000 },
+    "problems": {
+      "description": "Problems found and not fixed, one per entry. A rejected review lists its findings here as file:line and the finding.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1, "maxLength": 4000 },
+      "maxItems": 100
+    },
+    "evidence": {
+      "description": "Every command the agent ran to check its own work, with its result. An empty list says nothing was run.",
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["command", "result"],
+        "properties": {
+          "command": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "result": { "enum": ["passed", "failed", "not-run"] },
+          "note": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "proposals": {
+      "description": "What the agent proposes to write to the tracker. A deterministic step publishes each one; the agent writes nothing to the tracker itself.",
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["type", "file"],
+        "properties": {
+          "type": { "enum": ["issue-comment", "issue-body", "pull-request-body", "review-comment"] },
+          "file": { "description": "A Markdown file under .loop/<issue>/.", "type": "string", "pattern": "^\\.loop/[0-9]+/[a-z0-9-]+\\.md$" }
+        }
+      }
+    },
+    "at": { "description": "When the record was written, in UTC.", "type": "string", "format": "date-time" }
+  },
+  "allOf": [
+    { "if": { "properties": { "stage": { "const": "refine" } } }, "then": { "properties": { "outcome": { "enum": ["ready", "gaps", "blocked"] } } } },
+    { "if": { "properties": { "stage": { "enum": ["propose", "implement", "retro"] } } }, "then": { "properties": { "outcome": { "enum": ["next", "blocked"] } } } },
+    { "if": { "properties": { "stage": { "const": "review-diff" } } }, "then": { "properties": { "outcome": { "enum": ["approved", "rejected", "blocked"] } } } },
+    { "if": { "properties": { "outcome": { "enum": ["blocked", "gaps"] } }, "required": ["outcome"] }, "then": { "required": ["reason"] } },
+    { "if": { "properties": { "outcome": { "const": "rejected" } }, "required": ["outcome"] }, "then": { "required": ["problems"], "properties": { "problems": { "minItems": 1 } } } }
+  ]
+}

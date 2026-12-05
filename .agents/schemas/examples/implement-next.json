@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "stage": "implement",
+  "issue": 12,
+  "outcome": "next",
+  "problems": ["apps/web/src/entities/todo/ui/ItemRow.tsx:41: the overdue colour has no token yet; the plan leaves it out"],
+  "evidence": [
+    { "command": "dotnet build Bootstrap.slnx -c Release", "result": "passed" },
+    { "command": "dotnet test --project tests/Bootstrap.UnitTests/Bootstrap.UnitTests.csproj -c Release", "result": "passed" },
+    { "command": "aspire do ci", "result": "not-run", "note": "verify runs it next" }
+  ],
+  "proposals": [{ "type": "pull-request-body", "file": ".loop/12/pull-request.md" }],
+  "at": "2026-12-05T11:02:00Z"
+}

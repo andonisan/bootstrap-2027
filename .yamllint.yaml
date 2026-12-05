@@ -1,0 +1,9 @@
+# yamllint for the loop's YAML (scripts/lint-loop.mjs): the defaults, with long lines allowed for
+# Jinja expressions and the `on:` key of GitHub workflows read as a key, not a boolean.
+extends: default
+rules:
+  document-start: disable
+  line-length:
+    max: 160
+  truthy:
+    check-keys: false
