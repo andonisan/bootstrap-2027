@@ -9,10 +9,15 @@ How to work in this repository, for people and for agents alike. This file is an
 ## Commands
 
 ```bash
-mise install      # every tool, pinned in mise.toml
-aspire start      # the whole app, with its dashboard
-aspire do ci      # every check, in parallel; what must pass before a merge
-aspire do <step>  # one check; aspire do --list-steps lists them
+mise install                            # every tool, pinned in mise.toml
+aspire start                            # SQL Server, the API and the web, with the dashboard
+aspire stop                             # stops it
+aspire do ci                            # every check, in parallel; what must pass before a merge
+aspire do <step>                        # one check and the steps it needs; node scripts/verify.mjs --list lists them
+node scripts/verify.mjs                 # every check, in order, with a summary and timings
+node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
+node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
+dotnet ef migrations add <Name> -p src/Modules/<Module>/Bootstrap.Modules.<Module> -s src/Modules/<Module>/Bootstrap.Modules.<Module> -o Persistence/Migrations
 ```
 
 Before calling a change done: `aspire do ci` is green.
@@ -25,11 +30,23 @@ Before calling a change done: `aspire do ci` is green.
 - **Modules talk through events.** A module never references another module's internals; it publishes an integration event through its outbox, and the other module reacts.
 - **The module for tasks is `Todos`, not `Tasks`**, which would clash with `System.Threading.Tasks`.
 - **No dependency on a company platform.** Everything here is this repository's own or a public open-source package.
-- **Commits and comments in Spanish; code, docs and identifiers in English.**
+- **Commit messages in Spanish; code, comments, docs and identifiers in English.**
 
 ## Where things are
 
 | For | Look at |
 | --- | --- |
 | Why the repository is the way it is | `docs/decisions/` |
-| The tools and their versions | `mise.toml`, `global.json` |
+| The tools and their versions | `mise.toml`, `global.json`, `Directory.Packages.props`, `package.json` files |
+| Modules, layers, how a module is added, the pipeline | `ARCHITECTURE.md` |
+| Design tokens, their contrast and the components | `DESIGN.md`, `apps/web/src/app/styles/tokens.css`, `apps/web/src/shared/ui/` |
+| What runs with `aspire start` | `src/Bootstrap.AppHost/AppHost.cs` |
+| The API host and its modules | `src/Bootstrap.Server/Program.cs`, `src/Modules/` |
+| The Todos domain | `src/Modules/Todos/Bootstrap.Modules.Todos/Domain/` |
+| The web app | `apps/web/src/` (FSD layers: `app`, `pages`, `features`, `entities`, `shared`) |
+| Every check and its dependencies | `scripts/verify.mjs`; `src/Bootstrap.AppHost/CiPipeline.cs` registers them |
+| Analyzer rules | `code-patterns.globalconfig` (Meziantou, Roslynator), `scripts/sonar-rules.mjs` (writes `sonar.globalconfig`), `SonarLint.xml` (thresholds) |
+| Build settings for every project | `Directory.Build.props`, `.editorconfig` |
+| Coverage floors | `quality.config.json`, checked by `scripts/check-coverage.mjs` |
+| The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs`, `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
+| Tests | `tests/` (unit, architecture, one functional project per module) and `apps/web/src/**/*.test.ts(x)` |

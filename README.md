@@ -13,6 +13,8 @@ mise install
 aspire start
 ```
 
+`aspire start` and the functional tests need a container runtime: Docker or Podman.
+
 ## Milestones
 
 The app grows in steps, each one a tag:
@@ -21,4 +23,4 @@ The app grows in steps, each one a tag:
 2. **Notifications:** the Todos module publishes events through an outbox; a worker turns them into mail, visible in Mailpit.
 3. **Reminders:** scheduled notifications before a due date.
 
-`AGENTS.md` says how to work in this repository, and `docs/decisions/` says why it is the way it is.
+`AGENTS.md` says how to work in this repository, `ARCHITECTURE.md` how it is built, `DESIGN.md` how it looks, and `docs/decisions/` why it is the way it is.

@@ -1,0 +1,20 @@
+# Quality gates without baselines
+
+- **Status:** Accepted
+- **Date:** 2026-12-05
+
+## Context
+
+The earlier app's complexity and duplication gates carried baseline files: lists of the methods and files that already broke the rule, allowed to stay as long as they got no worse. Its comment check on diffs was a 300-line script with many rules. A new repository has no debt to baseline.
+
+## Decision
+
+- **Complexity:** `scripts/check-complexity.mjs` reads the merged Cobertura report and fails on any API method with a cyclomatic complexity above 15 or a CRAP score above 30. No baseline and no escape hatch. The web holds the line with Biome's `noExcessiveCognitiveComplexity` (15), and the API also with Sonar's S3776 (15).
+- **Duplication:** jscpd 5 with `exitCode: 1` fails on any clone of 10 lines and 70 tokens in `src` or `apps/web/src`. No baseline and no wrapper script.
+- **Comments:** `scripts/check-comments.mjs` counts the comment lines a diff adds: at most 2 plus 10% of the code lines added. The same step checks that every C# suppression has its reason on its line.
+- **Coverage:** floors per assembly and for the web in `quality.config.json`, set just under the measured value, and the check fails if a floor is lower than in the last commit.
+
+## Consequences
+
+- The first violation fails the build; it is fixed, not recorded.
+- If debt ever has to be accepted, a baseline is a decision of its own, with its own record.
