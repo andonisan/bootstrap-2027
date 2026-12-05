@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The behaviour of the app as Gherkin scenarios (Features/), run by Reqnroll on xunit.v3 against the whole server,
+       a real SQL Server and a real Mailpit. The specs step of scripts/verify.mjs starts both. -->
+  <!-- The code Reqnroll generates from each .feature goes to obj/, never next to the feature. -->
+  <PropertyGroup>
+    <ReqnrollUseIntermediateOutputPathForCodeBehind>true</ReqnrollUseIntermediateOutputPathForCodeBehind>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Reqnroll.xunit.v3" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bootstrap.Server/Bootstrap.Server.csproj" />
+  </ItemGroup>
+
+  <!-- The Notifications functional tests' Mailpit reader, delivery probe and module logins, shared rather than copied. -->
+  <ItemGroup>
+    <Compile Include="../Bootstrap.Modules.Notifications.FunctionalTests/Mailpit.cs" Link="Shared/Mailpit.cs" />
+    <Compile Include="../Bootstrap.Modules.Notifications.FunctionalTests/DeliveryProbe.cs" Link="Shared/DeliveryProbe.cs" />
+    <Compile Include="../Bootstrap.Modules.Notifications.FunctionalTests/ModuleUsers.cs" Link="Shared/ModuleUsers.cs" />
+  </ItemGroup>
+
+</Project>

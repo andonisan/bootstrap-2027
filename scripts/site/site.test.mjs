@@ -78,3 +78,12 @@ test('without history, gaps or the AI share, the landing page leaves them out', 
   assert.doesNotMatch(html, /Not yet in their mode/);
   assert.doesNotMatch(html, /co-wrote/);
 });
+
+test('the landing page links the Gherkin report and the SBOM only when the build published them', () => {
+  const page = (published) => landingPage({
+    steps, health: { failures: [], signals: [] }, baseline: { floors: {} }, tokens: '', commit: 'abc', published,
+  });
+  assert.doesNotMatch(page({}), /href="specs\/"|sbom\.cdx\.json/);
+  assert.match(page({ specs: true, sbom: true }), /href="specs\/"/);
+  assert.match(page({ specs: true, sbom: true }), /href="sbom\/sbom\.cdx\.json"/);
+});

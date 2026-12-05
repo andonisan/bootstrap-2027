@@ -5,6 +5,7 @@
 //
 //   node scripts/site.mjs [--health <dir>] [--out <dir>] [--base <path>] [--history <url or file>]
 //   --health <dir>   the board and health.json (default: docs/health)
+//   --reports <dir>  .verify/ of the same build, for the Gherkin report and the SBOM (default: .verify; skipped when absent)
 //   --history <src>  the history.json published last, which this run extends (default: none, a history of one run);
 //                    a missing or unreadable one starts a new history
 //   --out <dir>      where the site goes (default: _site, which git ignores)
@@ -15,7 +16,7 @@
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { namePattern } from './check-public-ready.mjs';
 import { renderBoard } from './health/board.mjs';
 import { appendRun, emptyHistory, parseHistory } from './health/trend.mjs';
@@ -30,13 +31,13 @@ const CATALOG_WORK = 'bootstrap-catalog-';
 const QUIET = { ...process.env, EVENTCATALOG_TELEMETRY_DISABLED: '1', DO_NOT_TRACK: '1', NO_UPDATE_NOTIFIER: '1' };
 
 function options(argv) {
-  const opts = { health: join(ROOT, 'docs/health'), out: join(ROOT, '_site'), base: '/bootstrap-2027/', history: null };
+  const opts = { health: join(ROOT, 'docs/health'), out: join(ROOT, '_site'), base: '/bootstrap-2027/', history: null, reports: join(ROOT, '.verify') };
   for (let i = 0; i < argv.length; i += 1) {
-    if (['--health', '--out', '--base', '--history'].includes(argv[i]) && argv[i + 1]) opts[argv[i].slice(2)] = argv[++i];
+    if (['--health', '--out', '--base', '--history', '--reports'].includes(argv[i]) && argv[i + 1]) opts[argv[i].slice(2)] = argv[++i];
     else throw new Error(`unknown or incomplete option ${argv[i]}`);
   }
   if (!opts.base.startsWith('/') || !opts.base.endsWith('/')) throw new Error(`--base must start and end with /: ${opts.base}`);
-  return { ...opts, health: resolve(opts.health), out: resolve(opts.out) };
+  return { ...opts, health: resolve(opts.health), out: resolve(opts.out), reports: resolve(opts.reports) };
 }
 
 function sh(cmd, args, { cwd = ROOT, env = QUIET, capture = false } = {}) {
@@ -47,6 +48,20 @@ function sh(cmd, args, { cwd = ROOT, env = QUIET, capture = false } = {}) {
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true, recursive: true })
   .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
+
+/** The Gherkin living document and the SBOM with its licence verdicts, when this build produced them. */
+function reports(from, to) {
+  const parts = [
+    [join(from, 'specs/specs.html'), join(to, 'specs/index.html')],
+    [join(from, 'sbom/sbom.cdx.json'), join(to, 'sbom/sbom.cdx.json')],
+    [join(from, 'sbom/licenses.json'), join(to, 'sbom/licenses.json')],
+  ].filter(([source]) => existsSync(source));
+  for (const [source, target] of parts) {
+    mkdirSync(dirname(target), { recursive: true });
+    cpSync(source, target);
+  }
+  return { specs: parts.some(([, target]) => target.endsWith('specs/index.html')), sbom: parts.some(([, target]) => target.endsWith('sbom.cdx.json')) };
+}
 
 function health(from, to) {
   for (const file of ['index.html', 'health.json']) {
@@ -115,7 +130,9 @@ async function main() {
   writeFileSync(join(opts.out, 'health/index.html'), renderBoard(report, history));
   architecture(join(opts.out, 'architecture'), opts.base);
   catalog(join(opts.out, 'catalog'), opts.base);
+  const published = reports(opts.reports, opts.out);
   writeFileSync(join(opts.out, 'index.html'), landingPage({
+    published,
     steps: JSON.parse(sh('node', ['scripts/verify.mjs', '--list'], { capture: true })),
     health: report,
     history,

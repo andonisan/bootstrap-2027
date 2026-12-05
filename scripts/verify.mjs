@@ -235,6 +235,28 @@ async function functionalTests() {
   return verdict(results.every(Boolean));
 }
 
+// The Gherkin scenarios of tests/Bootstrap.Specs, on a SQL Server and a Mailpit of their own. --fail-skips makes an
+// @ignore'd scenario fail, and reqnroll.json makes a missing or pending step fail. The reports go to .verify/specs.
+const SPECS = join(OUT, 'specs');
+async function specs() {
+  if (!containers) return noContainers;
+  rmSync(SPECS, { recursive: true, force: true });
+  mkdirSync(SPECS, { recursive: true });
+  const formatters = { formatters: { html: { outputFilePath: join(SPECS, 'specs.html') }, message: { outputFilePath: join(SPECS, 'specs.ndjson') } } };
+  return withSqlServer((server) => withMailpit((mail) => verdict(run('dotnet', [
+    'test', '--project', 'tests/Bootstrap.Specs/Bootstrap.Specs.csproj', '--no-build', '-c', 'Release', '--fail-skips', 'on',
+    '--results-directory', SPECS, '--report-xunit-junit', '--report-xunit-junit-filename', 'specs.junit.xml',
+  ], {
+    env: {
+      ...process.env,
+      BOOTSTRAP_TEST_CONNECTION: `${server};Initial Catalog=test_specs`,
+      BOOTSTRAP_TEST_SMTP: mail.smtp,
+      BOOTSTRAP_TEST_MAILPIT: mail.http,
+      REQNROLL_FORMATTERS: JSON.stringify(formatters),
+    },
+  }))));
+}
+
 const functionalWasSkipped = () => existsSync(FUNCTIONAL_SKIPPED)
   ? [SKIP, 'the functional tests did not run, so the merged coverage would not be honest']
   : null;
@@ -259,6 +281,33 @@ async function scanner(cli, image, args) {
   if (has(cli)) return verdict(run(cli, args('.'), { cwd: tree }));
   if (!containers) return [SKIP, `no ${cli} CLI and no container runtime to run ${image}`];
   return verdict(run(containers, ['run', '--rm', '-v', `${tree}:/src:Z`, '-w', '/src', '--entrypoint', cli, image, ...args('/src')]));
+}
+
+// A CycloneDX SBOM of every NuGet and npm package the repository restores, dev and test tools included, and its
+// licences against license-policy.json. Trivy reads NuGet licences from packages.lock.json and the .nuspec files in
+// the NuGet cache, and npm licences from node_modules, so the staged copy is restored with lock files first.
+const SBOM = join(OUT, 'sbom');
+async function sbom() {
+  const tree = stagedTree();
+  rmSync(SBOM, { recursive: true, force: true });
+  mkdirSync(SBOM, { recursive: true });
+  const restored = await all(
+    () => run('dotnet', ['restore', 'Bootstrap.slnx', '--use-lock-file'], { cwd: tree }),
+    () => run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline', '--ignore-scripts'], { cwd: tree }),
+  );
+  if (!restored) return FAIL;
+  const args = (dir, out) => ['fs', '--format', 'cyclonedx', '--scanners', 'license', '--include-dev-deps',
+    '--skip-dirs', '**/bin', '--skip-dirs', '**/obj', '--quiet', '--output', out, dir];
+  let made;
+  if (has('trivy')) made = await run('trivy', args('.', join(SBOM, 'sbom.cdx.json')), { cwd: tree });
+  else if (containers) {
+    const nuget = /global-packages: (.+)/.exec(quiet('dotnet', ['nuget', 'locals', 'global-packages', '--list']) ?? '')?.[1].trim();
+    if (!nuget) return FAIL;
+    made = await run(containers, ['run', '--rm', '-v', `${tree}:/src:Z`, '-v', `${nuget}:/root/.nuget/packages:ro,z`, '-v', `${SBOM}:/out:Z`,
+      '-w', '/src', '--entrypoint', 'trivy', IMAGES.trivy, ...args('/src', '/out/sbom.cdx.json')]);
+  } else return [SKIP, `no trivy CLI and no container runtime to run ${IMAGES.trivy}`];
+  if (!made) return FAIL;
+  return verdict(run('node', ['scripts/check-licenses.mjs', join(SBOM, 'sbom.cdx.json'), '--summary', join(SBOM, 'licenses.json')]));
 }
 
 // Each step appends its verdict and duration here; scripts/health.mjs reads the last line per step.
@@ -309,6 +358,7 @@ const STEPS = [
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
   { id: 'test-functional', name: 'api: functional tests (one SQL Server and one Mailpit container)', dependsOn: ['api-build'], run: functionalTests },
+  { id: 'specs', name: 'specs: the Gherkin scenarios of tests/Bootstrap.Specs (Reqnroll, one SQL Server and one Mailpit)', dependsOn: ['api-build'], run: specs },
   {
     id: 'test-chaos', name: 'api: chaos cases against the app Aspire starts (docs/chaos.md)', dependsOn: ['api-build'],
     run: () => containers
@@ -386,6 +436,10 @@ const STEPS = [
     id: 'trivy', name: 'security: dependencies and misconfiguration (Trivy)',
     run: () => scanner('trivy', IMAGES.trivy, (dir) => ['fs', '--scanners', 'vuln,misconfig,secret', '--severity', 'HIGH,CRITICAL',
       '--exit-code', '1', '--quiet', dir]),
+  },
+  {
+    id: 'sbom', name: 'supply chain: CycloneDX SBOM and licences against license-policy.json (Trivy)', dependsOn: ['install', 'api-restore'],
+    run: sbom,
   },
   {
     id: 'public-ready', name: 'public-ready: license, names, identities and secrets in the whole git history',

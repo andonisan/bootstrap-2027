@@ -23,6 +23,7 @@
     <Project Path="tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj" />
     <Project Path="tests/Bootstrap.Modules.Notifications.FunctionalTests/Bootstrap.Modules.Notifications.FunctionalTests.csproj" />
     <Project Path="tests/Bootstrap.Modules.Todos.FunctionalTests/Bootstrap.Modules.Todos.FunctionalTests.csproj" />
+    <Project Path="tests/Bootstrap.Specs/Bootstrap.Specs.csproj" />
     <Project Path="tests/Bootstrap.UnitTests/Bootstrap.UnitTests.csproj" />
   </Folder>
 </Solution>

@@ -114,6 +114,8 @@ jobs:
             apps/web/coverage/cobertura-coverage.xml
             .verify/stryker/*/reports/mutation-report.json
             .verify/stryker/web-incremental.json
+            .verify/sbom/
+            .verify/specs/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
@@ -156,7 +158,7 @@ jobs:
 
       - name: Build the site, extending the history the site published last
         run: >-
-          node scripts/site.mjs --health "$RUNNER_TEMP/health/docs/health" --out _site
+          node scripts/site.mjs --health "$RUNNER_TEMP/health/docs/health" --reports "$RUNNER_TEMP/health/.verify" --out _site
           --history https://andonisan.github.io/bootstrap-2027/health/history.json
 
       - name: Upload the site

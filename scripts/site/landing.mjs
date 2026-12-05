@@ -8,12 +8,12 @@ export const REPOSITORY = 'https://github.com/andonisan/bootstrap-2027';
 // Every step of scripts/verify.mjs belongs to one group. A step with no group fails the build of the site.
 export const STEP_GROUPS = [
   ['Build and tests', ['install', 'web-typecheck', 'web-test', 'web-build', 'api-restore', 'api-build', 'test-unit',
-    'test-functional', 'test-chaos', 'e2e', 'loop-test', 'change-checks']],
+    'test-functional', 'specs', 'test-chaos', 'e2e', 'loop-test', 'change-checks']],
   ['Coverage and mutation', ['api-coverage', 'mutation-api', 'mutation-web']],
   ['Architecture and analyzers', ['web-lint', 'web-fsd', 'test-architecture', 'test-analyzers', 'sonar-rules', 'complexity',
     'duplication', 'modules-diagram', 'module-coupling', 'contrast']],
   ['Anti-slop and prose', ['slopwatch', 'aislop', 'prose', 'slopcheck', 'ai-guard', 'comments', 'markdown', 'pr-template']],
-  ['Security', ['semgrep', 'gitleaks', 'trivy', 'loop-lint']],
+  ['Security', ['semgrep', 'gitleaks', 'trivy', 'sbom', 'loop-lint']],
   ['Model, catalog and decisions', ['model', 'decisions']],
   ['Health and public-ready', ['health', 'public-ready']],
 ];
@@ -64,7 +64,7 @@ function stat(label, value, unit = '') {
  * from docs/health/health.json, the floors from health-baseline.json. `tokens` is apps/web's tokens.css, so the
  * page wears the app's design system (DESIGN.md): greys, one red for what needs attention.
  */
-export function landingPage({ steps, health, baseline, tokens, commit, history = null }) {
+export function landingPage({ steps, health, baseline, tokens, commit, history = null, published = {} }) {
   const groups = groupSteps(steps);
   const blocking = steps.filter((step) => (step.mode ?? 'blocking') === 'blocking').length;
   const gapOf = new Map((health.steps ?? []).filter((step) => step.gap).map((step) => [step.id, step]));
@@ -243,7 +243,9 @@ ${tokens}
       <div class="grid links">
         <a class="card link" href="health/"><h3>Health board</h3><p>Every signal against its floor, from the last CI run on main</p></a>
         <a class="card link" href="architecture/"><h3>Architecture views</h3><p>The LikeC4 model generated from the code</p></a>
-        <a class="card link" href="catalog/"><h3>Event catalog</h3><p>The modules, their events and the decisions behind them</p></a>
+        <a class="card link" href="catalog/"><h3>Event catalog</h3><p>The modules, their events and the decisions behind them</p></a>${published.specs ? `
+        <a class="card link" href="specs/"><h3>Specifications</h3><p>The Gherkin scenarios of the last build, each one run against the app</p></a>` : ''}${published.sbom ? `
+        <a class="card link" href="sbom/sbom.cdx.json"><h3>Software bill of materials</h3><p>Every package in CycloneDX, checked against the licence policy</p></a>` : ''}
       </div>
     </section>
 

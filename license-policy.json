@@ -1,0 +1,100 @@
+{
+  "decision": "docs/decisions/2026-12-05-sbom-and-license-policy.md",
+  "allowed": [
+    "MIT",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "0BSD",
+    "Zlib",
+    "Unlicense",
+    "CC0-1.0",
+    "BlueOak-1.0.0",
+    "PSF-2.0",
+    "MPL-2.0"
+  ],
+  "exceptions": [
+    {
+      "packages": "pkg:npm/%40biomejs/cli-*",
+      "license": "MIT OR Apache-2.0",
+      "reason": "Biome's binary for one platform. pnpm installs only the one for this machine, so Trivy reads no licence for the others; they ship under Biome's licence."
+    },
+    {
+      "packages": "pkg:npm/%40rolldown/binding-*",
+      "license": "MIT",
+      "reason": "Rolldown's binary for one platform, under Rolldown's licence; only this machine's is installed."
+    },
+    {
+      "packages": "pkg:npm/%40tailwindcss/oxide-*",
+      "license": "MIT",
+      "reason": "Tailwind's engine for one platform, under Tailwind's licence; only this machine's is installed."
+    },
+    {
+      "packages": "pkg:npm/%40typescript/typescript-*",
+      "license": "Apache-2.0",
+      "reason": "The TypeScript 7 compiler for one platform, under TypeScript's licence; only this machine's is installed."
+    },
+    {
+      "packages": "pkg:npm/jscpd-*",
+      "license": "MIT",
+      "reason": "jscpd's binary for one platform, under jscpd's licence; only this machine's is installed."
+    },
+    {
+      "packages": "pkg:npm/lightningcss-*",
+      "license": "MPL-2.0",
+      "reason": "Lightning CSS for one platform, under Lightning CSS's licence; only this machine's is installed."
+    },
+    {
+      "packages": "pkg:npm/napi-windows-process-start-time@*",
+      "license": "MIT",
+      "reason": "A Windows-only optional dependency, never installed elsewhere; MIT on the npm registry."
+    },
+    {
+      "packages": "pkg:npm/caniuse-lite@*",
+      "license": "CC-BY-4.0",
+      "accept": true,
+      "reason": "Browser support data that browserslist reads while Vite builds. It is data under an attribution licence and does not reach the bundle."
+    },
+    {
+      "packages": "pkg:npm/prexit@*",
+      "license": "WTFPL",
+      "accept": true,
+      "reason": "A dependency of Steiger, the FSD linter, which runs only as a check. WTFPL places no condition on use."
+    },
+    {
+      "packages": "pkg:nuget/Fractions@*",
+      "license": "BSD-2-Clause",
+      "reason": "Its package carries the licence as a file, which Trivy does not read; the file is the two-clause BSD text. Aspire.Hosting brings it to the AppHost."
+    },
+    {
+      "packages": "pkg:nuget/NETStandard.Library@*",
+      "license": "MIT",
+      "reason": "Its package gives only a licence URL, which Trivy does not read; LICENSE.TXT in the package is MIT. The analyzers target netstandard2.0."
+    },
+    {
+      "packages": "pkg:nuget/Microsoft.NETCore.Platforms@1.1.0",
+      "license": "LicenseRef-Microsoft-.NET-Library",
+      "accept": true,
+      "reason": "Microsoft's .NET Library licence, from the netstandard2.0 analyzers project, which runs inside the compiler and is never shipped."
+    },
+    {
+      "packages": "pkg:nuget/Microsoft.Data.SqlClient.SNI.runtime@*",
+      "license": "LicenseRef-Microsoft-SqlClient-SNI",
+      "accept": true,
+      "reason": "The native network layer Microsoft.Data.SqlClient loads on Windows, under Microsoft's licence terms. It comes with the SQL Server driver every module uses, which has no open-source alternative with the same features."
+    },
+    {
+      "packages": "pkg:nuget/Microsoft.Identity.Client.NativeInterop@*",
+      "license": "LicenseRef-Microsoft-Software-License",
+      "accept": true,
+      "reason": "The Windows sign-in broker of MSAL, under Microsoft's licence terms. Aspire's SQL Server client brings it, through Microsoft.Data.SqlClient.Extensions.Azure, for Entra ID logins, which this repository does not use."
+    },
+    {
+      "packages": "pkg:nuget/SonarAnalyzer.CSharp@*",
+      "license": "LicenseRef-SonarSource-Source-Available-1.0",
+      "accept": true,
+      "reason": "A build-time analyzer (GlobalPackageReference), never in a build's output. Since 10.x it is under the SONAR Source-Available License, which is not open source: see the decision."
+    }
+  ]
+}

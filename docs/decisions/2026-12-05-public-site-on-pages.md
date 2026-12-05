@@ -33,6 +33,8 @@ The repository is public, and it is the example of a project whose health is kep
 - The script fails when a file of the site contains the repository's local path, the home folder, the catalog's temporary folder or a name of `scripts/public-ready/config.json`.
 - `scripts/site/site.test.mjs`, in the `loop-test` step, checks that every step of `scripts/verify.mjs` has a group on the landing page and every group entry is a step, that the decision links are rewritten, that the catalog's config fails on broken links, and that the landing page reads its numbers from its inputs. `loop-lint` runs actionlint and zizmor over the new jobs.
 
+- The site also publishes the Gherkin report of the build at `/specs/` and the SBOM with its licence verdicts at `/sbom/`, copied from the `.verify/` folder of the same CI artifact. A build without them, such as one on a laptop, leaves both out and the landing page doesn't link them.
+
 ## Consequences
 
 - The `health-and-dora-without-deployment` decision still holds: the site is documentation of the repository, not a deployment of the app, and DORA keeps counting merges to `main`.

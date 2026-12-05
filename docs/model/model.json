@@ -91,6 +91,7 @@
       "inbox": "notifications.InboxMessages",
       "decisions": [
         "context-map-declared-in-code",
+        "executable-specifications-in-gherkin",
         "mail-through-mailpit",
         "module-boundaries",
         "module-diagram-from-code",
@@ -117,6 +118,7 @@
       "outbox": "todos.OutboxMessages",
       "decisions": [
         "context-map-declared-in-code",
+        "executable-specifications-in-gherkin",
         "module-boundaries",
         "module-diagram-from-code",
         "modules-and-validation",
@@ -612,6 +614,12 @@
       "title": "The context map's patterns are declared in the downstream module and checked against its references",
       "status": "accepted",
       "file": "docs/decisions/2026-12-05-context-map-declared-in-code.md"
+    },
+    {
+      "id": "executable-specifications-in-gherkin",
+      "title": "Executable specifications: Gherkin scenarios run by Reqnroll against the API",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-executable-specifications-in-gherkin.md"
     },
     {
       "id": "mail-through-mailpit",

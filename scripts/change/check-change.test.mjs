@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { runChecks, seamLine } from './checks.mjs';
-import { csharpTests, isTest, typescriptTests } from './inventory.mjs';
+import { csharpTests, gherkinTests, isTest, SKIP_PATTERNS, typescriptTests } from './inventory.mjs';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures');
 const CLI = join(import.meta.dirname, '..', 'check-change.mjs');
@@ -57,7 +57,7 @@ test('the command exits 1 on a finding and 0 when clear', () => {
 });
 
 test('a test file is told by its name', () => {
-  for (const path of ['tests/A/FooTests.cs', 'src/a.test.ts', 'src/b.spec.tsx', 'apps/web/e2e/todos.spec.ts', 'src/__tests__/x.ts'])
+  for (const path of ['tests/A/FooTests.cs', 'src/a.test.ts', 'src/b.spec.tsx', 'apps/web/e2e/todos.spec.ts', 'src/__tests__/x.ts', 'tests/Specs/Features/Lists.feature'])
     assert.ok(isTest(path), path);
   for (const path of ['src/Contest.cs', 'src/test-data.json', 'src/latest.ts']) assert.ok(!isTest(path), path);
 });
@@ -88,6 +88,44 @@ test.describe('lists', () => {
 });
 test('stands alone', async () => { await test.step('a step', async () => {}); });`;
   assert.deepEqual(typescriptTests(source), ['lists > creates one', 'lists > nested > counts {braces}', 'stands alone']);
+});
+
+test('a Gherkin scenario is a test, and an outline is one test per Examples row', () => {
+  const source = `
+Feature: Lists
+  Background:
+    Given a list
+
+  Scenario: Adding an item
+    When I add the item "Pack"
+    Then the mails are:
+      | subject |
+      | Pack    |
+
+  Scenario Outline: A title of <length> characters
+    When I add a title of <length> characters
+    Examples:
+      | length | outcome  |
+      | 0      | refused  |
+      | 1      | accepted |
+
+  Rule: Full lists
+    Example: The 201st item
+      Then it is refused`;
+  assert.deepEqual(gherkinTests(source), [
+    'Lists > Adding an item',
+    'Lists > A title of <length> characters > 0, refused',
+    'Lists > A title of <length> characters > 1, accepted',
+    'Lists > The 201st item',
+  ]);
+});
+
+test('an @ignore tag skips a Gherkin scenario', () => {
+  const skips = (line) => SKIP_PATTERNS.gherkin.some((p) => p.test(line));
+  assert.ok(skips('  @ignore'));
+  assert.ok(skips('  @slow @ignore'));
+  assert.ok(!skips('  @ignored-by-nobody-else'));
+  assert.ok(!skips('    Then nothing is @ignore'));
 });
 
 test('a seam line is a path, a folder or a glob', () => {

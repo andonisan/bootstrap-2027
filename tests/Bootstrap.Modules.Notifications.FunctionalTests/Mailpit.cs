@@ -8,9 +8,13 @@ public sealed class Mailpit(Uri baseAddress) : IDisposable
 {
     private readonly HttpClient _http = new() { BaseAddress = baseAddress };
 
-    public async Task<string[]> SubjectsSentToAsync(string address, CancellationToken cancellationToken)
+    public Task<string[]> SubjectsSentToAsync(string address, CancellationToken cancellationToken) =>
+        SubjectsAsync($"to:\"{address}\"", cancellationToken);
+
+    /// <summary>The subjects of the messages a Mailpit search finds, such as <c>subject:"Done: Order coffee"</c>.</summary>
+    public async Task<string[]> SubjectsAsync(string query, CancellationToken cancellationToken)
     {
-        var result = await _http.GetFromJsonAsync<SearchResult>($"/api/v1/search?query={Uri.EscapeDataString($"to:\"{address}\"")}", cancellationToken);
+        var result = await _http.GetFromJsonAsync<SearchResult>($"/api/v1/search?query={Uri.EscapeDataString(query)}", cancellationToken);
         return [.. result!.Messages.Select(message => message.Subject)];
     }
 

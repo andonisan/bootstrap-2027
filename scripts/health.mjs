@@ -163,15 +163,15 @@ const slopwatch = () => probe([slopwatchSignal], async () => {
 function tests() {
   const count = make('tests', 'tests.count', 'Tests', '', 'min', 'test files tracked by git, read by scripts/change/inventory.mjs');
   const skipped = make('tests', 'tests.skipped', 'Lines that skip a test', '', 'max', 'the skip patterns of scripts/change/inventory.mjs');
-  const by = { csharp: 0, typescript: 0 };
+  const by = { csharp: 0, typescript: 0, gherkin: 0 };
   let skips = 0;
   for (const file of tracked().filter((f) => isTest(f) && !f.includes('/fixtures/'))) {
     const source = readFileSync(join(ROOT, file), 'utf8');
     const found = testsIn(file, source);
-    if (found) by[file.endsWith('.cs') ? 'csharp' : 'typescript'] += found.length;
+    if (found) by[file.endsWith('.cs') ? 'csharp' : file.endsWith('.feature') ? 'gherkin' : 'typescript'] += found.length;
     skips += parse.skippedLines(file, source);
   }
-  return [count.measured(by.csharp + by.typescript, `${by.csharp} .NET, ${by.typescript} web and e2e`), skipped.measured(skips)];
+  return [count.measured(by.csharp + by.typescript + by.gherkin, `${by.csharp} .NET, ${by.typescript} web and e2e, ${by.gherkin} Gherkin scenarios`), skipped.measured(skips)];
 }
 
 const OFFLINE = /ENOTFOUND|EAI_AGAIN|ECONNREFUSED|ETIMEDOUT|Unable to load the service index|No such host|network/i;

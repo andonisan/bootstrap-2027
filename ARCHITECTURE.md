@@ -77,6 +77,7 @@ The system context, its containers and the modules inside the API, generated as 
 | `tests/Bootstrap.ArchitectureTests` | Module boundaries, layering and the context map, as tests |
 | `tests/Bootstrap.Modules.Todos.FunctionalTests` | The module's HTTP API against a real SQL Server, the module logins, and a real trace compared with the model |
 | `tests/Bootstrap.Modules.Notifications.FunctionalTests` | Todos changes through the API end in one mail in a real Mailpit, and a redelivered event in none |
+| `tests/Bootstrap.Specs` | The behaviour of lists, items and their mail as Gherkin scenarios (`Features/*.feature`), run by Reqnroll against the whole server, a real SQL Server and a real Mailpit |
 | `tests/Bootstrap.ChaosTests` | The chaos cases of `docs/chaos.md`, against the AppHost started with Aspire.Hosting.Testing |
 | `tests/Bootstrap.EndToEnd.Host` | A console app that starts the AppHost with Aspire.Hosting.Testing for the Playwright tests in `apps/web/e2e/` |
 
@@ -251,7 +252,7 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 
 ### CI and project health
 
-`.github/workflows/ci.yml` runs `aspire do ci` with `CI` set on every pull request and push to `main`, in one job on Ubuntu with the tools of `mise.toml`, and uploads the reports.
+`.github/workflows/ci.yml` runs `aspire do ci` with `CI` set on every pull request and push to `main`, in one job on Ubuntu with the tools of `mise.toml`, and uploads the reports, among them the SBOM and the scenarios' report.
 
 On a push to `main` that passed, two more jobs publish the site at `https://andonisan.github.io/bootstrap-2027/`. `pages-build`, with read access only, runs `scripts/site.mjs` on the health artifact of the same run: the board at `/health/`, `likec4 build` of `docs/architecture` at `/architecture/`, an EventCatalog build of `docs/catalog` at `/catalog/` (its links to the decisions point at GitHub, and a broken link fails the build), and a landing page whose numbers come from `scripts/verify.mjs --list`, `health-baseline.json` and `health.json`. `pages-deploy` holds the Pages permissions and only deploys. `node scripts/site.mjs` builds the same site in `_site/` after `aspire do ci` (`docs/decisions/2026-12-05-public-site-on-pages.md`).
 
@@ -283,7 +284,7 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | Resilience | `request-timeout-and-sql-limits`, `chaos-from-the-dashboard` |
 | Observability | `telemetry-tested-against-a-catalog`, `aspire-dashboard-is-enough`, `observability-ideas-from-estimations`, and `grafana-stack-opt-in` (superseded) |
 | Views of the code | `one-model-from-the-code`, `module-diagram-from-code` |
-| Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `anti-slop-layer`, `scanners-cli-or-container` |
+| Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `executable-specifications-in-gherkin`, `anti-slop-layer`, `scanners-cli-or-container`, `sbom-and-license-policy` |
 | CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `modes-trend-and-ai-share`, `public-ready`, `public-site-on-pages` |
 | Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
 | Agents | `issue-loop-on-conductor` |
@@ -326,6 +327,7 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `test-architecture` | Architecture tests |
 | `test-analyzers` | The BOOT001, BOOT002 and BOOT003 analyzers' tests |
 | `test-functional` | Every `*.FunctionalTests` project in parallel against one SQL Server container (one database each) and one Mailpit container, with coverage |
+| `specs` | The Gherkin scenarios of `tests/Bootstrap.Specs` against one SQL Server and one Mailpit container of their own. A missing or pending step fails, and so does an `@ignore`d scenario. Reports in `.verify/specs/` |
 | `test-chaos` | The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own SQL Server |
 | `api-coverage` | Merges the coverage and checks a floor per assembly |
 | `complexity` | Every API method: cyclomatic complexity at most 15, CRAP at most 30 |
@@ -337,7 +339,7 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `module-coupling` | Report only: the share of the commits on `main` that touch each module and another one too |
 | `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`) |
 | `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill |
-| `loop-test` | `node --test` over the loop's scripts, the change checks, the decisions check, the model views, the coupling report, health and public-ready, with fixture repositories, reports and a fixture model |
+| `loop-test` | `node --test` over the loop's scripts, the change checks, the decisions check, the model views, the coupling report, health, public-ready and the licence check, with fixture repositories, reports and a fixture model |
 | `change-checks` | No test lost by name, and no skip or `.only` added, against the merge base |
 | `pr-template` | `.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks) |
 | `slopwatch` | dotnet-slopwatch over the C# and MSBuild files, with an empty baseline |
@@ -350,6 +352,7 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `e2e` | Playwright and axe (`apps/web/e2e/`) against the AppHost that `tests/Bootstrap.EndToEnd.Host` starts and stops |
 | `health` | Every signal of `scripts/health.mjs` against its floor in `health-baseline.json`, which only tightens; writes `docs/health/health.json` and the board |
 | `semgrep`, `gitleaks`, `trivy` | Code, secrets, and dependencies and misconfiguration; the CLI when installed (`mise install`), else its container |
+| `sbom` | Trivy writes a CycloneDX SBOM of every NuGet and npm package to `.verify/sbom/`, and `scripts/check-licenses.mjs` checks each licence against `license-policy.json`: permissive or MPL-2.0, or an exception with its reason |
 | `public-ready` | A license, a README line about it, none of the names of `scripts/public-ready/config.json` in the tree, its paths or the commit messages, and gitleaks over every commit of every ref |
 
 A step that cannot run here (no container runtime for the functional tests or a scanner) prints `SKIP` with the reason. When the `CI` environment variable is set, a `SKIP` fails the step instead. When the functional tests skip, the coverage and complexity steps skip too, since their numbers would be wrong. NuGet vulnerabilities are checked by the build itself (`NuGetAudit`, with warnings as errors).
