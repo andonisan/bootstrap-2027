@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph Host_and_shared["Host and shared"]
+    Bootstrap_Analyzers["Bootstrap.Analyzers"]
+    Bootstrap_AppHost["Bootstrap.AppHost"]
+    Bootstrap_BuildingBlocks["Bootstrap.BuildingBlocks"]
+    Bootstrap_Server["Bootstrap.Server"]
+    Bootstrap_ServiceDefaults["Bootstrap.ServiceDefaults"]
+  end
+  subgraph Module_Todos["Module Todos"]
+    Bootstrap_Modules_Todos["Bootstrap.Modules.Todos"]
+  end
+  Bootstrap_Server --> Bootstrap_ServiceDefaults
+  Bootstrap_Server --> Bootstrap_BuildingBlocks
+  Bootstrap_Server --> Bootstrap_Modules_Todos
+  Bootstrap_Modules_Todos --> Bootstrap_BuildingBlocks
+  subgraph AppHost_resources["AppHost resources"]
+    res_sql[("sql")]
+    res_bootstrap[("bootstrap")]
+    res_api["api"]
+    res_web["web"]
+  end
+  res_sql --- res_bootstrap
+  res_api -. WithReference .-> res_bootstrap
+  res_api -. WaitFor .-> res_bootstrap
+  res_web -. WaitFor .-> res_api
+  res_web -. endpoint .-> res_api
+  res_api -. runs .-> Bootstrap_Server
