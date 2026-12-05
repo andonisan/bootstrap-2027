@@ -14,7 +14,7 @@ public sealed class DomainRuleMessageTests
         { () => TodoList.Create("Home", Now).AddItem("", null, null, Now), "item.title", "The item title is required." },
         { () => TodoList.Create("Home", Now).AddItem(new string('t', TodoItem.TitleMaxLength + 1), null, null, Now), "item.title", "The item title is at most 200 characters long." },
         { () => TodoList.Create("Home", Now).AddItem("Door", null, new string('u', TodoItem.AssigneeMaxLength + 1), Now), "item.assignee", "The assignee is at most 64 characters long." },
-        { () => TodoList.Create("Home", Now).AddItem("Door", null, null, Now).AssignTo(new string('u', TodoItem.AssigneeMaxLength + 1)), "item.assignee", "The assignee is at most 64 characters long." },
+        { () => TodoList.Create("Home", Now).AddItem("Door", null, null, Now).AssignTo(new string('u', TodoItem.AssigneeMaxLength + 1), Now), "item.assignee", "The assignee is at most 64 characters long." },
     };
 
     [Theory]

@@ -43,7 +43,7 @@ public sealed class TodoItemTests
     {
         var item = NewItem();
 
-        item.AssignTo(assignee);
+        item.AssignTo(assignee, Now);
 
         Assert.Equal(expected, item.Assignee);
     }
@@ -53,7 +53,7 @@ public sealed class TodoItemTests
     {
         var item = NewItem();
 
-        var error = Assert.Throws<DomainRuleException>(() => item.AssignTo(new string('u', TodoItem.AssigneeMaxLength + 1)));
+        var error = Assert.Throws<DomainRuleException>(() => item.AssignTo(new string('u', TodoItem.AssigneeMaxLength + 1), Now));
 
         Assert.Equal("item.assignee", error.Rule);
     }

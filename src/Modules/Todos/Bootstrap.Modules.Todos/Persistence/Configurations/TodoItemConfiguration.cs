@@ -14,6 +14,7 @@ internal sealed class TodoItemConfiguration : IEntityTypeConfiguration<TodoItem>
         builder.Property(item => item.Title).HasMaxLength(TodoItem.TitleMaxLength);
         builder.Property(item => item.Assignee).HasMaxLength(TodoItem.AssigneeMaxLength);
         builder.Ignore(item => item.IsDone);
+        builder.Ignore(item => item.DomainEvents);
         builder.HasIndex(item => new { item.ListId, item.CreatedAt });
     }
 }

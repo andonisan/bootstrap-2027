@@ -9,6 +9,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../../../Bootstrap.BuildingBlocks/Bootstrap.BuildingBlocks.csproj" />
+    <ProjectReference Include="../Bootstrap.Modules.Todos.Contracts/Bootstrap.Modules.Todos.Contracts.csproj" />
   </ItemGroup>
 
   <!-- The module's public surface is its module class; tests drive the internals. -->

@@ -26,7 +26,7 @@ internal static class TodoEndpoints
         item.MapPost("/reopen", (Guid listId, Guid itemId, TodosDbContext db, TimeProvider clock, CancellationToken ct) =>
             ChangeItemAsync(new ItemRef(listId, itemId), db, clock, todo => todo.Reopen(), ct));
         item.MapPut("/assignee", (Guid listId, Guid itemId, AssignItemRequest request, TodosDbContext db, TimeProvider clock, CancellationToken ct) =>
-            ChangeItemAsync(new ItemRef(listId, itemId), db, clock, todo => todo.AssignTo(request.Assignee), ct))
+            ChangeItemAsync(new ItemRef(listId, itemId), db, clock, todo => todo.AssignTo(request.Assignee, clock.GetUtcNow()), ct))
             .AddEndpointFilter<ValidationFilter<AssignItemRequest>>();
         item.MapPut("/due-date", (Guid listId, Guid itemId, ScheduleItemRequest request, TodosDbContext db, TimeProvider clock, CancellationToken ct) =>
             ChangeItemAsync(new ItemRef(listId, itemId), db, clock, todo => todo.Schedule(request.DueDate), ct));

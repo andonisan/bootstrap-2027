@@ -7,12 +7,15 @@ flowchart LR
     Bootstrap_ServiceDefaults["Bootstrap.ServiceDefaults"]
   end
   subgraph Module_Todos["Module Todos"]
+    Bootstrap_Modules_Todos_Contracts["Bootstrap.Modules.Todos.Contracts"]
     Bootstrap_Modules_Todos["Bootstrap.Modules.Todos"]
   end
   Bootstrap_Server --> Bootstrap_ServiceDefaults
   Bootstrap_Server --> Bootstrap_BuildingBlocks
   Bootstrap_Server --> Bootstrap_Modules_Todos
+  Bootstrap_Modules_Todos_Contracts --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Todos --> Bootstrap_BuildingBlocks
+  Bootstrap_Modules_Todos --> Bootstrap_Modules_Todos_Contracts
   subgraph AppHost_resources["AppHost resources"]
     res_sql[("sql")]
     res_bootstrap[("bootstrap")]

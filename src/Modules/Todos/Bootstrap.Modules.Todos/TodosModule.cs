@@ -1,3 +1,4 @@
+using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.BuildingBlocks.Modules;
 using Bootstrap.Modules.Todos.Endpoints;
 using Bootstrap.Modules.Todos.Persistence;
@@ -12,7 +13,11 @@ public sealed class TodosModule : IModule
 {
     public string Name => "Todos";
 
-    public void Add(IHostApplicationBuilder builder) => builder.AddTodosPersistence();
+    public void Add(IHostApplicationBuilder builder)
+    {
+        builder.AddTodosPersistence();
+        builder.Services.AddOutbox<TodosDbContext>();
+    }
 
     public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapTodoEndpoints();
 

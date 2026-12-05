@@ -1,6 +1,8 @@
+using Bootstrap.BuildingBlocks.Domain;
+
 namespace Bootstrap.Modules.Todos.Domain;
 
-internal sealed class TodoItem
+internal sealed class TodoItem : Entity
 {
     public const int TitleMaxLength = 200;
     public const int AssigneeMaxLength = 64;
@@ -29,19 +31,37 @@ internal sealed class TodoItem
 
     public bool IsDone => CompletedAt is not null;
 
-    internal static TodoItem Create(Guid listId, string title, DateOnly? dueDate, string? assignee, DateTimeOffset now) =>
-        new(Guid.CreateVersion7(now), listId, Text.Required(title, TitleMaxLength, "item.title", "item title"), now)
+    internal static TodoItem Create(Guid listId, string title, DateOnly? dueDate, string? assignee, DateTimeOffset now)
+    {
+        var item = new TodoItem(Guid.CreateVersion7(now), listId, Text.Required(title, TitleMaxLength, "item.title", "item title"), now)
         {
             DueDate = dueDate,
-            Assignee = Text.Optional(assignee, AssigneeMaxLength, "item.assignee", "assignee"),
         };
+        item.AssignTo(assignee, now);
+        return item;
+    }
 
-    public void Complete(DateTimeOffset now) => CompletedAt ??= now;
+    public void Complete(DateTimeOffset now)
+    {
+        if (IsDone)
+            return;
+        CompletedAt = now;
+        Raise(new ItemCompleted(ListId, Id, Title, Assignee, now));
+    }
 
     public void Reopen() => CompletedAt = null;
 
-    public void AssignTo(string? assignee) =>
-        Assignee = Text.Optional(assignee, AssigneeMaxLength, "item.assignee", "assignee");
+    public void AssignTo(string? assignee, DateTimeOffset now)
+    {
+        var next = Text.Optional(assignee, AssigneeMaxLength, "item.assignee", "assignee");
+        if (next is null || string.Equals(next, Assignee, StringComparison.Ordinal))
+        {
+            Assignee = next;
+            return;
+        }
+        Assignee = next;
+        Raise(new ItemAssigned(ListId, Id, Title, next, DueDate, now));
+    }
 
     public void Schedule(DateOnly? dueDate) => DueDate = dueDate;
 

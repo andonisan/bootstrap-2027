@@ -2,6 +2,7 @@
   "coverage": {
     "api": {
       "Bootstrap.Modules.Todos": 0.99,
+      "Bootstrap.Modules.Todos.Contracts": 1.0,
       "Bootstrap.BuildingBlocks": 0.93
     },
     "web": 0.98

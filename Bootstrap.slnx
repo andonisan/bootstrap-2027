@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/src/Modules/Todos/">
     <Project Path="src/Modules/Todos/Bootstrap.Modules.Todos/Bootstrap.Modules.Todos.csproj" />
+    <Project Path="src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Bootstrap.Modules.Todos.Contracts.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Bootstrap.Analyzers.Tests/Bootstrap.Analyzers.Tests.csproj" />
