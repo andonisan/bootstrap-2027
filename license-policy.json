@@ -95,6 +95,11 @@
       "license": "LicenseRef-SonarSource-Source-Available-1.0",
       "accept": true,
       "reason": "A build-time analyzer (GlobalPackageReference), never in a build's output. Since 10.x it is under the SONAR Source-Available License, which is not open source: see the decision."
+    },
+    {
+      "packages": "pkg:npm/fsevents@*",
+      "license": "MIT",
+      "reason": "The macOS file watcher, an optional dependency. On Linux pnpm doesn't install it, so Trivy reads no licence; it ships under MIT."
     }
   ]
 }

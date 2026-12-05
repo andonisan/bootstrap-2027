@@ -9,7 +9,8 @@ const DAY = 86_400_000;
 /** The assistant a commit message names in a Co-Authored-By trailer, or null. */
 export function assistantOf(message, assistants = AI_ASSISTANTS) {
   for (const [, who] of message.matchAll(TRAILER)) {
-    const found = assistants.find((name) => new RegExp(`\\b${name}\\b`, 'i').test(who));
+    const words = who.toLowerCase().split(/[^a-z0-9]+/);
+    const found = assistants.find((name) => words.includes(name.toLowerCase()));
     if (found) return found;
   }
   return null;

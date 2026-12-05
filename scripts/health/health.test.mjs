@@ -271,9 +271,9 @@ test('trend: a sparkline needs two values; the floor line shares the scale, and 
   assert.equal(s.line, 'M0 20M66.7 10L100 0');
   assert.equal(s.floor, 'M0 20L33.3 20L66.7 20L100 20');
   assert.deepEqual(s.end, [100, 0]);
-  const svg = sparklineSvg(s, 'x <script>');
+  const svg = sparklineSvg(s, 'x <b>');
   assert.match(svg, /class="spark-floor"/);
-  assert.match(svg, /aria-label="x &lt;script&gt;"/);
+  assert.match(svg, /aria-label="x &lt;b&gt;"/);
 });
 
 const commit = (date, message) => ({ date: Date.parse(date), message });
