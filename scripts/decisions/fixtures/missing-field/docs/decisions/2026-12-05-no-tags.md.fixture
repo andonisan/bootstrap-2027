@@ -1,0 +1,13 @@
+---
+id: no-tags
+title: "No tags"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-unit]
+scope: ["src/**"]
+modules: []
+---
+
+# No tags

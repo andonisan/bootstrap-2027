@@ -1,7 +1,17 @@
-# Tests run on Microsoft.Testing.Platform, with coverlet.MTP
+---
+id: tests-on-microsoft-testing-platform
+title: "Tests run on Microsoft.Testing.Platform, with coverlet.MTP"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-unit, test-functional, api-coverage]
+scope: [global.json, tests/Directory.Build.props, "tests/**/*.csproj"]
+modules: []
+tags: [tests]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Tests run on Microsoft.Testing.Platform, with coverlet.MTP
 
 ## Context
 

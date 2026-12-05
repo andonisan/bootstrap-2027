@@ -22,6 +22,8 @@ E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstr
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
 node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects
 node scripts/check-observability.mjs    # the telemetry catalog, the dashboards, the alert rules and their tests
+node scripts/check-decisions.mjs        # the decisions' frontmatter: fields, enforcing steps, scopes, supersession
+node scripts/check-decisions.mjs --for <path>   # the decisions that govern a file or folder: id, status, title, file
 node scripts/check-change.mjs --base <ref> [--seam <file>]   # tests touched, lost or skipped, and paths outside the declared ones
 node scripts/lint-loop.mjs              # yamllint, conductor validate, schemas, shellcheck, actionlint for the loop's files
 node scripts/loop/run.mjs <issue> [--dry-run]      # the issue loop for one issue, in its own worktree; nothing reaches the tracker
@@ -46,7 +48,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 
 | For | Look at |
 | --- | --- |
-| The decisions behind the repository | `docs/decisions/` |
+| The decisions behind the repository | `docs/decisions/`, each with frontmatter (status, the steps that enforce it, the paths it governs). Before changing a path, run `node scripts/check-decisions.mjs --for <path>` and read the decisions it lists |
 | The tools and their versions | `mise.toml`, `global.json`, `Directory.Packages.props`, `package.json` files |
 | Modules, layers, how a module is added, the pipeline | `ARCHITECTURE.md` |
 | Design tokens, their contrast and the components | `DESIGN.md`, `apps/web/src/app/styles/tokens.css`, `apps/web/src/shared/ui/` |

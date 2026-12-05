@@ -181,9 +181,10 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 | `comments` | The diff adds at most 2 comment lines plus 10% of its code lines, and every C# suppression has its reason on the same line |
 | `markdown` | markdownlint, with one paragraph per line |
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
+| `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`) |
 | `observability` | Dashboards, alert rules and rule tests query only what the telemetry catalog declares. Each alert has a test that triggers it and one that doesn't. promtool checks the config, the rules and the dashboard queries, and runs the rule tests. `otelcol-contrib validate` checks the collector config. CLI when installed (`mise install`), else its container |
 | `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill |
-| `loop-test` | `node --test` over the loop's scripts and the change checks, with fixture repositories |
+| `loop-test` | `node --test` over the loop's scripts, the change checks and the decisions check, with fixture repositories |
 | `change-checks` | No test lost by name, and no skip or `.only` added, against the merge base |
 | `pr-template` | `.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks) |
 | `slopwatch` | dotnet-slopwatch over the C# and MSBuild files, with an empty baseline |

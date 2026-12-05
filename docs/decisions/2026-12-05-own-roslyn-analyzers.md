@@ -1,7 +1,17 @@
-# The repository's own Roslyn analyzers: BOOT001 and BOOT002
+---
+id: own-roslyn-analyzers
+title: "The repository's own Roslyn analyzers: BOOT001 and BOOT002"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-analyzers, api-build]
+scope: ["src/Bootstrap.Analyzers/**", ".editorconfig", Directory.Build.props]
+modules: []
+tags: [analyzers]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# The repository's own Roslyn analyzers: BOOT001 and BOOT002
 
 ## Context
 

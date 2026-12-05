@@ -324,13 +324,14 @@ const STEPS = [
   { id: 'comments', name: 'comment budget on the diff', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
   { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
   { id: 'modules-diagram', name: 'module diagram matches the code', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
+  { id: 'decisions', name: 'decisions: frontmatter, enforcing steps and scopes', run: () => verdict(run('node', ['scripts/check-decisions.mjs'])) },
   {
     id: 'observability', name: 'observability: catalog, dashboards, alert rules and their tests (promtool)', dependsOn: ['install'],
     run: observability,
   },
   { id: 'loop-lint', name: 'loop: flow, skills, schemas and workflow files lint', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
   {
-    id: 'loop-test', name: 'loop: tests of the loop and change-check scripts',
+    id: 'loop-test', name: 'loop: tests of the loop, change-check and decisions scripts',
     run: () => has('check-jsonschema') ? verdict(run('node', ['--test', 'scripts/**/*.test.mjs'])) : [SKIP, 'no check-jsonschema on the PATH: run mise install'],
   },
   {

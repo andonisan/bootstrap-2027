@@ -1,7 +1,17 @@
-# Anti-slop checks: one step per tool, pinned, CLI or container or npx
+---
+id: anti-slop-layer
+title: "Anti-slop checks: one step per tool, pinned, CLI or container or npx"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [slopwatch, aislop, prose, slopcheck, ai-guard, sonar-rules]
+scope: [scripts/verify.mjs, ".slopwatch/baseline.json", ".aislop/config.yml", ".vale.ini", scripts/sonar-rules.mjs, "**/*.md"]
+modules: []
+tags: [anti-slop, quality]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Anti-slop checks: one step per tool, pinned, CLI or container or npx
 
 ## Context
 

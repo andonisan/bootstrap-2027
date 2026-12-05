@@ -1,7 +1,17 @@
-# Notifications under chaos: a send timeout, poison messages and a retention for processed rows
+---
+id: notifications-under-chaos
+title: "Notifications under chaos: a send timeout, poison messages and a retention for processed rows"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-chaos, test-unit, mutation]
+scope: ["src/Bootstrap.BuildingBlocks/Messaging/**", src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs, tests/Bootstrap.ChaosTests/NotificationsTests.cs, docs/chaos.md]
+modules: [Notifications]
+tags: [messaging, chaos, resilience]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Notifications under chaos: a send timeout, poison messages and a retention for processed rows
 
 ## Context
 

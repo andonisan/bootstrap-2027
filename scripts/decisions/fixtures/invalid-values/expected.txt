@@ -1,0 +1,15 @@
+docs/decisions/2026-02-30-impossible-date.md: the body has no H1
+docs/decisions/2026-02-30-impossible-date.md: date "2026-02-30" is not a calendar date (yyyy-mm-dd)
+docs/decisions/2026-02-30-impossible-date.md: unenforced-reason is set, yet enforced-by names steps: keep one
+docs/decisions/2026-02-30-impossible-date.md: scope is empty: name the paths the decision governs
+docs/decisions/2026-12-05-bad.md: unknown field "owner"
+docs/decisions/2026-12-05-bad.md: id "wrong-id" is not the file name without its date ("bad")
+docs/decisions/2026-12-05-bad.md: title "Not the heading" is not the H1 "The heading"
+docs/decisions/2026-12-05-bad.md: status "approved" is not one of proposed, accepted, superseded, deprecated
+docs/decisions/2026-12-05-bad.md: date 2026-12-04 is not the file name's date 2026-12-05
+docs/decisions/2026-12-05-bad.md: enforced-by "no-such-step" is not a step of aspire do ci (node scripts/verify.mjs --list)
+docs/decisions/2026-12-05-bad.md: module "Billing" is not a folder of src/Modules/ (Notifications, Todos)
+docs/decisions/2026-12-05-bad.md: tag "Bad_Tag" is not lowercase words joined by hyphens
+docs/decisions/2026-12-05-bad.md: the body still has a Status or Date bullet; the frontmatter holds them
+docs/decisions/2026-12-05-still.md: superseded-by "Not An Id" is not null or an id
+docs/decisions/2026-12-05-still.md: superseded-by is set, so status must be superseded, not accepted

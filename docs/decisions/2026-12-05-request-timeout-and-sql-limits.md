@@ -1,7 +1,17 @@
-# A request timeout, a short SQL connect timeout, and the limit of a frozen SQL Server
+---
+id: request-timeout-and-sql-limits
+title: "A request timeout, a short SQL connect timeout, and the limit of a frozen SQL Server"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-unit, test-chaos, web-test]
+scope: ["src/Bootstrap.BuildingBlocks/Http/**", "src/Bootstrap.BuildingBlocks/Persistence/**", "apps/web/src/shared/api/**"]
+modules: []
+tags: [resilience, sql]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# A request timeout, a short SQL connect timeout, and the limit of a frozen SQL Server
 
 ## Context
 

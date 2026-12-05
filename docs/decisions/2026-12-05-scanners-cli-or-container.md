@@ -1,7 +1,17 @@
-# Security scanners: Semgrep, gitleaks and Trivy, CLI or container
+---
+id: scanners-cli-or-container
+title: "Security scanners: Semgrep, gitleaks and Trivy, CLI or container"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [semgrep, gitleaks, trivy, api-build]
+scope: [scripts/verify.mjs, pnpm-workspace.yaml, mise.toml, Directory.Packages.props]
+modules: []
+tags: [security]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Security scanners: Semgrep, gitleaks and Trivy, CLI or container
 
 ## Context
 

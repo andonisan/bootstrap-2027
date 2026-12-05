@@ -1,7 +1,17 @@
-# Feature-Sliced Design, checked by Steiger
+---
+id: fsd-checked-by-steiger
+title: "Feature-Sliced Design, checked by Steiger"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [web-fsd]
+scope: ["apps/web/src/**", apps/web/steiger.config.ts]
+modules: []
+tags: [web, architecture]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Feature-Sliced Design, checked by Steiger
 
 ## Context
 

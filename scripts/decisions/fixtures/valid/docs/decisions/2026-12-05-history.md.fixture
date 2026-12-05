@@ -1,0 +1,15 @@
+---
+id: history
+title: "History"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: []
+unenforced-reason: "History, which no step can check."
+scope: ["{README.md,src/Modules/Notifications/**}"]
+modules: []
+tags: []
+---
+
+# History

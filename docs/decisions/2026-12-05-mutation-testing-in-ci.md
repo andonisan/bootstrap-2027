@@ -1,7 +1,17 @@
-# Mutation testing runs in `ci`, as its own step
+---
+id: mutation-testing-in-ci
+title: "Mutation testing runs in `ci`, as its own step"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [mutation]
+scope: ["tests/Bootstrap.UnitTests/stryker-*.json", apps/web/stryker.config.json]
+modules: []
+tags: [tests, quality]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Mutation testing runs in `ci`, as its own step
 
 ## Context
 

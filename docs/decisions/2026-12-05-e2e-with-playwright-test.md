@@ -1,7 +1,17 @@
-# End-to-end tests: Playwright Test in TypeScript, against the app Aspire starts
+---
+id: e2e-with-playwright-test
+title: "End-to-end tests: Playwright Test in TypeScript, against the app Aspire starts"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [e2e]
+scope: ["apps/web/e2e/**", apps/web/playwright.config.ts, "tests/Bootstrap.EndToEnd.Host/**"]
+modules: []
+tags: [tests, web]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# End-to-end tests: Playwright Test in TypeScript, against the app Aspire starts
 
 ## Context
 

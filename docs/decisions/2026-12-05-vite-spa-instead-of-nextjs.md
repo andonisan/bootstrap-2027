@@ -1,7 +1,18 @@
-# A Vite SPA instead of Next.js
+---
+id: vite-spa-instead-of-nextjs
+title: "A Vite SPA instead of Next.js"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: []
+unenforced-reason: "A choice of framework. The web steps build and test whatever the web is, so none of them fails if it moves off Vite."
+scope: [apps/web/vite.config.ts, apps/web/src/app/router.tsx, apps/web/package.json]
+modules: []
+tags: [web]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# A Vite SPA instead of Next.js
 
 ## Context
 

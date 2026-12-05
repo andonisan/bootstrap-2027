@@ -4,6 +4,9 @@
   "config": {
     "default": true,
     "MD013": false,
+    // The decisions start with YAML frontmatter whose title repeats the H1; the H1 still has to be there.
+    "MD025": { "front_matter_title": "" },
+    "MD041": { "front_matter_title": "" },
     "no-hard-wrapped-prose": true
   },
   "customRules": ["./.markdownlint-rules.cjs"]

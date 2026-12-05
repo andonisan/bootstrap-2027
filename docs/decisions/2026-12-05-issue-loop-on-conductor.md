@@ -1,7 +1,17 @@
-# The issue loop runs on Conductor, and agents only propose
+---
+id: issue-loop-on-conductor
+title: "The issue loop runs on Conductor, and agents only propose"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [loop-lint, loop-test, change-checks, pr-template]
+scope: [".conductor/**", ".agents/**", ".claude/commands/**", "scripts/loop/**", "scripts/change/**", scripts/check-change.mjs, scripts/lint-loop.mjs, ".github/pull_request_template.md"]
+modules: []
+tags: [agents, loop]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# The issue loop runs on Conductor, and agents only propose
 
 ## Context
 

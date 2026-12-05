@@ -1,7 +1,17 @@
-# Mail through Mailpit, sent with System.Net.Mail
+---
+id: mail-through-mailpit
+title: "Mail through Mailpit, sent with System.Net.Mail"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-functional, e2e]
+scope: ["src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/**", src/Bootstrap.AppHost/AppHost.cs]
+modules: [Notifications]
+tags: [mail]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Mail through Mailpit, sent with System.Net.Mail
 
 ## Context
 

@@ -1,7 +1,17 @@
-# Telemetry is tested against a catalog
+---
+id: telemetry-tested-against-a-catalog
+title: "Telemetry is tested against a catalog"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-functional, observability]
+scope: [observability/telemetry-catalog.json, tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs, "src/Bootstrap.ServiceDefaults/**", "src/Modules/*/Bootstrap.Modules.*/Telemetry/**"]
+modules: []
+tags: [observability, tests]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Telemetry is tested against a catalog
 
 ## Context
 

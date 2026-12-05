@@ -1,0 +1,14 @@
+---
+id: newer
+title: "Newer"
+status: accepted
+date: 2026-12-05
+supersedes: [older, missing]
+superseded-by: null
+enforced-by: [test-unit]
+scope: ["src/**"]
+modules: []
+tags: []
+---
+
+# Newer

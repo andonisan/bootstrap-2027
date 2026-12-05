@@ -1,0 +1,14 @@
+---
+id: gone
+title: "Gone"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-unit]
+scope: ["src/**", "lib/**/*.cs"]
+modules: []
+tags: []
+---
+
+# Gone

@@ -1,0 +1,1 @@
+docs/decisions/2026-12-05-gone.md: scope "lib/**/*.cs" matches no file in git

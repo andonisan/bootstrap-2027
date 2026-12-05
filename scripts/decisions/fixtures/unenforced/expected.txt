@@ -1,0 +1,1 @@
+docs/decisions/2026-12-05-wish.md: an accepted decision names the steps that enforce it in enforced-by, or says why none does in unenforced-reason

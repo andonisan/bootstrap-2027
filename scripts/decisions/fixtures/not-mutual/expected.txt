@@ -1,0 +1,4 @@
+docs/decisions/2026-12-04-lost.md: a superseded decision names its successor in superseded-by
+docs/decisions/2026-12-02-orphan.md: superseded-by "newer", whose supersedes does not list "orphan"
+docs/decisions/2026-12-05-newer.md: supersedes "older", whose superseded-by is null, not "newer"
+docs/decisions/2026-12-05-newer.md: supersedes "missing", which is no decision

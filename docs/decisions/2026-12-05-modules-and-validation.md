@@ -1,7 +1,17 @@
-# Modules: an explicit list, internal by default, two kinds of error
+---
+id: modules-and-validation
+title: "Modules: an explicit list, internal by default, two kinds of error"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-architecture, test-functional, test-unit]
+scope: [src/Bootstrap.Server/Program.cs, "src/Modules/**", "src/Bootstrap.BuildingBlocks/Http/**", "src/Bootstrap.BuildingBlocks/Modules/**", "tests/Bootstrap.ArchitectureTests/**"]
+modules: []
+tags: [architecture, modules, validation]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Modules: an explicit list, internal by default, two kinds of error
 
 ## Context
 

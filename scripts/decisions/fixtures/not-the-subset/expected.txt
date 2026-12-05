@@ -1,0 +1,4 @@
+docs/decisions/2026-12-05-bullets.md: the file does not start with a frontmatter block (---)
+docs/decisions/2026-12-05-twice-a-key.md: "id" appears twice
+docs/decisions/2026-12-05-unclosed.md: the frontmatter block is not closed (---)
+docs/decisions/2026-12-05-unquoted.md: title: "Unquoted title with spaces" must be double-quoted

@@ -1,0 +1,15 @@
+---
+id: impossible-date
+title: "Impossible date"
+status: accepted
+date: 2026-02-30
+supersedes: []
+superseded-by: null
+enforced-by: [test-unit]
+unenforced-reason: "Both set."
+scope: []
+modules: []
+tags: []
+---
+
+No heading here.

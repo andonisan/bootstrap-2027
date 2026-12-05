@@ -1,0 +1,17 @@
+---
+id: wrong-id
+title: "Not the heading"
+status: approved
+date: 2026-12-04
+supersedes: []
+superseded-by: null
+enforced-by: [no-such-step]
+scope: ["src/**"]
+modules: [Billing]
+tags: [Bad_Tag]
+owner: someone
+---
+
+# The heading
+
+- **Status:** Accepted

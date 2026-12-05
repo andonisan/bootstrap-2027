@@ -1,0 +1,16 @@
+---
+id: new-way
+title: "The new way: with a colon"
+status: accepted
+date: 2026-12-05
+supersedes: [old-way]
+superseded-by: null
+enforced-by: [test-unit, decisions]
+scope: ["src/app/*.ts", src/Modules/Todos/readme.txt]
+modules: [Todos, Notifications]
+tags: [web, the-tag]
+---
+
+# The new way: with a colon
+
+Body.

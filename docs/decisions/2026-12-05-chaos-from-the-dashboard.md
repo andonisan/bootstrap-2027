@@ -1,7 +1,17 @@
-# Chaos from the dashboard: Aspire commands and an own fault switch
+---
+id: chaos-from-the-dashboard
+title: "Chaos from the dashboard: Aspire commands and an own fault switch"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-chaos, test-unit]
+scope: [src/Bootstrap.AppHost/Chaos.cs, "src/Bootstrap.BuildingBlocks/Chaos/**", "tests/Bootstrap.ChaosTests/**", docs/chaos.md]
+modules: []
+tags: [chaos, resilience]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Chaos from the dashboard: Aspire commands and an own fault switch
 
 ## Context
 

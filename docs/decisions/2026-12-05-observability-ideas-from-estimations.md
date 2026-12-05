@@ -1,7 +1,17 @@
-# Observability ideas taken from Estimations
+---
+id: observability-ideas-from-estimations
+title: "Observability ideas taken from Estimations"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-functional, observability]
+scope: ["observability/**", "src/Modules/Todos/Bootstrap.Modules.Todos/Telemetry/**"]
+modules: [Todos]
+tags: [observability]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Observability ideas taken from Estimations
 
 ## Context
 

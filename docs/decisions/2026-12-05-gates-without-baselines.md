@@ -1,7 +1,17 @@
-# Quality gates without baselines
+---
+id: gates-without-baselines
+title: "Quality gates without baselines"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [complexity, duplication, comments, api-coverage, web-test]
+scope: [scripts/check-complexity.mjs, ".jscpd.json", scripts/check-comments.mjs, scripts/check-coverage.mjs, quality.config.json]
+modules: []
+tags: [quality]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Quality gates without baselines
 
 ## Context
 

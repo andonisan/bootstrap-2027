@@ -1,0 +1,14 @@
+---
+id: still
+title: "Still"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: "Not An Id"
+enforced-by: [test-unit]
+scope: ["src/**"]
+modules: []
+tags: []
+---
+
+# Still

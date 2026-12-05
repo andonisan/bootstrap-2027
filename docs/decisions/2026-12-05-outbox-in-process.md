@@ -1,7 +1,17 @@
-# Modules talk through a transactional outbox, dispatched in process
+---
+id: outbox-in-process
+title: "Modules talk through a transactional outbox, dispatched in process"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-unit, test-functional, test-architecture, test-analyzers, mutation]
+scope: ["src/Bootstrap.BuildingBlocks/Messaging/**", "src/Bootstrap.BuildingBlocks/Domain/**", "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/**", "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/**", "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/**"]
+modules: [Todos, Notifications]
+tags: [messaging, modules]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Modules talk through a transactional outbox, dispatched in process
 
 ## Context
 

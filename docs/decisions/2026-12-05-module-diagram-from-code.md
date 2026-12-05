@@ -1,7 +1,17 @@
-# The module diagram is generated from the code
+---
+id: module-diagram-from-code
+title: "The module diagram is generated from the code"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [modules-diagram]
+scope: [scripts/modules-diagram.mjs, docs/modules.mmd, ARCHITECTURE.md, "src/**/*.csproj", src/Bootstrap.AppHost/AppHost.cs]
+modules: []
+tags: [architecture, docs]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# The module diagram is generated from the code
 
 ## Context
 

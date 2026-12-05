@@ -1,7 +1,17 @@
-# The outbox traces real work only, and continues the trace that raised the event
+---
+id: outbox-traces
+title: "The outbox traces real work only, and continues the trace that raised the event"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-unit, test-functional, observability, mutation]
+scope: ["src/Bootstrap.BuildingBlocks/Messaging/**", "src/Modules/Notifications/Bootstrap.Modules.Notifications/Telemetry/**", src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs, "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/Migrations/**", observability/telemetry-catalog.json]
+modules: [Todos, Notifications]
+tags: [messaging, observability]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# The outbox traces real work only, and continues the trace that raised the event
 
 ## Context
 

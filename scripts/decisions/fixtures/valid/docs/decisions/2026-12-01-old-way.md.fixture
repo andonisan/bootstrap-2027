@@ -1,0 +1,16 @@
+---
+id: old-way
+title: "The old way"
+status: superseded
+date: 2026-12-01
+supersedes: []
+superseded-by: new-way
+enforced-by: [test-unit]
+scope: ["src/app/**"]
+modules: [Todos]
+tags: [web]
+---
+
+# The old way
+
+Body.

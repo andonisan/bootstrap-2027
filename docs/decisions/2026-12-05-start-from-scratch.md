@@ -1,7 +1,18 @@
-# Start from scratch, with what an earlier app taught
+---
+id: start-from-scratch
+title: "Start from scratch, with what an earlier app taught"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: []
+unenforced-reason: "The owner's brief: it says where the repository came from and what it keeps. Each practice it lists has a decision of its own, and those name their steps."
+scope: [AGENTS.md, ARCHITECTURE.md]
+modules: []
+tags: [history]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Start from scratch, with what an earlier app taught
 
 ## Context
 

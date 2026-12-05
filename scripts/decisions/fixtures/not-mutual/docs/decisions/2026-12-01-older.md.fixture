@@ -1,0 +1,14 @@
+---
+id: older
+title: "Older"
+status: accepted
+date: 2026-12-01
+supersedes: []
+superseded-by: null
+enforced-by: [test-unit]
+scope: ["src/**"]
+modules: []
+tags: []
+---
+
+# Older

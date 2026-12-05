@@ -1,7 +1,17 @@
-# Dashboards and alerts as code, in an opt-in Grafana stack
+---
+id: grafana-stack-opt-in
+title: "Dashboards and alerts as code, in an opt-in Grafana stack"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [observability]
+scope: ["observability/**", src/Bootstrap.AppHost/Observability.cs, scripts/check-observability.mjs]
+modules: []
+tags: [observability]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Dashboards and alerts as code, in an opt-in Grafana stack
 
 ## Context
 

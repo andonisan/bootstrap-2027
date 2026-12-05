@@ -1,0 +1,14 @@
+---
+id: wish
+title: "A wish"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: []
+scope: ["src/**"]
+modules: []
+tags: []
+---
+
+# A wish

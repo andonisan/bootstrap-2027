@@ -1,7 +1,17 @@
-# Design tokens as light-dark() pairs, with measured contrast
+---
+id: design-tokens-with-light-dark
+title: "Design tokens as light-dark() pairs, with measured contrast"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [contrast]
+scope: [apps/web/src/app/styles/tokens.css, DESIGN.md, scripts/check-contrast.mjs]
+modules: []
+tags: [web, design]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# Design tokens as light-dark() pairs, with measured contrast
 
 ## Context
 

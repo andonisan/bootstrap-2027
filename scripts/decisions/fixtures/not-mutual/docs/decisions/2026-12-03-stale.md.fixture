@@ -1,0 +1,14 @@
+---
+id: stale
+title: "Stale"
+status: deprecated
+date: 2026-12-03
+supersedes: []
+superseded-by: null
+enforced-by: []
+scope: ["src/**"]
+modules: []
+tags: []
+---
+
+# Stale

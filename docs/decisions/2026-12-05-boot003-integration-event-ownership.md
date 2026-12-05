@@ -1,7 +1,17 @@
-# BOOT003: only the module that declares an integration event creates it
+---
+id: boot003-integration-event-ownership
+title: "BOOT003: only the module that declares an integration event creates it"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: [test-analyzers, api-build]
+scope: ["src/Bootstrap.Analyzers/**", "src/Modules/*/Bootstrap.Modules.*.Contracts/**", ".editorconfig"]
+modules: []
+tags: [analyzers, messaging]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# BOOT003: only the module that declares an integration event creates it
 
 ## Context
 

@@ -1,7 +1,18 @@
-# A SKIP is a failure in CI
+---
+id: skip-fails-in-ci
+title: "A SKIP is a failure in CI"
+status: accepted
+date: 2026-12-05
+supersedes: []
+superseded-by: null
+enforced-by: []
+unenforced-reason: "The rule is code in scripts/verify.mjs (runStep). The steps run verify.mjs, and none of them sets CI to watch a SKIP fail. A change that drops the rule would still pass `aspire do ci`."
+scope: [scripts/verify.mjs]
+modules: []
+tags: [ci]
+---
 
-- **Status:** Accepted
-- **Date:** 2026-12-05
+# A SKIP is a failure in CI
 
 ## Context
 
