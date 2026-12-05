@@ -20,7 +20,7 @@ The app is one process with one database. MassTransit and Wolverine both include
 
 ## Consequences
 
-- The outbox, inbox and dispatcher are about 350 lines in `src/Bootstrap.BuildingBlocks/`, tested without a database (EF Core InMemory 11.0.0 in the unit tests) and against SQL Server in the functional tests. Stryker.NET mutates them (`stryker-messaging.json`): of 95 mutants, 91 are killed and 4 time out, which Stryker counts as detected, for a score of 100%, with the poison messages and the retention added. The Notifications domain and handler (`stryker-notifications.json`) score 100% too, with 42 mutants killed. The break threshold of both is 95, as for Todos.
+- The outbox, inbox and dispatcher are about 350 lines in `src/Bootstrap.BuildingBlocks/`, tested without a database (EF Core InMemory 11.0.0 in the unit tests) and against SQL Server in the functional tests. Stryker.NET mutates them (`stryker-messaging.json`): of 95 mutants, 91 are killed and 4 time out, which Stryker counts as detected, for a score of 100% (counted after the poison messages and the retention were added). The Notifications domain and handler (`stryker-notifications.json`) score 100% too, with 42 mutants killed. The break threshold of both is 95, as for Todos.
 - `TodoItem.AssignTo` now takes the time, like `Complete`, because the event records when it happened.
 - With more than one server replica, two dispatchers could pick the same message. The inbox stops the second mail, but not every double delivery. A lock (`UPDLOCK, READPAST`) or a lease column is the fix when the app scales out.
 - Milestone 3 measures the outbox lag and the failed messages, and milestone 4 breaks Mailpit and the dispatcher on purpose. Both read these tables.

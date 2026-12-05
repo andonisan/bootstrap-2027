@@ -20,5 +20,5 @@ Milestone 4 asks for failures you can cause on purpose in development, from the 
 
 - `/_chaos` has no authentication. It exists only in Development, on the API that `aspire start` runs on the developer's machine.
 - The chaos tests need a container runtime. Like the functional tests, the step prints SKIP without one, and with `CI` set the SKIP fails (`2026-12-05-skip-fails-in-ci.md`). They take about two minutes, most of it starting and restarting SQL Server.
-- The AppHost has to call the two extension methods for the commands to show in `aspire start`. The test fixture calls them as well, so the tests do not prove that wiring; once the AppHost calls them, the fixture's calls don't change anything.
+- The commands show in `aspire start` only because `AppHost.cs` calls the pause methods on `sql` and `mailpit` and the fault methods on `api`, and the test fixture leaves that wiring to it, which lets `The_dashboard_lists_the_chaos_commands_with_a_description` fail if the AppHost loses one.
 - A container that is paused when the AppHost stops is still paused on the next start. The pause command's confirmation message says to resume it first.
