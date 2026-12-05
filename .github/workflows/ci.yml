@@ -28,6 +28,21 @@ jobs:
       ASPIRE_CLI_TELEMETRY_OPTOUT: "true"
       DO_NOT_TRACK: "1"
     steps:
+      # The runner's disk has about 20 GB free, and the build, the NuGet packages, the containers and the
+      # scanners' databases fill it. These toolchains come with the image and nothing here uses them;
+      # dotnet and node come from mise.toml.
+      - name: Free disk space on the runner
+        run: |
+          df -h /
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /opt/ghc /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby \
+            /usr/share/dotnet /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium \
+            /usr/local/julia* /opt/az /opt/microsoft /opt/google /usr/lib/jvm
+          docker image prune --all --force > /dev/null
+          df -h /
+
       - name: Check out, with the whole history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -66,7 +81,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         # "do" is quoted because shellcheck reads a bare one as the shell keyword.
-        run: aspire "do" ci
+        run: |
+          (while sleep 30; do echo "disk: $(df -h --output=used,avail / | tail -1)"; done) &
+          aspire "do" ci
 
       - name: Keep the reports that scripts/health.mjs reads
         if: ${{ !cancelled() }}
