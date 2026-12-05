@@ -25,3 +25,7 @@ The app grows in steps, each one a tag:
 4. **Chaos:** Aspire commands that break things (Mailpit down, lost or duplicated messages, a stopped worker), with a table of cases: the question, what breaks, and the behaviour before and after.
 
 `AGENTS.md` says how to work in this repository, `ARCHITECTURE.md` how it is built, `DESIGN.md` how it looks, and `docs/decisions/` why it is the way it is.
+
+## License
+
+MIT, in `LICENSE`: use it, copy it and change it as you like. Copies keep the copyright notice.
