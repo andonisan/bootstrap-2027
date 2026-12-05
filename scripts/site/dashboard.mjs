@@ -3,7 +3,7 @@
 import { aiSentence } from '../health/ai.mjs';
 import { GROUPS as SIGNAL_GROUPS } from '../health/board.mjs';
 import { sparkline, sparklineSvg } from '../health/trend.mjs';
-import { contextPath } from '../model/context.mjs';
+import { glossaryPath } from '../model/glossary.mjs';
 import { REPOSITORY } from './catalog.mjs';
 import { casesOf } from './gherkin.mjs';
 import { SCRIPT, STYLE } from './shell.mjs';
@@ -110,14 +110,14 @@ function eventChannels(document) {
 
 /** What every view reads, worked out once from the data scripts/site.mjs gathered. */
 function context(data) {
-  const { steps, health, baseline, commit, history = null, published = {}, model = {}, decisions = [], features = [], supply = null, contracts = {} } = data;
+  const { steps, health, baseline, commit, history = null, published = {}, model = {}, decisions = [], features = [], supply = null, contracts = {}, glossaries = {} } = data;
   const signals = health.signals ?? [];
   const byId = new Map(signals.map((signal) => [signal.id, signal]));
   const blocking = steps.filter((step) => modeOf(step) === 'blocking').length;
   const floors = Object.keys(baseline.floors).length;
   const scenarios = features.flatMap((feature) => feature.scenarios);
   return {
-    steps, health, commit, history, published, decisions, features, supply, signals, byId, blocking, floors, scenarios,
+    steps, health, commit, history, published, decisions, features, supply, signals, byId, blocking, floors, scenarios, glossaries,
     operations: httpOperations(contracts.openApi), channels: eventChannels(contracts.asyncApi),
     groups: groupSteps(steps),
     gapOf: new Map((health.steps ?? []).filter((step) => step.gap).map((step) => [step.id, step])),
@@ -266,16 +266,17 @@ function delivery(c) {
 }
 
 function architecture(c) {
-  const { model, commit } = c;
+  const { model, commit, glossaries } = c;
   const endpointsOf = (name) => model.endpoints.filter((endpoint) => endpoint.module === name);
   const references = (name) => {
     const to = new Map();
     for (const ref of model.resourceReferences.filter((r) => r.from === name)) to.set(ref.to, [...(to.get(ref.to) ?? []), ref.kind]);
     return [...to].map(([target, kinds]) => `<span class="tag">${code(target)} <span class="muted">${escape(kinds.join(', '))}</span></span>`).join('') || '<span class="muted">none</span>';
   };
-  const contextLink = (m) => (m.project ? `<a href="${escape(`${REPOSITORY}/blob/main/${encodeURI(contextPath(m))}`)}" title="The module's CONTEXT.md">${escape(m.name)}</a>` : escape(m.name));
+  const glossaryLink = (m) => (m.project ? `<a href="${escape(`${REPOSITORY}/blob/main/${encodeURI(glossaryPath(m))}`)}" title="The module's GLOSSARY.md">${escape(m.name)}</a>` : escape(m.name));
+  const terms = (m) => (glossaries[m.name] === undefined ? '' : `<small>${number(glossaries[m.name])} ${glossaries[m.name] === 1 ? 'term' : 'terms'}</small>`);
   const resources = model.resources.map((r) => `<tr><td>${code(r.name)}${r.parent ? `<small>in ${escape(r.parent)}</small>` : ''}</td><td>${escape(r.type ?? '')}</td><td class="wrap">${references(r.name)}</td><td>${source(r.at, commit)}</td></tr>`);
-  const modules = model.modules.map((m) => `<tr><td>${contextLink(m)}<small>schema ${escape(m.schema ?? '-')}</small></td><td class="wrap">${tags(m.tables ?? [], code)}</td>`
+  const modules = model.modules.map((m) => `<tr><td>${glossaryLink(m)}<small>schema ${escape(m.schema ?? '-')}</small>${terms(m)}</td><td class="wrap">${tags(m.tables ?? [], code)}</td>`
     + `<td>${m.outbox ? `outbox ${code(m.outbox)}` : ''}${m.outbox && m.inbox ? '<br>' : ''}${m.inbox ? `inbox ${code(m.inbox)}` : ''}</td>`
     + `<td class="num">${number(endpointsOf(m.name).length)}</td><td>${source(m.at, commit)}</td></tr>`);
   const relationships = model.relationships.map((r) => `<tr><td>${escape(r.upstream)} &rarr; ${escape(r.downstream)}</td><td>${escape(r.pattern ?? '')}</td><td>${code(r.publishedLanguage ?? '-')}</td><td class="wrap">${tags(r.events ?? [], code)}</td><td>${source(r.at, commit)}</td></tr>`);
@@ -291,7 +292,7 @@ function architecture(c) {
         <p class="intro">What <code>aspire start</code> runs, and what each resource waits for or references.</p>
         ${table(['Resource', 'Type', 'References', 'Declared at'], resources)}
         <h2>Modules</h2>
-        <p class="intro">Each module links to its <code>CONTEXT.md</code>, generated next to its code: what it publishes, what it listens to, its neighbours and its decisions.</p>
+        <p class="intro">Each module is a context and links to its <code>GLOSSARY.md</code>, written by hand next to its code: the words of its domain and what each one means. <code>GLOSSARY-MAP.md</code>, at the root of the repository, lists them and the events between them.</p>
         ${table(['Module', 'Tables', 'Messaging', 'Endpoints#', 'Declared at'], modules)}
         <h2>Relationships between modules</h2>
         ${table(['Upstream to downstream', 'Pattern', 'Published language', 'Events', 'Declared at'], relationships)}

@@ -1,17 +1,19 @@
 ---
 id: context-file-per-module
 title: "Each module has a CONTEXT.md generated from the model"
-status: accepted
+status: superseded
 date: 2026-12-05
 supersedes: []
-superseded-by: null
+superseded-by: domain-glossaries
 enforced-by: [model, loop-test, markdown, prose]
-scope: ["src/Modules/*/CONTEXT.md", scripts/model/context.mjs, scripts/model.mjs, ".agents/skills/refine/SKILL.md", ".agents/skills/propose/SKILL.md"]
+scope: [scripts/model.mjs, ".agents/skills/refine/SKILL.md", ".agents/skills/propose/SKILL.md"]
 modules: [Todos, Notifications]
 tags: [architecture, docs, agents]
 ---
 
 # Each module has a CONTEXT.md generated from the model
+
+Superseded by [a glossary per context, and a map of them](2026-12-05-domain-glossaries.md). The `CONTEXT.md` files and `scripts/model/context.mjs` are gone, and git keeps them. The scope lists only the files that remain.
 
 ## Context
 

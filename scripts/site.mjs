@@ -21,6 +21,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { readDecisions } from './check-decisions.mjs';
 import { namePattern } from './check-public-ready.mjs';
 import { renderBoard } from './health/board.mjs';
+import { glossaryPath, glossaryTerms } from './model/glossary.mjs';
 import { appendRun, emptyHistory, parseHistory } from './health/trend.mjs';
 import { catalogConfig, rewriteDecisionLinks } from './site/catalog.mjs';
 import { dashboardPage } from './site/dashboard.mjs';
@@ -52,6 +53,10 @@ function sh(cmd, args, { cwd = ROOT, env = QUIET, capture = false } = {}) {
 }
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
+
+/** The number of terms in each module's GLOSSARY.md, by module name; a module without one is left out. */
+const glossaryTermCounts = (model) => Object.fromEntries(model.modules.filter((m) => m.project && existsSync(join(ROOT, glossaryPath(m))))
+  .map((m) => [m.name, glossaryTerms(readFileSync(join(ROOT, glossaryPath(m)), 'utf8')).length]));
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true, recursive: true })
   .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
@@ -172,10 +177,12 @@ async function main() {
   architecture(join(opts.out, 'architecture'), opts.base);
   catalog(join(opts.out, 'catalog'), opts.base);
   const published = reports(opts.reports, opts.out);
+  const model = readJson(join(ROOT, 'docs/model/model.json'));
   writeFileSync(join(opts.out, 'index.html'), dashboardPage({
     published,
     contracts: contracts(join(opts.out, 'contracts')),
-    model: readJson(join(ROOT, 'docs/model/model.json')),
+    model,
+    glossaries: glossaryTermCounts(model),
     decisions: decisions(),
     features: features(),
     supply: supply(opts.out, published),

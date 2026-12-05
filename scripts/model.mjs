@@ -2,8 +2,8 @@
 // One model of the code, and every view generated from it: tools/Bootstrap.Model extracts the code facts, this script
 // adds the decisions and writes docs/model/ (model.json, events.mmd, context-map.mmd), docs/architecture/model.c4,
 // docs/catalog/ and docs/contracts/ (the OpenAPI document the Release build of the API wrote, and the AsyncAPI document
-// of the integration events), and a CONTEXT.md next to each module's code. --views: only the views, from the committed model and OpenAPI document. --check: generate
-// into a temporary folder, validate with likec4, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI,
+// of the integration events), and GLOSSARY-MAP.md, the map of the GLOSSARY.md written by hand next to each module. --views:
+// only the views, from the committed model and OpenAPI document. --check: generate into a temporary folder, validate with likec4, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI,
 // and fail on any difference. --no-build: run the extractor, and read the OpenAPI document, as api-build left them.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -12,14 +12,13 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readDecisions, trackedFiles } from './check-decisions.mjs';
 import { writeCatalog } from './model/catalog.mjs';
-import { contextMarkdown, contextPath } from './model/context.mjs';
 import { ASYNCAPI, BUILT_OPENAPI, OPENAPI, asyncApiProblems, asyncApiText, openApiProblems, openApiText } from './model/contracts.mjs';
+import { GLOSSARY_MAP, glossaryMap, glossaryPath } from './model/glossary.mjs';
 import { contextMapMermaid, eventsMermaid, likeC4, withDecisions } from './model/views.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MODEL = 'docs/model/model.json';
-const OUTPUTS = [MODEL, 'docs/model/events.mmd', 'docs/model/context-map.mmd', 'docs/architecture/model.c4', 'docs/catalog', 'docs/contracts'];
-const MODULES = 'src/Modules';
+const OUTPUTS = [MODEL, 'docs/model/events.mmd', 'docs/model/context-map.mmd', 'docs/architecture/model.c4', 'docs/catalog', 'docs/contracts', GLOSSARY_MAP];
 const argv = process.argv.slice(2);
 
 function extract(out) {
@@ -37,12 +36,12 @@ function builtOpenApi() {
   return openApiText(readFileSync(file, 'utf8'));
 }
 
-/** Every CONTEXT.md under a root: one in each module folder that has it. */
-const contextFiles = (root) => (existsSync(join(root, MODULES)) ? readdirSync(join(root, MODULES)) : [])
-  .map((name) => `${MODULES}/${name}/CONTEXT.md`).filter((file) => existsSync(join(root, file)));
+/** The GLOSSARY.md of each module, written by hand, by module name. A module without one is left out, and the map fails on it. */
+const glossaries = (model) => Object.fromEntries(model.modules.map((m) => [m.name, join(ROOT, glossaryPath(m))])
+  .filter(([, file]) => existsSync(file)).map(([name, file]) => [name, readFileSync(file, 'utf8')]));
 
-/** Writes every output of a model, and the OpenAPI document given, under a root folder. `files` are the tracked files. */
-async function generate(model, root, openApi, files) {
+/** Writes every output of a model, and the OpenAPI document given, under a root folder. */
+async function generate(model, root, openApi) {
   const write = (path, text) => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -53,7 +52,7 @@ async function generate(model, root, openApi, files) {
   write('docs/architecture/model.c4', likeC4(model));
   write(OPENAPI, openApi);
   write(ASYNCAPI, asyncApiText(model));
-  for (const module of model.modules) write(contextPath(module), contextMarkdown(model, module, { files, openApi: JSON.parse(openApi) }));
+  write(GLOSSARY_MAP, glossaryMap(model, glossaries(model)));
   rmSync(join(root, 'docs/catalog'), { recursive: true, force: true });
   await writeCatalog(model, join(root, 'docs/catalog'), { openApi, asyncApi: asyncApiText(model) });
 }
@@ -67,7 +66,7 @@ function filesUnder(root, path) {
 
 function differences(generated) {
   const found = [];
-  for (const output of [...OUTPUTS, ...new Set([...contextFiles(generated), ...contextFiles(ROOT)])]) {
+  for (const output of OUTPUTS) {
     const ours = new Set(filesUnder(generated, output));
     const theirs = new Set(filesUnder(ROOT, output));
     for (const file of [...new Set([...ours, ...theirs])].sort()) {
@@ -99,7 +98,7 @@ async function main() {
   const decisions = readDecisions(ROOT);
   const files = trackedFiles(ROOT);
   if (argv.includes('--views')) {
-    await generate(JSON.parse(readFileSync(join(ROOT, MODEL), 'utf8')), ROOT, readFileSync(join(ROOT, OPENAPI), 'utf8'), files);
+    await generate(JSON.parse(readFileSync(join(ROOT, MODEL), 'utf8')), ROOT, readFileSync(join(ROOT, OPENAPI), 'utf8'));
     console.log(`wrote the views of ${MODEL}`);
     return 0;
   }
@@ -107,12 +106,12 @@ async function main() {
   try {
     const model = withDecisions(extract(join(temp, 'facts.json')), decisions, files);
     if (!argv.includes('--check')) {
-      await generate(model, ROOT, builtOpenApi(), files);
-      console.log(`wrote ${[...OUTPUTS, ...model.modules.map(contextPath)].join(', ')}`);
+      await generate(model, ROOT, builtOpenApi());
+      console.log(`wrote ${OUTPUTS.join(', ')}`);
       return 0;
     }
     const generated = join(temp, 'out');
-    await generate(model, generated, builtOpenApi(), files);
+    await generate(model, generated, builtOpenApi());
     const valid = await validate(generated);
     const found = differences(generated);
     for (const problem of found) console.error(`FAIL ${problem}: run node scripts/model.mjs`);

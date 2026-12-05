@@ -90,9 +90,9 @@
       ],
       "inbox": "notifications.InboxMessages",
       "decisions": [
-        "context-file-per-module",
         "context-map-declared-in-code",
         "contracts-from-the-code",
+        "domain-glossaries",
         "executable-specifications-in-gherkin",
         "mail-through-mailpit",
         "module-boundaries",
@@ -119,9 +119,9 @@
       ],
       "outbox": "todos.OutboxMessages",
       "decisions": [
-        "context-file-per-module",
         "context-map-declared-in-code",
         "contracts-from-the-code",
+        "domain-glossaries",
         "executable-specifications-in-gherkin",
         "module-boundaries",
         "module-diagram-from-code",
@@ -614,12 +614,6 @@
       "file": "docs/decisions/2026-12-05-boot003-integration-event-ownership.md"
     },
     {
-      "id": "context-file-per-module",
-      "title": "Each module has a CONTEXT.md generated from the model",
-      "status": "accepted",
-      "file": "docs/decisions/2026-12-05-context-file-per-module.md"
-    },
-    {
       "id": "context-map-declared-in-code",
       "title": "The context map's patterns are declared in the downstream module and checked against its references",
       "status": "accepted",
@@ -630,6 +624,12 @@
       "title": "The OpenAPI and AsyncAPI contracts are generated from the code and checked",
       "status": "accepted",
       "file": "docs/decisions/2026-12-05-contracts-from-the-code.md"
+    },
+    {
+      "id": "domain-glossaries",
+      "title": "Each module has a glossary written by hand, and GLOSSARY-MAP.md is generated from them and the model",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-domain-glossaries.md"
     },
     {
       "id": "executable-specifications-in-gherkin",

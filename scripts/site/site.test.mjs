@@ -165,9 +165,10 @@ test('the architecture, events and decisions views list what the model and the f
       handlers: [{ name: 'NotifyAssignee', module: 'Notifications', event: 'TodoItemAssigned', effects: [{ kind: 'mail', target: 'SMTP' }] }],
     },
     decisions: [{ id: 'one', title: 'One "model"', status: 'accepted', date: '2026-12-05', enforcedBy: ['model'], tags: ['docs', 'ci'], modules: ['Todos'], file: 'docs/decisions/one.md' }],
+    glossaries: { Todos: 9 },
   });
   assert.ok(html.includes('<p>1 module, 2 resources</p>'));
-  assert.match(html, /<a href="[^"]+\/blob\/main\/src\/Modules\/Todos\/CONTEXT\.md" title="The module's CONTEXT\.md">Todos<\/a>/);
+  assert.match(html, /<a href="[^"]+\/blob\/main\/src\/Modules\/Todos\/GLOSSARY\.md" title="The module's GLOSSARY\.md">Todos<\/a><small>schema todos<\/small><small>9 terms<\/small>/);
   assert.ok(html.includes('<p>2 events, 1 handler</p>'));
   assert.ok(html.includes('<p>1 decision</p>'));
   assert.ok(html.includes('<code>sql</code> <span class="muted">WaitFor, WithReference</span>'));

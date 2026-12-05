@@ -11,8 +11,18 @@ Take issue `<n>` to the Definition of Ready. Leave the code as it is: changing i
 ## Inputs
 
 - `.loop/<n>/issue.json`: the issue body, labels and comments. If it is missing, run `node scripts/loop/context.mjs <n>` when you have a tracker credential. Inside the loop you have none, and a missing file ends the run as `blocked`.
-- `src/Modules/<Name>/CONTEXT.md` of each module the issue names, read before the code. It is generated from the code. Its frontmatter lists the module's folders, endpoints, events, handlers, neighbours and decisions.
-- Then the code the issue would touch, and `AGENTS.md` and `ARCHITECTURE.md` for a web slice or a kind of change that a `CONTEXT.md` doesn't cover.
+- The domain and the area the issue touches, read in this order before the code. The order and the rules come from the `domain-modeling` convention of [mattpocock/skills](https://github.com/mattpocock/skills) (`setup-matt-pocock-skills/domain.md`).
+  1. `GLOSSARY-MAP.md`: the contexts, one per module, and how they relate.
+  2. The `GLOSSARY.md` of each context the issue touches, next to its module (`src/Modules/<Name>/GLOSSARY.md`).
+  3. The files in `docs/decisions/` whose `modules` name the module or whose `scope` covers the paths (`node scripts/check-decisions.mjs --for <path>`).
+  4. The generated facts for that area: the module's endpoints, events, handlers, tables, relationships and decisions in `docs/model/model.json` (`node scripts/ask.mjs events <module>` prints them), and its contracts in `docs/contracts/`.
+  5. Then the code the issue would touch, and `AGENTS.md` and `ARCHITECTURE.md` for a web slice or a kind of change that the model doesn't cover.
+
+## The domain's words
+
+- Write the body and the comment with the glossary's terms. Leave out a word the glossary lists under `_Avoid_`, and when the issue uses one, say which term it means.
+- When a term the issue needs is in no glossary, note it in `refine.md` as a gap for `/domain-modeling`. Leave the glossary as it is: `refine` doesn't write it.
+- When the change in the issue contradicts a decision, flag it in `refine.md` with the decision's id, and leave the decision to the author.
 
 ## The Definition of Ready
 
@@ -21,7 +31,7 @@ The issue is ready when its text gives each of these, so that the next person do
 1. **What changes,** in behaviour a user or a caller can see, before and after.
 2. **Why,** in one or two sentences.
 3. **Acceptance,** as checks someone can run: a test, a request and its response, a screen and what it shows.
-4. **Where the change belongs:** the module (`Todos`, or a new one) or the web slice, with the names `ARCHITECTURE.md` uses. For a module, take it from its `CONTEXT.md`, and list the other modules it touches: the ones in `used-by` when it changes an event in `publishes`, and the ones in `depends-on` when it changes a handler in `subscribes`.
+4. **Where the change belongs:** the module (`Todos`, or a new one) or the web slice, with the names `ARCHITECTURE.md` uses. For a module, list the other contexts it touches from the `## Relationships` of `GLOSSARY-MAP.md`: the ones that consume an event it changes, and the one that emits an event whose handling it changes.
 5. **What it leaves out,** when the nearest thing could be read as part of it.
 
 An issue that mixes unrelated requests is not ready: say how to split it.
