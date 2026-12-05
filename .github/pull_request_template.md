@@ -17,5 +17,7 @@ Not run:
 ## Merge Danger
 
 - **Door:** <!-- one-way (hard to undo: a migration that drops data, a published contract) or two-way (a revert undoes it) -->
-- **Blast radius:** <!-- who or what breaks if this is wrong -->
+<!-- vale ai-tells.FigurativeIdioms = NO -->
+- **Blast radius:** <!-- who or what breaks if this is wrong; Vale skips the field name -->
+<!-- vale ai-tells.FigurativeIdioms = YES -->
 - **Why:** <!-- the reason for both answers -->

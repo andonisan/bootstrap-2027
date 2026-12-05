@@ -9,7 +9,7 @@
 // A step that cannot run here prints SKIP and the reason; it never passes silently.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,7 +24,16 @@ const IMAGES = {
   semgrep: 'docker.io/semgrep/semgrep:1.188.0',
   gitleaks: 'docker.io/zricethezav/gitleaks:v8.30.1',
   trivy: 'docker.io/aquasec/trivy:0.77.0',
+  vale: 'docker.io/jdkato/vale:v3.29.0',
 };
+// Anti-slop tools that run through npx, pinned. Each was at least a week old when pinned, except
+// aislop (see docs/decisions/2026-12-05-anti-slop-layer.md).
+const NPX = {
+  aislop: 'aislop@0.24.0',
+  slopcheck: 'slopcheck@0.2.0',
+  aiGuard: ['eslint-plugin-ai-guard@1.4.7', '@typescript-eslint/parser@8.74.0', 'typescript@6.0.3', 'eslint@10.15.0'],
+};
+const NO_TELEMETRY = { ...process.env, DO_NOT_TRACK: '1', AISLOP_NO_TELEMETRY: '1' };
 
 const PASS = 'PASS';
 const FAIL = 'FAIL';
@@ -58,6 +67,36 @@ const noContainers = [SKIP, 'no container runtime: neither docker nor podman ans
 const pnpm = (...args) => run('pnpm', args);
 const web = (...args) => run('pnpm', ['--filter', '@bootstrap/web', 'exec', ...args]);
 const dotnet = (...args) => run('dotnet', args);
+const npx = (args, opts) => has('npx') ? verdict(run('npx', ['--yes', ...args], opts)) : [SKIP, 'no npx on the PATH'];
+
+function tracked(...patterns) {
+  const out = quiet('git', ['ls-files', '-z', '-co', '--exclude-standard', '--deduplicate', '--', ...patterns], { cwd: ROOT });
+  if (out === null) throw new Error('git ls-files failed');
+  return out.split('\0').filter((file) => file && existsSync(join(ROOT, file)));
+}
+
+const PROSE = () => tracked('*.md', ':!src/Bootstrap.Analyzers/AnalyzerReleases.*.md', ':!docs/decisions/2026-12-05-start-from-scratch.md');
+
+async function prose() {
+  const files = PROSE();
+  if (has('vale')) return verdict(all(() => run('vale', ['sync']), () => run('vale', ['--output=line', ...files])));
+  if (!containers) return [SKIP, `no vale CLI and no container runtime to run ${IMAGES.vale}`];
+  const vale = (...args) => run(containers, ['run', '--rm', '-v', `${ROOT}:/src:Z`, '-w', '/src', IMAGES.vale, ...args]);
+  return verdict(all(() => vale('sync'), () => vale('--output=line', ...files)));
+}
+
+async function slopwatch() {
+  const baseline = JSON.parse(readFileSync(join(ROOT, '.slopwatch/baseline.json'), 'utf8'));
+  if (baseline.entries.length) {
+    console.error(`.slopwatch/baseline.json has ${baseline.entries.length} entries: fix them instead of accepting them`);
+    return FAIL;
+  }
+  return verdict(dotnet('tool', 'run', 'slopwatch', '--', 'analyze', '--fail-on', 'warning'));
+}
+
+const strykerNet = () => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', 'stryker-config.json', '-O', join(OUT, 'stryker/api')],
+  { cwd: join(ROOT, 'tests/Bootstrap.UnitTests') });
+const strykerJs = () => web('stryker', 'run');
 
 function testProjects(suffix) {
   return readdirSync(join(ROOT, 'tests'))
@@ -196,6 +235,20 @@ const STEPS = [
   { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
   { id: 'modules-diagram', name: 'module diagram matches the code', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
   { id: 'pr-template', name: 'pull request template sections', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
+
+  { id: 'slopwatch', name: 'anti-slop: .NET shortcuts (slopwatch, empty baseline)', dependsOn: ['api-restore'], run: slopwatch },
+  { id: 'aislop', name: 'anti-slop: ai-slop patterns (aislop)', run: () => npx([NPX.aislop, 'ci', '.', '--human'], { env: NO_TELEMETRY }) },
+  { id: 'prose', name: 'anti-slop: prose in the docs (Vale, ai-tells)', run: prose },
+  { id: 'slopcheck', name: 'anti-slop: package names in docs and config (slopcheck)', run: () => npx([NPX.slopcheck, ...tracked('*.md', '*.yml', '*.yaml', '*.json', ':!pnpm-lock.yaml')]) },
+  {
+    id: 'ai-guard', name: 'anti-slop: web code patterns (ai-guard)',
+    run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(ROOT, 'apps/web') }),
+  },
+  {
+    id: 'mutation', name: 'mutation testing (Stryker.NET on Todos, StrykerJS on the web)',
+    dependsOn: ['web-test', 'test-unit', 'test-architecture', 'test-analyzers', 'test-functional', 'api-coverage'],
+    run: () => verdict(all(strykerNet, strykerJs)),
+  },
 
   {
     id: 'semgrep', name: 'security: Semgrep',

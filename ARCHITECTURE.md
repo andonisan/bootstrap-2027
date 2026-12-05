@@ -9,7 +9,7 @@ Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loa
 | `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, the API and the web for `aspire start`, and the `aspire do ci` steps (`CiPipeline.cs`) |
 | `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
 | `src/Bootstrap.ServiceDefaults` | OpenTelemetry, health checks, service discovery and resilience, shared by every service |
-| `src/Bootstrap.BuildingBlocks` | What every module uses: `IModule`, `DomainRuleException`, the validation filter and the ProblemDetails handler for broken domain rules |
+| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, the validation filter and the ProblemDetails handler for broken domain rules |
 | `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items |
 | `tests/Bootstrap.UnitTests` | Domain tests, no I/O |
@@ -55,7 +55,7 @@ flowchart LR
 
 <!-- modules-diagram:end -->
 
-A module is one project, `Bootstrap.Modules.<Name>`, whose only public type is its `<Name>Module` class (an `IModule`). Everything else is `internal`; the module's test projects see it through `InternalsVisibleTo`. A module owns its tables in a schema named after it (`todos`), its own `DbContext` and its own migrations.
+A module is one project, `Bootstrap.Modules.<Name>`, whose only public type is its `<Name>Module` class (an `IModule`). Everything else is `internal`. The module's test projects see it through `InternalsVisibleTo`. A module keeps its tables in a schema named after it (`todos`), its own `DbContext` and its own migrations.
 
 Modules do not reference each other. When one needs to react to another (milestone 2), the publisher writes an integration event to its outbox and the other module consumes it; the event types go in a `Bootstrap.Modules.<Name>.Contracts` project, which is the only module project another module may reference.
 
@@ -67,17 +67,17 @@ Modules do not reference each other. When one needs to react to another (milesto
 | `Persistence/` | The `DbContext`, entity configurations, migrations and the development seed | `Domain/` and EF Core |
 | `Endpoints/` | Minimal-API endpoints, request and response records | Everything above |
 
-Endpoints validate the shape of a request (DataAnnotations, through `ValidationFilter<T>`; a failure is a 400 ValidationProblem), load the aggregate, call a domain method and save. A broken domain rule throws `DomainRuleException`, which `DomainRuleExceptionHandler` turns into a 422 ProblemDetails whose `type` names the rule. A missing list or item is a 404 ProblemDetails.
+Endpoints validate the fields of a request (DataAnnotations, through `ValidationFilter<T>`; a failure is a 400 ValidationProblem), load the aggregate, call a domain method and save. A broken domain rule throws `DomainRuleException`, which `DomainRuleExceptionHandler` turns into a 422 ProblemDetails whose `type` names the rule. A missing list or item is a 404 ProblemDetails.
 
 `tests/Bootstrap.ArchitectureTests` checks all of this: the modules the server hosts, no module referencing another module or a composition root, the module class as the only export, a schema per module, and the layering above (with ArchUnitNET).
 
 ### Adding a module
 
-1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Endpoints/`; copy the `InternalsVisibleTo` lines from the Todos project.
+1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Endpoints/`. Copy the `InternalsVisibleTo` lines from the Todos project.
 2. Add the first migration: `dotnet ef migrations add Initial<Name> -p <project> -s <project> -o Persistence/Migrations`.
 3. Reference it from `Bootstrap.Server` and add it to the `modules` array in `Program.cs`.
 4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one).
-5. Add `tests/Bootstrap.Modules.<Name>.FunctionalTests`; `verify.mjs` finds it by its suffix and gives it its own database.
+5. Add `tests/Bootstrap.Modules.<Name>.FunctionalTests`. `verify.mjs` finds it by its suffix and gives it its own database.
 
 ## Analyzers
 
@@ -87,13 +87,13 @@ Endpoints validate the shape of a request (DataAnnotations, through `ValidationF
 | --- | --- |
 | `BOOT001` | A constructor (or primary constructor) that takes `IServiceProvider`. Composition-root files may: `.editorconfig` marks them with `bootstrap_composition_root = true` (the server's `Program.cs` and the module classes) |
 | `BOOT002` | A `catch` whose body only returns a default (`null`, `default`, `false`, an empty collection, `Array.Empty`, `Enumerable.Empty`), or that calls a `Microsoft.Extensions.Logging` method without passing an exception |
-| `BOOT003` | TODO for milestone 2, not implemented: only the module that owns an integration event may publish it |
+| `BOOT003` | TODO for milestone 2, not implemented: only the module that declares an integration event may publish it |
 
 A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and a test in `tests/Bootstrap.Analyzers.Tests`.
 
 ## Web
 
-`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`todo`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state; every mutation invalidates the `lists` queries. In development, Vite proxies `/api` to the API URL that Aspire passes in `API_URL`. `DESIGN.md` has the tokens and the components.
+`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`todo`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api` to the API URL that Aspire passes in `API_URL`. `DESIGN.md` has the tokens and the components.
 
 ## The pipeline
 
@@ -121,9 +121,15 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 | `comments` | The diff adds at most 2 comment lines plus 10% of its code lines, and every C# suppression has its reason on the same line |
 | `markdown` | markdownlint, with one paragraph per line |
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
-| `pr-template` | `.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and blast radius) |
+| `pr-template` | `.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks) |
+| `slopwatch` | dotnet-slopwatch over the C# and MSBuild files, with an empty baseline |
+| `aislop` | aislop's `ai-slop` engine over the repository (`.aislop/config.yml`) |
+| `prose` | Vale with vale-ai-tells over the Markdown docs (`.vale.ini`) |
+| `slopcheck` | Every package that a doc or config installs exists on npm |
+| `ai-guard` | eslint-plugin-ai-guard's CLI over `apps/web`, failing on high |
+| `mutation` | Stryker.NET on the Todos domain, then StrykerJS on the web, each with a break threshold |
 | `semgrep`, `gitleaks`, `trivy` | Code, secrets, and dependencies and misconfiguration; the CLI when installed (`mise install`), else its container |
 
 A step that cannot run here (no container runtime for the functional tests or a scanner) prints `SKIP` with the reason. When the functional tests skip, the coverage and complexity steps skip too, since their numbers would be wrong. NuGet vulnerabilities are checked by the build itself (`NuGetAudit`, with warnings as errors).
 
-The thresholds only tighten: a coverage floor in `quality.config.json` lower than in the last commit fails `web-test` or `api-coverage`, and a Sonar threshold in `SonarLint.xml` higher than in the last commit fails `sonar-rules`.
+The thresholds only tighten. A coverage floor in `quality.config.json` lower than in the last commit fails `web-test` or `api-coverage`, and a Sonar threshold in `SonarLint.xml` higher than in the last commit fails `sonar-rules`.

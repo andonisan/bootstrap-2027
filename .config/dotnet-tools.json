@@ -4,12 +4,30 @@
   "tools": {
     "dotnet-ef": {
       "version": "11.0.0",
-      "commands": ["dotnet-ef"],
+      "commands": [
+        "dotnet-ef"
+      ],
       "rollForward": false
     },
     "dotnet-reportgenerator-globaltool": {
       "version": "5.6.2",
-      "commands": ["reportgenerator"],
+      "commands": [
+        "reportgenerator"
+      ],
+      "rollForward": false
+    },
+    "slopwatch.cmd": {
+      "version": "0.5.0",
+      "commands": [
+        "slopwatch"
+      ],
+      "rollForward": false
+    },
+    "dotnet-stryker": {
+      "version": "5.1.0",
+      "commands": [
+        "dotnet-stryker"
+      ],
       "rollForward": false
     }
   }

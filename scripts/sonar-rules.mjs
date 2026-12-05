@@ -30,6 +30,9 @@ const RULES = [
     ['S1172', 'No unused method parameters'],
     ['S1186', 'No empty methods'],
     ['S108', 'No empty blocks'],
+    ['S125', 'No commented-out code'],
+    ['S3241', 'No return value that every caller ignores'],
+    ['S1135', 'No TODO left in the code: open an issue instead'],
   ]],
   ['No copy and paste', [
     ['S4144', 'No two methods with the same body'],
@@ -38,6 +41,11 @@ const RULES = [
     ['S2221', 'Catch the exception you expect, not Exception'],
     ['S6667', 'A log call in a catch passes the exception'],
     ['S2737', 'No catch that only rethrows'],
+    ['S2486', 'No exception caught and ignored'],
+  ]],
+  ['Tests that test', [
+    ['S2699', 'A test asserts something'],
+    ['S2187', 'A test class has tests'],
   ]],
   ['Security', [
     ['S2077', 'No SQL built by formatting strings'],

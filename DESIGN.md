@@ -1,6 +1,6 @@
 ---
 name: Bootstrap design system
-description: Design tokens and intent for Bootstrap, a task list app. The tokens live in the app; no design package is installed.
+description: Design tokens and intent for Bootstrap, a task list app. The tokens are defined in the app, without a design package.
 source: "apps/web/src/app/styles/tokens.css (values) and index.css (Tailwind utilities)"
 modes: [light, dark, system]
 color:
@@ -29,7 +29,7 @@ spacing: { system: "Tailwind 4px scale", control-height: 36px, page-max-width: 7
 
 ## Overview
 
-Bootstrap is a task list. The design is quiet and neutral: greys for everything, one red for what needs attention (an error, an overdue item). Nothing is decoration; a colour means something or it is grey.
+Bootstrap is a task list. The design is quiet and neutral: greys for everything, one red for what needs attention (an error, an overdue item). Nothing is decoration. A colour means something or it is grey.
 
 The tokens are CSS custom properties in `apps/web/src/app/styles/tokens.css`. Each semantic token is one `light-dark()` pair of primitives, so light and dark cannot drift apart. Tailwind 4 reads them through `@theme inline` in `index.css`, and the components in `apps/web/src/shared/ui/` use only the semantic utilities (`bg-surface`, `text-muted-foreground`), never a primitive or a raw colour.
 
@@ -51,7 +51,7 @@ The theme follows the system. The toggle in the header sets `data-theme` on `<ht
 
 ## Contrast
 
-Measured with the WCAG 2 formula, rounded down to one decimal. `scripts/check-contrast.mjs` recomputes every row from `tokens.css` in `aspire do ci` and fails if a ratio is under its minimum or differs from the one written here. Text needs 4.5; a control edge or a focus ring needs 3.
+Measured with the WCAG 2 formula, rounded down to one decimal. `scripts/check-contrast.mjs` recomputes every row from `tokens.css` in `aspire do ci` and fails if a ratio is under its minimum or differs from the one written here. Text needs 4.5. A control edge or a focus ring needs 3.
 
 | Text | On | Minimum | Light | Dark |
 | --- | --- | --- | --- | --- |
@@ -67,7 +67,7 @@ Measured with the WCAG 2 formula, rounded down to one decimal. `scripts/check-co
 
 ## Components
 
-`apps/web/src/shared/ui/` holds the whole set: `Button` (primary, ghost), `TextInput`, `Checkbox`, `Card`, `FieldError` and `ThemeToggle`. A control is 36px high with a `md` radius; a card has a `lg` radius and a `border` edge. Every interactive element shows a 2px `ring` outline on keyboard focus.
+`apps/web/src/shared/ui/` holds the whole set: `Button` (primary, ghost), `TextInput`, `Checkbox`, `Card`, `FieldError` and `ThemeToggle`. Controls are 36px high with an `md` radius, and cards take an `lg` radius with a `border` edge. Every interactive element shows a 2px `ring` outline on keyboard focus.
 
 ## Adding a colour
 

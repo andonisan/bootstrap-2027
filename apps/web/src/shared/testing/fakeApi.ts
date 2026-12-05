@@ -75,9 +75,9 @@ export function fakeApi(lists: FakeList[] = []) {
     return list ? onList(method, list, rest, body) : notFound();
   };
 
-  const fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+  const fetch = (input: RequestInfo | URL, init?: RequestInit) => {
     const body = init?.body ? JSON.parse(String(init.body)) : {};
-    return route(init?.method ?? 'GET', String(input), body);
+    return Promise.resolve(route(init?.method ?? 'GET', String(input), body));
   };
 
   return { lists, fetch };

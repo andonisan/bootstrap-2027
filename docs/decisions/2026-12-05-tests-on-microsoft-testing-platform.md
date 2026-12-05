@@ -13,5 +13,5 @@ xUnit v3 4.x runs on Microsoft.Testing.Platform (MTP). On the .NET 10 SDK and la
 
 ## Consequences
 
-- `dotnet test --project <path>` is the command; `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are not referenced.
+- `dotnet test --project <path>` is the command. `Microsoft.NET.Test.Sdk` and `xunit.runner.visualstudio` are not referenced.
 - IDEs that only speak VSTest need their MTP support turned on.

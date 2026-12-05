@@ -1,0 +1,10 @@
+{
+  "stryker-config": {
+    "project": "Bootstrap.Modules.Todos.csproj",
+    "configuration": "Release",
+    "test-runner": "mtp",
+    "mutate": ["**/Domain/**/*.cs"],
+    "reporters": ["progress", "cleartext", "json"],
+    "thresholds": { "high": 100, "low": 95, "break": 95 }
+  }
+}

@@ -1,6 +1,6 @@
 # bootstrap-2027
 
-A working app to start a new repository from: a task list whose changes notify people through an outbox. It is the 2027 edition; each year gets its own repository, and nothing in the code carries the year.
+A working app to start a new repository from: a task list whose changes notify people through an outbox. It is the 2027 edition; each year gets its own repository, and the year appears nowhere in the code.
 
 - **Backend:** .NET 11, a modular monolith (`Bootstrap.*`), orchestrated with Aspire 17.
 - **Frontend:** a React app in `apps/web`.

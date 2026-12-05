@@ -9,7 +9,7 @@ The web is a client of the API: every page needs a signed-in user and live data,
 
 ## Decision
 
-`apps/web` is a single-page app built with Vite, with TanStack Router for routing and TanStack Query for server state. Routes are declared in code (`src/app/router.tsx`), not generated from files, so there is no generated route tree to keep in sync. In development Vite proxies `/api` to the API, whose URL Aspire passes as `API_URL`; the browser only ever talks to one origin.
+`apps/web` is a single-page app built with Vite, with TanStack Router for routing and TanStack Query for server state. Routes are declared in code (`src/app/router.tsx`), so there is no generated route tree to keep in sync. In development Vite proxies `/api` to the API, whose URL Aspire passes as `API_URL`. The browser only ever talks to one origin.
 
 ## Consequences
 

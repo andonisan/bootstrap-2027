@@ -15,3 +15,4 @@ actionlint = "latest"
 zizmor = "latest"
 shellcheck = "latest"
 yamllint = "latest"
+vale = "3.29.0"             # prose lint with vale-ai-tells; see .vale.ini

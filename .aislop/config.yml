@@ -1,0 +1,22 @@
+# aislop runs only its ai-slop engine here: formatting, lint, code quality and security
+# have their own steps in aspire do ci.
+version: 1
+engines:
+  format: false
+  lint: false
+  code-quality: false
+  ai-slop: true
+  architecture: false
+  security: false
+exclude:
+  - node_modules
+  - .git
+  - dist
+  - coverage
+  - bin
+  - obj
+  - .verify
+telemetry:
+  enabled: false
+ci:
+  failBelow: 100

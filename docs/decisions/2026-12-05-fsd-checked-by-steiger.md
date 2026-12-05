@@ -5,7 +5,7 @@
 
 ## Context
 
-The web is small today: two pages, three features, one entity. A layering rule that is only written down drifts as soon as the app grows; one that is checked from the start costs little while the app is small.
+Today the web has two pages, three features and one entity. A layering rule that is only written down drifts as soon as the app grows. Checking it from the start takes a few minutes of setup while the app is small.
 
 ## Decision
 

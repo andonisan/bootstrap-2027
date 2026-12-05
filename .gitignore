@@ -17,3 +17,4 @@ jscpd-report/
 .verify/
 *.tsbuildinfo
 .verify/
+.vale/

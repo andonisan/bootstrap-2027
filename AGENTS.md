@@ -1,10 +1,10 @@
 # AGENTS.md
 
-How to work in this repository, for people and for agents alike. This file is an index: each rule lives in one place and is linked from here.
+How to work in this repository, for people and for agents alike. This file is an index. Each rule is written in one place and linked from here.
 
 ## What this is
 
-`bootstrap-2027` is a working app, Bootstrap: task lists (`Todos`) whose changes notify people through an outbox (`Notifications`). It is meant to be copied to start a new repository. The year is in the repository name only; namespaces are `Bootstrap.*`.
+`bootstrap-2027` is a working app, Bootstrap: task lists (`Todos`) whose changes notify people through an outbox (`Notifications`). It is meant to be copied to start a new repository. The year is in the repository name only. Namespaces are `Bootstrap.*`.
 
 ## Commands
 
@@ -24,8 +24,8 @@ Before calling a change done: `aspire do ci` is green.
 
 ## Rules
 
-- **A piece enters with its check.** Nothing is added to the repository without the step in `aspire do ci` that keeps it honest. A rule that only lives in prose is a wish.
-- **Warnings are errors**, from the first commit. Analyzer rules are curated in one file; a suppression carries its reason on the same line.
+- **A piece enters with its check.** Every addition to the repository comes with the step in `aspire do ci` that fails when it breaks. A rule written only in prose is a wish.
+- **Warnings are errors**, from the first commit. Analyzer rules are curated in one file. A suppression states its reason on the same line.
 - **The checks only tighten.** A threshold, a floor or a baseline is never loosened to go green.
 - **Modules talk through events.** A module never references another module's internals; it publishes an integration event through its outbox, and the other module reacts.
 - **The module for tasks is `Todos`, not `Tasks`**, which would clash with `System.Threading.Tasks`.
@@ -36,7 +36,7 @@ Before calling a change done: `aspire do ci` is green.
 
 | For | Look at |
 | --- | --- |
-| Why the repository is the way it is | `docs/decisions/` |
+| The decisions behind the repository | `docs/decisions/` |
 | The tools and their versions | `mise.toml`, `global.json`, `Directory.Packages.props`, `package.json` files |
 | Modules, layers, how a module is added, the pipeline | `ARCHITECTURE.md` |
 | Design tokens, their contrast and the components | `DESIGN.md`, `apps/web/src/app/styles/tokens.css`, `apps/web/src/shared/ui/` |
@@ -49,4 +49,6 @@ Before calling a change done: `aspire do ci` is green.
 | Build settings for every project | `Directory.Build.props`, `.editorconfig` |
 | Coverage floors | `quality.config.json`, checked by `scripts/check-coverage.mjs` |
 | The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs`, `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
+| Anti-slop tools and their settings | `.slopwatch/baseline.json`, `.aislop/config.yml`, `.vale.ini`, the `NPX` pins in `scripts/verify.mjs` |
+| Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json`, `apps/web/stryker.config.json` |
 | Tests | `tests/` (unit, architecture, one functional project per module) and `apps/web/src/**/*.test.ts(x)` |
