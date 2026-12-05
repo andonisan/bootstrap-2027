@@ -51,7 +51,7 @@ const escape = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;'
 
 const signalById = (health, id) => health.signals.find((signal) => signal.id === id);
 const number = (value) => (value === null || value === undefined ? '-' : escape(Number.isInteger(value) ? value : Number(value).toFixed(2).replace(/\.?0+$/, '')));
-const floorOf = ({ floor }) => (floor.min === undefined ? `max ${number(floor.max)}` : `min ${number(floor.min)}`);
+const floorOf = ({ floor }) => (floor.min === undefined ? `max ${number(floor.max)}` : `min ${number(floor.min)}`) + (floor.noise ? `, noise ${number(floor.noise)}` : '');
 
 function stat(label, value, unit = '') {
   return `<div class="card stat"><p class="label">${escape(label)}</p><p class="value">${value}${unit ? `<span>${escape(unit)}</span>` : ''}</p></div>`;

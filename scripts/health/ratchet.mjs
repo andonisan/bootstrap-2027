@@ -12,6 +12,18 @@ export function reportOnly(id, list = {}) {
 
 const bound = (floor) => (floor && 'min' in floor ? ['min', floor.min] : floor && 'max' in floor ? ['max', floor.max] : [null, null]);
 
+/** A floor's `noise` is how far a measurement may wander below it on unchanged code; the floor still moves only up. */
+const noiseOf = (floor) => floor?.noise ?? 0;
+const effective = (floor) => {
+  const [kind, value] = bound(floor);
+  return kind === 'min' ? value - noiseOf(floor) : kind === 'max' ? value + noiseOf(floor) : null;
+};
+const withNoise = (floor) => (noiseOf(floor) ? ` (noise ${noiseOf(floor)})` : '');
+const asFloor = (floor) => {
+  const [kind, value] = bound(floor);
+  return kind ? { [kind]: value, ...(noiseOf(floor) ? { noise: noiseOf(floor) } : {}) } : null;
+};
+
 /** Floors that are looser than, or missing from, the committed baseline. */
 export function loosened(baseline, committed) {
   if (!committed) return [];
@@ -21,7 +33,7 @@ export function loosened(baseline, committed) {
     const [nowKind, now] = bound(baseline.floors?.[id]);
     if (nowKind === null) problems.push(`${id}: the floor ${kind} ${before} of HEAD is gone`);
     else if (nowKind !== kind) problems.push(`${id}: the floor changed from ${kind} to ${nowKind}`);
-    else if (!better(kind, now, before)) problems.push(`${id}: ${kind} ${now} is looser than ${before} in HEAD`);
+    else if (!better(kind, effective(baseline.floors[id]), effective(was))) problems.push(`${id}: ${kind} ${now}${withNoise(baseline.floors[id])} is looser than ${before}${withNoise(was)} in HEAD`);
   }
   return problems;
 }
@@ -35,21 +47,22 @@ export function evaluate(signals, baseline, committed) {
       if (committed?.floors?.[signal.id]) failures.push(`${signal.id}: report-only now, but HEAD had a floor`);
       return { ...signal, status: signal.skip ? 'skip' : 'report', floor: null, reportOnly: reason };
     }
-    const [kind, floor] = bound(baseline.floors?.[signal.id]);
-    if (signal.skip) return { ...signal, status: 'skip', floor: kind ? { [kind]: floor } : null };
+    const entry = baseline.floors?.[signal.id];
+    const [kind, floor] = bound(entry);
+    if (signal.skip) return { ...signal, status: 'skip', floor: asFloor(entry) };
     if (kind === null) {
       failures.push(`${signal.id}: measured ${signal.value} but has no floor in the baseline (run with --raise to set it)`);
       return { ...signal, status: 'worse', floor: null };
     }
     if (kind !== signal.direction) {
       failures.push(`${signal.id}: the baseline has a ${kind}, the signal needs a ${signal.direction}`);
-      return { ...signal, status: 'worse', floor: { [kind]: floor } };
+      return { ...signal, status: 'worse', floor: asFloor(entry) };
     }
-    if (!better(kind, signal.value, floor)) {
-      failures.push(`${signal.id}: ${signal.value} is worse than its ${kind} ${floor}`);
-      return { ...signal, status: 'worse', floor: { [kind]: floor } };
+    if (!better(kind, signal.value, effective(entry))) {
+      failures.push(`${signal.id}: ${signal.value} is worse than its ${kind} ${floor}${withNoise(entry)}`);
+      return { ...signal, status: 'worse', floor: asFloor(entry) };
     }
-    return { ...signal, status: signal.value === floor ? 'ok' : 'better', floor: { [kind]: floor } };
+    return { ...signal, status: signal.value === floor || !better(kind, signal.value, floor) ? 'ok' : 'better', floor: asFloor(entry) };
   });
   const measured = new Set(signals.map((s) => s.id));
   for (const id of Object.keys(baseline.floors ?? {}).filter((key) => !measured.has(key)))
@@ -64,7 +77,7 @@ export function raise(baseline, signals) {
     if (signal.skip || reportOnly(signal.id, baseline.reportOnly) !== null) continue;
     const [kind, floor] = bound(floors[signal.id]);
     if (kind === null) floors[signal.id] = { [signal.direction]: signal.value };
-    else if (kind === signal.direction && better(kind, signal.value, floor)) floors[signal.id] = { [kind]: signal.value };
+    else if (kind === signal.direction && better(kind, signal.value, floor)) floors[signal.id] = asFloor({ ...floors[signal.id], [kind]: signal.value });
   }
   return { ...baseline, floors: Object.fromEntries(Object.entries(floors).sort(([a], [b]) => a.localeCompare(b))) };
 }

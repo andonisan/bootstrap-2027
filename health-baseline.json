@@ -1,5 +1,5 @@
 {
-  "$comment": "Floors (min) and ceilings (max) for scripts/health.mjs. Only `node scripts/health.mjs --raise` moves them, and only towards better; the script fails when this file is looser than in HEAD. report-only lists the signals that have no floor, with the reason.",
+  "$comment": "Floors (min) and ceilings (max) for scripts/health.mjs. Only `node scripts/health.mjs --raise` moves them, and only towards better; the script fails when this file is looser than in HEAD. A floor can have a `noise` value: how far a measurement may fall below it on unchanged code, for a signal that varies between runs (docs/decisions/2026-12-05-health-and-dora-without-deployment.md). report-only lists the signals that have no floor, with the reason.",
   "floors": {
     "complexity.offenders": {
       "max": 0
@@ -32,7 +32,8 @@
       "min": 100
     },
     "mutation.web": {
-      "min": 69.49
+      "min": 69.49,
+      "noise": 2
     },
     "slop.aislop": {
       "max": 0

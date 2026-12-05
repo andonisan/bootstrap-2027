@@ -93,6 +93,16 @@ test('ratchet: a baseline looser than HEAD fails, whether lowered, removed, flip
   assert.equal(loosened({ floors: { a: { min: 95 } } }, { floors: { a: { min: 90 } } }).length, 0, 'tighter is fine');
 });
 
+test('ratchet: a floor with noise passes a measurement within it, and raising keeps the noise', () => {
+  const baseline = { floors: { w: { min: 69.49, noise: 2 } } };
+  const { results, failures } = evaluate([signal('w', 69.07)], baseline, null);
+  assert.deepEqual([results[0].status, failures], ['ok', []]);
+  assert.deepEqual(evaluate([signal('w', 67)], baseline, null).failures, ['w: 67 is worse than its min 69.49 (noise 2)']);
+  assert.deepEqual(raise(baseline, [signal('w', 71)]).floors.w, { min: 71, noise: 2 });
+  assert.deepEqual(raise(baseline, [signal('w', 69.07)]).floors.w, { min: 69.49, noise: 2 });
+  assert.deepEqual(loosened({ floors: { w: { min: 69.49, noise: 3 } } }, baseline), ['w: min 69.49 (noise 3) is looser than 69.49 (noise 2) in HEAD']);
+});
+
 test('ratchet: report-only signals and skips', () => {
   const baseline = { floors: { cov: { min: 90 } }, reportOnly: { 'dora.*': 'too little history', 'deps.npm': 'upstream' } };
   assert.equal(reportOnly('dora.lead-time', baseline.reportOnly), 'too little history');
