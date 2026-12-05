@@ -27,6 +27,15 @@ public sealed class TodosApiTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task The_health_check_logs_in_to_SQL_Server_and_reports_healthy()
+    {
+        var response = await _client.GetAsync(new Uri("/health", UriKind.Relative), Ct);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Healthy", await response.Content.ReadAsStringAsync(Ct));
+    }
+
+    [Fact]
     public async Task A_list_is_created_filled_and_completed()
     {
         var list = await CreateListAsync("Moving house");

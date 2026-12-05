@@ -6,10 +6,6 @@ namespace Bootstrap.BuildingBlocks.Messaging;
 /// </summary>
 public sealed class PoisonMessageException : Exception
 {
-    public PoisonMessageException()
-    {
-    }
-
     public PoisonMessageException(string message)
         : base(message)
     {
