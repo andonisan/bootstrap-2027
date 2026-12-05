@@ -133,6 +133,8 @@ public sealed class TelemetryTests(ApiFixture api)
         api.FlushMetrics();
 
         var catalog = Catalog.Load();
+        Assert.Equal(catalog.Metrics.Length, catalog.Metrics.DistinctBy(metric => metric.Name, StringComparer.Ordinal).Count());
+        Assert.Equal(catalog.Spans.Length, catalog.Spans.Distinct(StringComparer.Ordinal).Count());
         foreach (var name in catalog.Spans)
             _ = await api.Telemetry.SpanAsync(span => span.DisplayName == name, OutboxWait, Ct);
         var emittedSpans = api.Telemetry.Spans.Select(span => span.DisplayName).ToHashSet(StringComparer.Ordinal);
@@ -140,7 +142,10 @@ public sealed class TelemetryTests(ApiFixture api)
         Assert.Empty(catalog.Metrics.Select(metric => metric.Name).Except(api.Telemetry.MetricNames, StringComparer.Ordinal));
         foreach (var metric in catalog.Metrics)
         {
-            var labels = LabelsOf(api.Telemetry.Latest(metric.Name)!);
+            var snapshot = api.Telemetry.Latest(metric.Name)!;
+            Assert.True(IsOfType(snapshot.MetricType, metric.Type), $"{metric.Name} is a {snapshot.MetricType}, not the catalog's {metric.Type}");
+            Assert.Equal(metric.Unit, snapshot.Unit);
+            var labels = LabelsOf(snapshot);
             Assert.True(labels.IsSubsetOf(metric.Labels), $"{metric.Name} has labels the catalog does not declare: {string.Join(", ", labels.Except(metric.Labels))}");
         }
     }
@@ -198,9 +203,18 @@ public sealed class TelemetryTests(ApiFixture api)
     }
 
     private static HashSet<string> LabelsOf(MetricSnapshot snapshot) =>
-        snapshot.MetricPoints.SelectMany(Tags).Select(tag => tag.Key.Replace('.', '_')).ToHashSet(StringComparer.Ordinal);
+        snapshot.MetricPoints.SelectMany(Tags).Select(tag => tag.Key).ToHashSet(StringComparer.Ordinal);
 
-    private sealed record CatalogMetric(string Name, string[] Labels);
+    private static bool IsOfType(MetricType type, string declared) => declared switch
+    {
+        "counter" => type is MetricType.LongSum or MetricType.DoubleSum,
+        "updowncounter" => type is MetricType.LongSumNonMonotonic or MetricType.DoubleSumNonMonotonic,
+        "histogram" => type is MetricType.Histogram or MetricType.ExponentialHistogram,
+        "gauge" => type is MetricType.LongGauge or MetricType.DoubleGauge,
+        _ => false,
+    };
+
+    private sealed record CatalogMetric(string Name, string Type, string Unit, string[] Labels);
 
     private sealed record Catalog(CatalogMetric[] Metrics, string[] Spans)
     {

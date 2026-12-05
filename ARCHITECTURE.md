@@ -6,7 +6,7 @@ Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loa
 
 | Project | What it holds |
 | --- | --- |
-| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, the opt-in Grafana stack (`Observability.cs`), and the `aspire do ci` steps (`CiPipeline.cs`) |
+| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, and the `aspire do ci` steps (`CiPipeline.cs`) |
 | `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
 | `src/Bootstrap.ServiceDefaults` | OpenTelemetry (listening to every `Bootstrap.*` source and meter), health checks, service discovery and resilience, shared by every service |
 | `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, domain events (`Entity`), the outbox, the inbox and the dispatcher (`Messaging/`), the validation filter, the ProblemDetails handler for broken domain rules, the request timeout and the chaos switch (`Chaos/`) |
@@ -150,9 +150,9 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 
 ## Observability
 
-The API promises the telemetry in `observability/telemetry-catalog.json`: its metrics with their type, unit and labels, and its spans. `TelemetryTests` in the Todos functional tests reads what the OpenTelemetry pipeline exports, through in-memory exporters, and fails when a catalog entry is not emitted or a metric has a label the catalog does not declare. Counters start at zero, a metric is recorded after the save and only when the state changed, and labels take values from code, never from a request. Background work traces what it does, not that it looked: the outbox's polls and the retention's reads run with instrumentation suppressed, and `TelemetryTests` checks that idle polls don't export a span and that completing an assigned item yields one trace from the request through `process TodoItemCompleted` to `notifications.mail.send`.
+The API promises the telemetry in `observability/telemetry-catalog.json`: its metrics with their type, unit and labels, and its spans. `TelemetryTests` in the Todos functional tests reads what the OpenTelemetry pipeline exports, through in-memory exporters, and fails when a catalog entry is not emitted, a metric's type or unit differs from the catalog, a metric has a label the catalog does not declare, or an entry appears twice. Counters start at zero, a metric is recorded after the save and only when the state changed, and labels take values from code, never from a request. Background work traces what it does, not that it looked: the outbox's polls and the retention's reads run with instrumentation suppressed, and `TelemetryTests` checks that idle polls don't export a span and that completing an assigned item yields one trace from the request through `process TodoItemCompleted` to `notifications.mail.send`.
 
-`aspire start` sends the telemetry to the Aspire dashboard. `Observability__Grafana=true aspire start` adds an OpenTelemetry Collector, which forwards everything to the Aspire dashboard and the metrics to Prometheus, and Grafana with the dashboards in `observability/grafana/dashboards/`. Prometheus evaluates the alerts in `observability/prometheus/rules/`. Each alert has two rule tests. In one, a bad series triggers it. In the other, a good series doesn't.
+`aspire start` sends the telemetry to the Aspire dashboard, the one place to read traces, logs and metrics. The repository has no deployment, so it doesn't keep dashboards or alerts of its own ([why](docs/decisions/2026-12-05-aspire-dashboard-is-enough.md)).
 
 ## The pipeline
 
@@ -182,7 +182,6 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 | `markdown` | markdownlint, with one paragraph per line |
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
 | `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`) |
-| `observability` | Dashboards, alert rules and rule tests query only what the telemetry catalog declares. Each alert has a test that triggers it and one that doesn't. promtool checks the config, the rules and the dashboard queries, and runs the rule tests. `otelcol-contrib validate` checks the collector config. CLI when installed (`mise install`), else its container |
 | `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill |
 | `loop-test` | `node --test` over the loop's scripts, the change checks and the decisions check, with fixture repositories |
 | `change-checks` | No test lost by name, and no skip or `.only` added, against the merge base |

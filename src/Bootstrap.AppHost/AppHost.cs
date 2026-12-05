@@ -26,8 +26,6 @@ builder.AddJavaScriptApp("web", "../../apps/web", "dev")
     .WithExternalHttpEndpoints()
     .WaitFor(api);
 
-builder.AddObservability(api);
-
 builder.AddCiPipeline();
 
 await builder.Build().RunAsync();

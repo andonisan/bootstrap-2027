@@ -1,17 +1,19 @@
 ---
 id: grafana-stack-opt-in
 title: "Dashboards and alerts as code, in an opt-in Grafana stack"
-status: accepted
+status: superseded
 date: 2026-12-05
 supersedes: []
-superseded-by: null
-enforced-by: [observability]
-scope: ["observability/**", src/Bootstrap.AppHost/Observability.cs, scripts/check-observability.mjs]
+superseded-by: aspire-dashboard-is-enough
+enforced-by: []
+scope: ["observability/**"]
 modules: []
 tags: [observability]
 ---
 
 # Dashboards and alerts as code, in an opt-in Grafana stack
+
+Superseded by [no deployment, the Aspire dashboard is enough](2026-12-05-aspire-dashboard-is-enough.md). The stack, its files and its check were removed. The text below is the decision as it was.
 
 ## Context
 

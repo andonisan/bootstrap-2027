@@ -1,6 +1,5 @@
 {
-  "$comment": "The telemetry the API promises. The functional tests (TelemetryTests) prove every entry is emitted; scripts/check-observability.mjs lets dashboards, alerts and rule tests query only these metrics and labels. Prometheus names are derived from these: dots become underscores, a unit outside braces adds its suffix (s: _seconds), a counter adds _total, a histogram has _bucket, _count and _sum.",
-  "resourceLabels": ["job", "instance"],
+  "$comment": "The telemetry the API promises, as the Aspire dashboard shows it. TelemetryTests in the Todos functional tests proves every metric is emitted with its type, unit and only the labels declared here, and every span is emitted.",
   "metrics": [
     {
       "name": "bootstrap.todos.lists.created",
@@ -42,7 +41,7 @@
       "name": "http.server.request.duration",
       "type": "histogram",
       "unit": "s",
-      "labels": ["http_request_method", "http_route", "http_response_status_code", "url_scheme", "network_protocol_name", "network_protocol_version", "error_type"]
+      "labels": ["http.request.method", "http.route", "http.response.status_code", "url.scheme", "network.protocol.name", "network.protocol.version", "error.type"]
     }
   ],
   "spans": [

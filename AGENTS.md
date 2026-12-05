@@ -12,7 +12,6 @@ How to work in this repository, for people and for agents alike. This file is an
 mise install                            # every tool, pinned in mise.toml
 aspire start                            # SQL Server, Mailpit, the API and the web, with the dashboard
 aspire stop                             # stops it
-Observability__Grafana=true aspire start   # also an OpenTelemetry Collector, Prometheus with the alerts, and Grafana with the dashboards
 aspire do ci                            # every check, in parallel; what must pass before a merge
 aspire do <step>                        # one check and the steps it needs; node scripts/verify.mjs --list lists them
 node scripts/verify.mjs                 # every check, in order, with a summary and timings
@@ -21,7 +20,6 @@ dotnet test --project tests/Bootstrap.ChaosTests   # the chaos cases of docs/cha
 E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
 node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects
-node scripts/check-observability.mjs    # the telemetry catalog, the dashboards, the alert rules and their tests
 node scripts/check-decisions.mjs        # the decisions' frontmatter: fields, enforcing steps, scopes, supersession
 node scripts/check-decisions.mjs --for <path>   # the decisions that govern a file or folder: id, status, title, file
 node scripts/check-change.mjs --base <ref> [--seam <file>]   # tests touched, lost or skipped, and paths outside the declared ones
@@ -72,9 +70,8 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts`, and `tests/Bootstrap.EndToEnd.Host`, which starts the app for them |
 | Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json` (Todos), `stryker-messaging.json` (the outbox), `stryker-notifications.json`, `apps/web/stryker.config.json` |
 | Tests | `tests/` (unit, architecture, one functional project per module), `apps/web/src/**/*.test.ts(x)` and `apps/web/e2e/` |
-| The telemetry the API promises (metrics, labels, spans) | `observability/telemetry-catalog.json`, proved by `tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs` |
-| Dashboards, alert rules and their tests, the collector and Prometheus config | `observability/`, checked by `scripts/check-observability.mjs` |
-| The opt-in Grafana stack | `src/Bootstrap.AppHost/Observability.cs` |
+| The telemetry the API promises (metrics with type, unit and labels; spans) | `observability/telemetry-catalog.json`, proved by `tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs` |
+| Traces, logs and metrics while the app runs | The Aspire dashboard that `aspire start` opens; there is no other observability stack |
 | A module's spans and metrics | `src/Modules/<Module>/Bootstrap.Modules.<Module>/Telemetry/` |
 | The agent skills (`refine`, `propose`, `implement`, `review-diff`, `retro`) and their rules | `.agents/README.md`, `.agents/skills/<name>/SKILL.md` (open skill format, any agent reads them); Claude Code's slash commands in `.claude/commands/`; Conductor loads the folder through `runtime.skills` |
 | The issue loop | `.conductor/workflows/issue-loop.yaml`, `scripts/loop/` |

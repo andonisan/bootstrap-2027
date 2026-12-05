@@ -91,14 +91,6 @@ async function prose() {
   return verdict(all(() => vale('sync'), () => vale('--output=line', ...files)));
 }
 
-// scripts/check-observability.mjs exits 3 when a tool could not run; the last line of its output says why.
-async function observability() {
-  const r = spawnSync('node', ['scripts/check-observability.mjs'], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
-  process.stdout.write(r.stdout ?? '');
-  if (r.status === 3) return [SKIP, r.stdout.trim().split('\n').pop().replace(/^SKIP /, '')];
-  return r.status === 0 ? PASS : FAIL;
-}
-
 // A script whose exit code says SKIP: lint-loop exits 3 when a linter is missing, check-change 2 when it cannot read the change.
 const exitStep = (cmd, args, skipCode, why) => {
   const r = spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit' });
@@ -325,10 +317,6 @@ const STEPS = [
   { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
   { id: 'modules-diagram', name: 'module diagram matches the code', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
   { id: 'decisions', name: 'decisions: frontmatter, enforcing steps and scopes', run: () => verdict(run('node', ['scripts/check-decisions.mjs'])) },
-  {
-    id: 'observability', name: 'observability: catalog, dashboards, alert rules and their tests (promtool)', dependsOn: ['install'],
-    run: observability,
-  },
   { id: 'loop-lint', name: 'loop: flow, skills, schemas and workflow files lint', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
   {
     id: 'loop-test', name: 'loop: tests of the loop, change-check and decisions scripts',

@@ -17,4 +17,3 @@ shellcheck = "0.11.0"        # 0.12.0 was two days old on 2026-12-05
 yamllint = "1.38.0"
 "pipx:check-jsonschema" = "0.39.0"
 vale = "3.29.0"             # prose lint with vale-ai-tells; see .vale.ini
-promtool = "3.16.0"         # Prometheus config, alert rules and their tests; see scripts/check-observability.mjs

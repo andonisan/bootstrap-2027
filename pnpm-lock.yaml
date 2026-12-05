@@ -14,9 +14,6 @@ importers:
       markdownlint-cli2:
         specifier: 0.24.2
         version: 0.24.2
-      yaml:
-        specifier: 2.9.1
-        version: 2.9.1
 
   apps/web:
     dependencies:
@@ -4503,7 +4500,8 @@ snapshots:
 
   y18n@5.0.8: {}
 
-  yaml@2.9.1: {}
+  yaml@2.9.1:
+    optional: true
 
   yargs-parser@21.1.1: {}
 
