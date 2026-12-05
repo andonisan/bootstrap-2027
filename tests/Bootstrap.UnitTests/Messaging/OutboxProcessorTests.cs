@@ -187,8 +187,20 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
         await using var broken = new ServiceCollection().BuildServiceProvider();
         var dispatcher = ActivatorUtilities.CreateInstance<OutboxDispatcher<MessagingDbContext>>(_services, broken.GetRequiredService<IServiceScopeFactory>());
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => dispatcher.DispatchOnceAsync(new CancellationToken(canceled: true)));
+        var stopped = await Assert.ThrowsAsync<OperationCanceledException>(() => dispatcher.DispatchOnceAsync(new CancellationToken(canceled: true)));
+        Assert.IsType<InvalidOperationException>(stopped.InnerException);
+        Assert.True(stopped.CancellationToken.IsCancellationRequested);
+        Assert.Equal("The outbox dispatcher stopped during a poll.", stopped.Message);
         Assert.Empty(_logs.Entries);
+    }
+
+    [Fact]
+    public async Task A_cancellation_while_stopping_goes_through_as_it_is()
+    {
+        var cancelled = new OperationCanceledException("cancelled");
+        var dispatcher = ActivatorUtilities.CreateInstance<OutboxDispatcher<MessagingDbContext>>(_services, new ThrowingScopes(cancelled));
+
+        Assert.Same(cancelled, await Assert.ThrowsAsync<OperationCanceledException>(() => dispatcher.DispatchOnceAsync(new CancellationToken(canceled: true))));
     }
 
     [Fact]

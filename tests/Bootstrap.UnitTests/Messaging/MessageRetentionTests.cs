@@ -112,8 +112,20 @@ public sealed class MessageRetentionTests : IAsyncDisposable
         await using var broken = new ServiceCollection().BuildServiceProvider();
         var retention = ActivatorUtilities.CreateInstance<MessageRetention<MessagingDbContext>>(_services, broken.GetRequiredService<IServiceScopeFactory>());
 
-        await Assert.ThrowsAsync<InvalidOperationException>(() => retention.PurgeOnceAsync(new CancellationToken(canceled: true)));
+        var stopped = await Assert.ThrowsAsync<OperationCanceledException>(() => retention.PurgeOnceAsync(new CancellationToken(canceled: true)));
+        Assert.IsType<InvalidOperationException>(stopped.InnerException);
+        Assert.True(stopped.CancellationToken.IsCancellationRequested);
+        Assert.Equal("The retention worker stopped during a purge.", stopped.Message);
         Assert.Empty(_logs.Entries);
+    }
+
+    [Fact]
+    public async Task A_cancellation_while_stopping_goes_through_as_it_is()
+    {
+        var cancelled = new OperationCanceledException("cancelled");
+        var retention = ActivatorUtilities.CreateInstance<MessageRetention<MessagingDbContext>>(_services, new ThrowingScopes(cancelled));
+
+        Assert.Same(cancelled, await Assert.ThrowsAsync<OperationCanceledException>(() => retention.PurgeOnceAsync(new CancellationToken(canceled: true))));
     }
 
     [Fact]

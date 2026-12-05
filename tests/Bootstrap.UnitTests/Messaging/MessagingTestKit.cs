@@ -1,6 +1,7 @@
 using Bootstrap.BuildingBlocks.Domain;
 using Bootstrap.BuildingBlocks.Messaging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.UnitTests.Messaging;
@@ -105,4 +106,10 @@ internal sealed class RecordingLoggerProvider : ILoggerProvider
                 entries.Add(new LogEntry(logLevel, formatter(state, exception), exception));
         }
     }
+}
+
+/// <summary>A scope factory that throws the given exception, as a database cut off by the host stopping does.</summary>
+internal sealed class ThrowingScopes(Exception error) : IServiceScopeFactory
+{
+    public IServiceScope CreateScope() => throw error;
 }

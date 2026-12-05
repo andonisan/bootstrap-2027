@@ -346,7 +346,8 @@ const STEPS = [
   { id: 'slopcheck', name: 'anti-slop: package names in docs and config (slopcheck)', run: () => npx([NPX.slopcheck, ...tracked('*.md', '*.yml', '*.yaml', '*.json', ':!pnpm-lock.yaml')]) },
   {
     id: 'ai-guard', name: 'anti-slop: web code patterns (ai-guard)',
-    run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(ROOT, 'apps/web') }),
+    // On the tracked files only: in apps/web itself, Vitest and Stryker create and delete folders while it scans.
+    run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(stagedTree(), 'apps/web') }),
   },
   {
     id: 'mutation', name: 'mutation testing (Stryker.NET on Todos, the outbox and Notifications, StrykerJS on the web)',

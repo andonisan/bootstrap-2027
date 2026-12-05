@@ -34,6 +34,10 @@ public sealed partial class OutboxDispatcher<TContext>(
             LogPollFailed(logger, error, typeof(TContext).Name);
             return 0;
         }
+        catch (Exception error) when (error is not OperationCanceledException) // Stopping cuts SQL off with a SqlException; the host takes only a cancellation as a clean stop.
+        {
+            throw new OperationCanceledException("The outbox dispatcher stopped during a poll.", error, stoppingToken);
+        }
     }
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Reading the {Context} outbox failed; the next poll retries")]

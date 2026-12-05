@@ -31,4 +31,5 @@ The outbox dispatcher reads the Todos outbox once a second. The SqlClient instru
 - With no traffic, the dashboard doesn't show any trace. After a list, an assigned item and its completion, it shows three traces, and the item's two traces each end in their mail.
 - BuildingBlocks references the `OpenTelemetry` package (1.21.0, the version the service defaults already bring) for `SuppressInstrumentationScope`.
 - A message written before the migration has no context, and its dispatch starts a trace of its own.
+- The dispatcher and the retention worker turn a failure while the host stops into an `OperationCanceledException`. SqlClient cuts off a save with a `SqlException` when the host stops, and the host reports anything but a cancellation as a crash. A full `aspire do ci` showed it once, in the Notifications functional tests' teardown.
 - A poll that fails, with SQL Server down, still logs its error. Its span no longer shows, and the log record is how it is seen.
