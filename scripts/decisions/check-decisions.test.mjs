@@ -4,7 +4,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { globToRegExp, matchesGlob, parseFrontmatter } from '../check-decisions.mjs';
+import { expandBraces, matchesGlob, parseFrontmatter } from '../check-decisions.mjs';
 
 const FIXTURES = join(import.meta.dirname, 'fixtures');
 const CLI = join(import.meta.dirname, '..', 'check-decisions.mjs');
@@ -87,7 +87,10 @@ test('globs: ** crosses folders, * and ? do not, braces are alternatives, dots a
   assert.ok(matchesGlob('{a,b}.md', 'b.md'));
   assert.ok(!matchesGlob('a.md', 'aXmd'));
   assert.ok(!matchesGlob('src/*', 'other/src/a'));
-  assert.equal(globToRegExp('tests/stryker-*.json').source, '^tests\\/stryker-[^/]*\\.json$');
+  assert.ok(matchesGlob('tests/stryker-*.json', 'tests/stryker-config.json'));
+  assert.ok(matchesGlob('src/Modules/*/Bootstrap.Modules.*.Contracts/**', 'src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/A.cs'));
+  assert.ok(!matchesGlob('src/Modules/*/Bootstrap.Modules.*.Contracts/**', 'src/Modules/Todos/Bootstrap.Modules.Todos/A.cs'));
+  assert.deepEqual(expandBraces('{a,b}/{c,d}.md'), ['a/c.md', 'a/d.md', 'b/c.md', 'b/d.md']);
 });
 
 test('the frontmatter subset: null, quoted and plain scalars, lists with quoted commas, and the body after it', () => {

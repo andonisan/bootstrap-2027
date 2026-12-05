@@ -82,28 +82,31 @@ export function parseFrontmatter(text) {
   return { data, body: lines.slice(end + 1).join('\n') };
 }
 
-/** A glob as a regular expression: `**` crosses folders, `*` and `?` do not, `{a,b}` is either. */
-export function globToRegExp(glob) {
-  let source = '';
-  for (let i = 0; i < glob.length; i++) {
-    const c = glob[i];
-    if (glob.startsWith('**/', i)) {
-      source += '(?:.*/)?';
-      i += 2;
-    } else if (glob.startsWith('**', i)) {
-      source += '.*';
-      i += 1;
-    } else if (c === '*') source += '[^/]*';
-    else if (c === '?') source += '[^/]';
-    else if (c === '{') source += '(?:';
-    else if (c === '}') source += ')';
-    else if (c === ',' && source.includes('(?:')) source += '|';
-    else source += c.replace(/[.+^$()|[\]\\]/g, '\\$&');
-  }
-  return new RegExp(`^${source}$`);
+/** A glob with its first `{a,b}` group expanded into one glob per alternative, recursively. */
+export function expandBraces(glob) {
+  const open = glob.indexOf('{');
+  const close = glob.indexOf('}', open);
+  if (open < 0 || close < 0) return [glob];
+  const [head, tail] = [glob.slice(0, open), glob.slice(close + 1)];
+  return glob.slice(open + 1, close).split(',').flatMap((choice) => expandBraces(`${head}${choice}${tail}`));
 }
 
-export const matchesGlob = (glob, path) => globToRegExp(glob).test(path);
+/** One path segment against one pattern segment, where `*` is any run of characters and `?` is one. */
+function segmentMatches(pattern, text) {
+  if (pattern === '') return text === '';
+  if (pattern[0] === '*') return segmentMatches(pattern.slice(1), text) || (text !== '' && segmentMatches(pattern, text.slice(1)));
+  return text !== '' && (pattern[0] === '?' || pattern[0] === text[0]) && segmentMatches(pattern.slice(1), text.slice(1));
+}
+
+/** Path segments against pattern segments, where a `**` segment is any number of segments, none included. */
+function segmentsMatch(patterns, parts) {
+  if (patterns.length === 0) return parts.length === 0;
+  if (patterns[0] === '**') return segmentsMatch(patterns.slice(1), parts) || (parts.length > 0 && segmentsMatch(patterns, parts.slice(1)));
+  return parts.length > 0 && segmentMatches(patterns[0], parts[0]) && segmentsMatch(patterns.slice(1), parts.slice(1));
+}
+
+/** Whether a path matches a glob: `**` crosses folders, `*` and `?` do not, and `{a,b}` is either. Built without RegExp. */
+export const matchesGlob = (glob, path) => expandBraces(glob).some((one) => segmentsMatch(one.split('/'), path.split('/')));
 
 /** A decision governs a path when a scope glob matches it, or, for a folder, matches a tracked file inside it. */
 export function governs(decision, path, files) {
