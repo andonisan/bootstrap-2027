@@ -1,21 +1,24 @@
 # Architecture
 
-Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loads modules, a React SPA (`apps/web`), and SQL Server, all started by the Aspire AppHost (`src/Bootstrap.AppHost`).
+Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loads modules, a React SPA (`apps/web`), SQL Server and Mailpit, all started by the Aspire AppHost (`src/Bootstrap.AppHost`).
 
 ## Projects
 
 | Project | What it holds |
 | --- | --- |
-| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, the API and the web for `aspire start`, and the `aspire do ci` steps (`CiPipeline.cs`) |
+| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, and the `aspire do ci` steps (`CiPipeline.cs`) |
 | `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
 | `src/Bootstrap.ServiceDefaults` | OpenTelemetry, health checks, service discovery and resilience, shared by every service |
-| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, the validation filter and the ProblemDetails handler for broken domain rules |
+| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, domain events (`Entity`), the outbox, the inbox and the dispatcher (`Messaging/`), the validation filter and the ProblemDetails handler for broken domain rules |
 | `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
-| `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items |
+| `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
+| `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `TodoItemAssigned`, `TodoItemCompleted` |
+| `src/Modules/Notifications/Bootstrap.Modules.Notifications` | The Notifications module: mails an item's assignee when it is assigned or done, with an inbox against redelivery |
 | `tests/Bootstrap.UnitTests` | Domain tests, no I/O |
 | `tests/Bootstrap.Analyzers.Tests` | The analyzers, run on small sources |
 | `tests/Bootstrap.ArchitectureTests` | Module boundaries and layering, as tests |
 | `tests/Bootstrap.Modules.Todos.FunctionalTests` | The module's HTTP API against a real SQL Server |
+| `tests/Bootstrap.Modules.Notifications.FunctionalTests` | Todos changes through the API end in one mail in a real Mailpit, and a redelivered event in none |
 | `tests/Bootstrap.EndToEnd.Host` | A console app that starts the AppHost with Aspire.Hosting.Testing for the Playwright tests in `apps/web/e2e/` |
 
 ## Modules
@@ -70,7 +73,34 @@ flowchart LR
 
 A module is one project, `Bootstrap.Modules.<Name>`, whose only public type is its `<Name>Module` class (an `IModule`). Everything else is `internal`. The module's test projects see it through `InternalsVisibleTo`. A module keeps its tables in a schema named after it (`todos`), its own `DbContext` and its own migrations.
 
-Modules do not reference each other. When one needs to react to another (milestone 2), the publisher writes an integration event to its outbox and the other module consumes it; the event types go in a `Bootstrap.Modules.<Name>.Contracts` project, which is the only module project another module may reference.
+Modules do not reference each other. When one needs to react to another, the publisher writes an integration event to its outbox and the other module consumes it; the event types go in a `Bootstrap.Modules.<Name>.Contracts` project, which is the only module project another module may reference.
+
+### Events between modules
+
+```mermaid
+sequenceDiagram
+  participant API as Todos endpoint
+  participant DB as SQL Server
+  participant D as OutboxDispatcher
+  participant N as Notifications (NotifyAssignee)
+  participant M as Mailpit
+  API->>DB: SaveChanges: the item and its OutboxMessages row, one transaction
+  loop every second
+    D->>DB: the oldest due messages
+    D->>N: publish in process
+    N->>DB: already in InboxMessages? then stop
+    N->>M: SMTP
+    N->>DB: Notifications and InboxMessages rows
+    D->>DB: ProcessedAt, or Attempts, LastError and NextAttemptAt
+  end
+```
+
+1. A domain method raises a domain event (`TodoItem.Complete` raises `ItemCompleted`).
+2. The module's `DbContext` maps it in `SaveChanges` (`TodosIntegrationEvents.From`) to an integration event from its Contracts project and adds it to the outbox table in its own schema (`todos.OutboxMessages`), in the same transaction as the change.
+3. `OutboxDispatcher<TContext>`, registered with `services.AddOutbox<TContext>()`, publishes due messages in process to every handler registered with `AddIntegrationEventHandler<TEvent, THandler>()`. A failure is retried with a doubling wait, and after the last attempt the message is marked failed. `Outbox` in the configuration sets the numbers.
+4. A handler checks and writes its module's inbox (`modelBuilder.AddInbox()`), so a redelivered message does nothing.
+
+`docs/decisions/2026-12-05-outbox-in-process.md` says why there is no broker and when to add one.
 
 ### Layers inside a module
 
@@ -82,14 +112,14 @@ Modules do not reference each other. When one needs to react to another (milesto
 
 Endpoints validate the fields of a request (DataAnnotations, through `ValidationFilter<T>`; a failure is a 400 ValidationProblem), load the aggregate, call a domain method and save. A broken domain rule throws `DomainRuleException`, which `DomainRuleExceptionHandler` turns into a 422 ProblemDetails whose `type` names the rule. A missing list or item is a 404 ProblemDetails.
 
-`tests/Bootstrap.ArchitectureTests` checks all of this: the modules the server hosts, no module referencing another module or a composition root, the module class as the only export, a schema per module, and the layering above (with ArchUnitNET).
+`tests/Bootstrap.ArchitectureTests` checks all of this: the modules the server hosts, no module referencing another module (only its Contracts) or a composition root, the module class as the only export, a schema per module, the layering above (with ArchUnitNET), Notifications reaching Todos only through `Bootstrap.Modules.Todos.Contracts`, Todos knowing nothing of Notifications, and Contracts containing only immutable integration events.
 
 ### Adding a module
 
-1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Endpoints/`. Copy the `InternalsVisibleTo` lines from the Todos project.
+1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Endpoints/`. Copy the `InternalsVisibleTo` lines from the Todos project. To publish events, add a `Bootstrap.Modules.<Name>.Contracts` project, call `modelBuilder.AddOutbox()` and `services.AddOutbox<TContext>()`, and map the domain events in `SaveChanges`, as Todos does. To consume them, call `modelBuilder.AddInbox()` and register the handlers, as Notifications does.
 2. Add the first migration: `dotnet ef migrations add Initial<Name> -p <project> -s <project> -o Persistence/Migrations`.
 3. Reference it from `Bootstrap.Server` and add it to the `modules` array in `Program.cs`.
-4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one).
+4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one, Contracts included).
 5. Add `tests/Bootstrap.Modules.<Name>.FunctionalTests`. `verify.mjs` finds it by its suffix and gives it its own database.
 
 ## Analyzers
@@ -100,7 +130,7 @@ Endpoints validate the fields of a request (DataAnnotations, through `Validation
 | --- | --- |
 | `BOOT001` | A constructor (or primary constructor) that takes `IServiceProvider`. Composition-root files may: `.editorconfig` marks them with `bootstrap_composition_root = true` (the server's `Program.cs` and the module classes) |
 | `BOOT002` | A `catch` whose body only returns a default (`null`, `default`, `false`, an empty collection, `Array.Empty`, `Enumerable.Empty`), or that calls a `Microsoft.Extensions.Logging` method without passing an exception |
-| `BOOT003` | TODO for milestone 2, not implemented: only the module that declares an integration event may publish it |
+| `BOOT003` | Creating an integration event (`new` or `with`) outside the module that owns it. An event declared in `Bootstrap.Modules.<Name>.Contracts` may be created there and in `Bootstrap.Modules.<Name>`, nowhere else. Also an integration event declared outside a Contracts project. Test code may: `.editorconfig` marks it with `bootstrap_test_code = true` |
 
 A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and a test in `tests/Bootstrap.Analyzers.Tests`.
 
@@ -126,8 +156,8 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 | `api-build` | Release build, warnings as errors, code style enforced, curated analyzers |
 | `test-unit` | Unit tests, with coverage |
 | `test-architecture` | Architecture tests |
-| `test-analyzers` | The BOOT analyzers' tests |
-| `test-functional` | Every `*.FunctionalTests` project in parallel against one SQL Server container, one database each, with coverage |
+| `test-analyzers` | The BOOT001, BOOT002 and BOOT003 analyzers' tests |
+| `test-functional` | Every `*.FunctionalTests` project in parallel against one SQL Server container (one database each) and one Mailpit container, with coverage |
 | `api-coverage` | Merges the coverage and checks a floor per assembly |
 | `complexity` | Every API method: cyclomatic complexity at most 15, CRAP at most 30 |
 | `duplication` | jscpd: no clone of 10 lines and 70 tokens in `src` or `apps/web/src` |
@@ -140,7 +170,7 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 | `prose` | Vale with vale-ai-tells over the Markdown docs (`.vale.ini`) |
 | `slopcheck` | Every package that a doc or config installs exists on npm |
 | `ai-guard` | eslint-plugin-ai-guard's CLI over `apps/web`, failing on high |
-| `mutation` | Stryker.NET on the Todos domain, then StrykerJS on the web, each with a break threshold |
+| `mutation` | Stryker.NET on the Todos domain, the outbox in BuildingBlocks and the Notifications domain and handler (`tests/Bootstrap.UnitTests/stryker-*.json`), then StrykerJS on the web, each with a break threshold |
 | `e2e` | Playwright and axe (`apps/web/e2e/`) against the AppHost that `tests/Bootstrap.EndToEnd.Host` starts and stops |
 | `semgrep`, `gitleaks`, `trivy` | Code, secrets, and dependencies and misconfiguration; the CLI when installed (`mise install`), else its container |
 

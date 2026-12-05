@@ -12,7 +12,7 @@ Meziantou, Roslynator and Sonar cover most C# mistakes. They have no rule for a 
 - `src/Bootstrap.Analyzers` (netstandard2.0, Microsoft.CodeAnalysis 5.9.0) holds the rules, and `Directory.Build.props` attaches it to every project as an analyzer. Both rules are errors.
 - BOOT001 flags a constructor or primary constructor parameter of type `IServiceProvider`, or of an interface that extends it. The composition root may take one: `.editorconfig` marks `Program.cs` and the `*Module.cs` files with `bootstrap_composition_root = true`, so the exemption is configuration, with no attribute in the code.
 - BOOT002 flags a `catch` whose body only returns a default (`null`, `false`, `default`, an empty collection, `Array.Empty`, `Enumerable.Empty`), and a `Log*` call from Microsoft.Extensions.Logging inside a `catch` that does not pass an exception.
-- BOOT003 (only the module that declares an integration event may publish it) waits for milestone 2, when modules publish events. ARCHITECTURE.md lists it as a TODO.
+- BOOT003 (only the module that declares an integration event may publish it) waited for milestone 2, when modules publish events. It arrived there: `2026-12-05-boot003-integration-event-ownership.md`.
 - `tests/Bootstrap.Analyzers.Tests` runs each rule on small sources, with and without the exemption, in the `test-analyzers` step.
 
 ## Consequences

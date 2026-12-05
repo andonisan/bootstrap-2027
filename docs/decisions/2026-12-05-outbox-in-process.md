@@ -1,0 +1,26 @@
+# Modules talk through a transactional outbox, dispatched in process
+
+- **Status:** Accepted
+- **Date:** 2026-12-05
+
+## Context
+
+Milestone 2 adds the Notifications module, which mails a person when a task changes in Todos. AGENTS.md says modules talk through events, and that neither module may reference the other's internals. The change in Todos and the event about it are stored together or not at all. An event written after the change commits can be lost in a crash, and an event published before it can announce a change that rolled back.
+
+The app is one process with one database. MassTransit and Wolverine both include an outbox, and both bring a model of their own (consumers, sagas, transports, licences or code generation) that this app would use a tenth of.
+
+## Decision
+
+- **A transactional outbox per publishing module.** A domain entity raises domain events (`Entity.Raise` in `Bootstrap.BuildingBlocks.Domain`). `TodosDbContext` overrides `SaveChanges` to map them to integration events and add them as `OutboxMessage` rows (`todos.OutboxMessages`), so one `SaveChanges` stores the change and its events in one transaction.
+- **Two events, the ones that lead to a mail.** `TodoItemAssigned` (an item gets an assignee, when added with one or when the assignee changes to someone else) and `TodoItemCompleted` (an open item is completed). They live in `Bootstrap.Modules.Todos.Contracts`, the only Todos project Notifications references. "Due soon" and "overdue" are not events: nothing changes in the data when a date passes, so they need a scheduled job, which is out of this milestone.
+- **A small dispatcher of our own.** `OutboxDispatcher<TContext>` is a hosted service in BuildingBlocks. It polls the outbox once a second, publishes the oldest due messages in batches of 20, and records each attempt. A failure doubles the wait before the next attempt (2 seconds, then 4, up to 5 minutes), and after 8 attempts the message is marked failed with its last error and left for a person to look at. `Outbox` in the configuration sets all of it.
+- **In-process publishing.** `IntegrationEventPublisher` deserializes the payload and runs every handler registered for the event type, each in its own DI scope. An event nobody handles is not an error.
+- **Idempotent consumers.** Each handler records what it handled in its module's `InboxMessages` table, keyed by message id and handler name, and a redelivered message finds its row and does nothing. Notifications sends the mail first and saves the inbox row after it, so a crash between the two sends the mail again on the next attempt: delivery is at least once, never zero.
+- **In process, without a broker.** In one process, publishing is a method call and the database is the queue. A broker becomes necessary when a consumer runs in another process or service, when one module's load has to be absorbed apart from the API, or when several replicas of the server dispatch the same outbox, which this dispatcher does not coordinate. Then the outbox stays, and the dispatcher publishes to the broker instead of in process.
+
+## Consequences
+
+- The outbox, inbox and dispatcher are about 350 lines in `src/Bootstrap.BuildingBlocks/`, tested without a database (EF Core InMemory 11.0.0 in the unit tests) and against SQL Server in the functional tests. Stryker.NET mutates them (`stryker-messaging.json`): of 69 mutants, 66 are killed and 3 time out, which Stryker counts as detected, for a score of 100%. The Notifications domain and handler (`stryker-notifications.json`) score 100% too, with 42 mutants killed. The break threshold of both is 95, as for Todos.
+- `TodoItem.AssignTo` now takes the time, like `Complete`, because the event records when it happened.
+- With more than one server replica, two dispatchers could pick the same message. The inbox stops the second mail, but not every double delivery. A lock (`UPDLOCK, READPAST`) or a lease column is the fix when the app scales out.
+- Milestone 3 measures the outbox lag and the failed messages, and milestone 4 breaks Mailpit and the dispatcher on purpose. Both read these tables.

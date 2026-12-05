@@ -10,13 +10,13 @@ How to work in this repository, for people and for agents alike. This file is an
 
 ```bash
 mise install                            # every tool, pinned in mise.toml
-aspire start                            # SQL Server, the API and the web, with the dashboard
+aspire start                            # SQL Server, Mailpit, the API and the web, with the dashboard
 aspire stop                             # stops it
 aspire do ci                            # every check, in parallel; what must pass before a merge
 aspire do <step>                        # one check and the steps it needs; node scripts/verify.mjs --list lists them
 node scripts/verify.mjs                 # every check, in order, with a summary and timings
 node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
-E2E_BASE_URL=<web url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
+E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
 node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects
 dotnet ef migrations add <Name> -p src/Modules/<Module>/Bootstrap.Modules.<Module> -s src/Modules/<Module>/Bootstrap.Modules.<Module> -o Persistence/Migrations
@@ -45,10 +45,14 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | What runs with `aspire start` | `src/Bootstrap.AppHost/AppHost.cs` |
 | The API host and its modules | `src/Bootstrap.Server/Program.cs`, `src/Modules/` |
 | The Todos domain | `src/Modules/Todos/Bootstrap.Modules.Todos/Domain/` |
+| The events Todos publishes | `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/`, mapped from domain events in `Persistence/TodosIntegrationEvents.cs` |
+| The outbox, the inbox and the dispatcher | `src/Bootstrap.BuildingBlocks/Messaging/`; how events flow, in `ARCHITECTURE.md` |
+| The Notifications module and its mail | `src/Modules/Notifications/Bootstrap.Modules.Notifications/` (`Handlers/NotifyAssignee.cs`, `Email/`) |
+| The mail that was sent | Mailpit, the `mailpit` resource in the Aspire dashboard |
 | The web app | `apps/web/src/` (FSD layers: `app`, `pages`, `features`, `entities`, `shared`) |
 | Every check and its dependencies | `scripts/verify.mjs`; `src/Bootstrap.AppHost/CiPipeline.cs` registers them |
 | Analyzer rules | `code-patterns.globalconfig` (Meziantou, Roslynator), `scripts/sonar-rules.mjs` (writes `sonar.globalconfig`), `SonarLint.xml` (thresholds) |
-| The repository's own analyzers (BOOT001, BOOT002) and the composition-root exemption | `src/Bootstrap.Analyzers/`, the end of `.editorconfig` |
+| The repository's own analyzers (BOOT001, BOOT002, BOOT003) and their exemptions (composition root, test code) | `src/Bootstrap.Analyzers/`, `.editorconfig` |
 | The module diagram | `docs/modules.mmd`, written by `scripts/modules-diagram.mjs` |
 | The pull request template | `.github/pull_request_template.md`, checked by `scripts/check-pr-template.mjs` |
 | Build settings for every project | `Directory.Build.props`, `.editorconfig` |
@@ -56,5 +60,5 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs`, `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
 | Anti-slop tools and their settings | `.slopwatch/baseline.json`, `.aislop/config.yml`, `.vale.ini`, the `NPX` pins in `scripts/verify.mjs` |
 | End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts`, and `tests/Bootstrap.EndToEnd.Host`, which starts the app for them |
-| Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json`, `apps/web/stryker.config.json` |
+| Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json` (Todos), `stryker-messaging.json` (the outbox), `stryker-notifications.json`, `apps/web/stryker.config.json` |
 | Tests | `tests/` (unit, architecture, one functional project per module), `apps/web/src/**/*.test.ts(x)` and `apps/web/e2e/` |
