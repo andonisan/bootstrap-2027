@@ -98,7 +98,7 @@ sequenceDiagram
 
 1. A domain method raises a domain event (`TodoItem.Complete` raises `ItemCompleted`).
 2. The module's `DbContext` maps it in `SaveChanges` (`TodosIntegrationEvents.From`) to an integration event from its Contracts project and adds it to the outbox table in its own schema (`todos.OutboxMessages`), in the same transaction as the change.
-3. `OutboxDispatcher<TContext>`, registered with `services.AddOutbox<TContext>()`, publishes due messages in process to every handler registered with `AddIntegrationEventHandler<TEvent, THandler>()`. A failure is retried with a doubling wait, and after the last attempt the message is marked failed. `Outbox` in the configuration sets the numbers.
+3. `OutboxDispatcher<TContext>`, registered with `services.AddOutbox<TContext>()`, publishes due messages in process to every handler registered with `AddIntegrationEventHandler<TEvent, THandler>()`. A failure is retried with a doubling wait, and after the last attempt the message is marked failed. A payload that doesn't read as its event type is a poison message, marked failed on its first attempt. `Outbox` in the configuration sets the numbers. `MessageRetention<TContext>` deletes processed outbox and inbox rows after `MessageRetention:Retention` (7 days).
 4. A handler checks and writes its module's inbox (`modelBuilder.AddInbox()`), so a redelivered message does nothing.
 
 `docs/decisions/2026-12-05-outbox-in-process.md` says why there is no broker and when to add one.
@@ -118,7 +118,7 @@ Endpoints validate the fields of a request (DataAnnotations, through `Validation
 
 ### Adding a module
 
-1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Endpoints/`. Copy the `InternalsVisibleTo` lines from the Todos project. To publish events, add a `Bootstrap.Modules.<Name>.Contracts` project, call `modelBuilder.AddOutbox()` and `services.AddOutbox<TContext>()`, and map the domain events in `SaveChanges`, as Todos does. To consume them, call `modelBuilder.AddInbox()` and register the handlers, as Notifications does.
+1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Endpoints/`. Copy the `InternalsVisibleTo` lines from the Todos project. To publish events, add a `Bootstrap.Modules.<Name>.Contracts` project, call `modelBuilder.AddOutbox()` and `services.AddOutbox<TContext>()`, and map the domain events in `SaveChanges`, as Todos does. To consume them, call `modelBuilder.AddInbox()`, register the handlers and call `services.AddMessageRetention<TContext>()`, as Notifications does. Read the connection string with `SqlServerConnectionString.From` and add the database's check with `SqlServerHealthCheck.AddTo`.
 2. Add the first migration: `dotnet ef migrations add Initial<Name> -p <project> -s <project> -o Persistence/Migrations`.
 3. Reference it from `Bootstrap.Server` and add it to the `modules` array in `Program.cs`.
 4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one, Contracts included).
@@ -129,7 +129,7 @@ Endpoints validate the fields of a request (DataAnnotations, through `Validation
 
 A request has a timeout, whatever its endpoint (`Http:RequestTimeoutSeconds`, 10 s): past it the API answers 503 ProblemDetails `urn:bootstrap:timeout` with `Retry-After`, and an exception thrown after the timeout fired is reported as the timeout. A module's connection string gets a 5 s connect timeout, so a stopped SQL Server cannot hold a request for long. The web gives up after 15 s and shows its error state.
 
-`aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `sql`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
+`aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `sql` and `mailpit`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
 
 ## Analyzers
 

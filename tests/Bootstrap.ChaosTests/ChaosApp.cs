@@ -11,14 +11,15 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Bootstrap.ChaosTests;
 
 /// <summary>
-/// The AppHost as `aspire start` runs it, without the web, with a 3 s request timeout and a throwaway SQL Server whose
-/// data lives in a volume of its own (stopping and starting the container keeps the database), removed at the end.
-/// The chaos commands are added here too; on an AppHost that already has them, the calls change nothing.
+/// The AppHost as `aspire start` runs it, with its chaos commands and Mailpit, without the web, with a 3 s request timeout,
+/// a 3 s SMTP send timeout and a throwaway SQL Server whose data lives in a volume of its own (stopping and starting the
+/// container keeps the database), removed at the end.
 /// </summary>
 public sealed class ChaosApp : IAsyncLifetime
 {
     public const int RequestTimeoutSeconds = 3;
     public const int ConnectTimeoutSeconds = 5;
+    public const int SendTimeoutSeconds = 3;
 
     private readonly ConcurrentQueue<string> _apiLogs = new();
     private readonly CancellationTokenSource _stop = new();
@@ -29,6 +30,12 @@ public sealed class ChaosApp : IAsyncLifetime
     public DistributedApplication App => _app ?? throw new InvalidOperationException("The app has not started.");
 
     public HttpClient Api { get; private set; } = null!;
+
+    /// <summary>Mailpit's HTTP API, which answers only while the container runs.</summary>
+    public HttpClient Mailpit { get; private set; } = null!;
+
+    /// <summary>The application database, opened outside the pool so a restarted SQL Server leaves no broken connection behind.</summary>
+    public string Database { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
     {
@@ -41,7 +48,8 @@ public sealed class ChaosApp : IAsyncLifetime
         builder.CreateResourceBuilder(sql).WithLifetime(ContainerLifetime.Session).WithDataVolume(_volume);
 
         builder.CreateResourceBuilder<Aspire.Hosting.Dotnet.DotnetProjectResource>("api")
-            .WithEnvironment("Http__RequestTimeoutSeconds", RequestTimeoutSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            .WithEnvironment("Http__RequestTimeoutSeconds", RequestTimeoutSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .WithEnvironment("Notifications__SendTimeout", TimeSpan.FromSeconds(SendTimeoutSeconds).ToString("c", System.Globalization.CultureInfo.InvariantCulture));
 
         _app = await builder.BuildAsync(TestContext.Current.CancellationToken);
         using var startup = new CancellationTokenSource(TimeSpan.FromMinutes(5));
@@ -50,6 +58,9 @@ public sealed class ChaosApp : IAsyncLifetime
         _ = CollectApiLogsAsync(_stop.Token);
         Api = _app.CreateHttpClient("api", "http");
         Api.Timeout = TimeSpan.FromSeconds(150);
+        Mailpit = _app.CreateHttpClient("mailpit", "http");
+        var database = await _app.GetConnectionStringAsync("bootstrap", startup.Token) ?? throw new InvalidOperationException("No connection string for bootstrap.");
+        Database = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(database) { Pooling = false }.ConnectionString;
     }
 
     public async Task RunAsync(string resource, string command, InteractionInputCollection? arguments = null)
@@ -58,15 +69,18 @@ public sealed class ChaosApp : IAsyncLifetime
         Assert.True(result.Success, $"{resource} {command}: {result.Message}");
     }
 
-    /// <summary>Waits until the API logs a line with the text; throws a TimeoutException when it does not.</summary>
-    public async Task WaitForApiLogAsync(string text, TimeSpan within)
+    /// <summary>How many API log lines have arrived so far: pass it to <see cref="WaitForApiLogAsync"/> to look only at later lines.</summary>
+    public int ApiLogMark => _apiLogs.Count;
+
+    /// <summary>Waits until the API logs a line with the text, after the mark; throws a TimeoutException when it does not.</summary>
+    public async Task WaitForApiLogAsync(string text, TimeSpan within, int since = 0)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
         deadline.CancelAfter(within);
         while (true)
         {
             var next = Volatile.Read(ref _logged).Task;
-            if (_apiLogs.Any(line => line.Contains(text, StringComparison.Ordinal)))
+            if (_apiLogs.Skip(since).Any(line => line.Contains(text, StringComparison.Ordinal)))
                 return;
             await next.WaitAsync(deadline.Token);
         }
@@ -88,6 +102,7 @@ public sealed class ChaosApp : IAsyncLifetime
     {
         await _stop.CancelAsync();
         Api?.Dispose();
+        Mailpit?.Dispose();
         if (_app is not null)
         {
             var runtime = _app.Services.GetRequiredService<Microsoft.Extensions.Configuration.IConfiguration>()["ASPIRE_CONTAINER_RUNTIME"] ?? "docker";

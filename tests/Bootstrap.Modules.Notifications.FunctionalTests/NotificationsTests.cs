@@ -1,10 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
 using Bootstrap.BuildingBlocks.Messaging;
+using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.Modules.Notifications.Persistence;
 using Bootstrap.Modules.Todos.Contracts;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.Modules.Notifications.FunctionalTests;
@@ -101,5 +103,18 @@ public sealed class NotificationsTests(ApiFixture api)
         var db = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
         Assert.True(await db.Inbox.AnyAsync(message => message.MessageId == stored.Id, Ct));
         Assert.False(await db.Notifications.AnyAsync(notification => notification.MessageId == stored.Id, Ct));
+    }
+
+    [Fact]
+    public async Task Notifications_opens_SQL_Server_with_the_connection_string_Todos_uses()
+    {
+        await using var scope = api.Services.CreateAsyncScope();
+        var connectionString = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>().Database.GetConnectionString();
+
+        var opened = new SqlConnectionStringBuilder(connectionString);
+        opened.Remove("Application Name"); // EF Core adds its own name, the same for every DbContext.
+
+        Assert.Equal(SqlServerConnectionString.From(api.Services.GetRequiredService<IConfiguration>(), NotificationsPersistence.ConnectionName), opened.ConnectionString);
+        Assert.Equal(SqlServerConnectionString.ConnectTimeoutSeconds, opened.ConnectTimeout);
     }
 }

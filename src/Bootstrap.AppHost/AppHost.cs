@@ -8,7 +8,8 @@ var database = builder.AddSqlServer("sql")
     .WithChaosPauseCommands()
     .AddDatabase("bootstrap");
 
-var mailpit = builder.AddMailPit("mailpit");
+var mailpit = builder.AddMailPit("mailpit")
+    .WithChaosPauseCommands();
 
 var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.csproj")
     .WithReference(database)

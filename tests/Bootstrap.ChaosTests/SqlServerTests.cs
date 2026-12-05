@@ -69,6 +69,7 @@ public sealed class SqlServerTests(ChaosApp chaos)
         foreach (var (resource, commands) in new[]
         {
             ("sql", new[] { Chaos.PauseCommand, Chaos.ResumeCommand }),
+            ("mailpit", new[] { Chaos.PauseCommand, Chaos.ResumeCommand }),
             ("api", new[] { Chaos.LatencyCommand, Chaos.ErrorsCommand, Chaos.OffCommand }),
         })
         {
