@@ -1,18 +1,8 @@
 #!/usr/bin/env node
-// One model of the code, and every view generated from it. tools/Bootstrap.Model reads the solution with Roslyn and
-// writes the code facts; this script adds the decisions that govern each part and writes:
-//
-//   docs/model/model.json         the model: modules, endpoints, events, handlers, side effects, context map, decisions
-//   docs/model/events.mmd         endpoint -> domain event -> integration event -> handler -> side effects (Mermaid)
-//   docs/model/context-map.mmd    the bounded contexts and their relationships (Mermaid)
-//   docs/architecture/model.c4    context, containers and modules (LikeC4)
-//   docs/catalog/                 the EventCatalog files (@eventcatalog/sdk)
-//
-//   node scripts/model.mjs                 extract and write everything
-//   node scripts/model.mjs --views         only the views, from the committed docs/model/model.json (no .NET)
-//   node scripts/model.mjs --check         extract and generate into a temporary folder, validate the views
-//                                          (likec4 validate, @eventcatalog/linter) and fail on any difference
-//   --no-build                             run the extractor without building it (after the api-build step)
+// One model of the code, and every view generated from it: tools/Bootstrap.Model extracts the code facts, this script
+// adds the decisions and writes docs/model/ (model.json, events.mmd, context-map.mmd), docs/architecture/model.c4 and
+// docs/catalog/. --views: only the views, from the committed model. --check: generate into a temporary folder, validate
+// with likec4 and the EventCatalog linter, and fail on any difference. --no-build: run the extractor as api-build left it.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

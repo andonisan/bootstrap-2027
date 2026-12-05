@@ -19,13 +19,13 @@ internal static class Events
         var mappings = Mappings(context);
         var integrationEvents = context.ModuleTypes.Where(type => Extractor.Implements(type, Extractor.IntegrationEvent))
             .Select(type => new IntegrationEventFact(
-                type.Name, type.ToDisplayString(), context.Repository.ModuleOf(type)!, type.ContainingAssembly.Name, context.Repository.At(type), Docs.Summary(type),
+                type.Name, type.ToDisplayString(), context.Repository.ModuleOf(type).OrFail($"the module of {type.Name}"), type.ContainingAssembly.Name, context.Repository.At(type), Docs.Summary(type),
                 [.. mappings.Where(mapping => mapping.Value.Name == type.Name).Select(mapping => mapping.Key.Split('.')[^1]).Order(StringComparer.Ordinal)],
                 Runtime.SchemaOf(type.ContainingAssembly.Name, $"{type.ContainingNamespace.ToDisplayString()}.{type.MetadataName}")))
             .ToArray();
         var domainEvents = context.ModuleTypes.Where(type => Extractor.Implements(type, Extractor.DomainEvent))
             .Select(type => new DomainEventFact(
-                type.Name, context.Repository.ModuleOf(type)!, context.Repository.At(type), Docs.Summary(type), RaisersOf(context, type),
+                type.Name, context.Repository.ModuleOf(type).OrFail($"the module of {type.Name}"), context.Repository.At(type), Docs.Summary(type), RaisersOf(context, type),
                 mappings.GetValueOrDefault(type.ToDisplayString())))
             .ToArray();
         return new EventFacts(domainEvents, integrationEvents,
@@ -82,7 +82,7 @@ internal static class Events
                 }
                 var table = context.Tables.Of(dbContext.ToDisplayString(), OutboxMessage)
                     ?? throw new ExtractionException($"{dbContext.Name} calls {enqueue.Name} but maps no {OutboxMessage}");
-                outboxes[context.Repository.ModuleOf(tree.FilePath)!] = table;
+                outboxes[context.Repository.ModuleOf(tree.FilePath).OrFail($"the module of {tree.FilePath}")] = table;
             }
         }
         return outboxes;

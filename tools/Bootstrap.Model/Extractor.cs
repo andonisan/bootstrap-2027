@@ -12,7 +12,7 @@ internal static class Extractor
     {
         var compilations = await Solution.LoadAsync(repository, cancellationToken);
         var modules = compilations.Where(compilation => compilation.SyntaxTrees.Any(tree => repository.ModuleOf(tree.FilePath) is not null)).ToArray();
-        var tables = new Tables(modules.ToDictionary(compilation => compilation.AssemblyName!, compilation => Runtime.TablesOf(compilation.AssemblyName!), StringComparer.Ordinal));
+        var tables = new Tables(modules.ToDictionary(compilation => compilation.AssemblyName.OrFail("an assembly name"), compilation => Runtime.TablesOf(compilation.AssemblyName.OrFail("an assembly name")), StringComparer.Ordinal));
         var graph = CallGraph.Build(compilations, tables);
         var context = new ReadContext(repository, compilations, graph, tables);
 

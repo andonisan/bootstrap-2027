@@ -58,3 +58,10 @@ internal sealed class Repository(string root)
 
 /// <summary>The code cannot be read into a model: it does not load, does not compile, or lacks a fact the model needs.</summary>
 internal sealed class ExtractionException(string message) : Exception(message);
+
+internal static class Required
+{
+    /// <summary>The value, or an <see cref="ExtractionException"/> that says which fact is missing.</summary>
+    public static T OrFail<T>(this T? value, string fact) where T : class =>
+        value ?? throw new ExtractionException($"The model needs {fact}, and the code does not give it.");
+}

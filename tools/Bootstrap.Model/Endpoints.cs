@@ -48,7 +48,7 @@ internal static class Endpoints
             .SelectMany(method => context.Graph.FactsOf(method)?.Creates.Keys ?? Enumerable.Empty<INamedTypeSymbol>())
             .Where(type => Extractor.Implements(type, Extractor.DomainEvent))
             .Select(type => type.ToDisplayString()).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
-        var module = context.Repository.ModuleOf(map.SyntaxTree.FilePath)!;
+        var module = context.Repository.ModuleOf(map.SyntaxTree.FilePath).OrFail($"the module of {map.SyntaxTree.FilePath}");
         var integrationEvents = domainEvents.Where(events.IntegrationEventOf.ContainsKey).Select(name => events.IntegrationEventOf[name])
             .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToArray();
         var writes = Handlers.EffectsOf(context, root).Where(effect => effect.Kind == "write").Select(effect => effect.Target);

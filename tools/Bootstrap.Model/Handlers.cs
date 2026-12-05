@@ -20,7 +20,7 @@ internal static class Handlers
                 var method = type.FindImplementationForInterfaceMember(contract.GetMembers("HandleAsync").Single()) as IMethodSymbol
                     ?? throw new ExtractionException($"{type.Name} implements {contract} without HandleAsync");
                 handlers.Add(new HandlerFact(
-                    type.Name, context.Repository.ModuleOf(type)!, handled.Name, context.Repository.At(method), Docs.Summary(type),
+                    type.Name, context.Repository.ModuleOf(type).OrFail($"the module of {type.Name}"), handled.Name, context.Repository.At(method), Docs.Summary(type),
                     [.. registrations.Where(r => r.Event == handled.ToDisplayString() && r.Handler == type.ToDisplayString()).Select(r => r.At).Order(StringComparer.Ordinal)],
                     EffectsOf(context, method)));
             }

@@ -36,7 +36,7 @@ internal static class AppHost
         var receiver = invocation.Expression is MemberAccessExpressionSyntax access ? ResourceOf(model, access.Expression) : null;
         var path = invocation.ArgumentList.Arguments.Skip(1).Select(argument => model.GetConstantValue(argument.Expression))
             .Where(constant => constant is { HasValue: true, Value: string })
-            .Select(constant => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(invocation.SyntaxTree.FilePath)!, (string)constant.Value!)))
+            .Select(constant => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(invocation.SyntaxTree.FilePath).OrFail("the AppHost's folder"), ((string?)constant.Value).OrFail("a project path"))))
             .FirstOrDefault(full => File.Exists(full) || Directory.Exists(full));
         return new ResourceFact(added.Name, added.Type, receiver, path is null ? null : repository.Relative(path), repository.At(invocation));
     }

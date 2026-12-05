@@ -1,12 +1,6 @@
 #!/usr/bin/env node
-// How often a change to one module also changes another: for each module, the share of the first-parent commits that
-// touch it and touch another module too. Report only, with no threshold yet: the history is too short to tell a
-// normal share from a bad one (docs/decisions/2026-12-05-module-boundaries.md).
-//
-//   node scripts/check-module-coupling.mjs [--ref <ref>] [--root <dir>] [--json]
-//
-// A path belongs to a module when it is under src/Modules/<Module>/ (its Contracts project included), under
-// tests/Bootstrap.Modules.<Module>.*, or under tests/<project>/<Module>/ (the unit tests' folder per module).
+// For each module, the share of the first-parent commits that touch it and another module too. Report only, no threshold
+// yet (docs/decisions/2026-12-05-module-boundaries.md). Options: --ref <ref>, --root <dir>, --json.
 import { spawnSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -1,0 +1,369 @@
+# Architecture
+
+Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loads modules, a React SPA (`apps/web`), SQL Server and Mailpit, all started by the Aspire AppHost (`src/Bootstrap.AppHost`).
+
+This page follows the arc42 template, sections 1 to 12. The views marked as generated come from one model of the code, `docs/model/model.json`, which `node scripts/model.mjs` extracts with Roslyn (see `docs/decisions/2026-12-05-one-model-from-the-code.md`). This page links them. A copy here would drift from them.
+
+## 1. Introduction and goals
+
+A working app to start a new repository from: a task list whose changes notify people through an outbox. Todos keeps lists and items, with due dates and assignees. Notifications mails an item's assignee when the item is assigned or done. The app grows in tagged milestones (`README.md`).
+
+### Quality goals
+
+| Priority | Goal | What it means here |
+| --- | --- | --- |
+| 1 | Changeable by a newcomer, person or agent | One command to run (`aspire start`) and one to check (`aspire do ci`). Module boundaries are tests, and the architecture views are generated from the code |
+| 2 | Correct under failure | A change and its event are stored in one transaction. A stopped database or mail server delays a mail and keeps it. A request ends at its timeout (section 10) |
+| 3 | Observable | The telemetry the API promises is a catalog, and a test fails when the code doesn't emit it |
+| 4 | Checks that only tighten | Warnings are errors, no baselines, coverage floors and Sonar thresholds that can only move one way |
+
+### Stakeholders
+
+| Who | Expects |
+| --- | --- |
+| A developer or an agent new to the repository | To find where a change goes, run it, and know which checks and decisions apply (`node scripts/ask.mjs`, `node scripts/check-decisions.mjs --for <path>`) |
+| The maintainers (`bootstrap-maintainers` in the event catalog) | A pipeline that says whether a change can merge, and decision records that say why things are the way they are |
+| A person using the app | Lists that load or say why not, and one mail per assignment or completion |
+
+## 2. Constraints
+
+- .NET 11 and Aspire 17 for the backend and its orchestration. A React SPA built with Vite for the web (`docs/decisions/2026-12-05-vite-spa-instead-of-nextjs.md`).
+- SQL Server for every module, one database and one schema per module. Mailpit for mail in development (`docs/decisions/2026-12-05-mail-through-mailpit.md`).
+- A container runtime (Docker or Podman) for `aspire start`, the functional tests and the chaos tests.
+- Tools pinned in `mise.toml`, npm packages at least a week old (`minimumReleaseAge` in `pnpm-workspace.yaml`), NuGet versions in `Directory.Packages.props`.
+- The repository starts from scratch, with the practices of an earlier bootstrap and none of its history (`docs/decisions/2026-12-05-start-from-scratch.md`).
+- The code, its comments and its docs are in English. Prose passes Vale (`prose` step).
+
+## 3. Context and scope
+
+The bounded contexts and how they relate, generated: `docs/model/context-map.mmd`. Todos is upstream and publishes its events as a published language in `Bootstrap.Modules.Todos.Contracts`. Notifications is downstream behind an anti-corruption layer, declared in code with `[assembly: ContextRelationship("Todos", RelationshipPattern.AntiCorruptionLayer)]` and checked by `ContextMapTests` (`docs/decisions/2026-12-05-context-map-declared-in-code.md`).
+
+The system context, its containers and the modules inside the API, generated as a LikeC4 model: `docs/architecture/model.c4` (`npx likec4 start docs/architecture` draws it). The person uses the web, the web calls the API, the API stores in SQL Server and sends mail through Mailpit.
+
+| Neighbour | Interface |
+| --- | --- |
+| A person | The web (`apps/web`), which calls the API's `/api` endpoints |
+| SQL Server | The `bootstrap` database, one schema per module (`todos`, `notifications`) |
+| Mailpit | SMTP, from Notifications' `SmtpEmailSender` |
+| The Aspire dashboard, or Grafana with Prometheus | OpenTelemetry from the API (section 8) |
+
+## 4. Solution strategy
+
+- **A modular monolith.** The modules run in one process on one database and depend on each other only through integration events and their Contracts project (`docs/decisions/2026-12-05-modules-and-validation.md`).
+- **A transactional outbox dispatched in process,** with an inbox per consuming module, and no broker until a consumer runs in another process (`docs/decisions/2026-12-05-outbox-in-process.md`).
+- **Aspire as the one way to run and to check.** `aspire start` runs the app with its dependencies, and `aspire do ci` runs every check as a pipeline step.
+- **Rules as checks.** Boundaries and layers are architecture tests, the repository's own conventions are Roslyn analyzers, telemetry is tested against a catalog, and each decision lists the step that enforces it (`docs/decisions/2026-12-05-decisions-with-frontmatter.md`).
+- **One model of the code** for the views and for questions about it (section 6).
+
+## 5. Building block view
+
+### Projects
+
+| Project | What it holds |
+| --- | --- |
+| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, the opt-in Grafana stack (`Observability.cs`), and the `aspire do ci` steps (`CiPipeline.cs`) |
+| `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
+| `src/Bootstrap.ServiceDefaults` | OpenTelemetry (listening to every `Bootstrap.*` source and meter), health checks, service discovery and resilience, shared by every service |
+| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, domain events (`Entity`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their SQL logins (`Persistence/`), the validation filter, the ProblemDetails handler for broken domain rules, the request timeout, the chaos switch (`Chaos/`) and the `ContextRelationship` attribute (`Modules/`) |
+| `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
+| `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
+| `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `TodoItemAssigned`, `TodoItemCompleted` |
+| `src/Modules/Notifications/Bootstrap.Modules.Notifications` | The Notifications module: mails an item's assignee when it is assigned or done, with an inbox against redelivery |
+| `tools/Bootstrap.Model` | The model extractor: reads the solution with Roslyn through MSBuild and writes the code facts that `scripts/model.mjs` turns into `docs/model/model.json` |
+| `tests/Bootstrap.UnitTests` | Domain tests, no I/O |
+| `tests/Bootstrap.Analyzers.Tests` | The analyzers, run on small sources |
+| `tests/Bootstrap.ArchitectureTests` | Module boundaries, layering and the context map, as tests |
+| `tests/Bootstrap.Modules.Todos.FunctionalTests` | The module's HTTP API against a real SQL Server, the module logins, and a real trace compared with the model |
+| `tests/Bootstrap.Modules.Notifications.FunctionalTests` | Todos changes through the API end in one mail in a real Mailpit, and a redelivered event in none |
+| `tests/Bootstrap.ChaosTests` | The chaos cases of `docs/chaos.md`, against the AppHost started with Aspire.Hosting.Testing |
+| `tests/Bootstrap.EndToEnd.Host` | A console app that starts the AppHost with Aspire.Hosting.Testing for the Playwright tests in `apps/web/e2e/` |
+
+### Modules
+
+The projects, their references and the AppHost's resources, generated from the code into `docs/modules.mmd` (the `modules-diagram` step fails when it is stale):
+
+<!-- modules-diagram:start (generated by scripts/modules-diagram.mjs) -->
+
+```mermaid
+flowchart LR
+  subgraph Host_and_shared["Host and shared"]
+    Bootstrap_Analyzers["Bootstrap.Analyzers"]
+    Bootstrap_AppHost["Bootstrap.AppHost"]
+    Bootstrap_BuildingBlocks["Bootstrap.BuildingBlocks"]
+    Bootstrap_Server["Bootstrap.Server"]
+    Bootstrap_ServiceDefaults["Bootstrap.ServiceDefaults"]
+  end
+  subgraph Module_Notifications["Module Notifications"]
+    Bootstrap_Modules_Notifications["Bootstrap.Modules.Notifications"]
+  end
+  subgraph Module_Todos["Module Todos"]
+    Bootstrap_Modules_Todos_Contracts["Bootstrap.Modules.Todos.Contracts"]
+    Bootstrap_Modules_Todos["Bootstrap.Modules.Todos"]
+  end
+  Bootstrap_Server --> Bootstrap_ServiceDefaults
+  Bootstrap_Server --> Bootstrap_BuildingBlocks
+  Bootstrap_Server --> Bootstrap_Modules_Todos
+  Bootstrap_Server --> Bootstrap_Modules_Notifications
+  Bootstrap_Modules_Notifications --> Bootstrap_BuildingBlocks
+  Bootstrap_Modules_Notifications --> Bootstrap_Modules_Todos_Contracts
+  Bootstrap_Modules_Todos_Contracts --> Bootstrap_BuildingBlocks
+  Bootstrap_Modules_Todos --> Bootstrap_BuildingBlocks
+  Bootstrap_Modules_Todos --> Bootstrap_Modules_Todos_Contracts
+  subgraph AppHost_resources["AppHost resources"]
+    res_sql[("sql")]
+    res_bootstrap[("bootstrap")]
+    res_mailpit["mailpit"]
+    res_api["api"]
+    res_web["web"]
+  end
+  res_sql --- res_bootstrap
+  res_api -. WithReference .-> res_bootstrap
+  res_api -. WaitFor .-> res_bootstrap
+  res_api -. WithReference .-> res_mailpit
+  res_api -. WaitFor .-> res_mailpit
+  res_web -. WaitFor .-> res_api
+  res_web -. endpoint .-> res_api
+  res_api -. runs .-> Bootstrap_Server
+```
+
+<!-- modules-diagram:end -->
+
+A module is one project, `Bootstrap.Modules.<Name>`, whose only public type is its `<Name>Module` class (an `IModule`). Everything else is `internal`. The module's test projects see it through `InternalsVisibleTo`. A module keeps its tables in a schema named after it (`todos`), its own `DbContext` and its own migrations.
+
+Modules do not reference each other. When one needs to react to another, the publisher writes an integration event to its outbox and the other module consumes it; the event types go in a `Bootstrap.Modules.<Name>.Contracts` project, which is the only module project another module may reference. A module that references another module's Contracts declares the relationship with `ContextRelationship` in its assembly, and with an anti-corruption layer it uses the upstream types only in its handlers and its module class.
+
+`node scripts/ask.mjs events <module>` lists what a module raises, publishes and handles, each with its file and line.
+
+### Layers inside a module
+
+| Folder | Holds | May use |
+| --- | --- | --- |
+| `Domain/` | Entities and their rules: `TodoList.AddItem`, `TodoItem.Complete` | The BCL and `Bootstrap.BuildingBlocks.Domain` only |
+| `Persistence/` | The `DbContext`, entity configurations, migrations and the development seed | `Domain/` and EF Core |
+| `Endpoints/` | Minimal-API endpoints, request and response records | Everything above |
+| `Telemetry/` | The module's `ActivitySource` and `Meter`, named after its assembly, and its log messages | The BCL and `Microsoft.Extensions.Logging` |
+
+Endpoints validate the fields of a request (DataAnnotations, through `ValidationFilter<T>`; a failure is a 400 ValidationProblem), load the aggregate, call a domain method and save. A broken domain rule throws `DomainRuleException`, which `DomainRuleExceptionHandler` turns into a 422 ProblemDetails whose `type` names the rule. A missing list or item is a 404 ProblemDetails.
+
+`tests/Bootstrap.ArchitectureTests` checks all of this: the modules the server hosts, no module referencing another module (only its Contracts) or a composition root, the module class as the only export, a schema per module, the layering above (with ArchUnitNET), Notifications reaching Todos only through `Bootstrap.Modules.Todos.Contracts`, Todos knowing nothing of Notifications, Contracts containing only immutable integration events, the declared context map matching the references, and no module injecting another module's `DbContext`.
+
+### Adding a module
+
+1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Endpoints/`. Copy the `InternalsVisibleTo` lines from the Todos project. To publish events, add a `Bootstrap.Modules.<Name>.Contracts` project, call `modelBuilder.AddOutbox()` and `services.AddOutbox<TContext>()`, and map the domain events in `SaveChanges`, as Todos does. To consume them, call `modelBuilder.AddInbox()`, register the handlers, call `services.AddMessageRetention<TContext>()` and declare the relationship with `[assembly: ContextRelationship(...)]`, as Notifications does. Read the connections with `ModuleConnection<TContext>.From`, migrate with `MigrateAsync` and add the database's check with `SqlServerHealthCheck.AddTo`.
+2. Add the first migration: `dotnet ef migrations add Initial<Name> -p <project> -s <project> -o Persistence/Migrations`.
+3. Reference it from `Bootstrap.Server` and add it to the `modules` array in `Program.cs`.
+4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one, Contracts included).
+5. Add `tests/Bootstrap.Modules.<Name>.FunctionalTests`. `verify.mjs` finds it by its suffix and gives it its own database.
+6. Call the module's `ActivitySource` and `Meter` `Bootstrap.Modules.<Name>`. The service defaults listen to every `Bootstrap.*` source and meter. Add each metric and span to `observability/telemetry-catalog.json`. The catalog test fails until the module emits them.
+7. Run `node scripts/model.mjs` and commit the regenerated model and views.
+
+### The repository's own analyzers
+
+`src/Bootstrap.Analyzers` holds rules no package has. Each is a build error.
+
+| Rule | What it forbids |
+| --- | --- |
+| `BOOT001` | A constructor (or primary constructor) that takes `IServiceProvider`. Composition-root files may: `.editorconfig` marks them with `bootstrap_composition_root = true` (the server's `Program.cs` and the module classes) |
+| `BOOT002` | A `catch` whose body only returns a default (`null`, `default`, `false`, an empty collection, `Array.Empty`, `Enumerable.Empty`), or that calls a `Microsoft.Extensions.Logging` method without passing an exception |
+| `BOOT003` | Creating an integration event (`new` or `with`) outside the module that owns it. An event declared in `Bootstrap.Modules.<Name>.Contracts` may be created there and in `Bootstrap.Modules.<Name>`, nowhere else. Also an integration event declared outside a Contracts project. Test code may: `.editorconfig` marks it with `bootstrap_test_code = true` |
+
+A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and a test in `tests/Bootstrap.Analyzers.Tests`.
+
+### Web
+
+`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`todo`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api` to the API URL that Aspire passes in `API_URL`. `DESIGN.md` has the tokens and the components.
+
+## 6. Runtime view
+
+### Events between modules
+
+Every endpoint, domain event, integration event, handler and side effect, generated: `docs/model/events.mmd`. The event catalog, with each event's JSON Schema written by the outbox's own serializer options, generated: `docs/catalog/`. `node scripts/ask.mjs flow TodoItemCompleted` prints the same path as text, each step with its file and line.
+
+```mermaid
+sequenceDiagram
+  participant API as Todos endpoint
+  participant DB as SQL Server
+  participant D as OutboxDispatcher
+  participant N as Notifications (NotifyAssignee)
+  participant M as Mailpit
+  API->>DB: SaveChanges: the item and its OutboxMessages row with the request's traceparent, one transaction
+  loop every second
+    D->>DB: the oldest due messages, with no span
+    D->>N: publish in process, under a process span in the request's trace
+    N->>DB: already in InboxMessages? then stop
+    N->>M: SMTP
+    N->>DB: Notifications and InboxMessages rows
+    D->>DB: ProcessedAt, or Attempts, LastError and NextAttemptAt
+  end
+```
+
+1. A domain method raises a domain event (`TodoItem.Complete` raises `ItemCompleted`).
+2. The module's `DbContext` maps it in `SaveChanges` (`TodosIntegrationEvents.From`) to an integration event from its Contracts project and adds it to the outbox table in its own schema (`todos.OutboxMessages`), in the same transaction as the change.
+3. `OutboxDispatcher<TContext>`, registered with `services.AddOutbox<TContext>()`, publishes due messages in process to every handler registered with `AddIntegrationEventHandler<TEvent, THandler>()`. A failure is retried with a doubling wait, and after the last attempt the message is marked failed. A payload that doesn't read as its event type is a poison message, marked failed on its first attempt. `Outbox` in the configuration sets the numbers. `MessageRetention<TContext>` deletes processed outbox and inbox rows after `MessageRetention:Retention` (7 days).
+4. A handler checks and writes its module's inbox (`modelBuilder.AddInbox()`), so a redelivered message does nothing.
+5. The trace follows the message. The outbox row keeps the `traceparent` and `tracestate` of the span that raised the event. A poll doesn't emit a span, so an idle outbox is silent. Each message it publishes gets a `process {EventType}` span (`Bootstrap.BuildingBlocks`, OpenTelemetry messaging conventions) whose parent is the stored context: the request, the dispatch, the handler's SQL and `notifications.mail.send` form one trace. `docs/decisions/2026-12-05-outbox-traces.md` says why it is a parent and not a link.
+
+`docs/decisions/2026-12-05-outbox-in-process.md` says why there is no broker and when to add one.
+
+`ModelTraceTests`, in the Todos functional tests, runs this path for an assigned item and compares the trace with the model: a table insert, an event or a mail the trace shows and the model lacks fails the test.
+
+## 7. Deployment view
+
+`aspire start` runs everything on one machine:
+
+| Resource | What it runs |
+| --- | --- |
+| `sql` | A SQL Server container with a persistent lifetime and a data volume, and the `bootstrap` database |
+| `mailpit` | Mailpit, for SMTP and its web inbox |
+| `api` | `Bootstrap.Server`, with references to `bootstrap` and `mailpit` and a health check on `/health` |
+| `web` | The Vite dev server, with `API_URL` pointing at the API |
+
+`Observability__Grafana=true aspire start` adds an OpenTelemetry Collector, Prometheus and Grafana (section 8).
+
+The API migrates each module's schema at start and seeds in Development. Each module can run on a SQL Server login of its own. `ConnectionStrings:bootstrap` is the deploy connection, which migrates and creates the module logins. `ConnectionStrings:bootstrap-<schema>`, when set, is the module's login, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on its schema and nothing else. The functional tests set both. `aspire start` sets only the deploy connection for now. A local run uses one login (`docs/decisions/2026-12-05-module-boundaries.md`).
+
+There is no production deployment yet. Migrations at startup suit one instance, and the outbox dispatcher assumes one replica (section 11).
+
+## 8. Crosscutting concepts
+
+### Errors and validation
+
+A field that fails its DataAnnotations gets a 400 ValidationProblem. When a domain rule breaks, the answer is a 422 ProblemDetails whose `type` names the rule (`urn:bootstrap:rule:list.full`). A missing list or item is a 404. An unhandled exception is a 500 ProblemDetails with a `traceId` and no stack trace.
+
+### Timeouts and chaos
+
+A request has a timeout, whatever its endpoint (`Http:RequestTimeoutSeconds`, 10 s): past it the API answers 503 ProblemDetails `urn:bootstrap:timeout` with `Retry-After`, and an exception thrown after the timeout fired is reported as the timeout. A module's connection string gets a 5 s connect timeout, so a stopped SQL Server cannot hold a request for long. The web gives up after 15 s and shows its error state.
+
+`aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `sql` and `mailpit`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
+
+### Observability
+
+The API promises the telemetry in `observability/telemetry-catalog.json`: its metrics with their type, unit and labels, and its spans. `TelemetryTests` in the Todos functional tests reads what the OpenTelemetry pipeline exports, through in-memory exporters, and fails when a catalog entry is not emitted or a metric has a label the catalog does not declare. Counters start at zero, a metric is recorded after the save and only when the state changed, and labels take values from code, never from a request. Background work traces what it does, not that it looked: the outbox's polls and the retention's reads run with instrumentation suppressed, and `TelemetryTests` checks that idle polls don't export a span and that completing an assigned item yields one trace from the request through `process TodoItemCompleted` to `notifications.mail.send`.
+
+`aspire start` sends the telemetry to the Aspire dashboard. `Observability__Grafana=true aspire start` adds an OpenTelemetry Collector, which forwards everything to the Aspire dashboard and the metrics to Prometheus, and Grafana with the dashboards in `observability/grafana/dashboards/`. Prometheus evaluates the alerts in `observability/prometheus/rules/`. Each alert has two rule tests. In one, a bad series triggers it. In the other, a good series doesn't.
+
+### The pipeline
+
+`scripts/verify.mjs` defines every check as a step with an id and the steps it depends on. `CiPipeline.cs` asks it for the list (`--list`) and registers each step with `builder.Pipeline.AddStep` when the AppHost runs in publish mode, plus a `ci` step that depends on all of them. `aspire do ci` runs them in parallel along the dependencies; `aspire do <id>` runs one with what it needs; `node scripts/verify.mjs --step <id>` runs one step alone, and `node scripts/verify.mjs` runs them all in order with a summary. Section 10 lists the steps.
+
+### The issue loop
+
+`.conductor/workflows/issue-loop.yaml` takes one issue through the stages `refine`, `propose`, `implement`, `verify`, `review-diff` and `retro`. Each stage but verify is an agent that follows its skill in `.agents/skills/` and ends with a done record that `scripts/loop/done.mjs` checks against `.agents/schemas/done.v1.json`. After each agent, a script step (`scripts/loop/read-done.mjs`) validates the record and the flow routes on its outcome. Verify is a script, `scripts/loop/verify.mjs`: `aspire do ci` with `CI` set, then `scripts/check-change.mjs` against the base, with no credential in the environment. A rejected review goes back to `implement` twice at most.
+
+`scripts/loop/run.mjs <issue>` runs it in three phases. `context.mjs` reads the issue with the person's `gh`. Conductor runs the agents without the tracker's credential, in the issue's worktree on `loop/<issue>`. `publish.mjs` prints what the done records propose and writes it only with `--apply`. Publishing refuses a branch that changes the loop, the CI pipeline or the thresholds.
+
+### Questions about the code
+
+`node scripts/ask.mjs` answers from the model, each line with its file and line: `flow <event | route fragment>`, `who-handles <event>`, `events <module>` and `decisions <path>`. `node scripts/check-module-coupling.mjs` reports, for each module, the share of the commits on `main` that touch it and another module too.
+
+## 9. Architecture decisions
+
+Each decision is a file in `docs/decisions/` with frontmatter: its status, the steps that enforce it and the paths it applies to. `node scripts/check-decisions.mjs --for <path>` lists the decisions for a file, and the `decisions` step checks them all. The model links each module, event and handler to its decisions.
+
+| Area | Decisions |
+| --- | --- |
+| Starting point | `start-from-scratch`, `decisions-with-frontmatter` |
+| Modules and boundaries | `modules-and-validation`, `context-map-declared-in-code`, `module-boundaries`, `boot003-integration-event-ownership`, `own-roslyn-analyzers` |
+| Messaging | `outbox-in-process`, `outbox-traces`, `notifications-under-chaos`, `mail-through-mailpit` |
+| Resilience | `request-timeout-and-sql-limits`, `chaos-from-the-dashboard` |
+| Observability | `telemetry-tested-against-a-catalog`, `grafana-stack-opt-in`, `observability-ideas-from-estimations` |
+| Views of the code | `one-model-from-the-code`, `module-diagram-from-code` |
+| Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `anti-slop-layer`, `scanners-cli-or-container` |
+| Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
+| Agents | `issue-loop-on-conductor` |
+
+Each name is `docs/decisions/2026-12-05-<name>.md`.
+
+## 10. Quality requirements
+
+### Quality scenarios
+
+Each scenario has the test that proves it. `docs/chaos.md` has the full table, with what the telemetry shows.
+
+| Goal | Scenario | Expected | Test |
+| --- | --- | --- | --- |
+| Correct under failure | SQL Server stops while a person loads the lists | A 503 `urn:bootstrap:timeout` within the request timeout plus the connect timeout, and the API answers again after Start without a restart | `SqlServerTests.While_SQL_Server_is_stopped_the_api_answers_503_at_the_timeout_and_recovers_after_start` |
+| Correct under failure | Mailpit stops, and a person completes an item | The API answers 200 at once, and the mail arrives once after Start | `NotificationsTests.While_Mailpit_is_stopped_completing_an_item_answers_at_once_and_the_mail_goes_out_once_after_start` |
+| Correct under failure | Mailpit freezes during a send | The send gives up after `Notifications:SendTimeout`, and the dispatcher moves on to the next message | `NotificationsTests.While_Mailpit_is_paused_the_send_times_out_and_the_mail_goes_out_once_after_the_resume` |
+| Correct under failure | An outbox row can't be read as its event | It is given up on its first attempt, and the messages behind it go out | `OutboxProcessorTests.A_poison_message_is_given_up_at_once_and_the_messages_behind_it_go_out` |
+| Correct under failure | A request hangs | A 503 at the request timeout, and the web shows its error state | `ApiFaultTests.A_hang_longer_than_the_request_timeout_is_a_503_problem_at_the_timeout` |
+| Changeable | A module's code sends SQL to another module's schema | SQL Server refuses it with error 229 | `ModuleUserTests` |
+| Changeable | A change adds an event path the model lacks | The trace test fails until `node scripts/model.mjs` runs | `ModelTraceTests` |
+| Observable | A metric in the catalog is not emitted | The test fails | `TelemetryTests` |
+| Secure by default | `Chaos:Enabled=true` outside Development | No fault middleware, and `/_chaos` is a 404 | `ChaosRegistrationTests.Chaos_exists_only_in_development_with_the_flag` |
+
+### The checks
+
+| Step | What it checks |
+| --- | --- |
+| `install` | `pnpm install --frozen-lockfile` |
+| `web-lint` | Biome: lint, format, cognitive complexity at most 15 |
+| `web-typecheck` | `tsc --noEmit` |
+| `web-fsd` | Steiger: FSD layers and public APIs |
+| `web-test` | Vitest with coverage, then the web floor in `quality.config.json` |
+| `web-build` | `vite build` |
+| `contrast` | The contrast table in `DESIGN.md` against `tokens.css` |
+| `api-restore` | `dotnet tool restore` and `dotnet restore` |
+| `sonar-rules` | `sonar.globalconfig` is what `scripts/sonar-rules.mjs` writes, and no threshold in `SonarLint.xml` is higher than in the last commit |
+| `api-build` | Release build, warnings as errors, code style enforced, curated analyzers |
+| `test-unit` | Unit tests, with coverage |
+| `test-architecture` | Architecture tests |
+| `test-analyzers` | The BOOT001, BOOT002 and BOOT003 analyzers' tests |
+| `test-functional` | Every `*.FunctionalTests` project in parallel against one SQL Server container (one database each) and one Mailpit container, with coverage |
+| `test-chaos` | The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own SQL Server |
+| `api-coverage` | Merges the coverage and checks a floor per assembly |
+| `complexity` | Every API method: cyclomatic complexity at most 15, CRAP at most 30 |
+| `duplication` | jscpd: no clone of 10 lines and 70 tokens in `src` or `apps/web/src` |
+| `comments` | The diff adds at most 2 comment lines plus 10% of its code lines, and every C# suppression has its reason on the same line |
+| `markdown` | markdownlint, with one paragraph per line |
+| `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
+| `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`) |
+| `observability` | Dashboards, alert rules and rule tests query only what the telemetry catalog declares. Each alert has a test that triggers it and one that doesn't. promtool checks the config, the rules and the dashboard queries, and runs the rule tests. `otelcol-contrib validate` checks the collector config. CLI when installed (`mise install`), else its container |
+| `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill |
+| `loop-test` | `node --test` over the loop's scripts, the change checks, the decisions check, the model views and the coupling report, with fixture repositories and a fixture model |
+| `change-checks` | No test lost by name, and no skip or `.only` added, against the merge base |
+| `pr-template` | `.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks) |
+| `slopwatch` | dotnet-slopwatch over the C# and MSBuild files, with an empty baseline |
+| `aislop` | aislop's `ai-slop` engine over the repository (`.aislop/config.yml`) |
+| `prose` | Vale with vale-ai-tells over the Markdown docs (`.vale.ini`) |
+| `slopcheck` | Every package that a doc or config installs exists on npm |
+| `ai-guard` | eslint-plugin-ai-guard's CLI over `apps/web`, failing on high |
+| `mutation` | Stryker.NET on the Todos domain, the outbox in BuildingBlocks and the Notifications domain and handler (`tests/Bootstrap.UnitTests/stryker-*.json`), then StrykerJS on the web, each with a break threshold |
+| `e2e` | Playwright and axe (`apps/web/e2e/`) against the AppHost that `tests/Bootstrap.EndToEnd.Host` starts and stops |
+| `semgrep`, `gitleaks`, `trivy` | Code, secrets, and dependencies and misconfiguration; the CLI when installed (`mise install`), else its container |
+
+A step that cannot run here (no container runtime for the functional tests or a scanner) prints `SKIP` with the reason. When the `CI` environment variable is set, a `SKIP` fails the step instead. When the functional tests skip, the coverage and complexity steps skip too, since their numbers would be wrong. NuGet vulnerabilities are checked by the build itself (`NuGetAudit`, with warnings as errors).
+
+The thresholds only tighten. A coverage floor in `quality.config.json` lower than in the last commit fails `web-test` or `api-coverage`, and a Sonar threshold in `SonarLint.xml` higher than in the last commit fails `sonar-rules`.
+
+## 11. Risks and technical debt
+
+| Risk or debt | Effect | Where it is recorded | What would fix it |
+| --- | --- | --- | --- |
+| A frozen SQL Server | Microsoft.Data.SqlClient 7.1.1 doesn't end a read on an open connection when the server stops answering without closing it. A request waits until the resume, then gets its 503. The web's 15 s timeout is what spares the person | `docs/chaos.md`, `request-timeout-and-sql-limits` | A SqlClient that fixes it, which the paused case shows as a failing test |
+| More than one replica | The dispatchers of two replicas could pick the same message. The inbox stops the second mail but not every double delivery. Migrations at startup suit one instance | `outbox-in-process`, `modules-and-validation` | A lock (`UPDLOCK, READPAST`) or a lease column, and a migration job |
+| One login under `aspire start` | A local run uses the deploy login for every module. The API's configuration has the deploy credentials, since it migrates on start | `module-boundaries` | The AppHost change in `docs/integration/hito-6.md`, and the migrations in a deploy step |
+| The model knows the conventions | An event raised outside `Raise(new ...)`, a mapping outside a switch arm, or a side effect through an unknown sink is missing from the model. An endpoint's writes leave out updates and deletes | `one-model-from-the-code` | `ModelTraceTests` catches the runtime edges it misses |
+| Telemetry checked by hand | In `docs/chaos.md`, only the latency and the error log lines are asserted. The rest of the telemetry column was read in the test runs' logs | `docs/chaos.md` | Assertions on the spans in the chaos tests |
+| A handler bug retries | A handler that throws on every attempt for a reason other than its payload takes its eight attempts before it is given up | `notifications-under-chaos` | A list of exception types, which would drift |
+| The purge scans | No index covers `ProcessedAt`. The retention scans the tables once an hour | `notifications-under-chaos` | An index on `ProcessedAt` and `ExecuteDeleteAsync` |
+| Coupling without a threshold | Notifications has 6 commits on `main`, too few to tell a normal share of cross-module commits from a bad one | `module-boundaries` | A threshold once each module has a few dozen commits |
+| One catalog version | Every catalog resource is at 1.0.0 and has one owner team. A schema change shows in the diff, not in a version number | `one-model-from-the-code` | Event versioning and CODEOWNERS |
+
+## 12. Glossary
+
+| Term | Meaning |
+| --- | --- |
+| Module | A project `Bootstrap.Modules.<Name>` whose only public type is its `IModule` class, with its own schema, `DbContext` and migrations |
+| Contracts | `Bootstrap.Modules.<Name>.Contracts`: the integration events a module publishes, the only module project another module may reference |
+| Domain event | An event an entity raises inside its module (`ItemCompleted`) |
+| Integration event | An event another module can read (`TodoItemCompleted`), mapped from a domain event in `SaveChanges` |
+| Outbox | The table in the publisher's schema where integration events wait for the dispatcher, written in the transaction of the change |
+| Inbox | The table in the consumer's schema that records each handled message, so a redelivery does nothing |
+| Poison message | An outbox row whose payload doesn't read as its event type, given up on its first attempt |
+| Context relationship | The pattern a downstream module declares for an upstream one: conformist, anti-corruption layer or customer-supplier |
+| Deploy connection | `ConnectionStrings:bootstrap`, which migrates and creates the module logins |
+| Module login | `ConnectionStrings:bootstrap-<schema>`, with rights on its module's schema only |
+| The model | `docs/model/model.json`, extracted from the code, and the source of the generated views |
+| Step | A check with an id in `scripts/verify.mjs`, run by `aspire do <id>` |
+| SKIP | A step that can't run here, a failure when `CI` is set |
