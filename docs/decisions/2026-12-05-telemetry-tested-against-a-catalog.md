@@ -1,0 +1,27 @@
+# Telemetry is tested against a catalog
+
+- **Status:** Accepted
+- **Date:** 2026-12-05
+
+## Context
+
+The API's telemetry can break while every test passes. If the OpenTelemetry pipeline doesn't listen to a source or a meter, that source or meter is lost without an error. A metric renamed in code leaves a dashboard panel empty and an alert mute. A counter that appears with its first increment hides that increment from `rate()`. A counter recorded before the save, or on a request that didn't change anything, counts work that didn't happen.
+
+## Decision
+
+- **One catalog.** `observability/telemetry-catalog.json` lists the metrics (name, type, unit, labels) and the spans the API promises. It is the contract between the code and everything that reads its telemetry.
+- **Tests read what the pipeline exports.** The functional tests add OpenTelemetry's in-memory exporters (`OpenTelemetry.Exporter.InMemory`, and a small log exporter that copies each record) to the pipeline the service defaults build. They don't listen to the `Meter` or the `ActivitySource` directly. A missing `AddMeter` or `AddSource` makes them fail. `TelemetryTests` checks that:
+  - completing an item emits the `todos.item.complete` span with the list and item ids, under the request's server span;
+  - completing an item twice counts it once and records its time to complete once;
+  - reopening counts only an item that was done, and its log record has the request's trace id;
+  - a broken domain rule is counted by its rule and logged in the request's trace;
+  - every metric and span in the catalog is emitted, and each metric has only the labels the catalog declares.
+- **Names.** A module or building block calls its `ActivitySource` and `Meter` after its assembly (`Bootstrap.Modules.Todos`, `Bootstrap.BuildingBlocks`). The service defaults listen to `Bootstrap.*`. A new module doesn't have to change them.
+- **Counting rules.** The Todos counters start at zero. A metric is recorded after `SaveChangesAsync`, and on a state change only. Completing an item that is already done doesn't count. Labels take values from code, never from a request: `bootstrap.domain_rules.broken` has a `rule` label whose values are the rule ids in the domain.
+- **The telemetry tests run alone** (an xUnit collection with parallelization off). The change in a counter between two flushes is then the test's own.
+
+## Consequences
+
+- A new metric or span goes in the catalog, or the catalog test fails. A dashboard or alert that queries a metric outside the catalog fails `scripts/check-observability.mjs` (see [the Grafana stack](2026-12-05-grafana-stack-opt-in.md)).
+- `MeterProvider.ForceFlush()` returns `false` in the tests even when every metric arrives. The tests assert on what arrived instead.
+- The broken-rule counter doesn't start at zero. The rule ids are spread through the domain, and a second list of them would drift. The first refusal of each rule is invisible to `increase()`.
