@@ -7,3 +7,4 @@ Rule ID | Category | Severity | Notes
 --------|----------|----------|-------
 BOOT001 | Design | Error | NoServiceProviderInjectionAnalyzer
 BOOT002 | Reliability | Error | NoSwallowedExceptionAnalyzer
+BOOT003 | Design | Error | IntegrationEventOwnershipAnalyzer

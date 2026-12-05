@@ -26,6 +26,8 @@ generated_code = true
 [tests/**.cs]
 dotnet_diagnostic.MA0005.severity = none
 dotnet_diagnostic.MA0011.severity = none
+# Tests may create another module's integration events (BOOT003), to deliver them by hand.
+bootstrap_test_code = true
 
 # Composition-root code may take IServiceProvider (BOOT001): the server's Program and the module classes.
 [{src/Bootstrap.Server/Program.cs,src/Modules/**/*Module.cs}]
