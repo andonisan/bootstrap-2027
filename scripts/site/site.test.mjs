@@ -157,7 +157,7 @@ test('the architecture, events and decisions views list what the model and the f
     model: {
       resources: [{ name: 'api', type: 'ProjectResource', at: 'src/AppHost.cs:22' }, { name: 'sql', type: 'SqlServer' }],
       resourceReferences: [{ from: 'api', to: 'sql', kind: 'WaitFor' }, { from: 'api', to: 'sql', kind: 'WithReference' }],
-      modules: [{ name: 'Todos', schema: 'todos', tables: ['todos.Items'], outbox: 'todos.OutboxMessages' }],
+      modules: [{ name: 'Todos', project: 'src/Modules/Todos/Bootstrap.Modules.Todos', schema: 'todos', tables: ['todos.Items'], outbox: 'todos.OutboxMessages' }],
       relationships: [{ upstream: 'Todos', downstream: 'Notifications', pattern: 'AntiCorruptionLayer', events: ['TodoItemAssigned'] }],
       endpoints: [{ module: 'Todos', method: 'GET', route: '/api/lists', writes: [] }],
       domainEvents: [{ name: 'ItemAssigned', module: 'Todos', raisedBy: [{ name: 'TodoItem.AssignTo' }], mapsTo: { name: 'TodoItemAssigned' } }],
@@ -167,6 +167,7 @@ test('the architecture, events and decisions views list what the model and the f
     decisions: [{ id: 'one', title: 'One "model"', status: 'accepted', date: '2026-12-05', enforcedBy: ['model'], tags: ['docs', 'ci'], modules: ['Todos'], file: 'docs/decisions/one.md' }],
   });
   assert.ok(html.includes('<p>1 module, 2 resources</p>'));
+  assert.match(html, /<a href="[^"]+\/blob\/main\/src\/Modules\/Todos\/CONTEXT\.md" title="The module's CONTEXT\.md">Todos<\/a>/);
   assert.ok(html.includes('<p>2 events, 1 handler</p>'));
   assert.ok(html.includes('<p>1 decision</p>'));
   assert.ok(html.includes('<code>sql</code> <span class="muted">WaitFor, WithReference</span>'));

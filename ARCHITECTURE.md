@@ -160,7 +160,7 @@ Endpoints validate the fields of a request (DataAnnotations, through `Validation
 4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one, Contracts included).
 5. Add `tests/Bootstrap.Modules.<Name>.FunctionalTests`. `verify.mjs` finds it by its suffix and gives it its own database.
 6. Call the module's `ActivitySource` and `Meter` `Bootstrap.Modules.<Name>`. The service defaults listen to every `Bootstrap.*` source and meter. Add each metric and span to `observability/telemetry-catalog.json`. The catalog test fails until the module emits them.
-7. Run `node scripts/model.mjs` and commit the regenerated model and views.
+7. Run `node scripts/model.mjs` and commit the regenerated model and views, the module's new `CONTEXT.md` among them.
 
 ### The repository's own analyzers
 
@@ -182,7 +182,7 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 
 ### Events between modules
 
-Every endpoint, domain event, integration event, handler and side effect, generated: `docs/model/events.mmd`. The event catalog, with each event's JSON Schema written by the outbox's own serializer options, generated: `docs/catalog/`. The contracts, generated: `docs/contracts/openapi.json`, the OpenAPI document ASP.NET Core writes on a Release build of the API, and `docs/contracts/asyncapi.json`, an AsyncAPI 3.0 document with a channel per integration event, a `send` operation for its module and a `receive` operation per handling module. The catalog shows both on the service pages and in its schema explorer ([why](docs/decisions/2026-12-05-contracts-from-the-code.md)). `node scripts/ask.mjs flow TodoItemCompleted` prints the same path as text, each step with its file and line.
+Every endpoint, domain event, integration event, handler and side effect, generated: `docs/model/events.mmd`. The event catalog, with each event's JSON Schema written by the outbox's own serializer options, generated: `docs/catalog/`. The contracts, generated: `docs/contracts/openapi.json`, the OpenAPI document ASP.NET Core writes on a Release build of the API, and `docs/contracts/asyncapi.json`, an AsyncAPI 3.0 document with a channel per integration event, a `send` operation for its module and a `receive` operation per handling module. The catalog shows both on the service pages and in its schema explorer ([why](docs/decisions/2026-12-05-contracts-from-the-code.md)). `node scripts/ask.mjs flow TodoItemCompleted` prints the same path as text, each step with its file and line. Each module's slice of the model, generated next to its code: `src/Modules/<Name>/CONTEXT.md`, with frontmatter (folders, endpoints, events, handlers, neighbours, decisions) and a short body ([why](docs/decisions/2026-12-05-context-file-per-module.md)).
 
 ```mermaid
 sequenceDiagram
@@ -270,7 +270,7 @@ There is no deployment. For the DORA keys, a merge or push to `main` stands for 
 
 ### Questions about the code
 
-`node scripts/ask.mjs` answers from the model, each line with its file and line: `flow <event | route fragment>`, `who-handles <event>`, `events <module>` and `decisions <path>`. `node scripts/check-module-coupling.mjs` reports, for each module, the share of the commits on `main` that touch it and another module too.
+`src/Modules/<Name>/CONTEXT.md` answers the first question about a module without a command: what it publishes, what it listens to, who depends on it and which decisions apply to it. `node scripts/ask.mjs` answers from the model, each line with its file and line: `flow <event | route fragment>`, `who-handles <event>`, `events <module>` and `decisions <path>`. `node scripts/check-module-coupling.mjs` reports, for each module, the share of the commits on `main` that touch it and another module too.
 
 ## 9. Architecture decisions
 
@@ -283,7 +283,7 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | Messaging | `outbox-in-process`, `outbox-traces`, `notifications-under-chaos`, `mail-through-mailpit` |
 | Resilience | `request-timeout-and-sql-limits`, `chaos-from-the-dashboard` |
 | Observability | `telemetry-tested-against-a-catalog`, `aspire-dashboard-is-enough`, `observability-ideas-from-estimations`, and `grafana-stack-opt-in` (superseded) |
-| Views of the code | `one-model-from-the-code`, `module-diagram-from-code`, `contracts-from-the-code` |
+| Views of the code | `one-model-from-the-code`, `module-diagram-from-code`, `contracts-from-the-code`, `context-file-per-module` |
 | Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `executable-specifications-in-gherkin`, `anti-slop-layer`, `scanners-cli-or-container`, `sbom-and-license-policy` |
 | CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `modes-trend-and-ai-share`, `public-ready`, `public-site-on-pages` |
 | Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
@@ -335,7 +335,7 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `comments` | The diff adds at most 2 comment lines plus 10% of its code lines, and every C# suppression has its reason on the same line |
 | `markdown` | markdownlint, with one paragraph per line |
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
-| `model` | `docs/model/`, `docs/architecture/model.c4`, `docs/catalog/` and `docs/contracts/` are what `scripts/model.mjs` generates from the code, and pass `likec4 validate`, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI |
+| `model` | `docs/model/`, `docs/architecture/model.c4`, `docs/catalog/`, `docs/contracts/` and each `src/Modules/<Name>/CONTEXT.md` are what `scripts/model.mjs` generates from the code, and pass `likec4 validate`, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI |
 | `module-coupling` | Report only: the share of the commits on `main` that touch each module and another one too |
 | `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`) |
 | `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill |

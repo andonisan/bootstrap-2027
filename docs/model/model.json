@@ -90,6 +90,7 @@
       ],
       "inbox": "notifications.InboxMessages",
       "decisions": [
+        "context-file-per-module",
         "context-map-declared-in-code",
         "contracts-from-the-code",
         "executable-specifications-in-gherkin",
@@ -118,6 +119,7 @@
       ],
       "outbox": "todos.OutboxMessages",
       "decisions": [
+        "context-file-per-module",
         "context-map-declared-in-code",
         "contracts-from-the-code",
         "executable-specifications-in-gherkin",
@@ -402,7 +404,7 @@
       "owner": "Todos",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemAssigned.cs:6",
-      "summary": "An item got an assignee: when it is added with one, or when the assignee changes to someone else.",
+      "summary": "An item got an assignee, either when it is added with one or when the assignee changes to someone else.",
       "mappedFrom": [
         "ItemAssigned"
       ],
@@ -610,6 +612,12 @@
       "title": "BOOT003: only the module that declares an integration event creates it",
       "status": "accepted",
       "file": "docs/decisions/2026-12-05-boot003-integration-event-ownership.md"
+    },
+    {
+      "id": "context-file-per-module",
+      "title": "Each module has a CONTEXT.md generated from the model",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-context-file-per-module.md"
     },
     {
       "id": "context-map-declared-in-code",

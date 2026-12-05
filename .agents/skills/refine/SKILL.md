@@ -11,7 +11,8 @@ Take issue `<n>` to the Definition of Ready. Leave the code as it is: changing i
 ## Inputs
 
 - `.loop/<n>/issue.json`: the issue body, labels and comments. If it is missing, run `node scripts/loop/context.mjs <n>` when you have a tracker credential. Inside the loop you have none, and a missing file ends the run as `blocked`.
-- The code the issue would touch, and `AGENTS.md` and `ARCHITECTURE.md` for the module or web slice a change of that kind belongs to.
+- `src/Modules/<Name>/CONTEXT.md` of each module the issue names, read before the code. It is generated from the code. Its frontmatter lists the module's folders, endpoints, events, handlers, neighbours and decisions.
+- Then the code the issue would touch, and `AGENTS.md` and `ARCHITECTURE.md` for a web slice or a kind of change that a `CONTEXT.md` doesn't cover.
 
 ## The Definition of Ready
 
@@ -20,7 +21,7 @@ The issue is ready when its text gives each of these, so that the next person do
 1. **What changes,** in behaviour a user or a caller can see, before and after.
 2. **Why,** in one or two sentences.
 3. **Acceptance,** as checks someone can run: a test, a request and its response, a screen and what it shows.
-4. **Where the change belongs:** the module (`Todos`, or a new one) or the web slice, with the names `ARCHITECTURE.md` uses.
+4. **Where the change belongs:** the module (`Todos`, or a new one) or the web slice, with the names `ARCHITECTURE.md` uses. For a module, take it from its `CONTEXT.md`, and list the other modules it touches: the ones in `used-by` when it changes an event in `publishes`, and the ones in `depends-on` when it changes a handler in `subscribes`.
 5. **What it leaves out,** when the nearest thing could be read as part of it.
 
 An issue that mixes unrelated requests is not ready: say how to split it.

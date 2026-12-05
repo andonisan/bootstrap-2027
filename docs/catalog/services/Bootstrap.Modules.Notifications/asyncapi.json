@@ -112,7 +112,7 @@
       "TodoItemAssigned": {
         "name": "TodoItemAssigned",
         "title": "TodoItemAssigned",
-        "summary": "An item got an assignee: when it is added with one, or when the assignee changes to someone else.",
+        "summary": "An item got an assignee, either when it is added with one or when the assignee changes to someone else.",
         "description": "Bootstrap.Modules.Todos.Contracts.TodoItemAssigned (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemAssigned.cs:6), serialized with the outbox's JSON options.",
         "contentType": "application/json",
         "payload": {

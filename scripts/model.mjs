@@ -2,7 +2,7 @@
 // One model of the code, and every view generated from it: tools/Bootstrap.Model extracts the code facts, this script
 // adds the decisions and writes docs/model/ (model.json, events.mmd, context-map.mmd), docs/architecture/model.c4,
 // docs/catalog/ and docs/contracts/ (the OpenAPI document the Release build of the API wrote, and the AsyncAPI document
-// of the integration events). --views: only the views, from the committed model and OpenAPI document. --check: generate
+// of the integration events), and a CONTEXT.md next to each module's code. --views: only the views, from the committed model and OpenAPI document. --check: generate
 // into a temporary folder, validate with likec4, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI,
 // and fail on any difference. --no-build: run the extractor, and read the OpenAPI document, as api-build left them.
 import { spawnSync } from 'node:child_process';
@@ -12,12 +12,14 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readDecisions, trackedFiles } from './check-decisions.mjs';
 import { writeCatalog } from './model/catalog.mjs';
+import { contextMarkdown, contextPath } from './model/context.mjs';
 import { ASYNCAPI, BUILT_OPENAPI, OPENAPI, asyncApiProblems, asyncApiText, openApiProblems, openApiText } from './model/contracts.mjs';
 import { contextMapMermaid, eventsMermaid, likeC4, withDecisions } from './model/views.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MODEL = 'docs/model/model.json';
 const OUTPUTS = [MODEL, 'docs/model/events.mmd', 'docs/model/context-map.mmd', 'docs/architecture/model.c4', 'docs/catalog', 'docs/contracts'];
+const MODULES = 'src/Modules';
 const argv = process.argv.slice(2);
 
 function extract(out) {
@@ -35,8 +37,12 @@ function builtOpenApi() {
   return openApiText(readFileSync(file, 'utf8'));
 }
 
-/** Writes every output of a model, and the OpenAPI document given, under a root folder. */
-async function generate(model, root, openApi) {
+/** Every CONTEXT.md under a root: one in each module folder that has it. */
+const contextFiles = (root) => (existsSync(join(root, MODULES)) ? readdirSync(join(root, MODULES)) : [])
+  .map((name) => `${MODULES}/${name}/CONTEXT.md`).filter((file) => existsSync(join(root, file)));
+
+/** Writes every output of a model, and the OpenAPI document given, under a root folder. `files` are the tracked files. */
+async function generate(model, root, openApi, files) {
   const write = (path, text) => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), text);
@@ -47,6 +53,7 @@ async function generate(model, root, openApi) {
   write('docs/architecture/model.c4', likeC4(model));
   write(OPENAPI, openApi);
   write(ASYNCAPI, asyncApiText(model));
+  for (const module of model.modules) write(contextPath(module), contextMarkdown(model, module, { files, openApi: JSON.parse(openApi) }));
   rmSync(join(root, 'docs/catalog'), { recursive: true, force: true });
   await writeCatalog(model, join(root, 'docs/catalog'), { openApi, asyncApi: asyncApiText(model) });
 }
@@ -60,7 +67,7 @@ function filesUnder(root, path) {
 
 function differences(generated) {
   const found = [];
-  for (const output of OUTPUTS) {
+  for (const output of [...OUTPUTS, ...new Set([...contextFiles(generated), ...contextFiles(ROOT)])]) {
     const ours = new Set(filesUnder(generated, output));
     const theirs = new Set(filesUnder(ROOT, output));
     for (const file of [...new Set([...ours, ...theirs])].sort()) {
@@ -92,7 +99,7 @@ async function main() {
   const decisions = readDecisions(ROOT);
   const files = trackedFiles(ROOT);
   if (argv.includes('--views')) {
-    await generate(JSON.parse(readFileSync(join(ROOT, MODEL), 'utf8')), ROOT, readFileSync(join(ROOT, OPENAPI), 'utf8'));
+    await generate(JSON.parse(readFileSync(join(ROOT, MODEL), 'utf8')), ROOT, readFileSync(join(ROOT, OPENAPI), 'utf8'), files);
     console.log(`wrote the views of ${MODEL}`);
     return 0;
   }
@@ -100,12 +107,12 @@ async function main() {
   try {
     const model = withDecisions(extract(join(temp, 'facts.json')), decisions, files);
     if (!argv.includes('--check')) {
-      await generate(model, ROOT, builtOpenApi());
-      console.log(`wrote ${OUTPUTS.join(', ')}`);
+      await generate(model, ROOT, builtOpenApi(), files);
+      console.log(`wrote ${[...OUTPUTS, ...model.modules.map(contextPath)].join(', ')}`);
       return 0;
     }
     const generated = join(temp, 'out');
-    await generate(model, generated, builtOpenApi());
+    await generate(model, generated, builtOpenApi(), files);
     const valid = await validate(generated);
     const found = differences(generated);
     for (const problem of found) console.error(`FAIL ${problem}: run node scripts/model.mjs`);
