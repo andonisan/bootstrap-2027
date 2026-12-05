@@ -1,3 +1,4 @@
+using Bootstrap.BuildingBlocks.Chaos;
 using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.BuildingBlocks.Modules;
 using Bootstrap.Modules.Todos;
@@ -9,6 +10,7 @@ builder.AddServiceDefaults();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainRuleExceptionHandler>();
 builder.AddRequestTimeout();
+builder.AddChaos();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton(TimeProvider.System);
 
@@ -21,6 +23,7 @@ var app = builder.Build();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseRequestTimeout();
+app.UseChaos();
 
 foreach (var module in modules)
     await module.MigrateAsync(app.Services, app.Lifetime.ApplicationStopping);
