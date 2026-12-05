@@ -1,8 +1,18 @@
 // Starts the AppHost for apps/web/e2e without the aspire CLI: docs/decisions/2026-12-05-e2e-with-playwright-test.md.
 using Aspire.Hosting;
+using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 
 var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Bootstrap_AppHost>(args);
+
+// A throwaway SQL Server: without the data volume and the persistent lifetime, the tests never write to the dev database.
+var sql = builder.Resources.OfType<SqlServerServerResource>().Single();
+foreach (var mount in sql.Annotations.OfType<ContainerMountAnnotation>().ToList())
+{
+    sql.Annotations.Remove(mount);
+}
+
+builder.CreateResourceBuilder(sql).WithLifetime(ContainerLifetime.Session);
 await using var app = await builder.BuildAsync();
 await app.StartAsync();
 
