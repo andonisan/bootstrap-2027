@@ -5,7 +5,8 @@
 //   node scripts/sonar-rules.mjs            rewrite the file (after changing RULES or upgrading the package)
 //   node scripts/sonar-rules.mjs --check    fail if the file is not what this script would write
 //
-// Thresholds live in SonarLint.xml.
+// Thresholds live in SonarLint.xml and only go down: --check also fails if one is higher than in HEAD.
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
@@ -80,6 +81,22 @@ function render(version, ids) {
   return `${lines.join('\n')}\n`;
 }
 
+function thresholds(xml) {
+  const found = {};
+  for (const rule of xml.matchAll(/<Rule>\s*<Key>(\w+)<\/Key>([\s\S]*?)<\/Rule>/g))
+    for (const p of rule[2].matchAll(/<Key>(\w+)<\/Key><Value>(\d+)<\/Value>/g)) found[`${rule[1]}.${p[1]}`] = Number(p[2]);
+  return found;
+}
+
+function loosenedThresholds() {
+  const head = spawnSync('git', ['show', 'HEAD:SonarLint.xml'], { cwd: ROOT, encoding: 'utf8' });
+  if (head.status !== 0) return [];
+  const now = thresholds(readFileSync(join(ROOT, 'SonarLint.xml'), 'utf8'));
+  return Object.entries(thresholds(head.stdout))
+    .filter(([key, value]) => !(now[key] <= value))
+    .map(([key, value]) => `${key}: ${now[key] ?? 'removed'} > ${value} in HEAD`);
+}
+
 const version = packageVersion();
 const text = render(version, packageRuleIds(version));
 if (process.argv.includes('--check')) {
@@ -87,6 +104,9 @@ if (process.argv.includes('--check')) {
     console.error('sonar.globalconfig is out of date: run node scripts/sonar-rules.mjs');
     process.exit(1);
   }
+  const loosened = loosenedThresholds();
+  for (const line of loosened) console.error(`SonarLint.xml threshold loosened: ${line}`);
+  if (loosened.length) process.exit(1);
   console.log(`sonar.globalconfig matches scripts/sonar-rules.mjs (SonarAnalyzer.CSharp ${version})`);
 } else {
   writeFileSync(TARGET, text);

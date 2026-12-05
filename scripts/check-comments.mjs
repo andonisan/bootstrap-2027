@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Comment budget on the diff: the comment lines a change adds are at most 2 plus 10% of the code lines
 // it adds. A comment says what the code cannot (an external constraint, a reason); it does not narrate.
+// Also: every analyzer suppression in the repository carries its reason on the same line.
 // The diff is against BASE_REF, else the merge base with origin/main, else HEAD (the uncommitted change).
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -33,6 +34,17 @@ const counted = added.filter(([name, line]) => CODE.test(name) && !GENERATED.tes
 const comments = counted.filter(([, line]) => COMMENT.test(line));
 const code = counted.length - comments.length;
 const budget = ALLOWANCE + Math.floor(code * RATIO);
+
+const unexplained = [];
+for (const name of (git('ls-files', '-co', '--exclude-standard') ?? '').split('\n').filter((f) => f.endsWith('.cs') && !GENERATED.test(f))) {
+  readFileSync(join(ROOT, name), 'utf8').split('\n').forEach((line, i) => {
+    const pragma = /#pragma warning disable/.test(line) && !/\/\/\s*\S/.test(line);
+    const attribute = /SuppressMessage\(/.test(line) && !/Justification\s*=/.test(line);
+    if (pragma || attribute) unexplained.push(`${name}:${i + 1}: ${line.trim()}`);
+  });
+}
+for (const line of unexplained) console.error(`FAIL suppression without a reason on the same line: ${line}`);
+if (unexplained.length) process.exitCode = 1;
 
 console.log(`diff against ${base}: ${code} code lines and ${comments.length} comment lines added; budget ${budget}`);
 if (comments.length > budget) {
