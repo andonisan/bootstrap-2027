@@ -13,6 +13,9 @@
   <Folder Name="/src/Modules/Notifications/">
     <Project Path="src/Modules/Notifications/Bootstrap.Modules.Notifications/Bootstrap.Modules.Notifications.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Bootstrap.Model/Bootstrap.Model.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Bootstrap.Analyzers.Tests/Bootstrap.Analyzers.Tests.csproj" />
     <Project Path="tests/Bootstrap.EndToEnd.Host/Bootstrap.EndToEnd.Host.csproj" />

@@ -1,0 +1,11 @@
+---
+id: todos-schema
+name: todos schema
+version: 1.0.0
+container_type: database
+technology: SQL Server
+owners:
+  - bootstrap-maintainers
+summary: 'The todos schema of SQL Server, which only Todos reads and writes.'
+---
+Tables: `todos.Items`, `todos.Lists`, `todos.OutboxMessages`.

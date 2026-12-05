@@ -1,0 +1,658 @@
+{
+  "resources": [
+    {
+      "name": "api",
+      "type": "DotnetProjectResource",
+      "path": "src/Bootstrap.Server/Bootstrap.Server.csproj",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:14"
+    },
+    {
+      "name": "bootstrap",
+      "type": "SqlServerDatabaseResource",
+      "parent": "sql",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:9"
+    },
+    {
+      "name": "mailpit",
+      "type": "MailPitContainerResource",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:11"
+    },
+    {
+      "name": "sql",
+      "type": "SqlServerServerResource",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:5"
+    },
+    {
+      "name": "web",
+      "type": "JavaScriptAppResource",
+      "path": "apps/web",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:22"
+    }
+  ],
+  "resourceReferences": [
+    {
+      "from": "api",
+      "to": "bootstrap",
+      "kind": "WaitFor",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:16"
+    },
+    {
+      "from": "api",
+      "to": "bootstrap",
+      "kind": "WithReference",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:15"
+    },
+    {
+      "from": "api",
+      "to": "mailpit",
+      "kind": "WaitFor",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:18"
+    },
+    {
+      "from": "api",
+      "to": "mailpit",
+      "kind": "WithReference",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:17"
+    },
+    {
+      "from": "web",
+      "to": "api",
+      "kind": "WaitFor",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:27"
+    },
+    {
+      "from": "web",
+      "to": "api",
+      "kind": "WithEnvironment",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:25"
+    }
+  ],
+  "modules": [
+    {
+      "name": "Notifications",
+      "project": "src/Modules/Notifications/Bootstrap.Modules.Notifications",
+      "moduleClass": "NotificationsModule",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:15",
+      "schema": "notifications",
+      "tables": [
+        "notifications.InboxMessages",
+        "notifications.Notifications"
+      ],
+      "inbox": "notifications.InboxMessages",
+      "decisions": [
+        "context-map-declared-in-code",
+        "mail-through-mailpit",
+        "module-diagram-from-code",
+        "modules-and-validation",
+        "notifications-under-chaos",
+        "one-model-from-the-code",
+        "outbox-in-process",
+        "outbox-traces",
+        "telemetry-tested-against-a-catalog"
+      ]
+    },
+    {
+      "name": "Todos",
+      "project": "src/Modules/Todos/Bootstrap.Modules.Todos",
+      "moduleClass": "TodosModule",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:13",
+      "contracts": "Bootstrap.Modules.Todos.Contracts",
+      "schema": "todos",
+      "tables": [
+        "todos.Items",
+        "todos.Lists",
+        "todos.OutboxMessages"
+      ],
+      "outbox": "todos.OutboxMessages",
+      "decisions": [
+        "context-map-declared-in-code",
+        "module-diagram-from-code",
+        "modules-and-validation",
+        "observability-ideas-from-estimations",
+        "one-model-from-the-code",
+        "outbox-in-process",
+        "outbox-traces",
+        "telemetry-tested-against-a-catalog"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "upstream": "Todos",
+      "downstream": "Notifications",
+      "pattern": "AntiCorruptionLayer",
+      "publishedLanguage": "Bootstrap.Modules.Todos.Contracts",
+      "events": [
+        "TodoItemAssigned",
+        "TodoItemCompleted"
+      ],
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/ContextMap.cs:4"
+    }
+  ],
+  "endpoints": [
+    {
+      "module": "Todos",
+      "method": "GET",
+      "route": "/api/lists",
+      "handler": "TodoEndpoints.GetListsAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:19",
+      "domainMethods": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "writes": []
+    },
+    {
+      "module": "Todos",
+      "method": "POST",
+      "route": "/api/lists",
+      "handler": "TodoEndpoints.CreateListAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:20",
+      "domainMethods": [
+        {
+          "name": "Text.Bounded",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:21"
+        },
+        {
+          "name": "Text.Required",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:7"
+        },
+        {
+          "name": "TodoList.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:27"
+        }
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "writes": [
+        "todos.Lists"
+      ]
+    },
+    {
+      "module": "Todos",
+      "method": "GET",
+      "route": "/api/lists/{listId:guid}",
+      "handler": "TodoEndpoints.GetListAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:21",
+      "domainMethods": [
+        {
+          "name": "TodoItem.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+        }
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "writes": []
+    },
+    {
+      "module": "Todos",
+      "method": "POST",
+      "route": "/api/lists/{listId:guid}/items",
+      "handler": "TodoEndpoints.AddItemAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:22",
+      "domainMethods": [
+        {
+          "name": "Text.Bounded",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:21"
+        },
+        {
+          "name": "Text.Optional",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:15"
+        },
+        {
+          "name": "Text.Required",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:7"
+        },
+        {
+          "name": "TodoItem.AssignTo",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:54"
+        },
+        {
+          "name": "TodoItem.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:34"
+        },
+        {
+          "name": "TodoItem.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+        },
+        {
+          "name": "TodoList.AddItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:30"
+        }
+      ],
+      "domainEvents": [
+        "ItemAssigned"
+      ],
+      "integrationEvents": [
+        "TodoItemAssigned"
+      ],
+      "writes": [
+        "todos.OutboxMessages"
+      ]
+    },
+    {
+      "module": "Todos",
+      "method": "PUT",
+      "route": "/api/lists/{listId:guid}/items/{itemId:guid}/assignee",
+      "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:29",
+      "domainMethods": [
+        {
+          "name": "Text.Bounded",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:21"
+        },
+        {
+          "name": "Text.Optional",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:15"
+        },
+        {
+          "name": "TodoItem.AssignTo",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:54"
+        },
+        {
+          "name": "TodoItem.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+        },
+        {
+          "name": "TodoList.FindItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:40"
+        }
+      ],
+      "domainEvents": [
+        "ItemAssigned"
+      ],
+      "integrationEvents": [
+        "TodoItemAssigned"
+      ],
+      "writes": [
+        "todos.OutboxMessages"
+      ]
+    },
+    {
+      "module": "Todos",
+      "method": "POST",
+      "route": "/api/lists/{listId:guid}/items/{itemId:guid}/complete",
+      "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:25",
+      "domainMethods": [
+        {
+          "name": "TodoItem.Complete",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:44"
+        },
+        {
+          "name": "TodoItem.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+        },
+        {
+          "name": "TodoList.FindItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:40"
+        }
+      ],
+      "domainEvents": [
+        "ItemCompleted"
+      ],
+      "integrationEvents": [
+        "TodoItemCompleted"
+      ],
+      "writes": [
+        "todos.OutboxMessages"
+      ]
+    },
+    {
+      "module": "Todos",
+      "method": "PUT",
+      "route": "/api/lists/{listId:guid}/items/{itemId:guid}/due-date",
+      "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:32",
+      "domainMethods": [
+        {
+          "name": "TodoItem.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+        },
+        {
+          "name": "TodoItem.Schedule",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:66"
+        },
+        {
+          "name": "TodoList.FindItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:40"
+        }
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "writes": []
+    },
+    {
+      "module": "Todos",
+      "method": "POST",
+      "route": "/api/lists/{listId:guid}/items/{itemId:guid}/reopen",
+      "handler": "TodoEndpoints.MapTodoEndpoints (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodoEndpoints.cs:27",
+      "domainMethods": [
+        {
+          "name": "TodoItem.IsOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:68"
+        },
+        {
+          "name": "TodoItem.Reopen",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:52"
+        },
+        {
+          "name": "TodoList.FindItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:40"
+        }
+      ],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "writes": []
+    }
+  ],
+  "domainEvents": [
+    {
+      "name": "ItemAssigned",
+      "module": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItemEvents.cs:5",
+      "raisedBy": [
+        {
+          "name": "TodoItem.AssignTo",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:54"
+        }
+      ],
+      "mapsTo": {
+        "name": "TodoItemAssigned",
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:13"
+      }
+    },
+    {
+      "name": "ItemCompleted",
+      "module": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItemEvents.cs:7",
+      "raisedBy": [
+        {
+          "name": "TodoItem.Complete",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoItem.cs:44"
+        }
+      ],
+      "mapsTo": {
+        "name": "TodoItemCompleted",
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:14"
+      }
+    }
+  ],
+  "integrationEvents": [
+    {
+      "name": "TodoItemAssigned",
+      "fullName": "Bootstrap.Modules.Todos.Contracts.TodoItemAssigned",
+      "owner": "Todos",
+      "contracts": "Bootstrap.Modules.Todos.Contracts",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemAssigned.cs:6",
+      "summary": "An item got an assignee: when it is added with one, or when the assignee changes to someone else.",
+      "mappedFrom": [
+        "ItemAssigned"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "listId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "listId",
+          "itemId",
+          "title",
+          "assignee",
+          "dueDate"
+        ],
+        "title": "TodoItemAssigned"
+      },
+      "decisions": [
+        "boot003-integration-event-ownership",
+        "modules-and-validation",
+        "outbox-in-process"
+      ]
+    },
+    {
+      "name": "TodoItemCompleted",
+      "fullName": "Bootstrap.Modules.Todos.Contracts.TodoItemCompleted",
+      "owner": "Todos",
+      "contracts": "Bootstrap.Modules.Todos.Contracts",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/TodoItemCompleted.cs:6",
+      "summary": "An open item was completed. Completing a done item again is not a new completion.",
+      "mappedFrom": [
+        "ItemCompleted"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "listId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "listId",
+          "itemId",
+          "title",
+          "assignee"
+        ],
+        "title": "TodoItemCompleted"
+      },
+      "decisions": [
+        "boot003-integration-event-ownership",
+        "modules-and-validation",
+        "outbox-in-process"
+      ]
+    }
+  ],
+  "handlers": [
+    {
+      "name": "NotifyAssignee",
+      "module": "Notifications",
+      "event": "TodoItemAssigned",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21",
+      "summary": "Mails an item's assignee when the item is assigned to them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
+      "registeredAt": [
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:30"
+      ],
+      "effects": [
+        {
+          "kind": "mail",
+          "target": "SMTP",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs:27",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync",
+            "IEmailSender.SendAsync",
+            "SmtpEmailSender.SendAsync"
+          ]
+        },
+        {
+          "kind": "write",
+          "target": "notifications.InboxMessages",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:45",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync"
+          ]
+        },
+        {
+          "kind": "write",
+          "target": "notifications.Notifications",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:42",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync"
+          ]
+        }
+      ],
+      "decisions": [
+        "modules-and-validation",
+        "outbox-in-process"
+      ]
+    },
+    {
+      "name": "NotifyAssignee",
+      "module": "Notifications",
+      "event": "TodoItemCompleted",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26",
+      "summary": "Mails an item's assignee when the item is assigned to them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
+      "registeredAt": [
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:31"
+      ],
+      "effects": [
+        {
+          "kind": "mail",
+          "target": "SMTP",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Email/SmtpEmailSender.cs:27",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync",
+            "IEmailSender.SendAsync",
+            "SmtpEmailSender.SendAsync"
+          ]
+        },
+        {
+          "kind": "write",
+          "target": "notifications.InboxMessages",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:45",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync"
+          ]
+        },
+        {
+          "kind": "write",
+          "target": "notifications.Notifications",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:42",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync"
+          ]
+        }
+      ],
+      "decisions": [
+        "modules-and-validation",
+        "outbox-in-process"
+      ]
+    }
+  ],
+  "decisions": [
+    {
+      "id": "boot003-integration-event-ownership",
+      "title": "BOOT003: only the module that declares an integration event creates it",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-boot003-integration-event-ownership.md"
+    },
+    {
+      "id": "context-map-declared-in-code",
+      "title": "The context map's patterns are declared in the downstream module and checked against its references",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-context-map-declared-in-code.md"
+    },
+    {
+      "id": "mail-through-mailpit",
+      "title": "Mail through Mailpit, sent with System.Net.Mail",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-mail-through-mailpit.md"
+    },
+    {
+      "id": "module-diagram-from-code",
+      "title": "The module diagram is generated from the code",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-module-diagram-from-code.md"
+    },
+    {
+      "id": "modules-and-validation",
+      "title": "Modules: an explicit list, internal by default, two kinds of error",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-modules-and-validation.md"
+    },
+    {
+      "id": "notifications-under-chaos",
+      "title": "Notifications under chaos: a send timeout, poison messages and a retention for processed rows",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-notifications-under-chaos.md"
+    },
+    {
+      "id": "observability-ideas-from-estimations",
+      "title": "Observability ideas taken from Estimations",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-observability-ideas-from-estimations.md"
+    },
+    {
+      "id": "one-model-from-the-code",
+      "title": "One model is extracted from the code, and every architecture view is generated from it",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-one-model-from-the-code.md"
+    },
+    {
+      "id": "outbox-in-process",
+      "title": "Modules talk through a transactional outbox, dispatched in process",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-outbox-in-process.md"
+    },
+    {
+      "id": "outbox-traces",
+      "title": "The outbox traces real work only, and continues the trace that raised the event",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-outbox-traces.md"
+    },
+    {
+      "id": "telemetry-tested-against-a-catalog",
+      "title": "Telemetry is tested against a catalog",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-05-telemetry-tested-against-a-catalog.md"
+    }
+  ]
+}

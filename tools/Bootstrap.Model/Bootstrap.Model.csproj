@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Reads the solution with Roslyn (through MSBuild, so the compilation is the build's) and writes the code facts of
+       docs/model/model.json. scripts/model.mjs runs it; docs/decisions/2026-12-05-one-model-from-the-code.md says why. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Bootstrap.Model</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" />
+  </ItemGroup>
+
+  <!-- The built modules: their integration events give the JSON Schemas, their design-time DbContexts the table names. -->
+  <ItemGroup>
+    <ProjectReference Include="../../src/Bootstrap.Server/Bootstrap.Server.csproj" />
+  </ItemGroup>
+
+</Project>

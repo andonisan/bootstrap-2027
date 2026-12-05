@@ -10,6 +10,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Bootstrap.UnitTests" />
+    <!-- The model extractor writes the events' JSON Schemas with the outbox's own serializer options. -->
+    <InternalsVisibleTo Include="Bootstrap.Model" />
   </ItemGroup>
 
 </Project>

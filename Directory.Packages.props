@@ -41,6 +41,9 @@
     <!-- The Roslyn the analyzers build against: not newer than the SDK compiler (5.12 in 11.0.100), and the one EF Core Design pins (transitive pinning makes them one). -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0" />
+    <!-- The model extractor (tools/Bootstrap.Model) loads the projects through MSBuild, at the same Roslyn version. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.9.0" />
   </ItemGroup>
 
   <!-- Build-time analyzers in every project, never a runtime dependency. -->
