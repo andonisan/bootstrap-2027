@@ -1,0 +1,26 @@
+using Bootstrap.BuildingBlocks.Results;
+
+namespace Bootstrap.Modules.Todos.Domain;
+
+/// <summary>The expected failures of Todos, each with its constant code.</summary>
+internal static class TodosErrors
+{
+    public static class Codes
+    {
+        public const string ListName = "list.name";
+        public const string ListFull = "list.full";
+        public const string ListNotFound = "list.not_found";
+        public const string ListChanged = "list.changed";
+        public const string ItemTitle = "item.title";
+        public const string ItemAssignee = "item.assignee";
+        public const string ItemNotFound = "item.not_found";
+    }
+
+    public static Error ListNotFound => new Error.NotFound(Codes.ListNotFound, "The list does not exist.");
+
+    public static Error ItemNotFound => new Error.NotFound(Codes.ItemNotFound, "The item does not exist.");
+
+    public static Error ListFull => new Error.Rule(Codes.ListFull, $"A list holds at most {TodoList.MaxItems} items.");
+
+    public static Error ListChanged => new Error.Conflict(Codes.ListChanged, "The list changed while this request was changing it. Read it again and retry.");
+}

@@ -66,7 +66,7 @@ The system context, its containers and the modules inside the API, generated as 
 | `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, with a SQL Server login per module, and the `aspire do ci` steps (`CiPipeline.cs`) |
 | `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
 | `src/Bootstrap.ServiceDefaults` | OpenTelemetry (listening to every `Bootstrap.*` source and meter), health checks, service discovery and resilience, shared by every service |
-| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `DomainRuleException`, domain events (`Entity`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their SQL logins (`Persistence/`), the validation filter, the ProblemDetails handler for broken domain rules, the request timeout, the chaos switch (`Chaos/`) and the `ContextRelationship` attribute (`Modules/`) |
+| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `Result<T>` and its closed `Error` (`Results/`), entities, aggregate roots with their domain events and value objects (`Domain/`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their SQL logins, the value-object conventions and the per-aggregate concurrency check (`Persistence/`), the validation filter, `ToHttp` and the traced ProblemDetails (`Http/`), the request timeout, the chaos switch (`Chaos/`) and the `ContextRelationship` attribute (`Modules/`) |
 | `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
 | `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `Assignment`, `Completion` |
@@ -143,12 +143,12 @@ Modules do not reference each other. When one needs to react to another, the pub
 
 | Folder | Holds | May use |
 | --- | --- | --- |
-| `Domain/` | Entities and their rules: `TodoList.AddItem`, `Item.Complete` | The BCL and `Bootstrap.BuildingBlocks.Domain` only |
+| `Domain/` | The aggregate and its rules (`TodoList.AddItem`, `TodoList.CompleteItem`), typed ids and value objects, the module's errors (`TodosErrors`) | The BCL and `Bootstrap.BuildingBlocks` (`Domain`, `Results`) only |
 | `Persistence/` | The `DbContext`, entity configurations, migrations and the development seed | `Domain/` and EF Core |
 | `Endpoints/` | Minimal-API endpoints, request and response records | Everything above |
 | `Telemetry/` | The module's `ActivitySource` and `Meter`, named after its assembly, and its log messages | The BCL and `Microsoft.Extensions.Logging` |
 
-Endpoints validate the fields of a request (DataAnnotations, through `ValidationFilter<T>`; a failure is a 400 ValidationProblem), load the aggregate, call a domain method and save. A broken domain rule throws `DomainRuleException`, which `DomainRuleExceptionHandler` turns into a 422 ProblemDetails whose `type` names the rule. A missing list or item is a 404 ProblemDetails.
+Endpoints validate the fields of a request (DataAnnotations, through `ValidationFilter<T>`; a failure is a 400 ValidationProblem), load the aggregate, call a method of its root and save. The domain returns a `Result<T>` for what can fail in an expected way, and the endpoint answers it through `ToHttp`. A broken rule becomes a 422 ProblemDetails with the rule in its `type`, a missing list or item a 404, and a save that lost to another request on the same list a 409. Members of entities and domain events use typed ids, value objects and enums, never primitives (DDD001), and an item changes only through its list (DDD002). Why, in [Result, value objects and one door per aggregate](docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md).
 
 `tests/Bootstrap.ArchitectureTests` checks all of this: the modules the server hosts, no module referencing another module (only its Contracts) or a composition root, the module class as the only export, a schema per module, the layering above (with ArchUnitNET), Notifications reaching Todos only through `Bootstrap.Modules.Todos.Contracts`, Todos knowing nothing of Notifications, Contracts containing only immutable integration events, the declared context map matching the references, and no module injecting another module's `DbContext`.
 
@@ -232,7 +232,7 @@ There is no production deployment yet. The documentation site on GitHub Pages is
 
 ### Errors and validation
 
-A field that fails its DataAnnotations gets a 400 ValidationProblem. When a domain rule breaks, the answer is a 422 ProblemDetails whose `type` names the rule (`urn:bootstrap:rule:list.full`). A missing list or item is a 404. An unhandled exception is a 500 ProblemDetails with a `traceId` and no stack trace.
+A field that fails its DataAnnotations gets a 400 ValidationProblem. When a domain rule breaks, the domain returns the error and the answer is a 422 ProblemDetails whose `type` names the rule (`urn:bootstrap:rule:list.full`). A missing list or item is a 404. When two requests change the same list at once, the second save fails on the list's rowversion and the answer is a 409 (`urn:bootstrap:conflict:list.changed`). An unhandled exception, a bug or a failure of the infrastructure, is thrown and becomes a 500 ProblemDetails with no stack trace. A ProblemDetails includes `traceId` (the trace the Aspire dashboard searches by) and `instance` (the path of the request).
 
 ### Timeouts and chaos
 

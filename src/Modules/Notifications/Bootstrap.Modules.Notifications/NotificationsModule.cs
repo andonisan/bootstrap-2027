@@ -22,7 +22,7 @@ public sealed class NotificationsModule : IModule
 
         var smtp = builder.Configuration.GetConnectionString(SmtpEndpoint.ConnectionName)
             ?? throw new InvalidOperationException($"ConnectionStrings:{SmtpEndpoint.ConnectionName} is not set; aspire start sets it.");
-        builder.Services.AddOptions<NotificationsOptions>().BindConfiguration(NotificationsOptions.Section);
+        builder.Services.AddOptions<NotificationsOptions>().BindConfiguration(NotificationsOptions.Section).ValidateDataAnnotations().ValidateOnStart();
         builder.Services.AddSingleton(SmtpEndpoint.Parse(smtp));
         builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
 

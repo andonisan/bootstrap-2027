@@ -1,4 +1,5 @@
 using Bootstrap.BuildingBlocks.Domain;
+using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Todos.Contracts;
 using Bootstrap.Modules.Todos.Domain;
 using Bootstrap.Modules.Todos.Persistence;
@@ -7,33 +8,44 @@ namespace Bootstrap.UnitTests.Todos;
 
 public sealed class TodosIntegrationEventsTests
 {
-    private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
-    private static readonly Guid ListId = Guid.CreateVersion7(Now);
-    private static readonly Guid ItemId = Guid.CreateVersion7(Now);
+    private static readonly ListId ListId = ListId.New(A.Created);
+    private static readonly ItemId ItemId = ItemId.New(A.Created);
+    private static readonly Title Door = Title.Create("Door").OrThrow();
+    private static readonly Assignee Ana = Assignee.Create("ana").OrThrow();
+    private static readonly OccurredAt At = OccurredAt.From(A.Now);
 
     [Fact]
-    public void An_assignment_becomes_an_Assignment_with_a_new_message_id()
+    public void An_assignment_becomes_an_Assignment_with_primitives_and_a_new_message_id()
     {
-        var mapped = Assert.IsType<Assignment>(TodosIntegrationEvents.From(new ItemAssigned(ListId, ItemId, "Door", "ana", new DateOnly(2027, 3, 4), Now)));
+        var mapped = Assert.IsType<Assignment>(TodosIntegrationEvents.From(new ItemAssigned(ListId, ItemId, Door, Ana, DueDate.From(new DateOnly(2027, 3, 4)), At)));
 
-        Assert.Equal(new Assignment(mapped.Id, Now, ListId, ItemId, "Door", "ana", new DateOnly(2027, 3, 4)), mapped);
+        Assert.Equal(new Assignment(mapped.Id, A.Now, ListId.Value, ItemId.Value, "Door", "ana", new DateOnly(2027, 3, 4)), mapped);
         Assert.NotEqual(Guid.Empty, mapped.Id);
-        Assert.NotEqual(ItemId, mapped.Id);
+        Assert.NotEqual(ItemId.Value, mapped.Id);
+    }
+
+    [Fact]
+    public void An_assignment_without_a_due_date_has_none()
+    {
+        var mapped = Assert.IsType<Assignment>(TodosIntegrationEvents.From(new ItemAssigned(ListId, ItemId, Door, Ana, null, At)));
+
+        Assert.Null(mapped.DueDate);
     }
 
     [Fact]
     public void A_completion_becomes_a_Completion()
     {
-        var mapped = Assert.IsType<Completion>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, "Door", null, Now)));
+        var mapped = Assert.IsType<Completion>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, At)));
 
-        Assert.Equal(new Completion(mapped.Id, Now, ListId, ItemId, "Door", null), mapped);
+        Assert.Equal(new Completion(mapped.Id, A.Now, ListId.Value, ItemId.Value, "Door", null), mapped);
+        Assert.Equal("ana", Assert.IsType<Completion>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, Ana, At))).Assignee);
     }
 
     [Fact]
     public void Two_events_get_two_message_ids()
     {
-        var first = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, "Door", null, Now));
-        var second = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, "Door", null, Now));
+        var first = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, At));
+        var second = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, At));
 
         Assert.NotEqual(first!.Id, second!.Id);
     }

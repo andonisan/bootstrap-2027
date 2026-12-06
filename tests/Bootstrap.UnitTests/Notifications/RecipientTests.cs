@@ -11,7 +11,10 @@ public sealed class RecipientTests
     [InlineData(" bea@example.com ", "bea@example.com")]
     public void A_user_name_gets_the_domain_and_an_address_stays_as_it_is(string assignee, string expected)
     {
-        Assert.Equal(expected, Recipient.FromAssignee(assignee, "bootstrap.test"));
+        var recipient = Recipient.FromAssignee(assignee, "bootstrap.test");
+
+        Assert.Equal(expected, recipient?.Value);
+        Assert.Equal(expected, recipient?.ToString());
     }
 
     [Theory]
@@ -31,7 +34,7 @@ public sealed class RecipientTests
     {
         var domain = $"{new string('d', 63)}.{new string('e', 63)}.{new string('f', 63)}.{new string('g', 51)}";
 
-        Assert.Equal(Notification.RecipientMaxLength, $"{new string('a', 10)}@{domain}".Length);
+        Assert.Equal(Recipient.MaxLength, $"{new string('a', 10)}@{domain}".Length);
         Assert.Null(Recipient.FromAssignee(new string('a', 11), domain));
         Assert.NotNull(Recipient.FromAssignee(new string('a', 10), domain));
     }

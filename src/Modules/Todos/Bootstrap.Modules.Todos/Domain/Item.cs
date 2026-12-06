@@ -2,12 +2,13 @@ using Bootstrap.BuildingBlocks.Domain;
 
 namespace Bootstrap.Modules.Todos.Domain;
 
+/// <summary>
+/// One thing to do in a <see cref="TodoList"/>. A child entity: it changes only through its list (DDD002), which raises the
+/// events its changes return.
+/// </summary>
 internal sealed class Item : Entity
 {
-    public const int TitleMaxLength = 200;
-    public const int AssigneeMaxLength = 64;
-
-    private Item(Guid id, Guid listId, string title, DateTimeOffset createdAt)
+    private Item(ItemId id, ListId listId, Title title, CreatedAt createdAt)
     {
         Id = id;
         ListId = listId;
@@ -15,55 +16,46 @@ internal sealed class Item : Entity
         CreatedAt = createdAt;
     }
 
-    public Guid Id { get; private set; }
+    public ItemId Id { get; private set; }
 
-    public Guid ListId { get; private set; }
+    public ListId ListId { get; private set; }
 
-    public string Title { get; private set; }
+    public Title Title { get; private set; }
 
-    public DateOnly? DueDate { get; private set; }
+    public DueDate? DueDate { get; private set; }
 
-    public string? Assignee { get; private set; }
+    public Assignee? Assignee { get; private set; }
 
-    public DateTimeOffset CreatedAt { get; private set; }
+    public CreatedAt CreatedAt { get; private set; }
 
-    public DateTimeOffset? CompletedAt { get; private set; }
+    public CompletedAt? CompletedAt { get; private set; }
 
-    public bool IsDone => CompletedAt is not null;
+    public ItemState State => CompletedAt is null ? ItemState.Open : ItemState.Done;
 
-    internal static Item Create(Guid listId, string title, DateOnly? dueDate, string? assignee, DateTimeOffset now)
+    public DueStatus DueStatusAt(TimeProvider clock) =>
+        State == ItemState.Open && DueDate is { } due && due.HasPassed(clock) ? DueStatus.Overdue : DueStatus.OnTrack;
+
+    internal static Item Create(ListId listId, ItemDraft draft, CreatedAt createdAt) =>
+        new(ItemId.New(createdAt), listId, draft.Title, createdAt) { DueDate = draft.DueDate, Assignee = draft.Assignee };
+
+    /// <summary>Completes an open item; a done one stays as it was, and there is no new completion.</summary>
+    internal ItemCompleted? Complete(CompletedAt at)
     {
-        var item = new Item(Guid.CreateVersion7(now), listId, Text.Required(title, TitleMaxLength, "item.title", "item title"), now)
-        {
-            DueDate = dueDate,
-        };
-        item.AssignTo(assignee, now);
-        return item;
+        if (State == ItemState.Done)
+            return null;
+        CompletedAt = at;
+        return new ItemCompleted(ListId, Id, Title, Assignee, OccurredAt.From(at.Value));
     }
 
-    public void Complete(DateTimeOffset now)
+    internal void Reopen() => CompletedAt = null;
+
+    /// <summary>Sets or clears the assignee. Only someone new is an assignment.</summary>
+    internal ItemAssigned? AssignTo(Assignee? assignee, OccurredAt at)
     {
-        if (IsDone)
-            return;
-        CompletedAt = now;
-        Raise(new ItemCompleted(ListId, Id, Title, Assignee, now));
+        var changed = assignee is not null && assignee != Assignee;
+        Assignee = assignee;
+        return changed ? new ItemAssigned(ListId, Id, Title, assignee!.Value, DueDate, at) : null;
     }
 
-    public void Reopen() => CompletedAt = null;
-
-    public void AssignTo(string? assignee, DateTimeOffset now)
-    {
-        var next = Text.Optional(assignee, AssigneeMaxLength, "item.assignee", "assignee");
-        if (next is null || string.Equals(next, Assignee, StringComparison.Ordinal))
-        {
-            Assignee = next;
-            return;
-        }
-        Assignee = next;
-        Raise(new ItemAssigned(ListId, Id, Title, next, DueDate, now));
-    }
-
-    public void SetDueDate(DateOnly? dueDate) => DueDate = dueDate;
-
-    public bool IsOverdue(DateOnly today) => !IsDone && DueDate < today;
+    internal void SetDueDate(DueDate? dueDate) => DueDate = dueDate;
 }

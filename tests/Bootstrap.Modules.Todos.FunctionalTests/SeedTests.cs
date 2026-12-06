@@ -1,3 +1,5 @@
+using Bootstrap.BuildingBlocks.Results;
+using Bootstrap.Modules.Todos.Domain;
 using Bootstrap.Modules.Todos.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -15,8 +17,8 @@ public sealed class SeedTests(ApiFixture api)
 
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<TodosDbContext>();
-        var seeded = await db.Lists.Include(list => list.Items).SingleAsync(list => list.Name == "Release checklist", ct);
+        var seeded = await db.Lists.Include(list => list.Items).SingleAsync(list => list.Name == ListName.Create("Release checklist").OrThrow(), ct);
         Assert.Equal(3, seeded.Items.Count);
-        Assert.Single(seeded.Items, item => item.IsDone);
+        Assert.Single(seeded.Items, item => item.State == ItemState.Done);
     }
 }

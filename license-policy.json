@@ -14,6 +14,20 @@
     "PSF-2.0",
     "MPL-2.0"
   ],
+  "denied": [
+    {
+      "packages": "pkg:nuget/Ardalis.GuardClauses@*",
+      "reason": "Not used: guards are ArgumentException.ThrowIf* or the value objects' own factories. Ardalis's packages moved to a commercial licence in October 2026; see docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md."
+    },
+    {
+      "packages": "pkg:nuget/Ardalis.Specification*",
+      "reason": "Not used: queries are LINQ in the endpoint that needs them. Ardalis's packages moved to a commercial licence in October 2026; see docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md."
+    },
+    {
+      "packages": "pkg:nuget/Ardalis.SmartEnum*",
+      "reason": "Not used: a closed set is an enum or a closed record hierarchy of C# 15. Ardalis's packages moved to a commercial licence in October 2026; see docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md."
+    }
+  ],
   "exceptions": [
     {
       "packages": "pkg:npm/%40biomejs/cli-*",

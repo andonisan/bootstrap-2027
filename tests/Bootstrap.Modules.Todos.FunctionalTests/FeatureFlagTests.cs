@@ -73,6 +73,6 @@ public sealed class FeatureFlagTests(ApiFixture api)
     private static async Task<string> ProblemAsync(HttpResponseMessage response)
     {
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync(Ct));
-        return string.Join(';', document.RootElement.EnumerateObject().Where(p => p.Name != "traceId").Select(p => $"{p.Name}={p.Value}"));
+        return string.Join(';', document.RootElement.EnumerateObject().Where(p => p.Name is not ("traceId" or "instance")).Select(p => $"{p.Name}={p.Value}"));
     }
 }

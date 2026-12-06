@@ -28,14 +28,14 @@ Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:15`. Th
 
 ## Endpoints
 
-- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21`)
-- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:23`)
-- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:26`)
-- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:29`): sends Assignment through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:42`): sends Assignment through `todos.OutboxMessages`
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:34`): sends Completion through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:47`), behind the flag `due-dates`
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:38`)
+- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:19`)
+- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21`)
+- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:24`)
+- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:27`): sends Assignment through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:39`): sends Assignment through `todos.OutboxMessages`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:33`): sends Completion through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:44`), behind the flag `due-dates`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:36`)
 
 ## Decisions
 
@@ -46,11 +46,11 @@ Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:15`. Th
 - [Feature flags: a catalog in code, one gate, state from configuration](../../../decisions/2026-12-06-feature-flags-in-code.md) (`feature-flags-in-code`)
 - [Module boundaries are measured in the history, checked in the types and enforced by SQL Server](../../../decisions/2026-12-05-module-boundaries.md) (`module-boundaries`)
 - [The module diagram is generated from the code](../../../decisions/2026-12-05-module-diagram-from-code.md) (`module-diagram-from-code`)
-- [Modules: an explicit list, internal by default, two kinds of error](../../../decisions/2026-12-05-modules-and-validation.md) (`modules-and-validation`)
 - [Observability ideas taken from Estimations](../../../decisions/2026-12-05-observability-ideas-from-estimations.md) (`observability-ideas-from-estimations`)
 - [One model is extracted from the code, and every architecture view is generated from it](../../../decisions/2026-12-05-one-model-from-the-code.md) (`one-model-from-the-code`)
 - [Modules talk through a transactional outbox, dispatched in process](../../../decisions/2026-12-05-outbox-in-process.md) (`outbox-in-process`)
 - [The outbox traces real work only, and continues the trace that raised the event](../../../decisions/2026-12-05-outbox-traces.md) (`outbox-traces`)
+- [Result for expected failures, a domain without primitives, one door per aggregate](../../../decisions/2026-12-06-results-and-a-domain-without-primitives.md) (`results-and-a-domain-without-primitives`)
 - [Telemetry is tested against a catalog](../../../decisions/2026-12-05-telemetry-tested-against-a-catalog.md) (`telemetry-tested-against-a-catalog`)
 
 <NodeGraph />

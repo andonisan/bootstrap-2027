@@ -23,9 +23,15 @@ if (describingOnly)
     });
 }
 
+// A registration that cannot be built, or a scoped service taken from the root, fails at startup in every environment.
+builder.Host.UseDefaultServiceProvider(options =>
+{
+    options.ValidateOnBuild = true;
+    options.ValidateScopes = true;
+});
+
 builder.AddServiceDefaults();
-builder.Services.AddProblemDetails();
-builder.Services.AddExceptionHandler<DomainRuleExceptionHandler>();
+builder.Services.AddTracedProblemDetails();
 builder.AddRequestTimeout();
 builder.AddChaos();
 builder.AddFeatureFlags();

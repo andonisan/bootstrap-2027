@@ -16,7 +16,7 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205231538_RenameIntegrationEventTypes";
+    public override string LastMigrationId => "20261206081759_AddTodoListVersion";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -124,6 +124,11 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
                     .IsRequired()
                     .HasMaxLength(100)
                     .HasColumnType("nvarchar(100)");
+
+                b.Property<byte[]>("Version")
+                    .IsConcurrencyToken()
+                    .ValueGeneratedOnAddOrUpdate()
+                    .HasColumnType("rowversion");
 
                 b.HasKey("Id");
 

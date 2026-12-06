@@ -4,14 +4,14 @@ using Bootstrap.Modules.Todos.Domain;
 namespace Bootstrap.Modules.Todos.Endpoints;
 
 internal sealed record CreateListRequest(
-    [property: Required, StringLength(TodoList.NameMaxLength)] string Name);
+    [property: Required, StringLength(ListName.MaxLength)] string Name);
 
 internal sealed record AddItemRequest(
-    [property: Required, StringLength(Item.TitleMaxLength)] string Title,
+    [property: Required, StringLength(Title.MaxLength)] string Title,
     DateOnly? DueDate,
-    [property: StringLength(Item.AssigneeMaxLength)] string? Assignee);
+    [property: StringLength(Assignee.MaxLength)] string? Assignee);
 
 internal sealed record AssignItemRequest(
-    [property: StringLength(Item.AssigneeMaxLength)] string? Assignee);
+    [property: StringLength(Assignee.MaxLength)] string? Assignee);
 
 internal sealed record SetDueDateRequest(DateOnly? DueDate);

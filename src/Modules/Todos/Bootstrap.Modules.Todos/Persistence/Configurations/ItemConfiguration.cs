@@ -11,10 +11,9 @@ internal sealed class ItemConfiguration : IEntityTypeConfiguration<Item>
         builder.ToTable("Items");
         builder.HasKey(item => item.Id);
         builder.Property(item => item.Id).ValueGeneratedNever();
-        builder.Property(item => item.Title).HasMaxLength(Item.TitleMaxLength);
-        builder.Property(item => item.Assignee).HasMaxLength(Item.AssigneeMaxLength);
-        builder.Ignore(item => item.IsDone);
-        builder.Ignore(item => item.DomainEvents);
+        builder.Property(item => item.Title).HasMaxLength(Title.MaxLength);
+        builder.Property(item => item.Assignee).HasMaxLength(Assignee.MaxLength);
+        builder.Ignore(item => item.State);
         builder.HasIndex(item => new { item.ListId, item.CreatedAt });
     }
 }

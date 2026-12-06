@@ -1,10 +1,10 @@
 ---
 id: modules-and-validation
 title: "Modules: an explicit list, internal by default, two kinds of error"
-status: accepted
+status: superseded
 date: 2026-12-05
 supersedes: []
-superseded-by: null
+superseded-by: results-and-a-domain-without-primitives
 enforced-by: [test-architecture, test-functional, test-unit]
 scope: [src/Bootstrap.Server/Program.cs, "src/Modules/**", "src/Bootstrap.BuildingBlocks/Http/**", "src/Bootstrap.BuildingBlocks/Modules/**", "tests/Bootstrap.ArchitectureTests/**"]
 modules: []
@@ -12,6 +12,8 @@ tags: [architecture, modules, validation]
 ---
 
 # Modules: an explicit list, internal by default, two kinds of error
+
+Superseded by [Result for expected failures, a domain without primitives, one door per aggregate](2026-12-06-results-and-a-domain-without-primitives.md): the domain returns a `Result` instead of throwing `DomainRuleException`, which is gone with its handler. The explicit list of modules, one project per module and the validation filter stay, and the new decision says so.
 
 ## Context
 

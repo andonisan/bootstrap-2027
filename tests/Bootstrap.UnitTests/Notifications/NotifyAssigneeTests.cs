@@ -55,7 +55,8 @@ public sealed class NotifyAssigneeTests : IAsyncDisposable
         Assert.Equal([("ana@bootstrap.test", "Assigned to you: Book the van")], _mail.Sent);
         await using var db = NewContext();
         var notification = await db.Notifications.SingleAsync(Ct);
-        Assert.Equal(assigned.Id, notification.MessageId);
+        Assert.Equal(assigned.Id, notification.MessageId.Value);
+        Assert.Equal(Now, notification.SentAt.Value);
         var inbox = await db.Inbox.SingleAsync(Ct);
         Assert.Equal((assigned.Id, NotifyAssignee.Name, Now), (inbox.MessageId, inbox.Handler, inbox.ProcessedAt));
     }

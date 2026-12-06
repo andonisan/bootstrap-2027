@@ -20,29 +20,29 @@ internal sealed class NotifyAssignee(NotificationsDbContext db, IMailSender mail
 
     public Task HandleAsync(Assignment integrationEvent, CancellationToken cancellationToken) =>
         NotifyAsync(integrationEvent, integrationEvent.Assignee,
-            (recipient, now) => Notification.ItemAssigned(integrationEvent.Id, recipient, integrationEvent.Title, integrationEvent.DueDate, now),
+            (recipient, sentAt) => Notification.ItemAssigned(MessageId.From(integrationEvent.Id), recipient, new ItemMention(integrationEvent.Title, integrationEvent.DueDate), sentAt),
             cancellationToken);
 
     public Task HandleAsync(Completion integrationEvent, CancellationToken cancellationToken) =>
         NotifyAsync(integrationEvent, integrationEvent.Assignee,
-            (recipient, now) => Notification.ItemCompleted(integrationEvent.Id, recipient, integrationEvent.Title, now),
+            (recipient, sentAt) => Notification.ItemCompleted(MessageId.From(integrationEvent.Id), recipient, new ItemMention(integrationEvent.Title, null), sentAt),
             cancellationToken);
 
     private async Task NotifyAsync(
-        IIntegrationEvent integrationEvent, string? assignee, Func<string, DateTimeOffset, Notification> compose, CancellationToken cancellationToken)
+        IIntegrationEvent integrationEvent, string? assignee, Func<Recipient, SentAt, Notification> compose, CancellationToken cancellationToken)
     {
         if (await db.Inbox.AnyAsync(message => message.MessageId == integrationEvent.Id && message.Handler == Name, cancellationToken))
             return;
 
-        var now = clock.GetUtcNow();
+        var now = SentAt.Now(clock);
         if (Recipient.FromAssignee(assignee, options.Value.AssigneeDomain) is { } recipient)
         {
             var notification = compose(recipient, now);
-            await mail.SendAsync(notification.Recipient, notification.Subject, notification.Body, cancellationToken);
+            await mail.SendAsync(notification.Recipient.Value, notification.Subject.Value, notification.Body.Value, cancellationToken);
             db.Notifications.Add(notification);
         }
 
-        db.Inbox.Add(new InboxMessage(integrationEvent.Id, Name, now));
+        db.Inbox.Add(new InboxMessage(integrationEvent.Id, Name, now.Value));
         await db.SaveChangesAsync(cancellationToken);
     }
 }

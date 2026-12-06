@@ -68,3 +68,13 @@ test('the policy file allows no copyleft beyond MPL-2.0, and every exception has
   assert.ok(!file.allowed.some((id) => /GPL|SSPL|EUPL|CDDL|EPL|OSL/i.test(id)), file.allowed.join(', '));
   for (const exception of file.exceptions) assert.ok(exception.reason.length > 20, exception.packages);
 });
+
+test('a denied package fails whatever its licence, and a denial needs a reason', () => {
+  const denying = { ...policy(), denied: [{ packages: 'pkg:nuget/Ardalis.*', reason: 'commercial licence' }, { packages: 'pkg:nuget/Other@*', reason: ' ' }] };
+  const result = check(sbom(component('pkg:nuget/Ardalis.GuardClauses@5.0.0', 'MIT'), component('pkg:npm/ok@1', 'MIT')), denying);
+  assert.deepEqual(result.findings, [
+    'denied pkg:nuget/Other@* has no reason',
+    'pkg:nuget/Ardalis.GuardClauses@5.0.0: denied by the policy: commercial licence',
+  ]);
+});
+

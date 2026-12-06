@@ -1,32 +1,39 @@
+using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Todos.Domain;
 
 namespace Bootstrap.UnitTests.Todos;
 
+/// <summary>The list raises the events of its items: every change goes through it.</summary>
 public sealed class ItemEventTests
 {
-    private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateOnly Due = new(2027, 3, 4);
+    private static readonly OccurredAt Later = OccurredAt.From(A.Now.AddHours(1));
 
-    private static Item NewItem(string? assignee = null)
+    private readonly TodoList _list = A.List();
+
+    private Item NewItem(string? assignee = null)
     {
-        var item = TodoList.Create("Home", Now).AddItem("Fix the door", Due, assignee, Now);
-        item.ClearDomainEvents();
+        var item = A.AddTo(_list, "Fix the door", Due, assignee);
+        _list.ClearDomainEvents();
         return item;
     }
 
     [Fact]
     public void An_item_added_with_an_assignee_is_assigned()
     {
-        var item = TodoList.Create("Home", Now).AddItem("Fix the door", Due, " ana ", Now);
+        var item = A.AddTo(_list, "Fix the door", Due, " ana ");
 
-        var assigned = Assert.IsType<ItemAssigned>(Assert.Single(item.DomainEvents));
-        Assert.Equal(new ItemAssigned(item.ListId, item.Id, "Fix the door", "ana", Due, Now), assigned);
+        var assigned = Assert.IsType<ItemAssigned>(Assert.Single(_list.DomainEvents));
+        Assert.Equal(new ItemAssigned(_list.Id, item.Id, item.Title, item.Assignee!.Value, DueDate.From(Due), OccurredAt.From(A.Now)), assigned);
+        Assert.Equal("ana", assigned.Assignee.Value);
     }
 
     [Fact]
     public void An_item_added_without_an_assignee_raises_nothing()
     {
-        Assert.Empty(TodoList.Create("Home", Now).AddItem("Fix the door", null, "  ", Now).DomainEvents);
+        A.AddTo(_list, "Fix the door", null, "  ");
+
+        Assert.Empty(_list.DomainEvents);
     }
 
     [Fact]
@@ -34,9 +41,11 @@ public sealed class ItemEventTests
     {
         var item = NewItem("ana");
 
-        item.AssignTo("bea", Now.AddHours(1));
+        _list.AssignItem(item.Id, A.Choice("bea"), Later).OrThrow();
 
-        Assert.Equal([new ItemAssigned(item.ListId, item.Id, "Fix the door", "bea", Due, Now.AddHours(1))], item.DomainEvents);
+        var assigned = Assert.IsType<ItemAssigned>(Assert.Single(_list.DomainEvents));
+        Assert.Equal(new ItemAssigned(_list.Id, item.Id, item.Title, item.Assignee!.Value, DueDate.From(Due), Later), assigned);
+        Assert.Equal("bea", assigned.Assignee.Value);
     }
 
     [Theory]
@@ -48,9 +57,9 @@ public sealed class ItemEventTests
     {
         var item = NewItem("ana");
 
-        item.AssignTo(assignee, Now);
+        _list.AssignItem(item.Id, A.Choice(assignee), Later).OrThrow();
 
-        Assert.Empty(item.DomainEvents);
+        Assert.Empty(_list.DomainEvents);
     }
 
     [Fact]
@@ -58,7 +67,7 @@ public sealed class ItemEventTests
     {
         var item = NewItem("ana");
 
-        item.AssignTo(null, Now);
+        _list.AssignItem(item.Id, AssigneeChoice.Nobody, Later).OrThrow();
 
         Assert.Null(item.Assignee);
     }
@@ -68,32 +77,45 @@ public sealed class ItemEventTests
     {
         var item = NewItem("ana");
 
-        item.Complete(Now);
-        item.Complete(Now.AddHours(1));
+        _list.CompleteItem(item.Id, CompletedAt.From(A.Now)).OrThrow();
+        _list.CompleteItem(item.Id, CompletedAt.From(A.Now.AddHours(1))).OrThrow();
 
-        Assert.Equal([new ItemCompleted(item.ListId, item.Id, "Fix the door", "ana", Now)], item.DomainEvents);
+        var completed = Assert.IsType<ItemCompleted>(Assert.Single(_list.DomainEvents));
+        Assert.Equal(new ItemCompleted(_list.Id, item.Id, item.Title, item.Assignee, OccurredAt.From(A.Now)), completed);
+        Assert.Equal("ana", completed.Assignee?.Value);
     }
 
     [Fact]
     public void A_reopened_item_completed_again_raises_a_new_completion()
     {
         var item = NewItem();
-        item.Complete(Now);
-        item.Reopen();
+        _list.CompleteItem(item.Id, CompletedAt.From(A.Now)).OrThrow();
+        _list.ReopenItem(item.Id).OrThrow();
 
-        item.Complete(Now.AddDays(1));
+        _list.CompleteItem(item.Id, CompletedAt.From(A.Now.AddDays(1))).OrThrow();
 
-        Assert.Equal(2, item.DomainEvents.OfType<ItemCompleted>().Count());
-        Assert.Equal(Now.AddDays(1), item.CompletedAt);
+        Assert.Equal(2, _list.DomainEvents.OfType<ItemCompleted>().Count());
+        Assert.Equal(A.Now.AddDays(1), item.CompletedAt?.Value);
+    }
+
+    [Fact]
+    public void Reopening_and_setting_a_due_date_raise_nothing()
+    {
+        var item = NewItem();
+
+        _list.ReopenItem(item.Id).OrThrow();
+        _list.SetItemDueDate(item.Id, null).OrThrow();
+
+        Assert.Empty(_list.DomainEvents);
     }
 
     [Fact]
     public void Clearing_the_events_empties_them()
     {
-        var item = TodoList.Create("Home", Now).AddItem("Fix the door", Due, "ana", Now);
+        A.AddTo(_list, "Fix the door", Due, "ana");
 
-        item.ClearDomainEvents();
+        _list.ClearDomainEvents();
 
-        Assert.Empty(item.DomainEvents);
+        Assert.Empty(_list.DomainEvents);
     }
 }

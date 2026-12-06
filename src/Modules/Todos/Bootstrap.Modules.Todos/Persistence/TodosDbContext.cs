@@ -1,4 +1,5 @@
 using Bootstrap.BuildingBlocks.Messaging;
+using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.Modules.Todos.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,15 +15,20 @@ internal sealed class TodosDbContext(DbContextOptions<TodosDbContext> options) :
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
+        this.TouchChangedAggregates();
         this.EnqueueIntegrationEvents(TodosIntegrationEvents.From);
         return base.SaveChanges(acceptAllChangesOnSuccess);
     }
 
     public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
+        this.TouchChangedAggregates();
         this.EnqueueIntegrationEvents(TodosIntegrationEvents.From);
         return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
     }
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.AddValueObjects(typeof(TodosDbContext).Assembly);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

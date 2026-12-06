@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // The licence of every component of a CycloneDX SBOM against license-policy.json. A component passes when its
 // licence expression is made of allowed licences, or when an exception names it, with its reason. An unknown
-// licence fails, and so does an exception that matches no component or contradicts what the SBOM says.
+// licence fails, and so does an exception that matches no component or contradicts what the SBOM says. A package the
+// policy denies fails whatever its licence, with the policy's reason.
 //
 //   node scripts/check-licenses.mjs <sbom.cdx.json> [--summary <file>]   exit 1 on a finding
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -52,8 +53,15 @@ export function check(sbom, policy) {
   const excepted = [];
   for (const exception of exceptions)
     if (!exception.reason?.trim()) findings.push(`exception ${exception.packages} has no reason`);
+  const denied = policy.denied ?? [];
+  for (const entry of denied) if (!entry.reason?.trim()) findings.push(`denied ${entry.packages} has no reason`);
   const all = components(sbom);
   for (const { purl, license: read } of all) {
+    const deniedBy = denied.find((entry) => matches(entry.packages, purl));
+    if (deniedBy) {
+      findings.push(`${purl}: denied by the policy: ${deniedBy.reason}`);
+      continue;
+    }
     const exception = exceptions.find((e) => matches(e.packages, purl));
     if (exception) exception.used += 1;
     if (exception && read && read !== exception.license) {

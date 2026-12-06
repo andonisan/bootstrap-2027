@@ -213,3 +213,7 @@ dotnet_diagnostic.RCS1261.severity = warning
 dotnet_diagnostic.RCS1263.severity = warning
 # Remove redundant catch block
 dotnet_diagnostic.RCS1265.severity = warning
+
+# Microsoft.CodeAnalysis.BannedApiAnalyzers: the APIs listed in BannedSymbols.txt (the system clock, Stopwatch.StartNew,
+# Task.Delay without a TimeProvider) are an error wherever they are called.
+dotnet_diagnostic.RS0030.severity = error

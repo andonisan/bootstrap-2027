@@ -3,7 +3,7 @@
     "project": "Bootstrap.BuildingBlocks.csproj",
     "configuration": "Mutation",
     "test-runner": "mtp",
-    "mutate": ["**/Domain/Entity.cs", "**/Messaging/**/*.cs"],
+    "mutate": ["**/Domain/AggregateRoot.cs", "**/Messaging/**/*.cs"],
     "reporters": ["progress", "cleartext", "json"],
     "thresholds": { "high": 100, "low": 95, "break": 95 }
   }

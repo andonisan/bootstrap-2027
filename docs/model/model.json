@@ -97,11 +97,11 @@
         "mail-through-mailpit",
         "module-boundaries",
         "module-diagram-from-code",
-        "modules-and-validation",
         "notifications-under-chaos",
         "one-model-from-the-code",
         "outbox-in-process",
         "outbox-traces",
+        "results-and-a-domain-without-primitives",
         "telemetry-tested-against-a-catalog"
       ]
     },
@@ -126,11 +126,11 @@
         "feature-flags-in-code",
         "module-boundaries",
         "module-diagram-from-code",
-        "modules-and-validation",
         "observability-ideas-from-estimations",
         "one-model-from-the-code",
         "outbox-in-process",
         "outbox-traces",
+        "results-and-a-domain-without-primitives",
         "telemetry-tested-against-a-catalog"
       ]
     }
@@ -153,8 +153,8 @@
       "module": "Todos",
       "method": "GET",
       "route": "/api/lists",
-      "handler": "TodosEndpoints.GetListsAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21",
+      "handler": "ListEndpoints.GetListsAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:19",
       "domainMethods": [],
       "domainEvents": [],
       "integrationEvents": [],
@@ -165,20 +165,28 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists",
-      "handler": "TodosEndpoints.CreateListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:23",
+      "handler": "ListEndpoints.CreateListAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21",
       "domainMethods": [
         {
-          "name": "Text.Bounded",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:21"
+          "name": "CreatedAt.Now",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:12"
         },
         {
-          "name": "Text.Required",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:7"
+          "name": "ListId.New",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Ids.cs:13"
+        },
+        {
+          "name": "ListName.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:15"
+        },
+        {
+          "name": "TextRules.Required",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:78"
         },
         {
           "name": "TodoList.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:27"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:31"
         }
       ],
       "domainEvents": [],
@@ -192,12 +200,16 @@
       "module": "Todos",
       "method": "GET",
       "route": "/api/lists/{listId:guid}",
-      "handler": "TodosEndpoints.GetListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:26",
+      "handler": "ListEndpoints.GetListAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:24",
       "domainMethods": [
         {
-          "name": "Item.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
+          "name": "DueDate.HasPassed",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+        },
+        {
+          "name": "Item.DueStatusAt",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         }
       ],
       "domainEvents": [],
@@ -209,36 +221,60 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items",
-      "handler": "TodosEndpoints.AddItemAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:29",
+      "handler": "ItemEndpoints.AddItemAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:27",
       "domainMethods": [
         {
-          "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:54"
+          "name": "Assignee.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:49"
+        },
+        {
+          "name": "AssigneeChoice.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:64"
+        },
+        {
+          "name": "CreatedAt.Now",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:12"
+        },
+        {
+          "name": "DueDate.From",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:62"
+        },
+        {
+          "name": "DueDate.HasPassed",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
         },
         {
           "name": "Item.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:34"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:38"
         },
         {
-          "name": "Item.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
+          "name": "Item.DueStatusAt",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         },
         {
-          "name": "Text.Bounded",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:21"
+          "name": "ItemDraft.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:71"
         },
         {
-          "name": "Text.Optional",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:15"
+          "name": "ItemId.New",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Ids.cs:38"
         },
         {
-          "name": "Text.Required",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:7"
+          "name": "OccurredAt.From",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:45"
+        },
+        {
+          "name": "TextRules.Required",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:78"
+        },
+        {
+          "name": "Title.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:32"
         },
         {
           "name": "TodoList.AddItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:30"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:33"
         }
       ],
       "domainEvents": [
@@ -257,28 +293,52 @@
       "module": "Todos",
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/assignee",
-      "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:42",
+      "handler": "ItemEndpoints.AssignItemAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:39",
       "domainMethods": [
         {
+          "name": "Assignee.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:49"
+        },
+        {
+          "name": "AssigneeChoice.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:64"
+        },
+        {
+          "name": "CreatedAt.Until",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:19"
+        },
+        {
+          "name": "DueDate.HasPassed",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+        },
+        {
           "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:54"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:53"
         },
         {
-          "name": "Item.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
+          "name": "Item.DueStatusAt",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         },
         {
-          "name": "Text.Bounded",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:21"
+          "name": "OccurredAt.Now",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:43"
         },
         {
-          "name": "Text.Optional",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Text.cs:15"
+          "name": "TextRules.Required",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:78"
+        },
+        {
+          "name": "TodoList.AssignItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:55"
+        },
+        {
+          "name": "TodoList.Change",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:63"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:40"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:45"
         }
       ],
       "domainEvents": [
@@ -296,20 +356,44 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/complete",
-      "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:34",
+      "handler": "ItemEndpoints.CompleteItemAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:33",
       "domainMethods": [
         {
-          "name": "Item.Complete",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:44"
+          "name": "CompletedAt.Now",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:29"
         },
         {
-          "name": "Item.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
+          "name": "CreatedAt.Until",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:19"
+        },
+        {
+          "name": "DueDate.HasPassed",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+        },
+        {
+          "name": "Item.Complete",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:42"
+        },
+        {
+          "name": "Item.DueStatusAt",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
+        },
+        {
+          "name": "OccurredAt.From",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:45"
+        },
+        {
+          "name": "TodoList.Change",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:63"
+        },
+        {
+          "name": "TodoList.CompleteItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:47"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:40"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:45"
         }
       ],
       "domainEvents": [
@@ -327,20 +411,40 @@
       "module": "Todos",
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/due-date",
-      "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:47",
+      "handler": "ItemEndpoints.SetItemDueDateAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:44",
       "domainMethods": [
         {
-          "name": "Item.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
+          "name": "CreatedAt.Until",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:19"
+        },
+        {
+          "name": "DueDate.From",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:62"
+        },
+        {
+          "name": "DueDate.HasPassed",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+        },
+        {
+          "name": "Item.DueStatusAt",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         },
         {
           "name": "Item.SetDueDate",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:60"
+        },
+        {
+          "name": "TodoList.Change",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:63"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:40"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:45"
+        },
+        {
+          "name": "TodoList.SetItemDueDate",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:57"
         }
       ],
       "domainEvents": [],
@@ -354,20 +458,36 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/reopen",
-      "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:38",
+      "handler": "ItemEndpoints.ReopenItemAsync",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:36",
       "domainMethods": [
         {
-          "name": "Item.IsOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:68"
+          "name": "CreatedAt.Until",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:19"
+        },
+        {
+          "name": "DueDate.HasPassed",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+        },
+        {
+          "name": "Item.DueStatusAt",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         },
         {
           "name": "Item.Reopen",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:52"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:50"
+        },
+        {
+          "name": "TodoList.Change",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:63"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:40"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:45"
+        },
+        {
+          "name": "TodoList.ReopenItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:49"
         }
       ],
       "domainEvents": [],
@@ -384,7 +504,11 @@
       "raisedBy": [
         {
           "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:54"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:53"
+        },
+        {
+          "name": "TodoList.AddItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:33"
         }
       ],
       "mapsTo": {
@@ -399,12 +523,12 @@
       "raisedBy": [
         {
           "name": "Item.Complete",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:44"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:42"
         }
       ],
       "mapsTo": {
         "name": "Completion",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:14"
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:15"
       }
     }
   ],
@@ -465,8 +589,8 @@
       },
       "decisions": [
         "boot003-integration-event-ownership",
-        "modules-and-validation",
-        "outbox-in-process"
+        "outbox-in-process",
+        "results-and-a-domain-without-primitives"
       ]
     },
     {
@@ -520,8 +644,8 @@
       },
       "decisions": [
         "boot003-integration-event-ownership",
-        "modules-and-validation",
-        "outbox-in-process"
+        "outbox-in-process",
+        "results-and-a-domain-without-primitives"
       ]
     }
   ],
@@ -559,16 +683,16 @@
         {
           "kind": "write",
           "target": "notifications.Notifications",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:42",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:31",
           "path": [
             "NotifyAssignee.HandleAsync",
-            "NotifyAssignee.NotifyAsync"
+            "Notification.ItemAssigned"
           ]
         }
       ],
       "decisions": [
-        "modules-and-validation",
-        "outbox-in-process"
+        "outbox-in-process",
+        "results-and-a-domain-without-primitives"
       ]
     },
     {
@@ -604,16 +728,16 @@
         {
           "kind": "write",
           "target": "notifications.Notifications",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:42",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:34",
           "path": [
             "NotifyAssignee.HandleAsync",
-            "NotifyAssignee.NotifyAsync"
+            "Notification.ItemCompleted"
           ]
         }
       ],
       "decisions": [
-        "modules-and-validation",
-        "outbox-in-process"
+        "outbox-in-process",
+        "results-and-a-domain-without-primitives"
       ]
     }
   ],
@@ -680,12 +804,6 @@
       "file": "docs/decisions/2026-12-05-module-diagram-from-code.md"
     },
     {
-      "id": "modules-and-validation",
-      "title": "Modules: an explicit list, internal by default, two kinds of error",
-      "status": "accepted",
-      "file": "docs/decisions/2026-12-05-modules-and-validation.md"
-    },
-    {
       "id": "notifications-under-chaos",
       "title": "Notifications under chaos: a send timeout, poison messages and a retention for processed rows",
       "status": "accepted",
@@ -726,6 +844,12 @@
       "title": "Feature flags: a catalog in code, one gate, state from configuration",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-feature-flags-in-code.md"
+    },
+    {
+      "id": "results-and-a-domain-without-primitives",
+      "title": "Result for expected failures, a domain without primitives, one door per aggregate",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md"
     }
   ]
 }

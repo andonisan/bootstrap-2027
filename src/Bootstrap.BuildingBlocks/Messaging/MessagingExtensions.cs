@@ -12,7 +12,7 @@ public static class MessagingExtensions
     public static IServiceCollection AddOutbox<TContext>(this IServiceCollection services)
         where TContext : DbContext
     {
-        services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.Section);
+        services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.Section).ValidateDataAnnotations().ValidateOnStart();
         services.TryAddSingleton<IntegrationEventPublisher>();
         services.AddScoped<OutboxProcessor<TContext>>();
         services.AddHostedService<OutboxDispatcher<TContext>>();
@@ -23,7 +23,7 @@ public static class MessagingExtensions
     public static IServiceCollection AddMessageRetention<TContext>(this IServiceCollection services)
         where TContext : DbContext
     {
-        services.AddOptions<MessageRetentionOptions>().BindConfiguration(MessageRetentionOptions.Section);
+        services.AddOptions<MessageRetentionOptions>().BindConfiguration(MessageRetentionOptions.Section).ValidateDataAnnotations().ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, MessageRetention<TContext>>());
         return services;
@@ -71,7 +71,7 @@ public static class MessagingExtensions
     /// </summary>
     public static void EnqueueIntegrationEvents(this DbContext db, Func<IDomainEvent, IIntegrationEvent?> map)
     {
-        var entities = db.ChangeTracker.Entries<Entity>().Select(entry => entry.Entity).ToArray();
+        var entities = db.ChangeTracker.Entries<AggregateRoot>().Select(entry => entry.Entity).ToArray();
         foreach (var entity in entities)
         {
             foreach (var integrationEvent in entity.DomainEvents.Select(map).OfType<IIntegrationEvent>())

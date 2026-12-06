@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.BuildingBlocks.Persistence;
+using Bootstrap.Modules.Notifications.Domain;
 using Bootstrap.Modules.Notifications.Persistence;
 using Bootstrap.Modules.Todos.Contracts;
 using Microsoft.Data.SqlClient;
@@ -86,7 +87,7 @@ public sealed class NotificationsTests(ApiFixture api)
         Assert.Equal(["Assigned to you: Water the plants"], await api.Mailpit.SubjectsSentToAsync(address, Ct));
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
-        Assert.Equal(1, await db.Notifications.CountAsync(notification => notification.MessageId == stored.Id, Ct));
+        Assert.Equal(1, await db.Notifications.CountAsync(notification => notification.MessageId == MessageId.From(stored.Id), Ct));
         Assert.Equal(1, await db.Inbox.CountAsync(message => message.MessageId == stored.Id, Ct));
     }
 
@@ -102,7 +103,7 @@ public sealed class NotificationsTests(ApiFixture api)
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>();
         Assert.True(await db.Inbox.AnyAsync(message => message.MessageId == stored.Id, Ct));
-        Assert.False(await db.Notifications.AnyAsync(notification => notification.MessageId == stored.Id, Ct));
+        Assert.False(await db.Notifications.AnyAsync(notification => notification.MessageId == MessageId.From(stored.Id), Ct));
     }
 
     [Fact]

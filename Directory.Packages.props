@@ -28,7 +28,6 @@
     <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
-    <PackageVersion Include="OpenTelemetry.Instrumentation.AspNetCore" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
 
@@ -38,17 +37,19 @@
     <!-- The version EF Core SqlServer 11.0.0 already brings; the chaos tests read the outbox with it. -->
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.1" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
+    <!-- FakeTimeProvider: the tests move time by hand instead of a clock of their own (docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md). -->
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
     <!-- Executable specifications: Gherkin on xunit.v3 (docs/decisions/2026-12-05-executable-specifications-in-gherkin.md). -->
     <PackageVersion Include="Reqnroll.xunit.v3" Version="3.3.4" />
 
-    <!-- The Roslyn the analyzers build against: not newer than the SDK compiler (5.12 in 11.0.100), and the one EF Core Design pins (transitive pinning makes them one). -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0" />
-    <!-- The model extractor (tools/Bootstrap.Model) loads the projects through MSBuild, at the same Roslyn version. -->
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.9.0" />
+    <!-- The Roslyn the analyzers build against: not newer than the SDK compiler (5.12 in 11.0.100), and the one EF Core Design gets (transitive pinning makes them one). -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
+    <!-- The model extractor (tools/Bootstrap.Model) loads the projects through MSBuild, at the same Roslyn version: the SDK's, or it cannot parse C# 15 unions. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.12.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.Workspaces.MSBuild" Version="5.12.0" />
   </ItemGroup>
 
   <!-- Build-time analyzers in every project, never a runtime dependency. -->
@@ -56,6 +57,8 @@
     <GlobalPackageReference Include="Meziantou.Analyzer" Version="3.0.344" />
     <GlobalPackageReference Include="Roslynator.Analyzers" Version="5.0.1" />
     <GlobalPackageReference Include="SonarAnalyzer.CSharp" Version="10.38.0.16364" />
+    <!-- RS0030 against BannedSymbols.txt: the clock comes from TimeProvider, never from DateTime.Now and the like. -->
+    <GlobalPackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="5.6.0" />
   </ItemGroup>
 
 </Project>

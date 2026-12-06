@@ -93,7 +93,7 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
         await EnqueueAsync("later", Now.AddMinutes(1));
 
         Assert.Equal(0, await ProcessAsync());
-        _clock.Now = Now.AddMinutes(1);
+        _clock.SetUtcNow(Now.AddMinutes(1));
         Assert.Equal(1, await ProcessAsync());
     }
 
@@ -113,7 +113,7 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
         Assert.IsType<InvalidOperationException>(retry.Exception);
 
         Assert.Equal(0, await ProcessAsync());
-        _clock.Now = Now.AddSeconds(2);
+        _clock.SetUtcNow(Now.AddSeconds(2));
         Assert.Equal(1, await ProcessAsync());
 
         Assert.Equal([ping], _handler.Handled);
@@ -127,9 +127,9 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
         var ping = await EnqueueAsync("hello");
 
         await ProcessAsync();
-        _clock.Now = Now.AddMinutes(10);
+        _clock.SetUtcNow(Now.AddMinutes(10));
         await ProcessAsync();
-        _clock.Now = Now.AddMinutes(20);
+        _clock.SetUtcNow(Now.AddMinutes(20));
 
         Assert.Equal(0, await ProcessAsync());
         var given = await StoredAsync(ping.Id);
@@ -155,7 +155,7 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
         var good = await EnqueueAsync("good");
 
         Assert.Equal(2, await ProcessAsync());
-        _clock.Now = Now.AddHours(1);
+        _clock.SetUtcNow(Now.AddHours(1));
         Assert.Equal(0, await ProcessAsync());
 
         Assert.Equal([good], _handler.Handled);

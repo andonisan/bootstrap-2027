@@ -89,14 +89,34 @@ public sealed class TelemetryTests(ApiFixture api)
     }
 
     [Fact]
+    public async Task A_problem_carries_the_trace_of_its_request_and_the_health_probes_are_not_traced()
+    {
+        await _client.GetAsync(new Uri("/health", UriKind.Relative), Ct);
+        await _client.GetAsync(new Uri("/alive", UriKind.Relative), Ct);
+        var path = $"/api/lists/{Guid.NewGuid()}";
+
+        var response = await _client.GetAsync(new Uri(path, UriKind.Relative), Ct);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<Microsoft.AspNetCore.Mvc.ProblemDetails>(Ct);
+        var request = await api.Telemetry.SpanAsync(span => span.Kind == ActivityKind.Server && Equals(span.GetTagItem("url.path"), path), OutboxWait, Ct);
+        Assert.Equal("Microsoft.AspNetCore", request.Source.Name);
+        Assert.NotNull(request.GetTagItem("http.route"));
+        Assert.Equal(request.TraceId.ToHexString(), ((JsonElement)problem!.Extensions["traceId"]!).GetString());
+        Assert.Equal(path, problem.Instance);
+        Assert.DoesNotContain(api.Telemetry.Spans, span => span.GetTagItem("url.path") is "/health" or "/alive");
+    }
+
+    [Fact]
     public async Task An_idle_outbox_polls_without_emitting_a_span()
     {
         var before = api.Telemetry.Spans.Count;
 
-        // Before the polls were suppressed, each one was a root span.
+        // Before the polls were suppressed, each one was a root span. A request from a test running
+        // alongside starts a root span too, so HTTP spans are left out: a poll is never one.
         await api.OutboxPolls.NextAsync(3, OutboxWait, Ct);
 
-        Assert.DoesNotContain(api.Telemetry.Spans.Skip(before), span => span.ParentSpanId == default);
+        Assert.DoesNotContain(api.Telemetry.Spans.Skip(before), span => span.ParentSpanId == default && span.GetTagItem("http.request.method") is null);
     }
 
     [Fact]

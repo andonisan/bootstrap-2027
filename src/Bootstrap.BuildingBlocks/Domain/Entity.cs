@@ -1,12 +1,7 @@
 namespace Bootstrap.BuildingBlocks.Domain;
 
-public abstract class Entity
-{
-    private readonly List<IDomainEvent> _domainEvents = [];
-
-    public IReadOnlyList<IDomainEvent> DomainEvents => _domainEvents;
-
-    protected void Raise(IDomainEvent domainEvent) => _domainEvents.Add(domainEvent);
-
-    public void ClearDomainEvents() => _domainEvents.Clear();
-}
+/// <summary>
+/// An object of the domain with an identity. One that is not an <see cref="AggregateRoot"/> is a child entity: it changes
+/// only through its root (DDD002).
+/// </summary>
+public abstract class Entity;

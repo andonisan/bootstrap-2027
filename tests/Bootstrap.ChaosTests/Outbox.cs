@@ -82,7 +82,7 @@ internal static class Outbox
         command.Parameters.AddWithValue("@id", id);
         command.Parameters.AddWithValue("@type", type);
         command.Parameters.AddWithValue("@payload", payload);
-        command.Parameters.AddWithValue("@at", DateTimeOffset.UtcNow.AddSeconds(-1));
+        command.Parameters.AddWithValue("@at", TimeProvider.System.GetUtcNow().AddSeconds(-1));
         await command.ExecuteNonQueryAsync(Ct);
         return id;
     }

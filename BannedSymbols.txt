@@ -1,0 +1,11 @@
+P:System.DateTime.Now;Take the time from an injected TimeProvider: GetLocalNow()
+P:System.DateTime.UtcNow;Take the time from an injected TimeProvider: GetUtcNow()
+P:System.DateTime.Today;Take the day from an injected TimeProvider: GetUtcNow(), then DateOnly.FromDateTime
+P:System.DateTimeOffset.Now;Take the time from an injected TimeProvider: GetLocalNow()
+P:System.DateTimeOffset.UtcNow;Take the time from an injected TimeProvider: GetUtcNow()
+P:System.TimeZoneInfo.Local;Use TimeProvider.LocalTimeZone, or pass the time zone explicitly
+M:System.Diagnostics.Stopwatch.StartNew;Use TimeProvider.GetTimestamp() and GetElapsedTime()
+M:System.Threading.Tasks.Task.Delay(System.Int32);Use Task.Delay(TimeSpan, TimeProvider, CancellationToken)
+M:System.Threading.Tasks.Task.Delay(System.Int32,System.Threading.CancellationToken);Use Task.Delay(TimeSpan, TimeProvider, CancellationToken)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan);Use Task.Delay(TimeSpan, TimeProvider, CancellationToken)
+M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken);Use Task.Delay(TimeSpan, TimeProvider, CancellationToken)

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,11 @@ public static class ServiceDefaultsExtensions
     // Every module and building block names its ActivitySource and Meter after its assembly, so one
     // wildcard listens to all of them. The functional tests prove each promised span and metric arrives.
     private const string OwnTelemetry = "Bootstrap.*";
+
+    // ASP.NET Core 11 emits its server spans (with http.route and the other semantic conventions) and its metrics itself,
+    // under these names: no instrumentation package is needed for the server side.
+    private const string AspNetCoreSpans = "Microsoft.AspNetCore";
+    private const string AspNetCoreMetrics = "Microsoft.AspNetCore.*";
 
     public static TBuilder AddServiceDefaults<TBuilder>(this TBuilder builder)
         where TBuilder : IHostApplicationBuilder
@@ -49,15 +55,13 @@ public static class ServiceDefaultsExtensions
         builder.Services.AddOpenTelemetry()
             .WithMetrics(metrics => metrics
                 .AddMeter(OwnTelemetry)
-                .AddAspNetCoreInstrumentation()
+                .AddMeter(AspNetCoreMetrics)
                 .AddHttpClientInstrumentation()
                 .AddRuntimeInstrumentation())
             .WithTracing(tracing => tracing
                 .AddSource(OwnTelemetry)
-                .AddAspNetCoreInstrumentation(options =>
-                    options.Filter = context =>
-                        !context.Request.Path.StartsWithSegments(HealthPath, StringComparison.Ordinal)
-                        && !context.Request.Path.StartsWithSegments(AlivePath, StringComparison.Ordinal))
+                .AddSource(AspNetCoreSpans)
+                .AddProcessor(new ProbeFilter(AspNetCoreSpans, HealthPath, AlivePath))
                 .AddHttpClientInstrumentation());
 
         if (!string.IsNullOrWhiteSpace(builder.Configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))

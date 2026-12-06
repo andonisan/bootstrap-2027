@@ -3,6 +3,7 @@ using Bootstrap.BuildingBlocks.Messaging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Bootstrap.UnitTests.Messaging;
 
@@ -10,7 +11,7 @@ internal sealed record Ping(Guid Id, DateTimeOffset OccurredAt, string Text) : I
 
 internal sealed record Pinged(string Text) : IDomainEvent;
 
-internal sealed class Pinger : Entity
+internal sealed class Pinger : AggregateRoot
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
 
@@ -31,33 +32,20 @@ internal sealed class MessagingDbContext(DbContextOptions<MessagingDbContext> op
     }
 }
 
-/// <summary>A fixed time. A timer never fires on its own: <see cref="Sleeping"/> completes when the first one is created, with its due time.</summary>
-internal sealed class Clock(DateTimeOffset now) : TimeProvider
+/// <summary>
+/// A FakeTimeProvider that tells when the code under test starts waiting: <see cref="Sleeping"/> completes when the first
+/// timer is created, with its due time. Time moves only when a test moves it, so the timer never fires on its own.
+/// </summary>
+internal sealed class Clock(DateTimeOffset now) : FakeTimeProvider(now)
 {
     private readonly TaskCompletionSource<TimeSpan> _sleeping = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-    public DateTimeOffset Now { get; set; } = now;
-
     public Task<TimeSpan> Sleeping => _sleeping.Task;
-
-    public override DateTimeOffset GetUtcNow() => Now;
 
     public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
     {
         _sleeping.TrySetResult(dueTime);
-        return new IdleTimer();
-    }
-
-    private sealed class IdleTimer : ITimer
-    {
-        public bool Change(TimeSpan dueTime, TimeSpan period) => true;
-
-        public void Dispose()
-        {
-            // An idle timer holds nothing.
-        }
-
-        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+        return base.CreateTimer(callback, state, dueTime, period);
     }
 }
 

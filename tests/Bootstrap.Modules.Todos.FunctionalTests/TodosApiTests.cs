@@ -1,8 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
+using Bootstrap.BuildingBlocks.Persistence;
+using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Todos.Domain;
 using Bootstrap.Modules.Todos.Endpoints;
+using Bootstrap.Modules.Todos.Persistence;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
@@ -90,7 +95,7 @@ public sealed class TodosApiTests(ApiFixture api)
         var item = await AddItemAsync(list.Id, new { title = "Post a letter" });
 
         var response = await _client.PutAsJsonAsync(
-            $"/api/lists/{list.Id}/items/{item.Id}/assignee", new { assignee = new string('u', Item.AssigneeMaxLength + 1) }, Ct);
+            $"/api/lists/{list.Id}/items/{item.Id}/assignee", new { assignee = new string('u', Assignee.MaxLength + 1) }, Ct);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -121,5 +126,44 @@ public sealed class TodosApiTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.NotFound, missingList.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missingItem.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missingTarget.StatusCode);
+    }
+
+    [Fact]
+    public async Task Concurrent_additions_to_a_nearly_full_list_never_go_past_its_maximum()
+    {
+        var list = await CreateListAsync("Race");
+        for (var i = 0; i < TodoList.MaxItems - 1; i++)
+            await AddItemAsync(list.Id, new { title = $"Item {i}" });
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 5)
+            .Select(i => _client.PostAsJsonAsync($"/api/lists/{list.Id}/items", new { title = $"Racer {i}" }, Ct)));
+
+        var codes = responses.Select(response => response.StatusCode).ToArray();
+        Assert.Single(codes, HttpStatusCode.Created);
+        Assert.All(codes, code => Assert.Contains(code, new[] { HttpStatusCode.Created, HttpStatusCode.Conflict, HttpStatusCode.UnprocessableEntity }));
+        var details = await _client.GetFromJsonAsync<ListDetails>($"/api/lists/{list.Id}", Ct);
+        Assert.Equal(TodoList.MaxItems, details!.Items.Count);
+    }
+
+    [Fact]
+    public async Task Of_two_changes_to_the_same_list_read_at_once_the_second_save_is_a_conflict()
+    {
+        var list = await CreateListAsync("Two writers");
+        await using var first = api.Services.CreateAsyncScope();
+        await using var second = api.Services.CreateAsyncScope();
+        var firstDb = first.ServiceProvider.GetRequiredService<TodosDbContext>();
+        var secondDb = second.ServiceProvider.GetRequiredService<TodosDbContext>();
+        var id = ListId.From(list.Id);
+        var mine = await firstDb.Lists.Include(l => l.Items).SingleAsync(l => l.Id == id, Ct);
+        var theirs = await secondDb.Lists.Include(l => l.Items).SingleAsync(l => l.Id == id, Ct);
+        var created = CreatedAt.From(new DateTimeOffset(2027, 3, 1, 9, 0, 0, TimeSpan.Zero));
+
+        var saved = await firstDb.SaveAsync(mine.AddItem(ItemDraft.Create("Mine", null, null).OrThrow(), created).OrThrow(), TodosErrors.ListChanged, Ct);
+        var refused = await secondDb.SaveAsync(theirs.AddItem(ItemDraft.Create("Theirs", null, null).OrThrow(), created).OrThrow(), TodosErrors.ListChanged, Ct);
+
+        Assert.Equal("Mine", saved.OrThrow().Title.Value);
+        Assert.True(refused is Error error && error == TodosErrors.ListChanged);
+        var details = await _client.GetFromJsonAsync<ListDetails>($"/api/lists/{list.Id}", Ct);
+        Assert.Equal(["Mine"], details!.Items.Select(item => item.Title));
     }
 }

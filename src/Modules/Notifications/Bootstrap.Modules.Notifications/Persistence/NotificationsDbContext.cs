@@ -1,4 +1,5 @@
 using Bootstrap.BuildingBlocks.Messaging;
+using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.Modules.Notifications.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,6 +12,9 @@ internal sealed class NotificationsDbContext(DbContextOptions<NotificationsDbCon
     public DbSet<Notification> Notifications => Set<Notification>();
 
     public DbSet<InboxMessage> Inbox => Set<InboxMessage>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
+        configurationBuilder.AddValueObjects(typeof(NotificationsDbContext).Assembly);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

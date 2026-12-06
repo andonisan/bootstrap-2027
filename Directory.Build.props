@@ -20,9 +20,11 @@
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)code-patterns.globalconfig" />
     <GlobalAnalyzerConfigFiles Include="$(MSBuildThisFileDirectory)sonar.globalconfig" />
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)SonarLint.xml" Visible="false" />
+    <!-- The APIs no project may call (RS0030), each with what to use instead. -->
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
   </ItemGroup>
 
-  <!-- The repository's own analyzers (BOOT001 to BOOT003), in every project but themselves and their tests. -->
+  <!-- The repository's own analyzers (BOOT001 to BOOT003, OPT001, DDD001, DDD002, CQS010, CQS011), in every project but themselves and their tests. -->
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'Bootstrap.Analyzers' And '$(MSBuildProjectName)' != 'Bootstrap.Analyzers.Tests'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)src/Bootstrap.Analyzers/Bootstrap.Analyzers.csproj"
                       OutputItemType="Analyzer"
