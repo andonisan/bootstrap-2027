@@ -31,3 +31,4 @@ The model of the code (see [one model from the code](2026-12-05-one-model-from-t
 - `--no-build` reads the OpenAPI document the last Release build wrote. A Debug build writes none. The build for `aspire start` takes as long as before.
 - A response the code returns without declaring it, such as a 500 from an unhandled exception, is missing from the OpenAPI document.
 - The contracts are at version 1.0.0, like the catalog. A change shows in the diff, not in a version number.
+- Each use case nests a type named `Request`. `ApiContract` names its schema after the use case (`CreateListRequest`) and writes the paths in route order. Renaming a use case, or mapping the use cases in another order, leaves the contract as it is.

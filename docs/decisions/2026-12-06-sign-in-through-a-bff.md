@@ -40,6 +40,8 @@ The Vite dev server proxies `/api`, `/auth` and `/signin-oidc` to the API with `
 - The cookie scheme is the default scheme, for authenticate, challenge and forbid. OpenID Connect (authorization code with PKCE, as a confidential client, with PAR when Keycloak offers it) runs only when `/auth/login` asks for it.
 - The cookie is `__Host-bootstrap`: `HttpOnly`, `Secure`, `SameSite=Strict`, path `/`. It holds a random key, nothing else. The ticket, with the claims and the tokens Keycloak gave, stays on the server (`ServerSessions`, an `ITicketStore` on `IDistributedCache`, encrypted with Data Protection). Removing the entry revokes the session at once. The tokens stay on the server.
 - The session lasts eight hours without a request (`Authentication:Oidc:SessionIdleTimeout`), sliding.
+- `Bff` registers its own setup of the OIDC options after the Keycloak integration's. An `Authentication:Oidc:Authority` in configuration then replaces the issuer the integration finds through service discovery.
+- The OIDC correlation and nonce cookies are `SameSite=Lax`. The callback is a top-level navigation back from Keycloak, and a strict cookie would not come with it. Both cookies live only until the callback.
 - `/auth/login?returnUrl=` starts the sign-in and comes back to `returnUrl` if it is a path of this site, and to `/` otherwise. With Keycloak down it answers 503 `urn:bootstrap:identity-provider-unavailable` with `Retry-After: 30`.
 - `POST /auth/logout` removes the session here, then ends the Keycloak session from the server with the refresh token, and redirects to `/`. A front-channel logout would put the id token in the browser's address bar. With Keycloak down, the session here is gone all the same.
 - `GET /auth/user` answers the name and the permissions, or 401. It doesn't send a token or an id.
@@ -56,7 +58,7 @@ ASP.NET Core 11 has `ICsrfProtection` (`DefaultCsrfProtection`), registered by d
 - A permission is a `Permission` (name `area.thing.action`, description, the roles that grant it), declared in the module that owns it and registered with `AddPermission`. `PermissionCatalog` refuses at startup a malformed name, a duplicate, a permission without a granting role and an unknown role. Keycloak carries roles only; the server translates them to permissions, so renaming or regranting one is a commit.
 - `.RequirePermission(permission)` on an endpoint, in the style of `.RequireFlag()`, asks for the policy `permission:<name>`. `PermissionPolicies` (an `IAuthorizationPolicyProvider`) builds it on demand from a `PermissionRequirement`, and `PermissionHandler` checks it through the catalog.
 - The fallback policy refuses every caller of an endpoint that declares neither a permission nor `AllowAnonymous`, with a 401 without a session and a 403 with one.
-- Authorization is decided at the endpoint. The domain, the persistence and the handlers never see a `ClaimsPrincipal`.
+- Authorization is decided at the endpoint. The domain, the persistence and the handlers never see a `ClaimsPrincipal`. A handler that records who changed something, as an audit does, asks `ICaller` for the session's opaque user id (`sub`), never a name or a mail.
 
 | Use case or endpoint | Permission | Roles |
 | --- | --- | --- |
@@ -67,12 +69,14 @@ ASP.NET Core 11 has `ICsrfProtection` (`DefaultCsrfProtection`), registered by d
 
 Lists are not per user yet: every member sees and changes every list, as before. Ownership is a domain rule for a later phase.
 
+Reading and writing lists are two permissions, although both realm roles grant both today. A read-only role is then one line in `TodosPermissions`.
+
 ### Rate limits
 
 - Every request but `/health` and `/alive` spends a token of its caller's bucket (token bucket: 100 at once, 20 back per second). The caller is the session's user id, or the client IP without a session.
 - `/auth/login` and the administration endpoints (`RequireSensitiveRateLimit()`) also count against a sliding window: 10 a minute in 6 segments.
 - A rejected request is a 429 problem `urn:bootstrap:rate-limited` with `Retry-After`.
-- The limits are the `RateLimiting` section, validated at startup. The functional tests and the specifications raise the bucket so a test can fill a list of 200 items. The end-to-end host raises it because every Playwright worker is the same member. One functional test spends a whole bucket, and each test is a user of its own, so no test spends another's.
+- The limits are the `RateLimiting` section, validated at startup. The functional tests and the specifications raise the bucket so a test can fill a list of 200 items. The end-to-end host raises it because every Playwright worker is the same member. The end-to-end host and the Flags functional tests also raise the administration limit, since a flags test reads and saves the flags more than ten times a minute. `RateLimitTests` checks the real limit. One functional test spends a whole bucket, and each test is a user of its own, so no test spends another's.
 - ASP.NET Core's `aspnetcore.rate_limiting.requests` counter is in the telemetry catalog, with its policy and result labels.
 
 ### Telemetry and hardening
@@ -85,7 +89,7 @@ Lists are not per user yet: every member sees and changes every list, as before.
 ### The web
 
 - The session enters the router's context in the root route's `beforeLoad` (`ensureQueryData(sessionQuery())`), and every route inherits it. The pages that need it are children of a pathless `signed-in` route whose `beforeLoad` sends the page to `/auth/login?returnUrl=<here>` without a session. A session that cannot be read (the API down) shows "The server could not be reached".
-- A 401 from any query or mutation is decided in `shared/api` (`onUnauthorized`, wired into the query client's caches): the page goes to sign in and comes back. The forms keep what was typed in `sessionStorage` (`useDraft`) until the server takes it, so nothing typed is lost on the way.
+- A 401 from any query or mutation is decided in `shared/api` (`onUnauthorized`, wired into the query client's caches): the page goes to sign in and comes back. The forms keep what was typed in `sessionStorage` (`useDraft`) until the server takes it, so nothing typed is lost on the way. When storage is blocked, a draft lasts as long as the page.
 - The header shows the user's name and a sign-out form that posts to `/auth/logout`. No token is in the browser, and there is still no effect in the web.
 - Playwright has a `setup` project that signs in through Keycloak's form as the member and as the admin, and saves each session to `.verify/e2e-auth/`. The other tests start as the member.
 

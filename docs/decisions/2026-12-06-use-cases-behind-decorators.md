@@ -39,7 +39,7 @@ A command changes state and a query reads it, and one model serves both: this is
 
 A query has no validation decorator: what it reads comes from the route, as typed ids.
 
-The business metrics stay in `TodosTelemetry`, but no handler calls it. The domain raises `ListCreated`, `ItemAdded`, `ItemCompleted` (with when the item was added) and `ItemReopened`; the DbContext takes the events before the outbox does, saves, and then hands them to the module's `IDomainEventHandler<T>`s, here `TodosProbe` (the Domain Probe of Pete Hodgson's «Domain-Oriented Observability»). A save that fails doesn't publish. A completion of a done item doesn't raise an event, and isn't counted. The integration events of Notifications and their handlers are unchanged.
+The business metrics stay in `TodosTelemetry`, but no handler calls it. The domain raises `ListCreated`, `ItemAdded`, `ItemCompleted` (with when the item was added) and `ItemReopened`; the DbContext takes the events before the outbox does, saves, and then hands them to the module's `IDomainEventHandler<T>`s, here `TodosProbe` (the Domain Probe of Pete Hodgson's «Domain-Oriented Observability»). A save that fails doesn't publish. Each handler runs inside the request: it is quick, and it can't fail the save. A `DbContext` built outside the app, as a migration or a test builds one, has no app services and publishes nothing. A completion of a done item doesn't raise an event, and isn't counted. The integration events of Notifications and their handlers are unchanged.
 
 ### FluentValidation, one source for each rule
 
@@ -62,7 +62,7 @@ Each rule is an error in `Bootstrap.Analyzers`, tested in `tests/Bootstrap.Analy
 | Rule | What it refuses |
 | --- | --- |
 | CQS002 | A command or a query with more than one handler |
-| CQS003 | A command, a query or a handler not nested in an `IUseCase` in a `Features.<Area>.UseCases` namespace |
+| CQS003 | A command, a query or a handler not nested in an `IUseCase` in a `Features.<Area>.UseCases` namespace. A generic handler wraps another one, so it is a decorator and is exempt |
 | CQS004 | An endpoint that takes anything but route values, its request, a `CancellationToken` and its own handler |
 | CQS005 | A route mapped in a module outside the `AddRoutes` of a use case |
 | CQS006 | A query handler that writes (`SaveChanges`, `Add`, `Remove`, `ExecuteUpdate` and the rest) |

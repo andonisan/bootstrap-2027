@@ -27,6 +27,7 @@ The API's telemetry can break while every test passes. If the OpenTelemetry pipe
   - a broken domain rule is counted by its rule and logged in the request's trace;
   - every metric and span in the catalog is emitted, each metric has the catalog's type and unit and only the labels it declares, and no entry appears twice.
 - **Names.** A module or building block calls its `ActivitySource` and `Meter` after its assembly (`Bootstrap.Modules.Todos`, `Bootstrap.BuildingBlocks`). The service defaults listen to `Bootstrap.*`. A new module doesn't have to change them.
+- **The server side doesn't need an instrumentation package.** ASP.NET Core 11 emits its server spans, with `http.route` and the other semantic conventions, and its metrics itself, under `Microsoft.AspNetCore`. `ProbeFilter` marks the spans of `/health` and `/alive` as not recorded when they start, because ASP.NET Core sets `url.path` at that moment. No probe span, or span under it, is exported.
 - **Counting rules.** The Todos counters start at zero. A metric is recorded after `SaveChangesAsync`, and on a state change only. Completing an item that is already done doesn't count. Labels take values from code, never from a request: `bootstrap.domain_rules.broken` has a `rule` label whose values are the rule ids in the domain.
 - **The telemetry tests run alone** (an xUnit collection with parallelization off). The change in a counter between two flushes is then the test's own.
 
@@ -34,4 +35,6 @@ The API's telemetry can break while every test passes. If the OpenTelemetry pipe
 
 - A new metric or span goes in the catalog, or the catalog test fails. The catalog test is its only check, since dashboards and alerts are gone ([why](2026-12-05-aspire-dashboard-is-enough.md)).
 - `MeterProvider.ForceFlush()` returns `false` in the tests even when every metric arrives. The tests assert on what arrived instead.
+- OpenTelemetry reuses a `LogRecord` after export, so the in-memory exporter of the tests copies each record out.
+- `bootstrap.todos.items.time_to_complete` has buckets from a minute to a month. An item is done in minutes or in weeks, never in milliseconds.
 - The broken-rule counter doesn't start at zero. The rule ids are spread through the domain, and a second list of them would drift. The first refusal of each rule is invisible to `increase()`.

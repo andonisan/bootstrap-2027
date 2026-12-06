@@ -48,4 +48,5 @@ The repository is public, and it is the example of a project whose health is kep
 - Pages has to be set to deploy from GitHub Actions in the repository's settings, outside this repository's files.
 - The dashboard is one HTML file of about 230 KB, most of it the table of packages. It is plain HTML, CSS and one script, written by hand in `scripts/site/`, so a new view is a function and its test.
 - A step of `scripts/verify.mjs` without a group in `scripts/site/dashboard.mjs` fails the site's tests and its build.
+- The catalog's config has a fixed `cId`, so every build is the same catalog.
 - Moving to a newer EventCatalog is a change of the two values in `scripts/site.mjs`, the version and the resolution date, each at least a week old.

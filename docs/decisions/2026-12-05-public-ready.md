@@ -29,3 +29,4 @@ The repository is private and will be made public. Once public, every file and e
 - The check passes on the tree today with the default run.
 - The history's first commits were signed with a work address that contains one of the listed names. On 5 December 2026 the owner had the history rewritten to a personal address, with its tags, and `--identities` became part of the step.
 - A new name goes in `scripts/public-ready/config.json`. The check then looks for it everywhere else.
+- A name matches case-insensitively, and a space in it also matches an empty gap, a dot, a dash or an underscore. The matcher compares characters and doesn't build a RegExp from the name. A name with regular-expression characters matches as written.

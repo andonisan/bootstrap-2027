@@ -18,7 +18,7 @@ The outbox, inbox and dispatcher tests ran on EF Core InMemory, which lacks tran
 
 ## Sketch
 
-[`TestDatabase.cs`](../../tests/Bootstrap.UnitTests/TestDatabase.cs) creates the tables from the context's model once and empties them with Respawn. The functional tests empty the modules' schemas the same way, keeping `__EFMigrationsHistory`.
+[`TestDatabase.cs`](../../tests/Bootstrap.UnitTests/TestDatabase.cs) creates the tables from the context's model once and empties them with Respawn. The functional tests empty the modules' schemas the same way before the run. The schemas, the logins and `__EFMigrationsHistory` stay. The server starts without creating them again.
 
 ## The cost
 

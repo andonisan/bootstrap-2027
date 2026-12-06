@@ -28,4 +28,5 @@ Meziantou, Roslynator and Sonar cover most C# mistakes. They have no rule for a 
 ## Consequences
 
 - Microsoft.CodeAnalysis is pinned to 5.9.0, the version EF Core's design package uses. Central transitive pinning allows one version in the solution.
+- The rules match the types they read by their full names. So each test source declares stand-ins under those names: the use case contracts, `Result<T>`, the options API and enough of ASP.NET Core, EF Core and FluentValidation. `Result<T>` is a plain struct there, because the union needs a C# 15 compiler the tests do not load.
 - The analyzers use release tracking (`AnalyzerReleases.Shipped.md` and `AnalyzerReleases.Unshipped.md`), which markdownlint and Vale skip.

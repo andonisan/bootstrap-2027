@@ -29,6 +29,7 @@ tags: [api, resilience]
 ## Consequences
 
 - A creating POST with the header costs a transaction, an insert and an update more.
+- The filter reads the `Location` of a result by reflection, because `Created<T>` and `Accepted<T>` each keep it on a property of their own.
 - The rows are not deleted yet. A purge after the retention, as `MessageRetention` does for the outbox, is the next step when the table grows.
 - The duplicate-key check reads SQL Server's error numbers (2627, 2601), in `SqlServerErrors.IsDuplicateKey`, the one place to change for another database.
 - `IdempotencyTests` in the Todos functional tests and `DuplicateRequestTests.A_duplicated_request_creates_one_item_and_sends_one_mail` in the chaos tests prove it.

@@ -35,5 +35,7 @@ Sonar adds S2699 (a test without an assertion), S2187 (a test class without test
 
 - aislop 0.24.0 was four days old when it was pinned, under the week that `minimumReleaseAge` asks of every package. It runs through `npx`, outside the lockfile, and was named for this repository. The next bump goes to a release that is at least a week old.
 - ai-guard runs through `npx` with its own parser: `@typescript-eslint/parser` 8.74.0 and TypeScript 6.0.3. The web compiles with TypeScript 7, which has no JavaScript API for a parser to load. The web keeps Biome as its only linter and doesn't get an ESLint config.
+- slopwatch gets the tracked files as a list. Walking the tree on its own, it follows StrykerJS's sandbox links forever.
+- ai-guard runs on a copy of the tracked files, not on `apps/web` itself, where Vitest and Stryker create and delete folders while it scans.
 - `docs/decisions/2026-12-05-start-from-scratch.md`, the owner's brief, was kept out of Vale at first. Its rewrite passes Vale, and the exclusion is gone.
 - When `minimumReleaseAge` refused a dependency, the version went down to the newest release at least a week old: Biome 2.6.9, `@testing-library/user-event` 14.6.13, `@vitejs/plugin-react` 6.3.0 and Vite 8.4.0.
