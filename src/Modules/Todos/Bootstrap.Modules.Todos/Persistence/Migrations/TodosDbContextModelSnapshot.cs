@@ -16,7 +16,7 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206163005_AddOutboxOrderingKey";
+    public override string LastMigrationId => "20261206164008_AddIdempotentRequests";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -27,6 +27,41 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
             .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+
+        modelBuilder.Entity("Bootstrap.BuildingBlocks.Http.IdempotentRequest", b =>
+            {
+                b.Property<string>("Caller")
+                    .HasMaxLength(128)
+                    .HasColumnType("nvarchar(128)");
+
+                b.Property<string>("Key")
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<string>("Body")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("datetimeoffset");
+
+                b.Property<string>("Fingerprint")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .IsUnicode(false)
+                    .HasColumnType("char(64)")
+                    .IsFixedLength();
+
+                b.Property<string>("Location")
+                    .HasMaxLength(2048)
+                    .HasColumnType("nvarchar(2048)");
+
+                b.Property<int>("StatusCode")
+                    .HasColumnType("int");
+
+                b.HasKey("Caller", "Key");
+
+                b.ToTable("IdempotentRequests", "todos");
+            });
 
         modelBuilder.Entity("Bootstrap.BuildingBlocks.Messaging.OutboxMessage", b =>
             {

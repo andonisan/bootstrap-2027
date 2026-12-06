@@ -27,6 +27,22 @@ internal static class ApiContract
                 }
                 return Task.CompletedTask;
             });
+            // The filter reads Idempotency-Key from the request; the document says so on each endpoint that takes it.
+            options.AddOperationTransformer((operation, context, _) =>
+            {
+                if (context.Description.ActionDescriptor.EndpointMetadata.OfType<IdempotencyKeyMetadata>().Any())
+                {
+                    operation.Parameters ??= [];
+                    operation.Parameters.Add(new OpenApiParameter
+                    {
+                        Name = IdempotencyExtensions.Header,
+                        In = ParameterLocation.Header,
+                        Description = "Makes a retry safe: the same key with the same body gets the first response again, and another body a 422.",
+                        Schema = new OpenApiSchema { Type = JsonSchemaType.String, MinLength = 1, MaxLength = IdempotentRequest.KeyMaxLength },
+                    });
+                }
+                return Task.CompletedTask;
+            });
             options.AddDocumentTransformer((document, _, _) =>
             {
                 document.Info.Title = "Bootstrap API";

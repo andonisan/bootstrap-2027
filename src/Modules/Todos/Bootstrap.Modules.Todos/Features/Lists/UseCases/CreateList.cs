@@ -13,6 +13,7 @@ internal sealed class CreateList : IUseCase
         endpoints.MapPost("/api/lists", async (Request request, ICommandHandler<Command, ListSummary> handler, CancellationToken ct) =>
                 (await handler.HandleAsync(new Command(request.Name), ct)).ToHttp(list => TypedResults.Created($"/api/lists/{list.Id}", list)))
             .WithTags("Todos").RequirePermission(TodosPermissions.ListsWrite).WithName("CreateList").WithSummary("Creates an empty list.")
+            .WithIdempotencyKey<TodosDbContext, Request>()
             .ProducesValidationProblem().ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
     internal sealed record Request([property: MaxText(ListName.MaxLength)] string Name);

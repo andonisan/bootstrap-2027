@@ -14,6 +14,7 @@ internal sealed class AddItem : IUseCase
                 (await handler.HandleAsync(new Command(listId, request.Title, request.DueDate, request.Assignee), ct))
                     .ToHttp(item => TypedResults.Created($"/api/lists/{listId}/items/{item.Id}", item)))
             .WithTags("Todos").RequirePermission(TodosPermissions.ListsWrite).WithName("AddItem").WithSummary("Adds an item to a list, with an optional due date and assignee.")
+            .WithIdempotencyKey<TodosDbContext, Request>()
             .ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 

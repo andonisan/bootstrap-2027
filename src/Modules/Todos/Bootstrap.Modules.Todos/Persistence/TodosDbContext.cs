@@ -1,3 +1,4 @@
+using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.Modules.Todos.Domain;
@@ -48,6 +49,6 @@ internal sealed class TodosDbContext(DbContextOptions<TodosDbContext> options) :
     {
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TodosDbContext).Assembly);
-        modelBuilder.AddOutbox();
+        modelBuilder.AddOutbox().AddIdempotentRequests();
     }
 }

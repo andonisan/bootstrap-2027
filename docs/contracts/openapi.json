@@ -146,6 +146,18 @@
         ],
         "summary": "Creates an empty list.",
         "operationId": "CreateList",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry safe: the same key with the same body gets the first response again, and another body a 422.",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -269,6 +281,16 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Makes a retry safe: the same key with the same body gets the first response again, and another body a 422.",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
             }
           }
         ],
