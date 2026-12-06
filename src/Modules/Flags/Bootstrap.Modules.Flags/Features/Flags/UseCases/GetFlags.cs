@@ -27,7 +27,7 @@ internal sealed class GetFlags : IUseCase
             foreach (var flag in catalog.Flags.OrderBy(flag => flag.Key, StringComparer.Ordinal))
             {
                 var stored = flag.HasStoredState && settings.TryGetValue(flag.Key, out var read) ? read : default;
-                flags.Add(FlagView.Of(flag, stored.Setting, stored.Version, KillSwitch.IsOn(configuration, flag), await gate.IsOnAsync(flag, cancellationToken)));
+                flags.Add(FlagView.Of(flag, stored.Setting, stored.Setting is null ? null : stored.Version, KillSwitch.IsOn(configuration, flag), await gate.IsOnAsync(flag, cancellationToken)));
             }
             return new FlagCatalogView([.. Roles.All.Order(StringComparer.Ordinal)], [.. flags]);
         }

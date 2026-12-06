@@ -14,7 +14,7 @@ internal sealed class TodoListConfiguration : IEntityTypeConfiguration<TodoList>
         builder.HasKey(list => list.Id);
         builder.Property(list => list.Id).ValueGeneratedNever();
         builder.Property(list => list.Name).HasMaxLength(ListName.MaxLength);
-        builder.Property<byte[]>(Version).IsRowVersion();
+        builder.Property<uint>(Version).IsRowVersion();
         builder.Ignore(list => list.DomainEvents);
         builder.HasMany(list => list.Items).WithOne().HasForeignKey(item => item.ListId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(list => list.Items).HasField("_items").UsePropertyAccessMode(PropertyAccessMode.Field);

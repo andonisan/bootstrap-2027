@@ -3,17 +3,17 @@ using System;
 using Bootstrap.Modules.Flags.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace Bootstrap.Modules.Flags.Persistence.Migrations;
 
 [DbContext(typeof(FlagsDbContext))]
-[Migration("20261206143917_InitialFlags")]
-partial class _20261206143917_InitialFlags
+[Migration("20261206201150_InitialFlags")]
+partial class _20261206201150_InitialFlags
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -22,35 +22,35 @@ partial class _20261206143917_InitialFlags
         modelBuilder
             .HasDefaultSchema("flags")
             .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("Bootstrap.Modules.Flags.Domain.FlagChange", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<DateTimeOffset>("At")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("By")
                     .IsRequired()
                     .HasMaxLength(128)
-                    .HasColumnType("nvarchar(128)");
+                    .HasColumnType("character varying(128)");
 
                 b.Property<string>("From")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("jsonb");
 
                 b.Property<string>("Key")
                     .IsRequired()
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.Property<string>("To")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("jsonb");
 
                 b.HasKey("Id");
 
@@ -63,35 +63,36 @@ partial class _20261206143917_InitialFlags
             {
                 b.Property<string>("Key")
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.Property<string>("Kind")
                     .IsRequired()
                     .HasMaxLength(16)
-                    .HasColumnType("nvarchar(16)");
+                    .HasColumnType("character varying(16)");
 
                 b.Property<string>("Roles")
                     .IsRequired()
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.Property<int>("Rollout")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<string>("State")
                     .IsRequired()
                     .HasMaxLength(16)
-                    .HasColumnType("nvarchar(16)");
+                    .HasColumnType("character varying(16)");
 
                 b.Property<string>("Users")
                     .IsRequired()
                     .HasMaxLength(3250)
-                    .HasColumnType("nvarchar(3250)");
+                    .HasColumnType("character varying(3250)");
 
-                b.Property<byte[]>("Version")
+                b.Property<uint>("Version")
                     .IsConcurrencyToken()
                     .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("rowversion");
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
                 b.HasKey("Key");
 

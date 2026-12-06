@@ -22,6 +22,7 @@ indent_size = 2
 
 [**/Migrations/*.cs]
 generated_code = true
+dotnet_diagnostic.S138.severity = none
 
 [tests/**.cs]
 dotnet_diagnostic.MA0005.severity = none

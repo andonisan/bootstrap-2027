@@ -64,7 +64,7 @@ public sealed class MessagingTelemetryTests : IClassFixture<TestDatabase>, IAsyn
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
             .AddSingleton<TimeProvider>(new Clock(Now))
             .AddSingleton(_handler)
-            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString).AddInterceptors(_probe))
+            .AddDbContext<MessagingDbContext>(options => options.UseNpgsql(_database.ConnectionString).AddInterceptors(_probe))
             .AddOutbox<MessagingDbContext>()
             .AddIntegrationEventHandler<Ping, TracedHandler>()
             .BuildServiceProvider();
@@ -241,7 +241,7 @@ public sealed class MessagingTelemetryTests : IClassFixture<TestDatabase>, IAsyn
         {
             var db = scope.ServiceProvider.GetRequiredService<MessagingDbContext>();
             var stored = await db.Set<OutboxMessage>().SingleAsync(m => m.Id == message.Id, Ct);
-            db.Entry(stored).Property(m => m.Payload).CurrentValue = "not json";
+            db.Entry(stored).Property(m => m.Payload).CurrentValue = """{"id":"not a guid"}""";
             await db.SaveChangesAsync(Ct);
         }
 

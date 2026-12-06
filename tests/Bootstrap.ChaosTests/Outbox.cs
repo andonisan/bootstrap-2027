@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 using Polly;
 using Polly.Retry;
 
@@ -40,20 +40,20 @@ internal static class Outbox
     }
 
     public static Task<OutboxRow> CompletedRowAsync(this ChaosApp chaos, Guid item, Func<OutboxRow, bool> until) =>
-        chaos.RowAsync("Type = @type AND Payload LIKE @item", [new("@type", Completed), new("@item", $"%{item}%")], until);
+        chaos.RowAsync(""" "Type" = @type AND "Payload"->>'itemId' = @item """, [new("type", Completed), new("item", item.ToString())], until);
 
     public static Task<OutboxRow> RowAsync(this ChaosApp chaos, Guid id, Func<OutboxRow, bool> until) =>
-        chaos.RowAsync("Id = @id", [new("@id", id)], until);
+        chaos.RowAsync(""" "Id" = @id """, [new("id", id)], until);
 
-    private static async Task<OutboxRow> RowAsync(this ChaosApp chaos, string where, SqlParameter[] parameters, Func<OutboxRow, bool> until)
+    private static async Task<OutboxRow> RowAsync(this ChaosApp chaos, string where, NpgsqlParameter[] parameters, Func<OutboxRow, bool> until)
     {
         OutboxRow? row = null;
         var found = await Eventually(async token =>
         {
-            await using var sql = new SqlConnection(chaos.Database);
+            await using var sql = new NpgsqlConnection(chaos.Database);
             await sql.OpenAsync(token);
-            await using var command = new SqlCommand($"SELECT Id, Attempts, ProcessedAt, FailedAt, LastError FROM todos.OutboxMessages WHERE {where}", sql);
-            command.Parameters.AddRange(parameters.Select(parameter => new SqlParameter(parameter.ParameterName, parameter.Value)).ToArray());
+            await using var command = new NpgsqlCommand($"""SELECT "Id", "Attempts", "ProcessedAt", "FailedAt", "LastError" FROM todos."OutboxMessages" WHERE {where}""", sql);
+            command.Parameters.AddRange(parameters.Select(parameter => new NpgsqlParameter(parameter.ParameterName, parameter.Value)).ToArray());
             await using var reader = await command.ExecuteReaderAsync(token);
             if (!await reader.ReadAsync(token))
                 return false;
@@ -70,14 +70,14 @@ internal static class Outbox
     public static async Task<Guid> WriteRowAsync(this ChaosApp chaos, string type, string payload)
     {
         var id = Guid.NewGuid();
-        await using var sql = new SqlConnection(chaos.Database);
+        await using var sql = new NpgsqlConnection(chaos.Database);
         await sql.OpenAsync(Ct);
-        await using var command = new SqlCommand(
-            "INSERT INTO todos.OutboxMessages (Id, Type, Payload, OccurredAt, Attempts, NextAttemptAt) VALUES (@id, @type, @payload, @at, 0, @at)", sql);
-        command.Parameters.AddWithValue("@id", id);
-        command.Parameters.AddWithValue("@type", type);
-        command.Parameters.AddWithValue("@payload", payload);
-        command.Parameters.AddWithValue("@at", TimeProvider.System.GetUtcNow().AddSeconds(-1));
+        await using var command = new NpgsqlCommand(
+            """INSERT INTO todos."OutboxMessages" ("Id", "Type", "Payload", "OccurredAt", "Attempts", "NextAttemptAt") VALUES (@id, @type, @payload::jsonb, @at, 0, @at)""", sql);
+        command.Parameters.AddWithValue("id", id);
+        command.Parameters.AddWithValue("type", type);
+        command.Parameters.AddWithValue("payload", payload);
+        command.Parameters.AddWithValue("at", TimeProvider.System.GetUtcNow().AddSeconds(-1));
         await command.ExecuteNonQueryAsync(Ct);
         return id;
     }
@@ -109,7 +109,7 @@ internal static class Outbox
         return await pipeline.ExecuteAsync(check, Ct);
     }
 
-    private static async Task<T?> NullableAsync<T>(SqlDataReader reader, int column, CancellationToken cancellationToken)
+    private static async Task<T?> NullableAsync<T>(NpgsqlDataReader reader, int column, CancellationToken cancellationToken)
         where T : struct =>
         await reader.IsDBNullAsync(column, cancellationToken) ? null : await reader.GetFieldValueAsync<T>(column, cancellationToken);
 

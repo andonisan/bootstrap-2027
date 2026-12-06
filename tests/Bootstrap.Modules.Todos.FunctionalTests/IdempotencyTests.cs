@@ -119,6 +119,6 @@ public sealed class IdempotencyTests(ApiFixture api)
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<TodosDbContext>();
         Assert.Single((await db.ReadListAsync(Domain.ListId.From(list!.Id), Ct))!.Items);
-        Assert.Equal(1, await db.Outbox.CountAsync(message => message.Payload.Contains(items[0]!.Id.ToString()), Ct));
+        Assert.Equal(1, await db.Outbox.CountAsync(message => EF.Functions.JsonContains(message.Payload, $$"""{"itemId":"{{items[0]!.Id}}"}"""), Ct));
     }
 }

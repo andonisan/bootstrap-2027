@@ -2,8 +2,8 @@ using Bootstrap.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
 
-var database = builder.AddSqlServer("sql")
-    .WithImageTag(SqlServerImage.Tag)
+var database = builder.AddPostgres("postgres")
+    .WithImageTag(PostgresImage.Tag)
     .WithLifetime(ContainerLifetime.Persistent)
     .WithDataVolume()
     .WithChaosPauseCommands()
@@ -30,11 +30,11 @@ var keycloak = builder.AddKeycloak("keycloak")
 var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.csproj")
     .WithReference(database)
     .WithEnvironment("ConnectionStrings__bootstrap-todos",
-        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};User ID=bootstrap_todos;Password={todosSqlPassword}"))
+        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};Username=bootstrap_todos;Password={todosSqlPassword}"))
     .WithEnvironment("ConnectionStrings__bootstrap-notifications",
-        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};User ID=bootstrap_notifications;Password={notificationsSqlPassword}"))
+        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};Username=bootstrap_notifications;Password={notificationsSqlPassword}"))
     .WithEnvironment("ConnectionStrings__bootstrap-flags",
-        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};User ID=bootstrap_flags;Password={flagsSqlPassword}"))
+        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};Username=bootstrap_flags;Password={flagsSqlPassword}"))
     .WaitFor(database)
     .WithReference(mailpit)
     .WaitFor(mailpit)

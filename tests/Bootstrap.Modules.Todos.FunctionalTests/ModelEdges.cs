@@ -6,7 +6,7 @@ namespace Bootstrap.Modules.Todos.FunctionalTests;
 
 internal static partial class ModelEdges
 {
-    private const string SqlClient = "OpenTelemetry.Instrumentation.SqlClient";
+    private const string Npgsql = "Npgsql";
     private const string MailSend = "notifications.mail.send";
 
     public static IReadOnlySet<string> FromModel(JsonElement model, IReadOnlySet<string> endpoints, IReadOnlySet<string> events)
@@ -48,7 +48,7 @@ internal static partial class ModelEdges
                 continue;
             if (span.DisplayName == MailSend)
                 edges.Add($"{owner} -> mail SMTP");
-            if (span.Source.Name == SqlClient)
+            if (span.Source.Name == Npgsql)
                 edges.UnionWith(InsertedTables(span).Select(table => $"{owner} -> insert {table}"));
         }
         return edges;
@@ -72,10 +72,10 @@ internal static partial class ModelEdges
     public static string Route(string route) => route.Length > 1 ? route.TrimEnd('/') : route;
 
     private static IEnumerable<string> InsertedTables(Activity span) =>
-        span.GetTagItem("db.query.text") is string sql
+        (span.GetTagItem("db.query.text") ?? span.GetTagItem("db.statement")) is string sql
             ? Insert().Matches(sql).Select(match => $"{match.Groups["schema"].Value}.{match.Groups["table"].Value}").Distinct(StringComparer.Ordinal)
             : [];
 
-    [GeneratedRegex(@"\b(?:INSERT\s+INTO|MERGE)\s+\[(?<schema>\w+)\]\.\[(?<table>\w+)\]", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 1000)]
+    [GeneratedRegex(@"\bINSERT\s+INTO\s+""?(?<schema>\w+)""?\.""?(?<table>\w+)""?", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Insert();
 }

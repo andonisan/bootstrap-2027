@@ -1,11 +1,13 @@
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
+using Npgsql;
 
 namespace Bootstrap.BuildingBlocks.Persistence;
 
-public static class SqlServerConnectionString
+public static class PostgresConnectionString
 {
     public const int ConnectTimeoutSeconds = 5;
+
+    public const int CommandTimeoutSeconds = 10;
 
     public static string From(IConfiguration configuration, string name) =>
         Limit(configuration.GetConnectionString(name)
@@ -13,8 +15,11 @@ public static class SqlServerConnectionString
 
     public static string Limit(string connectionString)
     {
-        var builder = new SqlConnectionStringBuilder(connectionString) { PoolBlockingPeriod = PoolBlockingPeriod.NeverBlock };
-        builder.ConnectTimeout = Math.Min(builder.ConnectTimeout, ConnectTimeoutSeconds);
+        var builder = new NpgsqlConnectionStringBuilder(connectionString);
+        builder.Timeout = AtMost(builder.Timeout, ConnectTimeoutSeconds);
+        builder.CommandTimeout = AtMost(builder.CommandTimeout, CommandTimeoutSeconds);
         return builder.ConnectionString;
     }
+
+    private static int AtMost(int configured, int limit) => configured > 0 && configured < limit ? configured : limit;
 }

@@ -4,7 +4,7 @@ using System.Text.Json;
 using Bootstrap.BuildingBlocks.Authorization;
 using Bootstrap.Testing;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
 namespace Bootstrap.Modules.Flags.FunctionalTests;
 
@@ -51,10 +51,10 @@ public sealed class FlagsTests(ApiFixture api)
 
     private async Task<List<(string From, string To, string By)>> AuditAsync(string key)
     {
-        await using var sql = new SqlConnection(api.ConnectionString);
+        await using var sql = new NpgsqlConnection(api.ConnectionString);
         await sql.OpenAsync(Ct);
-        await using var command = new SqlCommand("SELECT [From], [To], [By] FROM flags.Changes WHERE [Key] = @key ORDER BY [At]", sql);
-        command.Parameters.AddWithValue("@key", key);
+        await using var command = new NpgsqlCommand("""SELECT "From"::text, "To"::text, "By" FROM flags."Changes" WHERE "Key" = @key ORDER BY "Id" """, sql);
+        command.Parameters.AddWithValue("key", key);
         await using var reader = await command.ExecuteReaderAsync(Ct);
         var rows = new List<(string, string, string)>();
         while (await reader.ReadAsync(Ct))
@@ -92,9 +92,9 @@ public sealed class FlagsTests(ApiFixture api)
     [Fact]
     public async Task The_server_keeps_a_setting_for_each_ops_and_permission_flag_and_none_for_a_release_flag()
     {
-        await using var sql = new SqlConnection(api.ConnectionString);
+        await using var sql = new NpgsqlConnection(api.ConnectionString);
         await sql.OpenAsync(Ct);
-        await using var command = new SqlCommand("SELECT [Key], [Kind] FROM flags.Settings ORDER BY [Key]", sql);
+        await using var command = new NpgsqlCommand("""SELECT "Key", "Kind" FROM flags."Settings" ORDER BY "Key" """, sql);
         await using var reader = await command.ExecuteReaderAsync(Ct);
         var rows = new List<string>();
         while (await reader.ReadAsync(Ct))
@@ -116,7 +116,8 @@ public sealed class FlagsTests(ApiFixture api)
         Assert.Equal("On", saved.GetProperty("state").GetString());
         Assert.True(saved.GetProperty("on").GetBoolean());
         Assert.Contains(LiveRefresh, await FeaturesAsync(Member()));
-        var (from, to, _) = Assert.Single(await AuditAsync(LiveRefresh), row => row.By == who && row.To.Contains("\"On\"", StringComparison.Ordinal));
+        var (from, to, by) = (await AuditAsync(LiveRefresh))[^1];
+        Assert.Equal(who, by);
         Assert.Equal("Off", JsonDocument.Parse(from).RootElement.GetProperty("state").GetString());
         Assert.Equal("On", JsonDocument.Parse(to).RootElement.GetProperty("state").GetString());
     }

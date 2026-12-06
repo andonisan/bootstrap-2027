@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The behaviour of the app as Gherkin scenarios (Features/), run by Reqnroll on xunit.v3 against the whole server,
-       a real SQL Server and a real Mailpit. The specs step of scripts/verify.mjs starts both. -->
+       a real PostgreSQL and a real Mailpit. The specs step of scripts/verify.mjs starts both. -->
   <!-- The code Reqnroll generates from each .feature goes to obj/, never next to the feature. -->
   <PropertyGroup>
     <ReqnrollUseIntermediateOutputPathForCodeBehind>true</ReqnrollUseIntermediateOutputPathForCodeBehind>
@@ -10,7 +10,7 @@
   <ItemGroup>
     <PackageReference Include="Reqnroll.xunit.v3" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="Npgsql" />
   </ItemGroup>
 
   <ItemGroup>

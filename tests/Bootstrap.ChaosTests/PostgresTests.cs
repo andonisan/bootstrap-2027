@@ -4,43 +4,42 @@ using Bootstrap.AppHost;
 
 namespace Bootstrap.ChaosTests;
 
-public sealed class SqlServerTests(ChaosApp chaos)
+public sealed class PostgresTests(ChaosApp chaos)
 {
     [Fact]
-    public async Task While_SQL_Server_is_paused_health_fails_fast_but_a_query_waits_for_the_resume()
+    public async Task While_PostgreSQL_is_paused_health_fails_fast_and_a_request_ends_by_the_command_timeout()
     {
         var (warm, _) = await chaos.Api.TimedGetAsync("/api/lists");
         Assert.Equal(HttpStatusCode.OK, warm.StatusCode);
 
-        await chaos.RunAsync("sql", Chaos.PauseCommand);
-        Task<(HttpResponseMessage Response, TimeSpan Elapsed)> query;
+        await chaos.RunAsync("postgres", Chaos.PauseCommand);
         try
         {
-            query = chaos.Api.TimedGetAsync("/api/lists");
+            var query = chaos.Api.TimedGetAsync("/api/lists");
             var (health, healthElapsed) = await chaos.Api.TimedGetAsync("/health");
+            var (late, elapsed) = await query.WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
 
             Assert.Equal(HttpStatusCode.ServiceUnavailable, health.StatusCode);
             Assert.True(healthElapsed < TimeSpan.FromSeconds(ChaosApp.RequestTimeoutSeconds + 5), $"health took {healthElapsed}");
-            await Assert.ThrowsAsync<TimeoutException>(() => query.WaitAsync(TimeSpan.FromSeconds(ChaosApp.RequestTimeoutSeconds + 5), TestContext.Current.CancellationToken));
+            var problem = await Problems.AssertProblemAsync(late, HttpStatusCode.ServiceUnavailable);
+            Assert.Equal("urn:bootstrap:timeout", problem.GetProperty("type").GetString());
+            Assert.True(elapsed < TimeSpan.FromSeconds(ChaosApp.CommandTimeoutSeconds + (2 * ChaosApp.ConnectTimeoutSeconds) + 5), $"the request took {elapsed}");
         }
         finally
         {
-            await chaos.RunAsync("sql", Chaos.ResumeCommand);
+            await chaos.RunAsync("postgres", Chaos.ResumeCommand);
         }
 
-        var (late, _) = await query.WaitAsync(TimeSpan.FromSeconds(60), TestContext.Current.CancellationToken);
-        var problem = await Problems.AssertProblemAsync(late, HttpStatusCode.ServiceUnavailable);
-        Assert.Equal("urn:bootstrap:timeout", problem.GetProperty("type").GetString());
         Assert.Equal(HttpStatusCode.OK, (await chaos.Api.GetUntilOkAsync("/api/lists")).StatusCode);
     }
 
     [Fact]
-    public async Task While_SQL_Server_is_stopped_the_api_answers_503_at_the_timeout_and_recovers_after_start()
+    public async Task While_PostgreSQL_is_stopped_the_api_answers_503_at_the_timeout_and_recovers_after_start()
     {
         var (warm, _) = await chaos.Api.TimedGetAsync("/api/lists");
         Assert.Equal(HttpStatusCode.OK, warm.StatusCode);
 
-        await chaos.RunAsync("sql", Aspire.Hosting.ApplicationModel.KnownResourceCommands.StopCommand);
+        await chaos.RunAsync("postgres", Aspire.Hosting.ApplicationModel.KnownResourceCommands.StopCommand);
         try
         {
             var (lists, elapsed) = await chaos.Api.TimedGetAsync("/api/lists");
@@ -53,7 +52,7 @@ public sealed class SqlServerTests(ChaosApp chaos)
         }
         finally
         {
-            await chaos.RunAsync("sql", Aspire.Hosting.ApplicationModel.KnownResourceCommands.StartCommand);
+            await chaos.RunAsync("postgres", Aspire.Hosting.ApplicationModel.KnownResourceCommands.StartCommand);
         }
 
         Assert.Equal(HttpStatusCode.OK, (await chaos.Api.GetUntilOkAsync("/api/lists")).StatusCode);
@@ -66,7 +65,7 @@ public sealed class SqlServerTests(ChaosApp chaos)
     {
         foreach (var (resource, commands) in new[]
         {
-            ("sql", new[] { Chaos.PauseCommand, Chaos.ResumeCommand }),
+            ("postgres", new[] { Chaos.PauseCommand, Chaos.ResumeCommand }),
             ("mailpit", new[] { Chaos.PauseCommand, Chaos.ResumeCommand }),
             ("api", new[] { Chaos.LatencyCommand, Chaos.ErrorsCommand, Chaos.OffCommand }),
         })

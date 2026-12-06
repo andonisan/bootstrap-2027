@@ -27,7 +27,7 @@ public sealed class MessageRetentionTests : IClassFixture<TestDatabase>, IAsyncL
             .AddLogging(logging => logging.AddProvider(_logs).AddFilter("Microsoft", LogLevel.None))
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("MessageRetention:BatchSize", "1")]).Build())
             .AddSingleton<TimeProvider>(_clock)
-            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString))
+            .AddDbContext<MessagingDbContext>(options => options.UseNpgsql(_database.ConnectionString))
             .AddMessageRetention<MessagingDbContext>()
             .BuildServiceProvider();
     }
@@ -157,7 +157,7 @@ public sealed class MessageRetentionTests : IClassFixture<TestDatabase>, IAsyncL
         await using var services = new ServiceCollection()
             .AddLogging()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("MessageRetention:Retention", "2.00:00:00")]).Build())
-            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString))
+            .AddDbContext<MessagingDbContext>(options => options.UseNpgsql(_database.ConnectionString))
             .AddOutbox<MessagingDbContext>()
             .AddMessageRetention<MessagingDbContext>()
             .BuildServiceProvider();

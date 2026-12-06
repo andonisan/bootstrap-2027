@@ -27,7 +27,7 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("Outbox:PollInterval", "00:00:00.010")]).Build())
             .AddSingleton<TimeProvider>(_clock)
             .AddSingleton(_handler)
-            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString))
+            .AddDbContext<MessagingDbContext>(options => options.UseNpgsql(_database.ConnectionString))
             .AddOutbox<MessagingDbContext>()
             .Configure<OutboxOptions>(options =>
             {
@@ -157,7 +157,7 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
         {
             var db = scope.ServiceProvider.GetRequiredService<MessagingDbContext>();
             var stored = await db.Set<OutboxMessage>().SingleAsync(message => message.Id == poison.Id, Ct);
-            db.Entry(stored).Property(message => message.Payload).CurrentValue = "not json";
+            db.Entry(stored).Property(message => message.Payload).CurrentValue = """{"id":"not a guid"}""";
             await db.SaveChangesAsync(Ct);
         }
         var good = await EnqueueAsync("good");
@@ -250,7 +250,7 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("Outbox:PollInterval", "01:00:00"), new("Outbox:BatchSize", "2")]).Build())
             .AddSingleton<TimeProvider>(_clock)
             .AddSingleton(_handler)
-            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString))
+            .AddDbContext<MessagingDbContext>(options => options.UseNpgsql(_database.ConnectionString))
             .AddOutbox<MessagingDbContext>()
             .AddIntegrationEventHandler<Ping, PingHandler>()
             .BuildServiceProvider();
@@ -337,7 +337,7 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
     [Fact]
     public async Task A_context_without_an_outbox_is_refused_by_name()
     {
-        await using var db = new DbContext(new DbContextOptionsBuilder().UseSqlServer(_database.ConnectionString).Options);
+        await using var db = new DbContext(new DbContextOptionsBuilder().UseNpgsql(_database.ConnectionString).Options);
         var processor = ActivatorUtilities.CreateInstance<OutboxProcessor<DbContext>>(_services, db);
 
         var error = await Assert.ThrowsAsync<InvalidOperationException>(() => processor.ProcessBatchAsync(Ct));

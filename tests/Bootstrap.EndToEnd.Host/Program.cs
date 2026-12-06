@@ -4,13 +4,13 @@ using Aspire.Hosting.Testing;
 
 var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Bootstrap_AppHost>(args);
 
-var sql = builder.Resources.OfType<SqlServerServerResource>().Single();
-foreach (var mount in sql.Annotations.OfType<ContainerMountAnnotation>().ToList())
+var postgres = builder.Resources.OfType<PostgresServerResource>().Single();
+foreach (var mount in postgres.Annotations.OfType<ContainerMountAnnotation>().ToList())
 {
-    sql.Annotations.Remove(mount);
+    postgres.Annotations.Remove(mount);
 }
 
-builder.CreateResourceBuilder(sql).WithLifetime(ContainerLifetime.Session);
+builder.CreateResourceBuilder(postgres).WithLifetime(ContainerLifetime.Session);
 
 builder.CreateResourceBuilder<Aspire.Hosting.Dotnet.DotnetProjectResource>("api")
     .WithEnvironment("RateLimiting__TokenLimit", "1000")

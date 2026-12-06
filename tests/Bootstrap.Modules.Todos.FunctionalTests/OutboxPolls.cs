@@ -20,7 +20,7 @@ public sealed class OutboxPolls : DbCommandInterceptor
     public override ValueTask<DbDataReader> ReaderExecutedAsync(
         DbCommand command, CommandExecutedEventData eventData, DbDataReader result, CancellationToken cancellationToken = default)
     {
-        if (command.CommandText.Contains("FROM [todos].[OutboxMessages]", StringComparison.Ordinal))
+        if (command.CommandText.Contains("""todos."OutboxMessages" AS m""", StringComparison.Ordinal))
         {
             lock (_gate)
             {

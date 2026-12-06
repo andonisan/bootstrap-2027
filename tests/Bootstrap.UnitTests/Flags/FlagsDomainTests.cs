@@ -186,11 +186,12 @@ public sealed class FlagsDomainTests
     }
 
     [Fact]
-    public void The_version_travels_as_a_strong_entity_tag_in_base64()
+    public void The_version_travels_as_a_strong_entity_tag_with_the_row_xmin()
     {
-        byte[] version = [0, 0, 0, 0, 0, 0, 7, 209];
+        const uint version = 2001;
         var written = FlagVersion.Write(version);
 
+        Assert.Equal("2001", written);
         Assert.Equal(version, FlagVersion.Read($"\"{written}\"").OrThrow());
     }
 
@@ -198,9 +199,12 @@ public sealed class FlagsDomainTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData("\"\"")]
-    [InlineData("AAAAAAAAB9E=")]
-    [InlineData("W/\"AAAAAAAAB9E=\"")]
-    [InlineData("\"not base64!\"")]
+    [InlineData("2001")]
+    [InlineData("W/\"2001\"")]
+    [InlineData("\"not a number\"")]
+    [InlineData("\"-1\"")]
+    [InlineData("\" 2001\"")]
+    [InlineData("\"4294967296\"")]
     public void A_missing_or_malformed_If_Match_is_refused(string? ifMatch)
     {
         var refused = Assert.IsType<Error.Validation>(ErrorOf(FlagVersion.Read(ifMatch)));

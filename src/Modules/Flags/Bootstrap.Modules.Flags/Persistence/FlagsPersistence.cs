@@ -3,9 +3,9 @@ using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Flags.Domain;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure;
 
 namespace Bootstrap.Modules.Flags.Persistence;
 
@@ -13,21 +13,25 @@ internal static class FlagsPersistence
 {
     public const string ConnectionName = "bootstrap";
 
-    public static void SqlServer(SqlServerDbContextOptionsBuilder sql) =>
-        sql.MigrationsHistoryTable("__EFMigrationsHistory", FlagsDbContext.Schema);
+    public static void Postgres(NpgsqlDbContextOptionsBuilder npgsql) =>
+        PostgresRetries.Briefly(npgsql.MigrationsHistoryTable("__EFMigrationsHistory", FlagsDbContext.Schema));
 
     public static void AddFlagsPersistence(this IHostApplicationBuilder builder)
     {
         var connection = ModuleConnection<FlagsDbContext>.From(builder.Configuration, ConnectionName, FlagsDbContext.Schema);
         builder.Services.AddSingleton(connection);
-        builder.Services.AddDbContextPool<FlagsDbContext>(options => options.UseSqlServer(connection.Runtime, SqlServer));
-        builder.EnrichSqlServerDbContext<FlagsDbContext>(settings => settings.DisableHealthChecks = true);
-        SqlServerHealthCheck.AddTo(builder.Services, ConnectionName, connection.Deploy);
+        builder.Services.AddDbContextPool<FlagsDbContext>(options => options.UseNpgsql(connection.Runtime, Postgres));
+        builder.EnrichNpgsqlDbContext<FlagsDbContext>(settings =>
+        {
+            settings.DisableHealthChecks = true;
+            settings.DisableRetry = true;
+        });
+        PostgresHealthCheck.AddTo(builder.Services, ConnectionName, connection.Deploy);
     }
 
     public static async Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
-        await services.GetRequiredService<ModuleConnection<FlagsDbContext>>().MigrateAsync(options => new FlagsDbContext(options), SqlServer, cancellationToken);
+        await services.GetRequiredService<ModuleConnection<FlagsDbContext>>().MigrateAsync(options => new FlagsDbContext(options), Postgres, cancellationToken);
         await using var scope = services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<FlagsDbContext>();
         await RegisterAsync(db, services.GetRequiredService<FeatureFlagCatalog>(), cancellationToken);

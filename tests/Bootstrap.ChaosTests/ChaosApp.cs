@@ -14,6 +14,7 @@ public sealed class ChaosApp : IAsyncLifetime
 {
     public const int RequestTimeoutSeconds = 3;
     public const int ConnectTimeoutSeconds = 5;
+    public const int CommandTimeoutSeconds = 10;
     public const int SendTimeoutSeconds = 3;
 
     private readonly ConcurrentQueue<string> _apiLogs = new();
@@ -37,10 +38,10 @@ public sealed class ChaosApp : IAsyncLifetime
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Bootstrap_AppHost>(TestContext.Current.CancellationToken);
         builder.Resources.Remove(builder.Resources.Single(resource => resource.Name == "web"));
 
-        var sql = builder.Resources.OfType<SqlServerServerResource>().Single();
-        foreach (var mount in sql.Annotations.OfType<ContainerMountAnnotation>().ToList())
-            sql.Annotations.Remove(mount);
-        builder.CreateResourceBuilder(sql).WithLifetime(ContainerLifetime.Session).WithDataVolume(_volume);
+        var postgres = builder.Resources.OfType<PostgresServerResource>().Single();
+        foreach (var mount in postgres.Annotations.OfType<ContainerMountAnnotation>().ToList())
+            postgres.Annotations.Remove(mount);
+        builder.CreateResourceBuilder(postgres).WithLifetime(ContainerLifetime.Session).WithDataVolume(_volume);
 
         builder.CreateResourceBuilder<Aspire.Hosting.Dotnet.DotnetProjectResource>("api")
             .WithEnvironment("Http__RequestTimeoutSeconds", RequestTimeoutSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture))
@@ -59,7 +60,7 @@ public sealed class ChaosApp : IAsyncLifetime
         Api.DefaultRequestHeaders.Add("Cookie", $"{KeycloakSignIn.SessionCookie}={session}");
         Mailpit = _app.CreateHttpClient("mailpit", "http");
         var database = await _app.GetConnectionStringAsync("bootstrap", startup.Token) ?? throw new InvalidOperationException("No connection string for bootstrap.");
-        Database = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(database) { Pooling = false }.ConnectionString;
+        Database = new Npgsql.NpgsqlConnectionStringBuilder(database) { Pooling = false }.ConnectionString;
     }
 
     public async Task RunAsync(string resource, string command, InteractionInputCollection? arguments = null)

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Bootstrap.Modules.Notifications.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261205045349_InitialNotifications : Migration
+public partial class _20261206201147_InitialNotifications : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -19,9 +19,9 @@ public partial class _20261205045349_InitialNotifications : Migration
             schema: "notifications",
             columns: table => new
             {
-                MessageId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                Handler = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                ProcessedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
+                MessageId = table.Column<Guid>(type: "uuid", nullable: false),
+                Handler = table.Column<string>(type: "character varying(200)", maxLength: 200, nullable: false),
+                ProcessedAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>
             {
@@ -33,12 +33,12 @@ public partial class _20261205045349_InitialNotifications : Migration
             schema: "notifications",
             columns: table => new
             {
-                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                MessageId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                Recipient = table.Column<string>(type: "nvarchar(254)", maxLength: 254, nullable: false),
-                Subject = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: false),
-                Body = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                SentAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                MessageId = table.Column<Guid>(type: "uuid", nullable: false),
+                Recipient = table.Column<string>(type: "character varying(254)", maxLength: 254, nullable: false),
+                Subject = table.Column<string>(type: "character varying(300)", maxLength: 300, nullable: false),
+                Body = table.Column<string>(type: "text", nullable: false),
+                SentAt = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>
             {

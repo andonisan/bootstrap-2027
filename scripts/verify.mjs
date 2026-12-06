@@ -25,7 +25,7 @@ const OUT = join(ROOT, '.verify');
 const COVERAGE = join(OUT, 'coverage');
 const MERGED = join(COVERAGE, 'merged/Cobertura.xml');
 const FUNCTIONAL_SKIPPED = join(OUT, 'functional-skipped');
-const SQL_IMAGE = `mcr.microsoft.com/mssql/server:${sqlServerTag()}`;
+const POSTGRES_IMAGE = `docker.io/library/postgres:${postgresTag()}`;
 const MAILPIT_IMAGE = 'docker.io/axllent/mailpit:v1.31.2';
 const IMAGES = {
   semgrep: 'docker.io/semgrep/semgrep:1.188.0',
@@ -38,10 +38,10 @@ const NPX = {
   slopcheck: 'slopcheck@0.2.0',
   aiGuard: ['eslint-plugin-ai-guard@1.4.7', '@typescript-eslint/parser@8.74.0', 'typescript@6.0.3', 'eslint@10.15.0'],
 };
-function sqlServerTag() {
-  const source = readFileSync(join(ROOT, 'src/Bootstrap.AppHost/SqlServerImage.cs'), 'utf8');
+function postgresTag() {
+  const source = readFileSync(join(ROOT, 'src/Bootstrap.AppHost/PostgresImage.cs'), 'utf8');
   const tag = /const string Tag = "([^"]+)";/.exec(source)?.[1];
-  if (!tag) throw new Error('src/Bootstrap.AppHost/SqlServerImage.cs has no `const string Tag = "...";`');
+  if (!tag) throw new Error('src/Bootstrap.AppHost/PostgresImage.cs has no `const string Tag = "...";`');
   return tag;
 }
 const NO_TELEMETRY = { ...process.env, DO_NOT_TRACK: '1', AISLOP_NO_TELEMETRY: '1' };
@@ -152,7 +152,7 @@ async function e2e() {
 }
 
 const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json' };
-const strykerNet = (config, out) => () => withSqlServer((server) => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
+const strykerNet = (config, out) => () => withPostgres((server) => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
   '--concurrency', String(availableParallelism())], { cwd: join(ROOT, 'tests/Bootstrap.UnitTests'), env: { ...process.env, BOOTSTRAP_TEST_CONNECTION: server } }));
 const strykerJs = () => web('stryker', 'run');
 
@@ -173,20 +173,20 @@ function dotnetTest(project, env) {
   ], { env });
 }
 
-async function withSqlServer(use) {
-  const password = `Aa1!${randomBytes(12).toString('hex')}`;
-  const id = quiet(containers, ['run', '-d', '--rm', '-e', 'ACCEPT_EULA=Y', '-e', `MSSQL_SA_PASSWORD=${password}`,
-    '-p', '127.0.0.1::1433', SQL_IMAGE])?.trim();
-  if (!id) throw new Error(`${containers} could not start ${SQL_IMAGE}`);
+async function withPostgres(use) {
+  const password = randomBytes(16).toString('hex');
+  const id = quiet(containers, ['run', '-d', '--rm', '-e', `POSTGRES_PASSWORD=${password}`, '-p', '127.0.0.1::5432', POSTGRES_IMAGE,
+    '-c', 'max_connections=500', '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off'])?.trim();
+  if (!id) throw new Error(`${containers} could not start ${POSTGRES_IMAGE}`);
   try {
-    const port = quiet(containers, ['port', id, '1433'])?.trim().split('\n')[0].split(':').pop();
+    const port = quiet(containers, ['port', id, '5432'])?.trim().split('\n')[0].split(':').pop();
     const until = Date.now() + 120_000;
-    const sqlcmd = ['exec', id, '/opt/mssql-tools18/bin/sqlcmd', '-C', '-S', 'localhost', '-U', 'sa', '-P', password, '-Q', 'SELECT 1'];
-    while (quiet(containers, sqlcmd, { timeout: 15_000 }) === null) {
-      if (Date.now() > until) throw new Error('SQL Server did not answer within 2 minutes');
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+    const ready = ['exec', id, 'pg_isready', '-h', '127.0.0.1', '-U', 'postgres'];
+    while (quiet(containers, ready, { timeout: 15_000 }) === null) {
+      if (Date.now() > until) throw new Error('PostgreSQL did not answer within 2 minutes');
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     }
-    return await use(`Server=127.0.0.1,${port};User Id=sa;Password=${password};TrustServerCertificate=true;Encrypt=false`);
+    return await use(`Host=127.0.0.1;Port=${port};Username=postgres;Password=${password}`);
   } finally {
     quiet(containers, ['rm', '-f', id]);
   }
@@ -217,11 +217,11 @@ async function functionalTests() {
     return noContainers;
   }
   const projects = testProjects('.FunctionalTests');
-  const results = await withSqlServer((server) => withMailpit((mail) => Promise.all(projects.map((project) => {
+  const results = await withPostgres((server) => withMailpit((mail) => Promise.all(projects.map((project) => {
     const database = `test_${project.replace(/^Bootstrap\.(Modules\.)?/, '').replace(/\.FunctionalTests$/, '').replaceAll('.', '_').toLowerCase()}`;
     return dotnetTest(project, {
       ...process.env,
-      BOOTSTRAP_TEST_CONNECTION: `${server};Initial Catalog=${database}`,
+      BOOTSTRAP_TEST_CONNECTION: `${server};Database=${database}`,
       BOOTSTRAP_TEST_SMTP: mail.smtp,
       BOOTSTRAP_TEST_MAILPIT: mail.http,
     });
@@ -235,13 +235,13 @@ async function specs() {
   rmSync(SPECS, { recursive: true, force: true });
   mkdirSync(SPECS, { recursive: true });
   const formatters = { formatters: { html: { outputFilePath: join(SPECS, 'specs.html') }, message: { outputFilePath: join(SPECS, 'specs.ndjson') } } };
-  return withSqlServer((server) => withMailpit((mail) => verdict(run('dotnet', [
+  return withPostgres((server) => withMailpit((mail) => verdict(run('dotnet', [
     'test', '--project', 'tests/Bootstrap.Specs/Bootstrap.Specs.csproj', '--no-build', '-c', 'Release', '--fail-skips', 'on',
     '--results-directory', SPECS, '--report-xunit-junit', '--report-xunit-junit-filename', 'specs.junit.xml',
   ], {
     env: {
       ...process.env,
-      BOOTSTRAP_TEST_CONNECTION: `${server};Initial Catalog=test_specs`,
+      BOOTSTRAP_TEST_CONNECTION: `${server};Database=test_specs`,
       BOOTSTRAP_TEST_SMTP: mail.smtp,
       BOOTSTRAP_TEST_MAILPIT: mail.http,
       REQNROLL_FORMATTERS: JSON.stringify(formatters),
@@ -332,9 +332,9 @@ const STEPS = [
       '-p:TreatWarningsAsErrors=true', '-p:EnforceCodeStyleInBuild=true')),
   },
   {
-    id: 'test-unit', name: 'api: unit tests (the database ones on one SQL Server container, emptied with Respawn)', dependsOn: ['api-build'],
+    id: 'test-unit', name: 'api: unit tests (the database ones on one PostgreSQL container, emptied with Respawn)', dependsOn: ['api-build'],
     run: () => containers
-      ? withSqlServer((server) => verdict(all(...testProjects('.UnitTests').map((project) =>
+      ? withPostgres((server) => verdict(all(...testProjects('.UnitTests').map((project) =>
         () => dotnetTest(project, { ...process.env, BOOTSTRAP_TEST_CONNECTION: server })))))
       : noContainers,
   },
@@ -348,8 +348,8 @@ const STEPS = [
     run: () => verdict(all(...testProjects('.Analyzers.Tests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
-  { id: 'test-functional', name: 'api: functional tests (one SQL Server and one Mailpit container)', dependsOn: ['api-build'], run: functionalTests },
-  { id: 'specs', name: 'specs: the Gherkin scenarios of tests/Bootstrap.Specs (Reqnroll, one SQL Server and one Mailpit)', dependsOn: ['api-build'], run: specs },
+  { id: 'test-functional', name: 'api: functional tests (one PostgreSQL and one Mailpit container)', dependsOn: ['api-build'], run: functionalTests },
+  { id: 'specs', name: 'specs: the Gherkin scenarios of tests/Bootstrap.Specs (Reqnroll, one PostgreSQL and one Mailpit)', dependsOn: ['api-build'], run: specs },
   {
     id: 'test-chaos', name: 'api: chaos cases against the app Aspire starts (docs/chaos.md)', dependsOn: ['api-build'],
     run: () => containers

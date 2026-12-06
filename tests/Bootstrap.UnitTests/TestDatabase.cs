@@ -1,6 +1,6 @@
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Npgsql;
 using Respawn;
 
 namespace Bootstrap.UnitTests;
@@ -9,15 +9,15 @@ public sealed class TestDatabase : IAsyncDisposable
 {
     private Respawner? _respawner;
 
-    public string ConnectionString { get; } = new SqlConnectionStringBuilder(Server) { InitialCatalog = $"unit_{Guid.NewGuid():N}" }.ConnectionString;
+    public string ConnectionString { get; } = new NpgsqlConnectionStringBuilder(Server) { Database = $"unit_{Guid.NewGuid():N}" }.ConnectionString;
 
     private static string Server => Environment.GetEnvironmentVariable("BOOTSTRAP_TEST_CONNECTION")
         ?? throw new InvalidOperationException(
-            "BOOTSTRAP_TEST_CONNECTION is not set. Run the unit tests with `node scripts/verify.mjs --step test-unit`, which starts SQL Server and sets it.");
+            "BOOTSTRAP_TEST_CONNECTION is not set. Run the unit tests with `node scripts/verify.mjs --step test-unit`, which starts PostgreSQL and sets it.");
 
     internal DbContextOptions<TContext> Options<TContext>(params IInterceptor[] interceptors)
         where TContext : DbContext =>
-        new DbContextOptionsBuilder<TContext>().UseSqlServer(ConnectionString).AddInterceptors(interceptors).Options;
+        new DbContextOptionsBuilder<TContext>().UseNpgsql(ConnectionString).AddInterceptors(interceptors).Options;
 
     internal async Task ResetAsync(DbContext db)
     {
@@ -32,19 +32,19 @@ public sealed class TestDatabase : IAsyncDisposable
             await db.Database.EnsureCreatedAsync(TestContext.Current.CancellationToken);
         }
         await using var created = await OpenAsync();
-        _respawner = await Respawner.CreateAsync(created, new RespawnerOptions { DbAdapter = DbAdapter.SqlServer });
+        _respawner = await Respawner.CreateAsync(created, new RespawnerOptions { DbAdapter = DbAdapter.Postgres });
     }
 
-    private async Task<SqlConnection> OpenAsync()
+    private async Task<NpgsqlConnection> OpenAsync()
     {
-        var connection = new SqlConnection(ConnectionString);
+        var connection = new NpgsqlConnection(ConnectionString);
         await connection.OpenAsync(TestContext.Current.CancellationToken);
         return connection;
     }
 
     public async ValueTask DisposeAsync()
     {
-        await using var db = new DbContext(new DbContextOptionsBuilder().UseSqlServer(ConnectionString).Options);
+        await using var db = new DbContext(new DbContextOptionsBuilder().UseNpgsql(ConnectionString).Options);
         await db.Database.EnsureDeletedAsync(TestContext.Current.CancellationToken);
     }
 }

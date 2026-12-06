@@ -12,7 +12,7 @@ using Microsoft.FeatureManagement;
 
 namespace Bootstrap.Modules.Flags;
 
-[Description("Flags keeps the state of the ops and permission flags of the catalog in SQL Server, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are.")]
+[Description("Flags keeps the state of the ops and permission flags of the catalog in PostgreSQL, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are.")]
 public sealed class FlagsModule : IModule
 {
     public string Name => "Flags";

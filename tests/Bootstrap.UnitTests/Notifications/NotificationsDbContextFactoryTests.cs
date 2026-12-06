@@ -10,7 +10,7 @@ public sealed class NotificationsDbContextFactoryTests
     {
         using var db = new NotificationsDbContextFactory().CreateDbContext([]);
 
-        Assert.True(db.Database.IsSqlServer());
+        Assert.True(db.Database.IsNpgsql());
         Assert.Equal(NotificationsDbContext.Schema, db.Model.GetDefaultSchema());
     }
 

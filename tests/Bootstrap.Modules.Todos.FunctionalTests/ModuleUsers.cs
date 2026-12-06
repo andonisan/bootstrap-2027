@@ -1,4 +1,4 @@
-using Microsoft.Data.SqlClient;
+using Npgsql;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
@@ -8,9 +8,9 @@ public sealed class ModuleUsers(string deploy)
 
     private readonly string _password = $"Aa1!{Guid.NewGuid():N}";
 
-    public string For(string schema) => new SqlConnectionStringBuilder(deploy)
+    public string For(string schema) => new NpgsqlConnectionStringBuilder(deploy)
     {
-        UserID = $"{new SqlConnectionStringBuilder(deploy).InitialCatalog}_{schema}",
+        Username = $"{new NpgsqlConnectionStringBuilder(deploy).Database}_{schema}",
         Password = _password,
     }.ConnectionString;
 }

@@ -6,8 +6,8 @@ namespace Bootstrap.UnitTests.Messaging;
 
 public sealed class MessagingModelTests
 {
-    private sealed class SqlContext() : DbContext(new DbContextOptionsBuilder<SqlContext>()
-        .UseSqlServer("Server=localhost;Database=model-only")
+    private sealed class ModelContext() : DbContext(new DbContextOptionsBuilder<ModelContext>()
+        .UseNpgsql("Host=localhost;Database=model-only")
         .EnableServiceProviderCaching(false)
         .Options)
     {
@@ -16,7 +16,7 @@ public sealed class MessagingModelTests
 
     private static IEntityType Entity<T>()
     {
-        using var db = new SqlContext();
+        using var db = new ModelContext();
         return db.Model.FindEntityType(typeof(T)) ?? throw new InvalidOperationException($"{typeof(T).Name} is not in the model");
     }
 
@@ -29,6 +29,7 @@ public sealed class MessagingModelTests
         Assert.Equal([nameof(OutboxMessage.Id)], outbox.FindPrimaryKey()!.Properties.Select(p => p.Name));
         Assert.Equal(ValueGenerated.Never, outbox.FindProperty(nameof(OutboxMessage.Id))!.ValueGenerated);
         Assert.Equal(OutboxMessage.TypeMaxLength, outbox.FindProperty(nameof(OutboxMessage.Type))!.GetMaxLength());
+        Assert.Equal("jsonb", outbox.FindProperty(nameof(OutboxMessage.Payload))!.GetColumnType());
         Assert.Equal(OutboxMessage.ErrorMaxLength, outbox.FindProperty(nameof(OutboxMessage.LastError))!.GetMaxLength());
         foreach (var (name, length) in new[] { (nameof(OutboxMessage.TraceParent), 55), (nameof(OutboxMessage.TraceState), 512) })
         {
@@ -43,12 +44,12 @@ public sealed class MessagingModelTests
             due =>
             {
                 Assert.Equal([nameof(OutboxMessage.NextAttemptAt), nameof(OutboxMessage.OccurredAt)], due.Properties.Select(p => p.Name));
-                Assert.Equal("[ProcessedAt] IS NULL AND [FailedAt] IS NULL", due.GetFilter());
+                Assert.Equal("\"ProcessedAt\" IS NULL AND \"FailedAt\" IS NULL", due.GetFilter());
             },
             ordered =>
             {
                 Assert.Equal([nameof(OutboxMessage.OrderingKey), nameof(OutboxMessage.OccurredAt)], ordered.Properties.Select(p => p.Name));
-                Assert.Equal("[ProcessedAt] IS NULL AND [FailedAt] IS NULL AND [OrderingKey] IS NOT NULL", ordered.GetFilter());
+                Assert.Equal("\"ProcessedAt\" IS NULL AND \"FailedAt\" IS NULL AND \"OrderingKey\" IS NOT NULL", ordered.GetFilter());
             });
     }
 

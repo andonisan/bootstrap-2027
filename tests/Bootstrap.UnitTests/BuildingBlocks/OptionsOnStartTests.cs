@@ -17,7 +17,7 @@ public sealed class OptionsOnStartTests
         return new ServiceCollection()
             .AddLogging()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(settings).Build())
-            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer("Server=unused"))
+            .AddDbContext<MessagingDbContext>(options => options.UseNpgsql("Host=unused"))
             .AddOutbox<MessagingDbContext>()
             .BuildServiceProvider();
     }

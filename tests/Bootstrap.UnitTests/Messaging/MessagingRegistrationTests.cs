@@ -33,7 +33,7 @@ public sealed class MessagingRegistrationTests(TestDatabase database) : IClassFi
         return new ServiceCollection()
             .AddLogging()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(settings).Build())
-            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(database.ConnectionString))
+            .AddDbContext<MessagingDbContext>(options => options.UseNpgsql(database.ConnectionString))
             .AddOutbox<MessagingDbContext>()
             .BuildServiceProvider();
     }

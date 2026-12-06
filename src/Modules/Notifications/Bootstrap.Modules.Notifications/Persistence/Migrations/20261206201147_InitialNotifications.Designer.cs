@@ -3,17 +3,17 @@ using System;
 using Bootstrap.Modules.Notifications.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace Bootstrap.Modules.Notifications.Persistence.Migrations;
 
 [DbContext(typeof(NotificationsDbContext))]
-[Migration("20261205045349_InitialNotifications")]
-partial class _20261205045349_InitialNotifications
+[Migration("20261206201147_InitialNotifications")]
+partial class _20261206201147_InitialNotifications
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -22,21 +22,21 @@ partial class _20261205045349_InitialNotifications
         modelBuilder
             .HasDefaultSchema("notifications")
             .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("Bootstrap.BuildingBlocks.Messaging.InboxMessage", b =>
             {
                 b.Property<Guid>("MessageId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Handler")
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<DateTimeOffset>("ProcessedAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("MessageId", "Handler");
 
@@ -46,27 +46,27 @@ partial class _20261205045349_InitialNotifications
         modelBuilder.Entity("Bootstrap.Modules.Notifications.Domain.Notification", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Body")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<Guid>("MessageId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Recipient")
                     .IsRequired()
                     .HasMaxLength(254)
-                    .HasColumnType("nvarchar(254)");
+                    .HasColumnType("character varying(254)");
 
                 b.Property<DateTimeOffset>("SentAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Subject")
                     .IsRequired()
                     .HasMaxLength(300)
-                    .HasColumnType("nvarchar(300)");
+                    .HasColumnType("character varying(300)");
 
                 b.HasKey("Id");
 

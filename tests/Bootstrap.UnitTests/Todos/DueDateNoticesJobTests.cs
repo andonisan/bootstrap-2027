@@ -23,7 +23,7 @@ public sealed class DueDateNoticesJobTests : IClassFixture<TestDatabase>, IAsync
         _database = database;
         _services = new ServiceCollection()
             .AddLogging(logging => logging.AddProvider(_logs))
-            .AddDbContext<TodosDbContext>(options => options.UseSqlServer(database.ConnectionString))
+            .AddDbContext<TodosDbContext>(options => options.UseNpgsql(database.ConnectionString))
             .BuildServiceProvider();
     }
 

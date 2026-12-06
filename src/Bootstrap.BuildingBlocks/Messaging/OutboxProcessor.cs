@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -14,7 +15,7 @@ public sealed partial class OutboxProcessor<TContext>(
     public async Task<int> ProcessBatchAsync(CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        var claim = SqlServerClaimNext(db);
+        var claim = ClaimNextSql(db);
         var strategy = db.Database.CreateExecutionStrategy();
         var processed = 0;
         while (processed < settings.BatchSize && await strategy.ExecuteAsync(token => ProcessNextAsync(claim, settings, token), cancellationToken))
@@ -41,19 +42,26 @@ public sealed partial class OutboxProcessor<TContext>(
         return claimed is [var message] ? message : null;
     }
 
-    private static string SqlServerClaimNext(DbContext db)
+    private static string ClaimNextSql(DbContext db)
     {
         if (db.Model.FindEntityType(typeof(OutboxMessage)) is not { } entity || entity.GetTableName() is not { } name)
             throw new InvalidOperationException($"{db.GetType().Name} has no outbox: call AddOutbox on its model.");
-        var table = db.GetService<ISqlGenerationHelper>().DelimitIdentifier(name, entity.GetSchema());
+        var sql = db.GetService<ISqlGenerationHelper>();
+        var stored = StoreObjectIdentifier.Table(name, entity.GetSchema());
+        var table = sql.DelimitIdentifier(name, entity.GetSchema());
+        string Column(string property) => sql.DelimitIdentifier(entity.FindProperty(property)!.GetColumnName(stored)!);
+        var (id, occurredAt, orderingKey) = (Column(nameof(OutboxMessage.Id)), Column(nameof(OutboxMessage.OccurredAt)), Column(nameof(OutboxMessage.OrderingKey)));
+        var (processedAt, failedAt) = (Column(nameof(OutboxMessage.ProcessedAt)), Column(nameof(OutboxMessage.FailedAt)));
         return $$"""
-            SELECT TOP (1) * FROM {{table}} AS m WITH (UPDLOCK, READPAST, ROWLOCK)
-            WHERE m.ProcessedAt IS NULL AND m.FailedAt IS NULL AND m.NextAttemptAt <= {0}
-              AND (m.OrderingKey IS NULL OR NOT EXISTS (
+            SELECT m.* FROM {{table}} AS m
+            WHERE m.{{processedAt}} IS NULL AND m.{{failedAt}} IS NULL AND m.{{Column(nameof(OutboxMessage.NextAttemptAt))}} <= {0}
+              AND (m.{{orderingKey}} IS NULL OR NOT EXISTS (
                 SELECT 1 FROM {{table}} AS earlier
-                WHERE earlier.OrderingKey = m.OrderingKey AND earlier.ProcessedAt IS NULL AND earlier.FailedAt IS NULL
-                  AND (earlier.OccurredAt < m.OccurredAt OR (earlier.OccurredAt = m.OccurredAt AND earlier.Id < m.Id))))
-            ORDER BY m.OccurredAt, m.Id
+                WHERE earlier.{{orderingKey}} = m.{{orderingKey}} AND earlier.{{processedAt}} IS NULL AND earlier.{{failedAt}} IS NULL
+                  AND (earlier.{{occurredAt}}, earlier.{{id}}) < (m.{{occurredAt}}, m.{{id}})))
+            ORDER BY m.{{occurredAt}}, m.{{id}}
+            LIMIT 1
+            FOR UPDATE OF m SKIP LOCKED
             """;
     }
 

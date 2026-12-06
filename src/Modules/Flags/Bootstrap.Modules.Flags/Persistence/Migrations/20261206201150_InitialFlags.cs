@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace Bootstrap.Modules.Flags.Persistence.Migrations;
 
 /// <inheritdoc />
-public partial class _20261206143917_InitialFlags : Migration
+public partial class _20261206201150_InitialFlags : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -19,12 +19,12 @@ public partial class _20261206143917_InitialFlags : Migration
             schema: "flags",
             columns: table => new
             {
-                Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
-                Key = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                From = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                To = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                By = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: false),
-                At = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false)
+                Id = table.Column<Guid>(type: "uuid", nullable: false),
+                Key = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                From = table.Column<string>(type: "jsonb", nullable: false),
+                To = table.Column<string>(type: "jsonb", nullable: false),
+                By = table.Column<string>(type: "character varying(128)", maxLength: 128, nullable: false),
+                At = table.Column<DateTimeOffset>(type: "timestamp with time zone", nullable: false)
             },
             constraints: table =>
             {
@@ -36,13 +36,13 @@ public partial class _20261206143917_InitialFlags : Migration
             schema: "flags",
             columns: table => new
             {
-                Key = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: false),
-                Kind = table.Column<string>(type: "nvarchar(16)", maxLength: 16, nullable: false),
-                State = table.Column<string>(type: "nvarchar(16)", maxLength: 16, nullable: false),
-                Roles = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: false),
-                Users = table.Column<string>(type: "nvarchar(3250)", maxLength: 3250, nullable: false),
-                Rollout = table.Column<int>(type: "int", nullable: false),
-                Version = table.Column<byte[]>(type: "rowversion", rowVersion: true, nullable: true)
+                Key = table.Column<string>(type: "character varying(64)", maxLength: 64, nullable: false),
+                Kind = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                State = table.Column<string>(type: "character varying(16)", maxLength: 16, nullable: false),
+                Roles = table.Column<string>(type: "character varying(256)", maxLength: 256, nullable: false),
+                Users = table.Column<string>(type: "character varying(3250)", maxLength: 3250, nullable: false),
+                Rollout = table.Column<int>(type: "integer", nullable: false),
+                xmin = table.Column<uint>(type: "xid", rowVersion: true, nullable: false)
             },
             constraints: table =>
             {

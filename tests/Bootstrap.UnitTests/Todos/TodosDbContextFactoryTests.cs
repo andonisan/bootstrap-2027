@@ -10,7 +10,7 @@ public sealed class TodosDbContextFactoryTests
     {
         using var db = new TodosDbContextFactory().CreateDbContext([]);
 
-        Assert.True(db.Database.IsSqlServer());
+        Assert.True(db.Database.IsNpgsql());
         Assert.Equal(TodosDbContext.Schema, db.Model.GetDefaultSchema());
     }
 

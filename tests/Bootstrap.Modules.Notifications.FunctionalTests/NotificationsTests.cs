@@ -5,10 +5,10 @@ using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.Modules.Notifications.Domain;
 using Bootstrap.Modules.Notifications.Persistence;
 using Bootstrap.Modules.Todos.Contracts;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace Bootstrap.Modules.Notifications.FunctionalTests;
 
@@ -35,11 +35,11 @@ public sealed class NotificationsTests(ApiFixture api)
 
     private async Task<StoredMessage> OutboxMessageAsync<TEvent>(Guid itemId)
     {
-        await using var sql = new SqlConnection(api.ConnectionString);
+        await using var sql = new NpgsqlConnection(api.ConnectionString);
         await sql.OpenAsync(Ct);
-        await using var command = new SqlCommand("SELECT Id, Type, Payload FROM todos.OutboxMessages WHERE Type = @type AND Payload LIKE @item", sql);
-        command.Parameters.AddWithValue("@type", typeof(TEvent).FullName);
-        command.Parameters.AddWithValue("@item", $"%{itemId}%");
+        await using var command = new NpgsqlCommand("""SELECT "Id", "Type", "Payload"::text FROM todos."OutboxMessages" WHERE "Type" = @type AND "Payload"->>'itemId' = @item""", sql);
+        command.Parameters.AddWithValue("type", typeof(TEvent).FullName!);
+        command.Parameters.AddWithValue("item", itemId.ToString());
         await using var reader = await command.ExecuteReaderAsync(Ct);
         Assert.True(await reader.ReadAsync(Ct), $"no {typeof(TEvent).Name} for item {itemId} in the outbox");
         return new StoredMessage(reader.GetGuid(0), reader.GetString(1), reader.GetString(2));
@@ -107,20 +107,18 @@ public sealed class NotificationsTests(ApiFixture api)
     }
 
     [Fact]
-    public async Task Notifications_opens_SQL_Server_with_the_connection_string_Todos_uses()
+    public async Task Notifications_opens_PostgreSQL_with_the_connection_string_Todos_uses()
     {
         await using var scope = api.Services.CreateAsyncScope();
         var connectionString = scope.ServiceProvider.GetRequiredService<NotificationsDbContext>().Database.GetConnectionString();
 
-        var opened = new SqlConnectionStringBuilder(connectionString);
-        opened.Remove("Application Name");
+        var opened = new NpgsqlConnectionStringBuilder(connectionString);
 
         var configuration = api.Services.GetRequiredService<IConfiguration>();
-        var shared = new SqlConnectionStringBuilder(SqlServerConnectionString.From(configuration, NotificationsPersistence.ConnectionName));
+        var shared = new NpgsqlConnectionStringBuilder(PostgresConnectionString.From(configuration, NotificationsPersistence.ConnectionName));
         Assert.Equal(ModuleConnection<NotificationsDbContext>.From(configuration, NotificationsPersistence.ConnectionName, NotificationsDbContext.Schema).Runtime, opened.ConnectionString);
-        Assert.Equal((shared.DataSource, shared.InitialCatalog), (opened.DataSource, opened.InitialCatalog));
-        Assert.Equal(new SqlConnectionStringBuilder(api.ModuleUsers.For("notifications")).UserID, opened.UserID);
-        Assert.Equal(SqlServerConnectionString.ConnectTimeoutSeconds, opened.ConnectTimeout);
-        Assert.Equal(PoolBlockingPeriod.NeverBlock, opened.PoolBlockingPeriod);
+        Assert.Equal((shared.Host, shared.Port, shared.Database), (opened.Host, opened.Port, opened.Database));
+        Assert.Equal(new NpgsqlConnectionStringBuilder(api.ModuleUsers.For("notifications")).Username, opened.Username);
+        Assert.Equal(PostgresConnectionString.ConnectTimeoutSeconds, opened.Timeout);
     }
 }

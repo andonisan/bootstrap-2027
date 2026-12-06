@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Flags;
@@ -5,10 +6,10 @@ using Bootstrap.Modules.Flags.Domain;
 using Bootstrap.Modules.Flags.Features.Flags;
 using Bootstrap.Modules.Flags.Persistence;
 using Bootstrap.Modules.Flags.Persistence.Configurations;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using static Bootstrap.UnitTests.Todos.A;
 
 namespace Bootstrap.UnitTests.Flags;
@@ -51,7 +52,7 @@ public sealed class FlagsPersistenceTests : IClassFixture<TestDatabase>, IAsyncL
     {
         using var db = new FlagsDbContextFactory().CreateDbContext([]);
 
-        Assert.True(db.Database.IsSqlServer());
+        Assert.True(db.Database.IsNpgsql());
         Assert.Equal(FlagsDbContext.Schema, db.Model.GetDefaultSchema());
         Assert.False(db.Database.HasPendingModelChanges(), "The Flags model has changes no migration covers: run dotnet ef migrations add.");
         Assert.Equal("Flags", new FlagsModule().Name);
@@ -104,8 +105,8 @@ public sealed class FlagsPersistenceTests : IClassFixture<TestDatabase>, IAsyncL
         using var read = NewContext();
         var change = read.Changes.AsNoTracking().Single();
         Assert.Equal((Key(Beta), By, At), (change.Key, change.By, change.At));
-        Assert.Contains("\"state\":\"Off\"", change.From.Value, StringComparison.Ordinal);
-        Assert.Contains("\"state\":\"On\"", change.To.Value, StringComparison.Ordinal);
+        Assert.Equal("Off", JsonDocument.Parse(change.From.Value).RootElement.GetProperty("state").GetString());
+        Assert.Equal("On", JsonDocument.Parse(change.To.Value).RootElement.GetProperty("state").GetString());
         Assert.Equal(7, change.Id.Value.Version);
     }
 
@@ -116,8 +117,8 @@ public sealed class FlagsPersistenceTests : IClassFixture<TestDatabase>, IAsyncL
             await FlagsPersistence.RegisterAsync(db, new FeatureFlagCatalog([Beta]), Ct);
 
         await using var context = NewContext();
-        var missing = await context.ChangeAsync(Key(Live), [0], setting => setting, Ct);
-        var stale = await context.ChangeAsync(Key(Beta), [0, 0, 0, 0, 0, 0, 0, 1], setting => setting, Ct);
+        var missing = await context.ChangeAsync(Key(Live), 0, setting => setting, Ct);
+        var stale = await context.ChangeAsync(Key(Beta), 1, setting => setting, Ct);
 
         Assert.Equal(FlagsErrors.Codes.NotFound, ErrorOf(missing).Code);
         Assert.IsType<Error.Conflict>(ErrorOf(stale));
@@ -131,7 +132,7 @@ public sealed class FlagsPersistenceTests : IClassFixture<TestDatabase>, IAsyncL
         var services = new ServiceCollection();
         services.AddSingleton<IConfiguration>(configuration);
         services.AddSingleton(catalog);
-        services.AddDbContext<FlagsDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddDbContext<FlagsDbContext>(options => options.UseNpgsql(connectionString));
         services.AddHybridCache();
         services.AddSingleton<FlagStates>();
         services.AddSingleton<StoredFlagDefinitions>();
@@ -166,7 +167,7 @@ public sealed class FlagsPersistenceTests : IClassFixture<TestDatabase>, IAsyncL
     [Fact]
     public async Task A_setting_that_cannot_be_read_is_an_error_the_gate_turns_off()
     {
-        var unreachable = new SqlConnectionStringBuilder(_database.ConnectionString) { InitialCatalog = $"missing_{Guid.NewGuid():N}", ConnectTimeout = 5 }.ConnectionString;
+        var unreachable = new NpgsqlConnectionStringBuilder(_database.ConnectionString) { Database = $"missing_{Guid.NewGuid():N}", Timeout = 5 }.ConnectionString;
         await using var services = Services(new FeatureFlagCatalog([Live]), unreachable);
 
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => services.GetRequiredService<StoredFlagDefinitions>().GetFeatureDefinitionAsync("live"));
@@ -185,6 +186,6 @@ public sealed class FlagsPersistenceTests : IClassFixture<TestDatabase>, IAsyncL
 
         var (setting, version) = settings["beta"];
         Assert.Equal(FlagState.Off, setting.State);
-        Assert.Equal(8, version.Length);
+        Assert.NotEqual(0u, version);
     }
 }

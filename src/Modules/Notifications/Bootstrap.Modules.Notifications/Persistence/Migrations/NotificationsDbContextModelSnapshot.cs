@@ -3,8 +3,8 @@ using System;
 using Bootstrap.Modules.Notifications.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
@@ -16,7 +16,7 @@ partial class NotificationsDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261205045349_InitialNotifications";
+    public override string LastMigrationId => "20261206201147_InitialNotifications";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -24,21 +24,21 @@ partial class NotificationsDbContextModelSnapshot : ModelSnapshot
         modelBuilder
             .HasDefaultSchema("notifications")
             .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
         modelBuilder.Entity("Bootstrap.BuildingBlocks.Messaging.InboxMessage", b =>
             {
                 b.Property<Guid>("MessageId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Handler")
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.Property<DateTimeOffset>("ProcessedAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.HasKey("MessageId", "Handler");
 
@@ -48,27 +48,27 @@ partial class NotificationsDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Bootstrap.Modules.Notifications.Domain.Notification", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Body")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("text");
 
                 b.Property<Guid>("MessageId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Recipient")
                     .IsRequired()
                     .HasMaxLength(254)
-                    .HasColumnType("nvarchar(254)");
+                    .HasColumnType("character varying(254)");
 
                 b.Property<DateTimeOffset>("SentAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Subject")
                     .IsRequired()
                     .HasMaxLength(300)
-                    .HasColumnType("nvarchar(300)");
+                    .HasColumnType("character varying(300)");
 
                 b.HasKey("Id");
 

@@ -3,17 +3,17 @@ using System;
 using Bootstrap.Modules.Todos.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
+using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
 namespace Bootstrap.Modules.Todos.Persistence.Migrations;
 
 [DbContext(typeof(TodosDbContext))]
-[Migration("20261206163005_AddOutboxOrderingKey")]
-partial class _20261206163005_AddOutboxOrderingKey
+[Migration("20261206201141_InitialTodos")]
+partial class _20261206201141_InitialTodos
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -22,64 +22,99 @@ partial class _20261206163005_AddOutboxOrderingKey
         modelBuilder
             .HasDefaultSchema("todos")
             .HasAnnotation("ProductVersion", "11.0.0")
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+        NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+        modelBuilder.Entity("Bootstrap.BuildingBlocks.Http.IdempotentRequest", b =>
+            {
+                b.Property<string>("Caller")
+                    .HasMaxLength(128)
+                    .HasColumnType("character varying(128)");
+
+                b.Property<string>("Key")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Body")
+                    .HasColumnType("text");
+
+                b.Property<DateTimeOffset>("CreatedAt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("Fingerprint")
+                    .IsRequired()
+                    .HasMaxLength(64)
+                    .IsUnicode(false)
+                    .HasColumnType("character(64)")
+                    .IsFixedLength();
+
+                b.Property<string>("Location")
+                    .HasMaxLength(2048)
+                    .HasColumnType("character varying(2048)");
+
+                b.Property<int>("StatusCode")
+                    .HasColumnType("integer");
+
+                b.HasKey("Caller", "Key");
+
+                b.ToTable("IdempotentRequests", "todos");
+            });
 
         modelBuilder.Entity("Bootstrap.BuildingBlocks.Messaging.OutboxMessage", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<int>("Attempts")
-                    .HasColumnType("int");
+                    .HasColumnType("integer");
 
                 b.Property<DateTimeOffset?>("FailedAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("LastError")
                     .HasMaxLength(2000)
-                    .HasColumnType("nvarchar(2000)");
+                    .HasColumnType("character varying(2000)");
 
                 b.Property<DateTimeOffset>("NextAttemptAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTimeOffset>("OccurredAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("OrderingKey")
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
                 b.Property<string>("Payload")
                     .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    .HasColumnType("jsonb");
 
                 b.Property<DateTimeOffset?>("ProcessedAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("TraceParent")
                     .HasMaxLength(55)
                     .IsUnicode(false)
-                    .HasColumnType("varchar(55)");
+                    .HasColumnType("character varying(55)");
 
                 b.Property<string>("TraceState")
                     .HasMaxLength(512)
                     .IsUnicode(false)
-                    .HasColumnType("varchar(512)");
+                    .HasColumnType("character varying(512)");
 
                 b.Property<string>("Type")
                     .IsRequired()
                     .HasMaxLength(256)
-                    .HasColumnType("nvarchar(256)");
+                    .HasColumnType("character varying(256)");
 
                 b.HasKey("Id");
 
                 b.HasIndex("NextAttemptAt", "OccurredAt")
-                    .HasFilter("[ProcessedAt] IS NULL AND [FailedAt] IS NULL");
+                    .HasFilter("\"ProcessedAt\" IS NULL AND \"FailedAt\" IS NULL");
 
                 b.HasIndex("OrderingKey", "OccurredAt")
-                    .HasFilter("[ProcessedAt] IS NULL AND [FailedAt] IS NULL AND [OrderingKey] IS NOT NULL");
+                    .HasFilter("\"ProcessedAt\" IS NULL AND \"FailedAt\" IS NULL AND \"OrderingKey\" IS NOT NULL");
 
                 b.ToTable("OutboxMessages", "todos");
             });
@@ -87,28 +122,34 @@ partial class _20261206163005_AddOutboxOrderingKey
         modelBuilder.Entity("Bootstrap.Modules.Todos.Domain.Item", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<string>("Assignee")
                     .HasMaxLength(64)
-                    .HasColumnType("nvarchar(64)");
+                    .HasColumnType("character varying(64)");
 
                 b.Property<DateTimeOffset?>("CompletedAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<DateOnly?>("DueDate")
                     .HasColumnType("date");
 
+                b.Property<DateOnly?>("DueSoonNoticeFor")
+                    .HasColumnType("date");
+
                 b.Property<Guid>("ListId")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
+
+                b.Property<DateOnly?>("OverdueNoticeFor")
+                    .HasColumnType("date");
 
                 b.Property<string>("Title")
                     .IsRequired()
                     .HasMaxLength(200)
-                    .HasColumnType("nvarchar(200)");
+                    .HasColumnType("character varying(200)");
 
                 b.HasKey("Id");
 
@@ -120,20 +161,21 @@ partial class _20261206163005_AddOutboxOrderingKey
         modelBuilder.Entity("Bootstrap.Modules.Todos.Domain.TodoList", b =>
             {
                 b.Property<Guid>("Id")
-                    .HasColumnType("uniqueidentifier");
+                    .HasColumnType("uuid");
 
                 b.Property<DateTimeOffset>("CreatedAt")
-                    .HasColumnType("datetimeoffset");
+                    .HasColumnType("timestamp with time zone");
 
                 b.Property<string>("Name")
                     .IsRequired()
                     .HasMaxLength(100)
-                    .HasColumnType("nvarchar(100)");
+                    .HasColumnType("character varying(100)");
 
-                b.Property<byte[]>("Version")
+                b.Property<uint>("Version")
                     .IsConcurrencyToken()
                     .ValueGeneratedOnAddOrUpdate()
-                    .HasColumnType("rowversion");
+                    .HasColumnType("xid")
+                    .HasColumnName("xmin");
 
                 b.HasKey("Id");
 

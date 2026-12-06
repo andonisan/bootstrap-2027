@@ -6,9 +6,9 @@ using Bootstrap.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Npgsql;
 
 namespace Bootstrap.Specs.Support;
 
@@ -44,7 +44,7 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
 
     private static string Required(string variable) => Environment.GetEnvironmentVariable(variable)
         ?? throw new InvalidOperationException(
-            $"{variable} is not set. Run the specifications with `node scripts/verify.mjs --step specs`, which starts SQL Server and Mailpit and sets it.");
+            $"{variable} is not set. Run the specifications with `node scripts/verify.mjs --step specs`, which starts PostgreSQL and Mailpit and sets it.");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -96,11 +96,11 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
 
     private async Task<List<(string Type, string Payload)>> OutboxAsync<TEvent>(Guid itemId, CancellationToken cancellationToken)
     {
-        await using var sql = new SqlConnection(ConnectionString);
+        await using var sql = new NpgsqlConnection(ConnectionString);
         await sql.OpenAsync(cancellationToken);
-        await using var command = new SqlCommand("SELECT Type, Payload FROM todos.OutboxMessages WHERE Type = @type AND Payload LIKE @item", sql);
-        command.Parameters.AddWithValue("@type", typeof(TEvent).FullName);
-        command.Parameters.AddWithValue("@item", $"%{itemId}%");
+        await using var command = new NpgsqlCommand("""SELECT "Type", "Payload"::text FROM todos."OutboxMessages" WHERE "Type" = @type AND "Payload"->>'itemId' = @item""", sql);
+        command.Parameters.AddWithValue("type", typeof(TEvent).FullName!);
+        command.Parameters.AddWithValue("item", itemId.ToString());
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         var rows = new List<(string, string)>();
         while (await reader.ReadAsync(cancellationToken))

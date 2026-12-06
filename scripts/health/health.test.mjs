@@ -42,7 +42,7 @@ test('jscpd, vale, aislop and slopwatch reports', () => {
 });
 
 test('outdated packages are counted once each', () => {
-  assert.deepEqual(parse.nugetOutdated(fixture('nuget-outdated.json')), ['Microsoft.Data.SqlClient', 'Polly.Core']);
+  assert.deepEqual(parse.nugetOutdated(fixture('nuget-outdated.json')), ['Npgsql', 'Polly.Core']);
   assert.throws(() => parse.nugetOutdated('{"problems":[{"text":"Unable to load the service index"}]}'), /service index/);
   assert.deepEqual(parse.pnpmOutdated(fixture('pnpm-outdated.json')), ['jscpd', 'vite']);
   assert.deepEqual(parse.pnpmOutdated(''), []);

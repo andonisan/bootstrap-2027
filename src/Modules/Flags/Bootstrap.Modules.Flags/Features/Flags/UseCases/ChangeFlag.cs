@@ -57,15 +57,15 @@ internal sealed class ChangeFlag : IUseCase
             });
         }
 
-        private Result<(FlagChoice Choice, ChangedBy By, byte[] Version)> Choose(Command command) =>
+        private Result<(FlagChoice Choice, ChangedBy By, uint Version)> Choose(Command command) =>
             RoleList.Create(command.Roles, Roles.All).Then(roles => UserList.Create(command.Users)
                 .Then(users => Rollout.Create(command.Percentage)
                     .Then(rollout => FlagChoice.Create(command.State, new Audience(roles, users, rollout)))))
                 .Then(choice => ChangedBy.Create(caller.UserId)
                     .Then(by => FlagVersion.Read(command.IfMatch)
-                        .Then<byte[], (FlagChoice, ChangedBy, byte[])>(version => (choice, by, version))));
+                        .Then<uint, (FlagChoice, ChangedBy, uint)>(version => (choice, by, version))));
 
-        private Task<Result<FlagSetting>> ChangeAsync(Command command, (FlagChoice Choice, ChangedBy By, byte[] Version) change, CancellationToken cancellationToken) =>
+        private Task<Result<FlagSetting>> ChangeAsync(Command command, (FlagChoice Choice, ChangedBy By, uint Version) change, CancellationToken cancellationToken) =>
             db.ChangeAsync(FlagKey.Create(command.Key).OrThrow(), change.Version, setting => setting.Change(change.Choice, change.By, ChangedAt.Now(clock)), cancellationToken);
 
         private async Task<Result<FlagView>> ViewAfterAsync(FeatureFlag flag, FlagSetting setting, CancellationToken cancellationToken)

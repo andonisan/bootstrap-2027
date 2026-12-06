@@ -65,10 +65,10 @@ public sealed class NotificationsTests(ChaosApp chaos)
     }
 
     [Fact]
-    public async Task While_SQL_Server_is_stopped_the_dispatcher_keeps_running_and_a_pending_mail_goes_out_after_start()
+    public async Task While_PostgreSQL_is_stopped_the_dispatcher_keeps_running_and_a_pending_mail_goes_out_after_start()
     {
-        var address = Outbox.NewAddress("sql");
-        var (list, item) = await chaos.AssignedItemAsync("SQL Server stopped", address);
+        var address = Outbox.NewAddress("postgres");
+        var (list, item) = await chaos.AssignedItemAsync("PostgreSQL stopped", address);
         await chaos.RunAsync("mailpit", Chaos.PauseCommand);
         try
         {
@@ -76,7 +76,7 @@ public sealed class NotificationsTests(ChaosApp chaos)
             await chaos.CompletedRowAsync(item, row => row.Attempts > 0);
 
             var mark = chaos.ApiLogMark;
-            await chaos.RunAsync("sql", KnownResourceCommands.StopCommand);
+            await chaos.RunAsync("postgres", KnownResourceCommands.StopCommand);
             try
             {
                 var (health, elapsed) = await chaos.Api.TimedGetAsync("/health");
@@ -89,7 +89,7 @@ public sealed class NotificationsTests(ChaosApp chaos)
             }
             finally
             {
-                await chaos.RunAsync("sql", KnownResourceCommands.StartCommand);
+                await chaos.RunAsync("postgres", KnownResourceCommands.StartCommand);
             }
         }
         finally
@@ -101,7 +101,7 @@ public sealed class NotificationsTests(ChaosApp chaos)
         Assert.True(chaos.App.ResourceNotifications.TryGetCurrentState("api", out var api));
         Assert.Equal(KnownResourceStates.Running, api.Snapshot.State?.Text);
         await chaos.CompletedRowAsync(item, row => row.ProcessedAt is not null);
-        Assert.Equal(1, await chaos.MailsAsync(address, "Done: SQL Server stopped", count => count > 0));
+        Assert.Equal(1, await chaos.MailsAsync(address, "Done: PostgreSQL stopped", count => count > 0));
     }
 
     [Fact]

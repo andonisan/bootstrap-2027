@@ -41,7 +41,7 @@ public sealed class IdempotencyFilter<TContext, TRequest>(TContext db, ICaller c
             {
                 await db.SaveChangesAsync(cancellationToken);
             }
-            catch (DbUpdateException error) when (SqlServerErrors.IsDuplicateKey(error))
+            catch (DbUpdateException error) when (PostgresErrors.IsUniqueViolation(error))
             {
                 await transaction.RollbackAsync(cancellationToken);
                 db.ChangeTracker.Clear();

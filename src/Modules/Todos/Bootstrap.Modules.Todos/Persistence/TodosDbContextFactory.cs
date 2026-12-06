@@ -6,6 +6,6 @@ namespace Bootstrap.Modules.Todos.Persistence;
 internal sealed class TodosDbContextFactory : IDesignTimeDbContextFactory<TodosDbContext>
 {
     public TodosDbContext CreateDbContext(string[] args) => new(new DbContextOptionsBuilder<TodosDbContext>()
-        .UseSqlServer("Server=localhost;Database=design-time", TodosPersistence.SqlServer)
+        .UseNpgsql("Host=localhost;Database=design-time", TodosPersistence.Postgres)
         .Options);
 }

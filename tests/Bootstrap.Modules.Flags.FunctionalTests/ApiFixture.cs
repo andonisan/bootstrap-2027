@@ -27,7 +27,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     private static string Required(string variable) => Environment.GetEnvironmentVariable(variable)
         ?? throw new InvalidOperationException(
-            $"{variable} is not set. Run the functional tests with `node scripts/verify.mjs --step test-functional`, which starts SQL Server and Mailpit and sets it.");
+            $"{variable} is not set. Run the functional tests with `node scripts/verify.mjs --step test-functional`, which starts PostgreSQL and Mailpit and sets it.");
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
