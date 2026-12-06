@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-// The project's health, measured from real commands and reports, against the floors in health-baseline.json.
-//
-//   node scripts/health.mjs                    measure, compare, write docs/health/health.json and docs/health/index.html
-//   node scripts/health.mjs --raise            also move each floor to what was measured when it is better, never looser
-//   --artifacts <dir>   read .verify/ and apps/web/coverage/ from another checkout (default: this one)
-//   --out <dir>         where the JSON and the board go (default: docs/health)
-//
-// Exit 1 when a signal got worse, has no floor, or the baseline (floors or expected modes) is looser than in HEAD; 3 when a signal with a
-// floor could not be measured (the step prints SKIP, which CI turns into a failure); 0 otherwise.
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,6 +11,20 @@ import * as parse from './health/parsers.mjs';
 import { evaluate, exitCode, raise } from './health/ratchet.mjs';
 import { isTest, testsIn } from './change/inventory.mjs';
 import { CC_MAX, CRAP_MAX } from './check-complexity.mjs';
+
+const HELP = `The project's health, measured from real commands and reports, against the floors in health-baseline.json.
+
+  node scripts/health.mjs              measure, compare, write docs/health/health.json and docs/health/index.html
+  node scripts/health.mjs --raise      also move each floor to what was measured when it is better, never looser
+  --artifacts <dir>   read .verify/ and apps/web/coverage/ from another checkout (default: this one)
+  --out <dir>         where the JSON and the board go (default: docs/health)
+
+Exit 1 when a signal got worse, has no floor, or the baseline (floors or expected modes) is looser than in HEAD.
+Exit 3 when a signal with a floor could not be measured (the step prints SKIP, which CI turns into a failure).`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const ROOT = resolve(import.meta.dirname, '..');
 const BASELINE = 'health-baseline.json';
@@ -57,7 +62,6 @@ const make = (group, id, name, unit, direction, source) => ({
   skipped: (reason) => ({ id, group, name, unit, direction, source, value: null, detail: '', skip: reason }),
 });
 
-/** A probe that throws becomes a skip of each signal it would have given, with the reason. */
 async function probe(signals, measure) {
   try {
     return await measure();
@@ -127,11 +131,11 @@ function comments() {
   return [s.measured(parse.round((total.comments / total.code) * 100), `${total.comments} comment lines, ${total.code} code lines`)];
 }
 
-const budgetSignal = make('code', 'comments.budget-used', 'Comment budget used by this change', '%', 'max', 'scripts/check-comments.mjs');
-const budget = () => probe([budgetSignal], async () => {
+const expiringSignal = make('code', 'comments.expiring', 'Comments with an expiry day (TypeScript, JavaScript, CSS)', '', 'max', 'scripts/check-comments.mjs');
+const expiring = () => probe([expiringSignal], async () => {
   const r = await exec('node', ['scripts/check-comments.mjs']);
-  const b = parse.commentBudget(r.stdout);
-  return [budgetSignal.measured(b.used, `${b.comments} of ${b.budget} comment lines, for ${b.code} code lines`)];
+  const c = parse.commentCount(r.stdout);
+  return [expiringSignal.measured(c.expiring, `${c.expiring} of ${c.comments} comments, ${c.failures} failures`)];
 });
 
 const valeSignal = make('slop', 'slop.vale', 'Vale findings (ai-tells)', '', 'max', 'vale --output=JSON over the tracked Markdown');
@@ -204,7 +208,6 @@ function repoSlug() {
   return /github\.com[:/]([^/]+\/[^/]+?)(\.git)?$/.exec(url)?.[1] ?? null;
 }
 
-/** main's push runs of .github/workflows/ci.yml, or the reason there are none. */
 async function ciRuns() {
   const slug = repoSlug();
   if (!slug) return { runs: null, why: 'origin is not a GitHub repository' };
@@ -262,7 +265,7 @@ const safe = (fn) => async () => {
   }
 };
 const groups = await Promise.all([
-  () => coverage(opts, baseline), () => mutation(opts), () => complexity(opts), duplication, comments, budget,
+  () => coverage(opts, baseline), () => mutation(opts), () => complexity(opts), duplication, comments, expiring,
   vale, aislop, slopwatch, tests, npmOutdated, nugetOutdated, () => ciSteps(opts), delivery, aiAssisted,
 ].map((fn) => safe(fn)()));
 const signals = groups.flat().map((s) => (['dora', 'ai'].includes(s.group) ? { ...s, direction: null } : s));

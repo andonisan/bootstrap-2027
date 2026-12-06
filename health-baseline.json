@@ -58,8 +58,8 @@
     "dora.*": "Too little history to set a floor: the repository started on 2026-12-05. Set floors once main has a quarter of merges and CI runs (docs/decisions/2026-12-05-health-and-dora-without-deployment.md).",
     "deps.*": "The count grows when a package is released upstream, without a commit here; a floor would fail a build nobody broke.",
     "ci.*": "Durations depend on the runner and the cache; they are watched, not gated.",
-    "comments.budget-used": "It measures one change against its base, not the repository; the comments step already gates it.",
-    "comments.ratio": "A ceiling at the measured ratio would fail any change that adds a comment; the comments step gates each change's budget instead.",
+    "comments.expiring": "A temporary comment is allowed until its day; BOOT004 and the comments step gate each one, and a ceiling at zero would forbid them.",
+    "comments.ratio": "A ceiling at the measured ratio would fail any change that adds a comment; BOOT004 and the comments step gate every comment instead.",
     "ai.*": "Who wrote a change is not a measure of its quality: the share is shown next to the blocking steps and the floors, and never gated."
   },
   "expectedModes": {

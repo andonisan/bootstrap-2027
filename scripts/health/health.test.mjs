@@ -54,14 +54,14 @@ test('timings keep the last run of each step', () => {
   assert.equal(t['api-build'].ms, 45210);
 });
 
-test('skips, comments and the comment budget line', () => {
+test('skips, comments and the comment count line', () => {
   assert.equal(parse.skippedLines('a.test.ts', fixture('skip-sample.ts.txt')), 1);
   assert.equal(parse.skippedLines('FooTests.cs', fixture('SkipSample.cs.txt')), 1);
   assert.equal(parse.skippedLines('notes.txt', fixture('skip-sample.ts.txt')), 0);
   assert.deepEqual(parse.commentLines('// a\nconst b = 1;\n\n/* c */\n'), { comments: 2, code: 1 });
-  assert.deepEqual(parse.commentBudget('diff against abc: 577 code lines and 43 comment lines added; budget 59'),
-    { code: 577, comments: 43, budget: 59, used: 72.88 });
-  assert.throws(() => parse.commentBudget('nothing'), /budget line/);
+  assert.deepEqual(parse.commentCount('today 2026-12-06: 4 comments, 3 with an expiry; 1 failures'),
+    { comments: 4, expiring: 3, failures: 1 });
+  assert.throws(() => parse.commentCount('nothing'), /count line/);
   assert.equal(parse.median([3, 1, 2]), 2);
   assert.equal(parse.median([4, 1, 2, 3]), 2.5);
   assert.equal(parse.median([]), null);
