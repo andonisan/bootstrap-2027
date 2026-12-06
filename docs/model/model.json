@@ -205,7 +205,7 @@
       "domainMethods": [
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
         },
         {
           "name": "Item.DueStatusAt",
@@ -238,11 +238,11 @@
         },
         {
           "name": "DueDate.From",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:62"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:60"
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
         },
         {
           "name": "Item.Create",
@@ -310,7 +310,7 @@
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
         },
         {
           "name": "Item.AssignTo",
@@ -369,7 +369,7 @@
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
         },
         {
           "name": "Item.Complete",
@@ -420,11 +420,11 @@
         },
         {
           "name": "DueDate.From",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:62"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:60"
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
         },
         {
           "name": "Item.DueStatusAt",
@@ -467,7 +467,7 @@
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
         },
         {
           "name": "Item.DueStatusAt",

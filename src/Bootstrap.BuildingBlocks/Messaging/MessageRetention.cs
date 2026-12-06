@@ -63,8 +63,7 @@ public sealed partial class MessageRetention<TContext>(
             if (batch.Count == 0)
                 return deleted;
             db.RemoveRange(batch);
-            await db.SaveChangesAsync(cancellationToken);
-            db.ChangeTracker.Clear();
+            await db.SaveChangesAsync(cancellationToken); // Saving detaches the deleted rows: the tracker stays empty between batches.
             deleted += batch.Count;
         }
     }

@@ -33,8 +33,8 @@ internal readonly record struct CompletedAt : IValueObject<CompletedAt, DateTime
     static CompletedAt IValueObject<CompletedAt, DateTimeOffset>.FromStore(DateTimeOffset value) => new(value);
 }
 
-/// <summary>When a domain event happened.</summary>
-internal readonly record struct OccurredAt : IValueObject<OccurredAt, DateTimeOffset>
+/// <summary>When a domain event happened. No column holds it: the outbox stores the integration event's primitives.</summary>
+internal readonly record struct OccurredAt : IValueObject
 {
     private OccurredAt(DateTimeOffset value) => Value = value;
 
@@ -43,8 +43,6 @@ internal readonly record struct OccurredAt : IValueObject<OccurredAt, DateTimeOf
     public static OccurredAt Now(TimeProvider clock) => new(clock.GetUtcNow());
 
     public static OccurredAt From(DateTimeOffset value) => new(value);
-
-    static OccurredAt IValueObject<OccurredAt, DateTimeOffset>.FromStore(DateTimeOffset value) => new(value);
 }
 
 /// <summary>

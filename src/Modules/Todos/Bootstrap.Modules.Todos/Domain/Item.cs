@@ -52,9 +52,9 @@ internal sealed class Item : Entity
     /// <summary>Sets or clears the assignee. Only someone new is an assignment.</summary>
     internal ItemAssigned? AssignTo(Assignee? assignee, OccurredAt at)
     {
-        var changed = assignee is not null && assignee != Assignee;
+        var previous = Assignee;
         Assignee = assignee;
-        return changed ? new ItemAssigned(ListId, Id, Title, assignee!.Value, DueDate, at) : null;
+        return assignee is { } someone && someone != previous ? new ItemAssigned(ListId, Id, Title, someone, DueDate, at) : null;
     }
 
     internal void SetDueDate(DueDate? dueDate) => DueDate = dueDate;

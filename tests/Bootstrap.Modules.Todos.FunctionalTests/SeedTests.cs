@@ -13,12 +13,14 @@ public sealed class SeedTests(ApiFixture api)
     {
         var ct = TestContext.Current.CancellationToken;
 
-        await new TodosModule().SeedDevelopmentAsync(api.Services, ct);
+        var module = new TodosModule();
+        await module.SeedDevelopmentAsync(api.Services, ct);
 
         await using var scope = api.Services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<TodosDbContext>();
         var seeded = await db.Lists.Include(list => list.Items).SingleAsync(list => list.Name == ListName.Create("Release checklist").OrThrow(), ct);
         Assert.Equal(3, seeded.Items.Count);
         Assert.Single(seeded.Items, item => item.State == ItemState.Done);
+        Assert.Equal("Todos", module.Name);
     }
 }
