@@ -29,7 +29,11 @@ public sealed class ChaosApp : IAsyncLifetime
 
     public DistributedApplication App => _app ?? throw new InvalidOperationException("The app has not started.");
 
+    /// <summary>The API, signed in as the development realm's member: every request carries that session's cookie.</summary>
     public HttpClient Api { get; private set; } = null!;
+
+    /// <summary>The API without a session, for signing in.</summary>
+    public HttpClient Anonymous { get; private set; } = null!;
 
     /// <summary>Mailpit's HTTP API, which answers only while the container runs.</summary>
     public HttpClient Mailpit { get; private set; } = null!;
@@ -55,9 +59,13 @@ public sealed class ChaosApp : IAsyncLifetime
         using var startup = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         await _app.StartAsync(startup.Token);
         await _app.ResourceNotifications.WaitForResourceHealthyAsync("api", startup.Token);
+        await _app.ResourceNotifications.WaitForResourceHealthyAsync("keycloak", startup.Token);
         _ = CollectApiLogsAsync(_stop.Token);
+        Anonymous = _app.CreateHttpClient("api", "http");
         Api = _app.CreateHttpClient("api", "http");
         Api.Timeout = TimeSpan.FromSeconds(150);
+        var session = await KeycloakSignIn.SessionAsync(Api.BaseAddress!, "member", startup.Token);
+        Api.DefaultRequestHeaders.Add("Cookie", $"{KeycloakSignIn.SessionCookie}={session}");
         Mailpit = _app.CreateHttpClient("mailpit", "http");
         var database = await _app.GetConnectionStringAsync("bootstrap", startup.Token) ?? throw new InvalidOperationException("No connection string for bootstrap.");
         Database = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(database) { Pooling = false }.ConnectionString;
@@ -102,6 +110,7 @@ public sealed class ChaosApp : IAsyncLifetime
     {
         await _stop.CancelAsync();
         Api?.Dispose();
+        Anonymous?.Dispose();
         Mailpit?.Dispose();
         if (_app is not null)
         {
