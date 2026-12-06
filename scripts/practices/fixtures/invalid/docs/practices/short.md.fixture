@@ -1,0 +1,13 @@
+---
+id: short
+title: "Short"
+decisions: [new-way]
+rules: []
+steps: [test-unit]
+---
+
+# Short
+
+## Essence
+
+Only this.

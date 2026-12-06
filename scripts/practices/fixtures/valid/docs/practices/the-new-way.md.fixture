@@ -1,0 +1,45 @@
+---
+id: the-new-way
+title: "The new way, as a practice"
+decisions: [new-way]
+rules: [ABC001, noRestrictedImports]
+steps: [test-unit]
+---
+
+# The new way, as a practice
+
+## Essence
+
+One idea.
+
+## The problem it solves here
+
+A problem, with an example from [the code](../../src/Bootstrap.Analyzers/Rules.cs).
+
+## Sketch
+
+A few lines.
+
+## The cost
+
+What it costs.
+
+## The signal that it is missing
+
+What gives it away.
+
+## When not to apply it
+
+When not.
+
+## What enforces it
+
+ABC001 and noRestrictedImports, in `test-unit`.
+
+## Where it comes from
+
+Someone, [somewhere](https://example.invalid/post).
+
+## Decision
+
+[The new way](../decisions/2026-12-05-new-way.md).

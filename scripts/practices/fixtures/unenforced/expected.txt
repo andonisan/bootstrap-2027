@@ -1,0 +1,2 @@
+docs/practices/both.md: unenforced-reason is set, yet rules or steps name what enforces it: keep one
+docs/practices/written-only.md: nothing enforces the practice: name its rules and steps, or say why none in unenforced-reason

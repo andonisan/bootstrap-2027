@@ -1,0 +1,46 @@
+---
+id: said-why
+title: "Said why"
+decisions: [new-way]
+rules: []
+steps: []
+unenforced-reason: "A choice of framework that no step can see."
+---
+
+# Said why
+
+## Essence
+
+One idea.
+
+## The problem it solves here
+
+A problem.
+
+## Sketch
+
+A few lines.
+
+## The cost
+
+What it costs.
+
+## The signal that it is missing
+
+What gives it away.
+
+## When not to apply it
+
+When not.
+
+## What enforces it
+
+No step: the reason is in the frontmatter.
+
+## Where it comes from
+
+Someone.
+
+## Decision
+
+[The new way](../decisions/2026-12-05-new-way.md).

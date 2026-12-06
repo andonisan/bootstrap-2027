@@ -1,0 +1,20 @@
+docs/practices/broken.md: unknown field "extra"
+docs/practices/broken.md: id "not-broken" is not the file name without .md
+docs/practices/broken.md: title "Broken" is not the H1 "Another title"
+docs/practices/broken.md: decision "old-way" is superseded; cite "new-way"
+docs/practices/broken.md: decision "nowhere" is no decision of docs/decisions/
+docs/practices/broken.md: step "no-such-step" is not a step of aspire do ci (node scripts/verify.mjs --list)
+docs/practices/broken.md: rule "XYZ999" is defined nowhere: not in src/Bootstrap.Analyzers/Rules.cs, the globalconfig files or apps/web/biome.json
+docs/practices/broken.md: the sections are not in the order Essence, The problem it solves here, Sketch, The cost, The signal that it is missing, When not to apply it, What enforces it, Where it comes from, Decision
+docs/practices/broken.md: section "The problem it solves here" is empty
+docs/practices/broken.md: "XYZ999" is in the frontmatter but not in "What enforces it"
+docs/practices/broken.md: "no-such-step" is in the frontmatter but not in "What enforces it"
+docs/practices/broken.md: "Decision" does not link docs/decisions/2026-12-01-old-way.md
+docs/practices/broken.md: the link ../../src/Missing.cs goes nowhere
+docs/practices/not-yaml.md: the file does not start with a frontmatter block (---)
+docs/practices/short.md: missing section(s): "## The problem it solves here", "## Sketch", "## The cost", "## The signal that it is missing", "## When not to apply it", "## What enforces it", "## Where it comes from", "## Decision"
+docs/practices/short.md: "test-unit" is in the frontmatter but not in "What enforces it"
+docs/practices/short.md: "Decision" does not link docs/decisions/2026-12-05-new-way.md
+docs/decisions/2026-12-06-lonely.md: an accepted decision with no practice in docs/practices/
+src/Bootstrap.Analyzers/Rules.cs: a rule's message links docs/practices/no-sheet.md, which does not exist
+BannedSymbols.txt: a rule's message links docs/practices/gone.md, which does not exist

@@ -1,0 +1,46 @@
+---
+id: both
+title: "Both"
+decisions: [new-way]
+rules: []
+steps: [test-unit]
+unenforced-reason: "It is history."
+---
+
+# Both
+
+## Essence
+
+One idea.
+
+## The problem it solves here
+
+A problem.
+
+## Sketch
+
+A few lines.
+
+## The cost
+
+What it costs.
+
+## The signal that it is missing
+
+What gives it away.
+
+## When not to apply it
+
+When not.
+
+## What enforces it
+
+The `test-unit` step.
+
+## Where it comes from
+
+Someone.
+
+## Decision
+
+[The new way](../decisions/2026-12-05-new-way.md).

@@ -1,0 +1,44 @@
+---
+id: not-broken
+title: "Broken"
+decisions: [old-way, nowhere]
+rules: [XYZ999]
+steps: [no-such-step]
+extra: 1
+---
+
+# Another title
+
+## Essence
+
+One idea.
+
+## Sketch
+
+See [a file that is not there](../../src/Missing.cs).
+
+## The problem it solves here
+
+## The cost
+
+What it costs.
+
+## The signal that it is missing
+
+What gives it away.
+
+## When not to apply it
+
+When not.
+
+## What enforces it
+
+Nothing named.
+
+## Where it comes from
+
+Nobody.
+
+## Decision
+
+None linked.

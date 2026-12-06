@@ -1,0 +1,4 @@
+public static readonly DiagnosticDescriptor One = new(
+    "ABC001",
+    "A rule",
+    helpLinkUri: "https://example.invalid/docs/practices/the-new-way.md");
