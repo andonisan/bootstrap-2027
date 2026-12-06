@@ -79,7 +79,7 @@ test('the dashboard reads its numbers from the build and escapes them', () => {
 });
 
 test('the dashboard shows the mode of each step, the gaps, the AI share, a failed step and the trend of a floor', () => {
-  const reporting = steps.map((step) => (step.id === 'module-coupling' ? { ...step, mode: 'report' } : step));
+  const reporting = steps.map((step) => ({ ...step, mode: step.id === 'module-coupling' ? 'report' : 'blocking' }));
   const signals = [
     { id: 'tests.count', group: 'tests', name: 'Tests', value: 300, floor: { min: 278 }, status: 'worse' },
     { id: 'ai.assisted-commits', group: 'ai', name: 'AI', unit: '%', value: 97.5, count: 78, total: 80 },

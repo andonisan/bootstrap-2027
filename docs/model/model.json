@@ -131,6 +131,7 @@
       "decisions": [
         "feature-flags-in-code",
         "flags-managed-from-a-screen",
+        "glossaries-against-the-code",
         "module-diagram-from-code",
         "nuget-locked-and-mapped",
         "postgresql-instead-of-sql-server",
@@ -159,6 +160,7 @@
         "due-date-notices-from-a-job",
         "event-contracts-change-compatibly",
         "executable-specifications-in-gherkin",
+        "glossaries-against-the-code",
         "mail-through-mailpit",
         "module-diagram-from-code",
         "notifications-under-chaos",
@@ -195,6 +197,7 @@
         "executable-specifications-in-gherkin",
         "feature-flags-in-code",
         "flags-managed-from-a-screen",
+        "glossaries-against-the-code",
         "idempotency-key-on-creating-posts",
         "module-diagram-from-code",
         "nuget-locked-and-mapped",
@@ -1339,6 +1342,12 @@
       "title": "Feature flags: kinds, ops and permission state in the database, managed from a screen",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-flags-managed-from-a-screen.md"
+    },
+    {
+      "id": "glossaries-against-the-code",
+      "title": "The glossaries against the code: a report now, blocking once its first findings are settled",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-glossaries-against-the-code.md"
     },
     {
       "id": "idempotency-key-on-creating-posts",

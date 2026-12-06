@@ -398,6 +398,7 @@ const STEPS = [
     id: 'model', name: 'model: docs/model, the LikeC4 model, the event catalog, the contracts and GLOSSARY-MAP.md match the code', dependsOn: ['api-build', 'install'],
     run: () => verdict(run('node', ['scripts/model.mjs', '--check', '--no-build'])),
   },
+  { id: 'glossary', name: 'glossaries: the terms of each GLOSSARY.md in the code, and the domain types in the glossary (report only)', mode: 'report', run: () => verdict(run('node', ['scripts/check-glossary.mjs', '--report'])) },
   { id: 'flags', name: 'feature flags: each release flag has a remove-by day, and none is past it', run: () => verdict(run('node', ['scripts/check-flags.mjs'])) },
   { id: 'module-coupling', name: 'modules: commits that touch more than one module (report only)', mode: 'report', run: () => verdict(run('node', ['scripts/check-module-coupling.mjs'])) },
   { id: 'decisions', name: 'decisions: frontmatter, enforcing steps and scopes', run: () => verdict(run('node', ['scripts/check-decisions.mjs'])) },
@@ -461,7 +462,7 @@ const STEPS = [
 
 const COMMIT_STAGE = new Set(['install', 'web-lint', 'web-typecheck', 'web-fsd', 'web-test', 'web-build', 'contrast', 'api-restore', 'nuget',
   'sonar-rules', 'api-build', 'test-unit-small', 'test-architecture', 'test-analyzers', 'duplication', 'comments', 'markdown',
-  'modules-diagram', 'flags', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template',
+  'modules-diagram', 'flags', 'glossary', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template',
   'slopwatch', 'prose', 'slopcheck', 'ai-guard', 'gitleaks']);
 
 for (const step of STEPS) {

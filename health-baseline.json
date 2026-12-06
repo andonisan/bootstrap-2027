@@ -73,6 +73,10 @@
       "mode": "threshold",
       "why": "Floors once main has a quarter of merges and CI runs (docs/decisions/2026-12-05-health-and-dora-without-deployment.md)."
     },
+    "step:glossary": {
+      "mode": "blocking",
+      "why": "Blocking once the terms found missing on 2026-12-06 are settled in the glossary or the code: Who in Flags, and the four mails of Notifications (docs/decisions/2026-12-06-glossaries-against-the-code.md)."
+    },
     "step:module-coupling": {
       "mode": "threshold",
       "why": "A threshold once the history has a few dozen commits per module, and from then on it only tightens (docs/decisions/2026-12-05-module-boundaries.md)."

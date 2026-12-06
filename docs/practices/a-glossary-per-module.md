@@ -1,9 +1,9 @@
 ---
 id: a-glossary-per-module
 title: "A glossary per module"
-decisions: [domain-glossaries]
+decisions: [domain-glossaries, glossaries-against-the-code]
 rules: []
-steps: [model, markdown, prose]
+steps: [model, glossary, markdown, prose]
 ---
 
 # A glossary per module
@@ -41,6 +41,7 @@ For a module that is pure plumbing, with no language of the business, a glossary
 ## What enforces it
 
 - `model` fails when a module has no `GLOSSARY.md`, or when `GLOSSARY-MAP.md` differs from what the glossaries and the model give.
+- `glossary` compares each glossary's terms with the module's code, and the module's domain types with the glossary. It reports and does not block yet.
 - `markdown` and `prose` lint the glossaries.
 
 ## Where it comes from
@@ -49,4 +50,4 @@ Matt Pocock's [`domain-modeling` convention](https://github.com/mattpocock/skill
 
 ## Decision
 
-[Each module has a glossary written by hand, and GLOSSARY-MAP.md is generated from them and the model](../decisions/2026-12-05-domain-glossaries.md).
+[Each module has a glossary written by hand, and GLOSSARY-MAP.md is generated from them and the model](../decisions/2026-12-05-domain-glossaries.md), and [the glossaries against the code](../decisions/2026-12-06-glossaries-against-the-code.md).
