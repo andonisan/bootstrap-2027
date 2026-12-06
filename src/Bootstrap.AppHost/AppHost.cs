@@ -19,6 +19,21 @@ var notificationsSqlPassword = builder.AddParameter("notifications-sql-password"
 var mailpit = builder.AddMailPit("mailpit")
     .WithChaosPauseCommands();
 
+// Sign-in (docs/decisions/2026-12-06-sign-in-through-a-bff.md): a Keycloak with the development realm of Realms/, imported
+// on every start, so its roles, its client and its two test users are what the repository says. The client's secret is
+// a parameter like the SQL passwords: generated on the first start, kept in user secrets, never in the repository.
+var bffClientSecret = builder.AddParameter("bff-client-secret",
+    new GenerateParameterDefault { MinLength = 32, Special = false }, secret: true, persist: true);
+// On http, like the API and the web: the browser and the API reach it on localhost, and neither has to trust the
+// development certificate (CI has none).
+#pragma warning disable ASPIRECERTIFICATES001 // WithoutHttpsCertificate is experimental in Aspire 17; it is the only way to keep Keycloak on http.
+var keycloak = builder.AddKeycloak("keycloak")
+    .WithoutHttpsCertificate()
+    .WithRealmImport("./Realms")
+    .WithEnvironment("BOOTSTRAP_BFF_CLIENT_SECRET", bffClientSecret)
+    .WithChaosPauseCommands();
+#pragma warning restore ASPIRECERTIFICATES001
+
 var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.csproj")
     .WithReference(database)
     .WithEnvironment("ConnectionStrings__bootstrap-todos",
@@ -28,6 +43,9 @@ var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.
     .WaitFor(database)
     .WithReference(mailpit)
     .WaitFor(mailpit)
+    .WithReference(keycloak)
+    .WaitFor(keycloak)
+    .WithEnvironment("Authentication__Oidc__ClientSecret", bffClientSecret)
     // Feature flags (docs/decisions/2026-12-06-feature-flags-in-code.md): off unless configured, on where the app runs
     // for development, the end-to-end tests and the chaos tests, so every flagged piece is exercised before it reaches production.
     .WithEnvironment("FeatureManagement__due-dates", "true")

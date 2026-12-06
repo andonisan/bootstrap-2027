@@ -1,0 +1,88 @@
+{
+  "realm": "bootstrap",
+  "displayName": "Bootstrap (development)",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "loginWithEmailAllowed": false,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      { "name": "member", "description": "Reads and writes lists. The server translates it to todos.lists.read and todos.lists.write." },
+      { "name": "admin", "description": "Everything a member does, and manages the feature flags (flags.manage)." }
+    ]
+  },
+  "defaultRoles": [],
+  "clients": [
+    {
+      "clientId": "bootstrap-bff",
+      "name": "Bootstrap BFF",
+      "description": "The API host, Bootstrap.Server: a confidential client with the code flow and PKCE. The browser never sees a token.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "${BOOTSTRAP_BFF_CLIENT_SECRET}",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "frontchannelLogout": false,
+      "consentRequired": false,
+      "fullScopeAllowed": true,
+      "redirectUris": ["http://localhost:*"],
+      "webOrigins": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:*"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "firstName": "Ada",
+      "lastName": "Admin",
+      "email": "admin@bootstrap.test",
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["admin"],
+      "requiredActions": []
+    },
+    {
+      "username": "member",
+      "enabled": true,
+      "firstName": "Max",
+      "lastName": "Member",
+      "email": "member@bootstrap.test",
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "member", "temporary": false }],
+      "realmRoles": ["member"],
+      "requiredActions": []
+    }
+  ]
+}

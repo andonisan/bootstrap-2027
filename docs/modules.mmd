@@ -28,6 +28,8 @@ flowchart LR
     res_todos_sql_password["todos-sql-password"]
     res_notifications_sql_password["notifications-sql-password"]
     res_mailpit["mailpit"]
+    res_bff_client_secret["bff-client-secret"]
+    res_keycloak["keycloak"]
     res_api["api"]
     res_web["web"]
   end
@@ -36,6 +38,8 @@ flowchart LR
   res_api -. WaitFor .-> res_bootstrap
   res_api -. WithReference .-> res_mailpit
   res_api -. WaitFor .-> res_mailpit
+  res_api -. WithReference .-> res_keycloak
+  res_api -. WaitFor .-> res_keycloak
   res_web -. WaitFor .-> res_api
   res_web -. endpoint .-> res_api
   res_api -. runs .-> Bootstrap_Server

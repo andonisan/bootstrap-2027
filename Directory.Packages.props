@@ -13,6 +13,9 @@
     <PackageVersion Include="Aspire.Hosting.Testing" Version="17.0.1" />
     <PackageVersion Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" Version="17.0.1" />
     <PackageVersion Include="CommunityToolkit.Aspire.Hosting.MailPit" Version="17.0.0" />
+    <!-- Keycloak: the only versions for Aspire 17 are previews (docs/decisions/2026-12-06-sign-in-through-a-bff.md). -->
+    <PackageVersion Include="Aspire.Hosting.Keycloak" Version="17.0.1-preview.1.26602.2" />
+    <PackageVersion Include="Aspire.Keycloak.Authentication" Version="17.0.1-preview.1.26602.2" />
 
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
     <!-- Writes the API's OpenAPI document on a Release build (src/Bootstrap.Server); scripts/model.mjs copies it to docs/contracts. -->
