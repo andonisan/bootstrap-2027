@@ -35,7 +35,6 @@ test('completes an item and shows it done', async ({ page }) => {
   await openNewList(page);
   await addItem(page, 'Send the invites');
 
-  // The checkbox is controlled by the server's answer, so it changes after the request, not on the click.
   await page.getByRole('checkbox', { name: 'Complete Send the invites' }).click();
 
   await expect(page.getByRole('checkbox', { name: 'Reopen Send the invites' })).toBeChecked();

@@ -1,4 +1,3 @@
-/** A failed request: its status, a message to show, the field errors of a 400, and the whole problem the API answered. */
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -16,7 +15,6 @@ export interface Problem {
   [member: string]: unknown;
 }
 
-/** Longer than the API's own request timeout (10 s), so the API's 503 arrives first when the API is up. */
 const REQUEST_TIMEOUT_MS = 15_000;
 
 async function toError(response: Response): Promise<ApiError> {

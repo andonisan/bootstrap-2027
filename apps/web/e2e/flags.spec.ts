@@ -2,8 +2,6 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
 import { stateOf } from './session';
 
-// A flag's state is global: these tests run in the `flags` project, after every other test and one at a time
-// (playwright.config.ts), and put live-refresh back as they found it.
 test.use({ storageState: stateOf('admin') });
 
 const form = (page: Page, key: string) => page.getByRole('form', { name: `Change ${key}` });

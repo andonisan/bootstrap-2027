@@ -13,7 +13,6 @@ interface Props {
   onSave: (choice: FlagChoice) => void;
 }
 
-/** A field's message, tied to its controls by aria-describedby. Not an alert: the page has one, for the 409 only. */
 function FieldMessage({ id, message }: { id: string; message?: string }) {
   return message ? (
     <p id={id} className="text-sm text-danger">
@@ -121,11 +120,6 @@ function AudienceFields({ id, roles, chosen, users, percentage, errors, ...on }:
   );
 }
 
-/**
- * The form of one ops or permission flag. It starts from the server's values: the page gives it a key with the
- * version, so a save or a conflict that brings a new version starts it again from them. Saving asks first, in a native
- * dialog. The button is never disabled; the page refuses a second save while one is on its way.
- */
 export function FlagForm({ flag, roles, errors, failure, onSave }: Props) {
   const id = useId();
   const confirm = useRef<HTMLDialogElement>(null);

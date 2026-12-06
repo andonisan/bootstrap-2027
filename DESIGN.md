@@ -33,7 +33,7 @@ Bootstrap is a task list. The design is quiet and neutral: greys for everything,
 
 The tokens are CSS custom properties in `apps/web/src/app/styles/tokens.css`. Each semantic token is one `light-dark()` pair of primitives, so light and dark cannot drift apart. Tailwind 4 reads them through `@theme inline` in `index.css`, and the components in `apps/web/src/shared/ui/` use only the semantic utilities (`bg-surface`, `text-muted-foreground`), never a primitive or a raw colour.
 
-The theme follows the system. The toggle in the header sets `data-theme` on `<html>`, which pins `color-scheme`.
+The theme follows the system. The toggle in the header sets `data-theme` on `<html>`, which pins `color-scheme`. Only a pick that differs from the system's theme is stored, in `localStorage`. `index.html` applies it before the first paint, and `apps/web/src/shared/lib/theme.ts` updates React when it changes. When storage is blocked, the pick lasts until the page reloads.
 
 ## Tokens
 

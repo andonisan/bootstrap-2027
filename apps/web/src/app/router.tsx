@@ -45,7 +45,6 @@ function Layout() {
   );
 }
 
-// Signing out is a form, not a fetch: the server ends the session and sends the page back to the start.
 function SignedIn({ session }: { session: Session }) {
   return (
     <form method="post" action={SIGN_OUT_URL} className="flex items-center gap-2">
@@ -57,7 +56,6 @@ function SignedIn({ session }: { session: Session }) {
   );
 }
 
-// The session goes into the router's context before any route loads, and every route below inherits it.
 const rootRoute = createRootRouteWithContext<RouterContext>()({
   beforeLoad: async ({ context }) => ({ session: await context.queryClient.ensureQueryData(sessionQuery()) }),
   component: Layout,
@@ -68,7 +66,6 @@ const rootRoute = createRootRouteWithContext<RouterContext>()({
   ),
 });
 
-// The pages that need a session: without one, the page goes to the server's sign-in and comes back here.
 const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: 'signed-in',
@@ -89,7 +86,6 @@ const listRoute = createRoute({
   },
 });
 
-// Only for whoever may manage the flags; anyone else goes back to the lists. The API refuses them all the same.
 const flagsRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: '/admin/flags',

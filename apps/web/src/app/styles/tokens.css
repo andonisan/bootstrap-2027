@@ -1,4 +1,3 @@
-/* Design tokens: values and their contrast live in DESIGN.md; scripts/check-contrast.mjs measures them. */
 :root {
   color-scheme: light dark;
 

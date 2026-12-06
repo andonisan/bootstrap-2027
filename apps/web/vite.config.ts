@@ -12,8 +12,6 @@ export default defineConfig({
   server: {
     port,
     strictPort: true,
-    // One origin for the browser: the API, the session's endpoints and the sign-in callbacks all go through here, so the
-    // session cookie is this origin's. The Host header stays the browser's, which the API uses for Keycloak's redirect_uri.
     proxy: Object.fromEntries(
       ['/api', '/auth', '/signin-oidc'].map((path) => [path, { target: apiUrl, changeOrigin: false }]),
     ),

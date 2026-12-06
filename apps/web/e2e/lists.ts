@@ -2,7 +2,6 @@ import { expect, type Page } from '@playwright/test';
 
 export const unique = (name: string) => `${name} ${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-// The link's name is the list name followed by its count, and every list name here is unique.
 export const listLink = (page: Page, name: string) => page.getByRole('link').filter({ hasText: name });
 
 export async function createList(page: Page, name: string) {

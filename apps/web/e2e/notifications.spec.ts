@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { addItem, openNewList } from './lists';
 
-// Mailpit's HTTP API, which `scripts/verify.mjs --step e2e` passes in; by hand, the mailpit resource's http URL.
 const mailpit = process.env.E2E_MAILPIT_URL;
 
 test('assigning an item mails the assignee through Mailpit', async ({ page, request }) => {

@@ -44,7 +44,6 @@ const flag = (key: string, kind: string, states: string[], version: string | nul
   version,
 });
 
-/** The catalog of the admin screen: a release flag set in configuration, an ops flag and a permission flag. */
 export const fakeFlags = (): FakeFlag[] => [
   flag('due-dates', 'Release', [], null),
   flag('hide-completed', 'Permission', ['Off', 'On', 'Selected'], 'v1'),
@@ -67,7 +66,6 @@ interface FlagBody {
   percentage: number;
 }
 
-/** What the API refuses before it saves: a percentage out of range, or a selected flag with nobody in its audience. */
 function refusal(body: FlagBody) {
   if (body.percentage > 100) return { Percentage: ['The percentage is a whole number from 0 to 100.'] };
   if (body.state === 'Selected' && !body.roles.length && !body.users.length && !body.percentage)
@@ -75,7 +73,6 @@ function refusal(body: FlagBody) {
   return null;
 }
 
-/** PUT /api/admin/flags/{key}: a stale If-Match is a 409 with the flag as it is now, as the API answers it. */
 function changeFlag(target: FakeFlag, body: FlagBody, ifMatch: string | undefined) {
   if (ifMatch !== `"${target.version}"`)
     return json(409, {
@@ -97,7 +94,6 @@ function changeFlag(target: FakeFlag, body: FlagBody, ifMatch: string | undefine
   return json(200, target);
 }
 
-/** The API as the web sees it, signed in as a member unless session is null. */
 export function fakeApi(
   lists: FakeList[] = [],
   features: string[] = ['due-dates'],

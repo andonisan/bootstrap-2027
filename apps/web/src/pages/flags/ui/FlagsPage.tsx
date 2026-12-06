@@ -31,12 +31,6 @@ function About({ flag }: { flag: AdminFlag }) {
   );
 }
 
-/**
- * The admin screen of the feature flags. The page waits for the server's values before it shows a form. A save is
- * confirmed in a dialog and refused while another is on its way. A polite status region says what was saved; the
- * alert region and a dialog speak only when someone else changed the flag first (a 409). Both regions are in the page
- * from the start, so a screen reader announces what appears in them.
- */
 export function FlagsPage() {
   const catalog = useQuery(flagsQuery());
   const change = useChangeFlag();
