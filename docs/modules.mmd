@@ -6,6 +6,9 @@ flowchart LR
     Bootstrap_Server["Bootstrap.Server"]
     Bootstrap_ServiceDefaults["Bootstrap.ServiceDefaults"]
   end
+  subgraph Module_Flags["Module Flags"]
+    Bootstrap_Modules_Flags["Bootstrap.Modules.Flags"]
+  end
   subgraph Module_Notifications["Module Notifications"]
     Bootstrap_Modules_Notifications["Bootstrap.Modules.Notifications"]
   end
@@ -17,6 +20,8 @@ flowchart LR
   Bootstrap_Server --> Bootstrap_BuildingBlocks
   Bootstrap_Server --> Bootstrap_Modules_Todos
   Bootstrap_Server --> Bootstrap_Modules_Notifications
+  Bootstrap_Server --> Bootstrap_Modules_Flags
+  Bootstrap_Modules_Flags --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Notifications --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Notifications --> Bootstrap_Modules_Todos_Contracts
   Bootstrap_Modules_Todos_Contracts --> Bootstrap_BuildingBlocks
@@ -27,6 +32,7 @@ flowchart LR
     res_bootstrap[("bootstrap")]
     res_todos_sql_password["todos-sql-password"]
     res_notifications_sql_password["notifications-sql-password"]
+    res_flags_sql_password["flags-sql-password"]
     res_mailpit["mailpit"]
     res_bff_client_secret["bff-client-secret"]
     res_keycloak["keycloak"]

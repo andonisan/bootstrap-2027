@@ -44,7 +44,7 @@ The system context, its containers and the modules inside the API, generated as 
 | --- | --- |
 | A person | The web (`apps/web`), which calls the API's `/api` endpoints with a session cookie |
 | Keycloak | OpenID Connect, from the API as a confidential client: the person signs in on Keycloak's page, and the API keeps the session (section 8) |
-| SQL Server | The `bootstrap` database, one schema per module (`todos`, `notifications`) |
+| SQL Server | The `bootstrap` database, one schema per module (`todos`, `notifications`, `flags`) |
 | Mailpit | SMTP, from Notifications' `SmtpMailSender` |
 | The Aspire dashboard | OpenTelemetry from the API (section 8) |
 | GitHub Actions | `.github/workflows/ci.yml` runs `aspire do ci` on every pull request and push to `main` (section 8) |
@@ -72,12 +72,14 @@ The system context, its containers and the modules inside the API, generated as 
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
 | `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `Assignment`, `Completion` |
 | `src/Modules/Notifications/Bootstrap.Modules.Notifications` | The Notifications module: mails an item's assignee when it is assigned or done, with an inbox against redelivery |
+| `src/Modules/Flags/Bootstrap.Modules.Flags` | The Flags module: the state of the ops and permission flags in SQL Server, behind the same gate, with its admin API (`/api/admin/flags`), a version per flag for `If-Match` and an audit of each change |
 | `tools/Bootstrap.Model` | The model extractor: reads the solution with Roslyn through MSBuild and writes the code facts that `scripts/model.mjs` turns into `docs/model/model.json` |
 | `tests/Bootstrap.UnitTests` | Domain tests, no I/O |
 | `tests/Bootstrap.Analyzers.Tests` | The analyzers, run on small sources |
 | `tests/Bootstrap.ArchitectureTests` | Module boundaries, layering and the context map, as tests |
 | `tests/Bootstrap.Modules.Todos.FunctionalTests` | The module's HTTP API against a real SQL Server, the module logins, and a real trace compared with the model |
 | `tests/Bootstrap.Modules.Notifications.FunctionalTests` | Todos changes through the API end in one mail in a real Mailpit, and a redelivered event in none |
+| `tests/Bootstrap.Modules.Flags.FunctionalTests` | The flags' admin API against a real SQL Server: the permission, the 409 with the current flag, the audit, the kill switch over a stored state and the audience by role, user and share |
 | `tests/Bootstrap.Specs` | The behaviour of lists, items and their mail as Gherkin scenarios (`Features/*.feature`), run by Reqnroll against the whole server, a real SQL Server and a real Mailpit |
 | `tests/Bootstrap.ChaosTests` | The chaos cases of `docs/chaos.md`, against the AppHost started with Aspire.Hosting.Testing |
 | `tests/Bootstrap.EndToEnd.Host` | A console app that starts the AppHost with Aspire.Hosting.Testing for the Playwright tests in `apps/web/e2e/` |
@@ -97,6 +99,9 @@ flowchart LR
     Bootstrap_Server["Bootstrap.Server"]
     Bootstrap_ServiceDefaults["Bootstrap.ServiceDefaults"]
   end
+  subgraph Module_Flags["Module Flags"]
+    Bootstrap_Modules_Flags["Bootstrap.Modules.Flags"]
+  end
   subgraph Module_Notifications["Module Notifications"]
     Bootstrap_Modules_Notifications["Bootstrap.Modules.Notifications"]
   end
@@ -108,6 +113,8 @@ flowchart LR
   Bootstrap_Server --> Bootstrap_BuildingBlocks
   Bootstrap_Server --> Bootstrap_Modules_Todos
   Bootstrap_Server --> Bootstrap_Modules_Notifications
+  Bootstrap_Server --> Bootstrap_Modules_Flags
+  Bootstrap_Modules_Flags --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Notifications --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Notifications --> Bootstrap_Modules_Todos_Contracts
   Bootstrap_Modules_Todos_Contracts --> Bootstrap_BuildingBlocks
@@ -118,6 +125,7 @@ flowchart LR
     res_bootstrap[("bootstrap")]
     res_todos_sql_password["todos-sql-password"]
     res_notifications_sql_password["notifications-sql-password"]
+    res_flags_sql_password["flags-sql-password"]
     res_mailpit["mailpit"]
     res_bff_client_secret["bff-client-secret"]
     res_keycloak["keycloak"]
@@ -227,11 +235,11 @@ sequenceDiagram
 | `mailpit` | Mailpit, for SMTP and its web inbox |
 | `keycloak` | Keycloak 26.8 in development mode, on http, importing `src/Bootstrap.AppHost/Realms/bootstrap.json` on every start: the roles, the `bootstrap-bff` client and two test users. The integration is a preview |
 | `bff-client-secret` | Parameter: the `bootstrap-bff` client's secret, generated on the first start, kept in user secrets and given to both Keycloak and the API |
-| `todos-sql-password`, `notifications-sql-password` | Parameters: each module login's password, generated on the first start and kept in the AppHost's user secrets |
+| `todos-sql-password`, `notifications-sql-password`, `flags-sql-password` | Parameters: each module login's password, generated on the first start and kept in the AppHost's user secrets |
 | `api` | `Bootstrap.Server`, with references to `bootstrap`, `mailpit` and `keycloak` (which it waits for), a connection string per module and a health check on `/health` |
 | `web` | The Vite dev server, with `API_URL` pointing at the API |
 
-The API migrates each module's schema at start and seeds in Development. Each module can run on a SQL Server login of its own. `ConnectionStrings:bootstrap` is the deploy connection, which migrates and creates the module logins. `ConnectionStrings:bootstrap-<schema>`, when set, is the module's login, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on its schema and nothing else. `aspire start` sets both: `bootstrap-todos` logs in as `bootstrap_todos` and `bootstrap-notifications` as `bootstrap_notifications`, each with its password parameter. The functional and chaos tests run the same way (`docs/decisions/2026-12-05-module-boundaries.md`).
+The API migrates each module's schema at start and seeds in Development. Each module can run on a SQL Server login of its own. `ConnectionStrings:bootstrap` is the deploy connection, which migrates and creates the module logins. `ConnectionStrings:bootstrap-<schema>`, when set, is the module's login, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on its schema and nothing else. `aspire start` sets both: `bootstrap-todos` logs in as `bootstrap_todos`, `bootstrap-notifications` as `bootstrap_notifications` and `bootstrap-flags` as `bootstrap_flags`, each with its password parameter. The functional and chaos tests run the same way (`docs/decisions/2026-12-05-module-boundaries.md`).
 
 There is no production deployment yet. The documentation site on GitHub Pages is the one thing published (section 8). Migrations at startup suit one instance, and the outbox dispatcher assumes one replica (section 11).
 
@@ -300,6 +308,7 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `executable-specifications-in-gherkin`, `anti-slop-layer`, `scanners-cli-or-container`, `sbom-and-license-policy` |
 | CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `modes-trend-and-ai-share`, `public-ready`, `public-site-on-pages` |
 | Security | `sign-in-through-a-bff` (2026-12-06) |
+| Feature flags | `feature-flags-in-code`, `flags-managed-from-a-screen` (2026-12-06) |
 | Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
 | Agents | `issue-loop-on-conductor` |
 
@@ -389,6 +398,7 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 | The purge scans | No index covers `ProcessedAt`. The retention scans the tables once an hour | `notifications-under-chaos` | An index on `ProcessedAt` and `ExecuteDeleteAsync` |
 | Coupling without a threshold | Notifications has 6 commits on `main`, too few to tell a normal share of cross-module commits from a bad one | `module-boundaries` | A threshold once each module has a few dozen commits |
 | DORA without floors | `main` has one week of merges and CI runs, so the DORA signals and the workflow's duration are reported but not gated | `health-and-dora-without-deployment`, `health-baseline.json` | Floors once `main` has a quarter of merges and CI runs |
+| Flag state cached per instance | A flag saved on one instance is read from its cache by another for up to 30 seconds. A database that cannot be read turns every ops and permission flag off | `flags-managed-from-a-screen` | A HybridCache second level with a backplane; the kill switch in configuration turns a flag off everywhere meanwhile |
 | Sessions in memory | The sessions are in the in-memory distributed cache: a restart signs everyone out, and a second instance would not know the first one's sessions | `sign-in-through-a-bff` | A shared `IDistributedCache` and Data Protection key ring |
 | A preview integration | Aspire's Keycloak packages exist only as a preview, and `WithoutHttpsCertificate()` is experimental | `sign-in-through-a-bff`, `Directory.Packages.props` | The stable release, checked by the chaos and end-to-end steps |
 | One catalog version | Every catalog resource is at 1.0.0 and has one owner team. A schema change shows in the diff, not in a version number | `one-model-from-the-code` | Event versioning and CODEOWNERS |
