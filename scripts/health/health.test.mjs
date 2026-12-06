@@ -8,6 +8,7 @@ import { AI_ASSISTANTS, aiSentence, aiShare, aiSignals, assistantOf } from './ai
 import { boardView, renderBoard } from './board.mjs';
 import { dora, fixedByGit, readHistory, redStretches } from './dora.mjs';
 import { modes } from './modes.mjs';
+import { branches, commitStage, flakiness } from './pipeline.mjs';
 import * as parse from './parsers.mjs';
 import { evaluate, exitCode, loosened, raise, reportOnly } from './ratchet.mjs';
 import { appendRun, emptyHistory, parseHistory, sparkline, sparklineSvg } from './trend.mjs';
@@ -327,4 +328,42 @@ test('the board shows modes, the gaps, the AI sentence and a sparkline per signa
   assert.match(html, /<script type="application\/json" id="view">/);
   assert.match(html, /below their expected mode/);
   assert.match(html, /'Trend', 'Mode'/);
+});
+
+test('commit stage: the minutes of the green commit-stage job, skipped without one or without GitHub', () => {
+  const jobs = [
+    { id: 1, name: 'acceptance stage', conclusion: 'success', started_at: '2026-12-06T10:00:00Z', completed_at: '2026-12-06T10:20:00Z' },
+    { id: 2, name: 'commit stage', conclusion: 'success', started_at: '2026-12-06T09:50:00Z', completed_at: '2026-12-06T09:56:30Z' },
+  ];
+  const s = commitStage(jobs, 'here');
+  assert.equal(s.value, 6.5);
+  assert.equal(s.direction, 'max');
+  assert.match(commitStage([{ ...jobs[1], conclusion: 'failure' }], 'here').skip, /no green/);
+  assert.match(commitStage(null, 'here').skip, /did not answer/);
+});
+
+test('flakiness: the share of runs with a second attempt, and those that passed on it', () => {
+  const run = (id, attempt, conclusion) => ({ id, run_attempt: attempt, conclusion, status: 'completed', created_at: `2026-12-0${id}T10:00:00Z` });
+  const [reruns, passed] = flakiness([run(1, 1, 'success'), run(2, 2, 'success'), run(3, 3, 'failure'), run(4, 1, 'failure'),
+    { ...run(5, 1, 'success'), status: 'in_progress', conclusion: null }]);
+  assert.equal(reruns.value, 50);
+  assert.equal(passed.value, 1);
+  assert.match(passed.detail, /^1 of the last 4 runs: 2 \(attempt 2\)/);
+  assert.ok(flakiness(null).every((s) => s.skip));
+});
+
+test('branches: open ones counted, and the median life of merged and open branches in hours', () => {
+  const now = Date.parse('2026-12-06T12:00:00Z');
+  const hoursAgo = (h) => now - h * 3_600_000;
+  const changes = [
+    { merge: true, committed: hoursAgo(1), members: [{ authored: hoursAgo(3) }, { authored: hoursAgo(2) }] },
+    { merge: false, committed: hoursAgo(1), members: [] },
+    { merge: true, committed: hoursAgo(24 * 200), members: [{ authored: hoursAgo(24 * 201) }] },
+  ];
+  const [active, life] = branches(changes, [{ name: 'spike', firstAuthored: hoursAgo(10) }], { now });
+  assert.equal(active.value, 1);
+  assert.match(active.detail, /spike \(0\.4 d\)/);
+  assert.equal(life.value, 6);
+  assert.match(life.detail, /1 merged and 1 open branches; 1 commits pushed straight to main/);
+  assert.equal(branches([], [], { now })[1].value, 0);
 });

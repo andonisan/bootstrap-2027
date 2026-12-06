@@ -60,6 +60,9 @@
     "ci.*": "Durations depend on the runner and the cache; they are watched, not gated.",
     "comments.expiring": "A temporary comment is allowed until its day; BOOT004 and the comments step gate each one, and a ceiling at zero would forbid them.",
     "comments.ratio": "A ceiling at the measured ratio would fail any change that adds a comment; BOOT004 and the comments step gate every comment instead.",
+    "stage.*": "The ceiling of the commit stage is set from its first measured runs on GitHub Actions; until then it is watched (docs/decisions/2026-12-06-ci-in-two-stages.md).",
+    "flaky.*": "Report-only at first, as Google's Software Engineering at Google (chapter 11) advises for a new flakiness measure: watch it before gating it (docs/decisions/2026-12-06-ci-in-two-stages.md).",
+    "branches.*": "Trunk-based development is a habit to watch, and a branch's life is the author's call: shown next to the lead time, never gated (docs/decisions/2026-12-06-ci-in-two-stages.md).",
     "ai.*": "Who wrote a change is not a measure of its quality: the share is shown next to the blocking steps and the floors, and never gated."
   },
   "expectedModes": {

@@ -9,6 +9,7 @@ export const GROUPS = [
   ['tests', 'Tests', 'Tests declared in the source and the lines that skip one, read the way the change checks read them.'],
   ['dependencies', 'Dependencies', 'Packages with a newer release. Report-only: the count moves when upstream releases, without a commit here.'],
   ['ci', 'CI', 'How long each pipeline step took in its last run, and the CI workflow on main. Report-only: runner speed is noise.'],
+  ['pipeline', 'Pipeline', 'The commit stage on GitHub Actions against its ceiling, the runs on main that needed a rerun (flaky), and how long branches live before they reach main (trunk-based development).'],
   ['ai', 'AI share', 'Commits on main whose message has a Co-Authored-By trailer naming an AI assistant (scripts/health/ai.mjs). Report-only: it says who wrote the changes, not how good they are.'],
   ['dora', 'Delivery (DORA, without deployment)', 'This repository never deploys. A merge or push to main stands for a deployment: frequency counts them (with green CI when GitHub answers), lead time runs from a change\'s first commit to its arrival on main, a failed change is one that a later commit reverts or names in a "Fixes: <sha>" trailer, or whose CI on main is red, and time to restore is how long main stays red. Report-only until there is enough history to set floors.'],
 ];

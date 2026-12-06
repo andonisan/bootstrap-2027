@@ -7,6 +7,7 @@ import { aiShare, aiSignals } from './health/ai.mjs';
 import { renderBoard } from './health/board.mjs';
 import { dora, readHistory } from './health/dora.mjs';
 import { modes } from './health/modes.mjs';
+import { branches, commitStage, flakiness } from './health/pipeline.mjs';
 import * as parse from './health/parsers.mjs';
 import { evaluate, exitCode, raise } from './health/ratchet.mjs';
 import { isTest, testsIn } from './change/inventory.mjs';
@@ -208,7 +209,13 @@ function repoSlug() {
   return /github\.com[:/]([^/]+\/[^/]+?)(\.git)?$/.exec(url)?.[1] ?? null;
 }
 
-async function ciRuns() {
+let runsOnce = null;
+const ciRuns = () => {
+  runsOnce ??= fetchRuns();
+  return runsOnce;
+};
+
+async function fetchRuns() {
   const slug = repoSlug();
   if (!slug) return { runs: null, why: 'origin is not a GitHub repository' };
   const r = await exec('gh', ['api', '-X', 'GET', `repos/${slug}/actions/workflows/ci.yml/runs`, '-f', 'branch=main', '-f', 'event=push', '-f', 'per_page=100']);
@@ -224,6 +231,38 @@ function workflowDuration({ runs, why }) {
   const green = runs.filter((r) => r.conclusion === 'success').slice(0, 20)
     .map((r) => (Date.parse(r.updated_at) - Date.parse(r.run_started_at ?? r.created_at)) / 60_000);
   return green.length ? s.measured(parse.round(parse.median(green), 1), `${green.length} runs`) : s.skipped('no green run of ci.yml on main yet');
+}
+
+async function jobsOf(slug, runId) {
+  const r = await exec('gh', ['api', '-X', 'GET', `repos/${slug}/actions/runs/${runId}/jobs`, '-f', 'per_page=100']);
+  return r.status === 0 ? JSON.parse(r.stdout).jobs ?? [] : null;
+}
+
+async function commitStageSignal() {
+  const slug = repoSlug();
+  if (process.env.GITHUB_RUN_ID && slug) return commitStage(await jobsOf(slug, process.env.GITHUB_RUN_ID), `in this run (${process.env.GITHUB_RUN_ID})`);
+  const { runs } = await ciRuns();
+  if (!runs || !slug) return commitStage(null, 'in the last runs on main');
+  for (const run of runs.slice(0, 5)) {
+    const jobs = await jobsOf(slug, run.id);
+    if (jobs?.some((j) => j.name === 'commit stage' && j.conclusion === 'success')) return commitStage(jobs, `in run ${run.id}, the last on main with one`);
+  }
+  return commitStage([], 'in the last 5 runs on main');
+}
+
+function activeBranches(ref) {
+  const refs = (gitOut('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin') ?? '').split('\n').map((l) => l.trim())
+    .filter((name) => name && !['origin', 'origin/HEAD', 'origin/main'].includes(name));
+  return refs.map((name) => {
+    const dates = (gitOut('log', '--format=%aI', name, '--not', ref) ?? '').split('\n').filter(Boolean);
+    return dates.length ? { name: name.slice('origin/'.length), firstAuthored: Math.min(...dates.map((d) => Date.parse(d))) } : null;
+  }).filter(Boolean);
+}
+
+async function pipeline() {
+  const ref = mainRef();
+  const { runs } = await ciRuns();
+  return [await commitStageSignal(), ...flakiness(runs), ...branches(readHistory(ROOT, ref), activeBranches(ref))];
 }
 
 const mainRef = () => process.env.HEALTH_MAIN_REF
@@ -266,7 +305,7 @@ const safe = (fn) => async () => {
 };
 const groups = await Promise.all([
   () => coverage(opts, baseline), () => mutation(opts), () => complexity(opts), duplication, comments, expiring,
-  vale, aislop, slopwatch, tests, npmOutdated, nugetOutdated, () => ciSteps(opts), delivery, aiAssisted,
+  vale, aislop, slopwatch, tests, npmOutdated, nugetOutdated, () => ciSteps(opts), delivery, pipeline, aiAssisted,
 ].map((fn) => safe(fn)()));
 const signals = groups.flat().map((s) => (['dora', 'ai'].includes(s.group) ? { ...s, direction: null } : s));
 
