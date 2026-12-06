@@ -2,7 +2,6 @@ using Bootstrap.BuildingBlocks.Results;
 
 namespace Bootstrap.Modules.Flags.Domain;
 
-/// <summary>The expected failures of Flags, each with its constant code.</summary>
 internal static class FlagsErrors
 {
     public static class Codes

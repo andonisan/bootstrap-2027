@@ -8,18 +8,10 @@ using Microsoft.FeatureManagement.FeatureFilters;
 
 namespace Bootstrap.Modules.Flags.Persistence;
 
-/// <summary>
-/// Where Microsoft.FeatureManagement reads each flag's state, behind <see cref="IFlagGate"/>: an ops or permission flag
-/// from its setting in SQL Server (through <see cref="FlagStates"/>), a release or experiment flag from the
-/// <c>FeatureManagement</c> section of configuration, as before. A flag outside the catalog has no definition, so it is
-/// off. The kill switch is the gate's, above all of this.
-/// </summary>
 internal sealed class StoredFlagDefinitions(FeatureFlagCatalog catalog, FlagStates states, IConfiguration configuration) : IFeatureDefinitionProvider, IDisposable
 {
-    /// <summary>The filter Microsoft.FeatureManagement treats as on for everyone.</summary>
     public const string AlwaysOn = "AlwaysOn";
 
-    /// <summary>The alias of Microsoft.FeatureManagement's targeting filter.</summary>
     public const string Targeting = "Microsoft.Targeting";
 
     private readonly ConfigurationFeatureDefinitionProvider _configured = new(configuration);
@@ -54,7 +46,6 @@ internal sealed class StoredFlagDefinitions(FeatureFlagCatalog catalog, FlagStat
 
     public void Dispose() => _configured.Dispose();
 
-    /// <summary>Off has no filter; On is always on; Selected is the targeting filter with the setting's audience.</summary>
     internal static FeatureDefinition Definition(string name, StoredState? state) => new()
     {
         Name = name,
@@ -66,7 +57,6 @@ internal sealed class StoredFlagDefinitions(FeatureFlagCatalog catalog, FlagStat
         },
     };
 
-    /// <summary>The audience as the targeting filter takes it: the users by id, each role as a group all in, and the share of the rest.</summary>
     private static TargetingFilterSettings Audience(StoredState state) => new()
     {
         Audience = new Microsoft.FeatureManagement.FeatureFilters.Audience

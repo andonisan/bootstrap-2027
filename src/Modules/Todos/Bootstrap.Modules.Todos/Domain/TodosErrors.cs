@@ -2,7 +2,6 @@ using Bootstrap.BuildingBlocks.Results;
 
 namespace Bootstrap.Modules.Todos.Domain;
 
-/// <summary>The expected failures of Todos, each with its constant code.</summary>
 internal static class TodosErrors
 {
     public static class Codes

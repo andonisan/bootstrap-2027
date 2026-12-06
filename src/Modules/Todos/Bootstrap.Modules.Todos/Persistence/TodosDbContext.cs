@@ -14,11 +14,9 @@ internal sealed class TodosDbContext(DbContextOptions<TodosDbContext> options) :
 
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
-    /// <summary>The list with its items, tracked to be changed, or null.</summary>
     public Task<TodoList?> FindListAsync(ListId listId, CancellationToken cancellationToken) =>
         Lists.Include(list => list.Items).FirstOrDefaultAsync(list => list.Id == listId, cancellationToken);
 
-    /// <summary>The list with its items, untracked, to be read, or null.</summary>
     public Task<TodoList?> ReadListAsync(ListId listId, CancellationToken cancellationToken) =>
         Lists.AsNoTracking().Include(list => list.Items).FirstOrDefaultAsync(list => list.Id == listId, cancellationToken);
 

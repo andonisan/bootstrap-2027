@@ -3,10 +3,6 @@ using Microsoft.CodeAnalysis.MSBuild;
 
 namespace Bootstrap.Model;
 
-/// <summary>
-/// The server project and every project it references, loaded through MSBuild: the same sources, references, implicit
-/// usings and source generators as the build. A load failure or a compile error stops the extraction.
-/// </summary>
 internal static class Solution
 {
     public static async Task<IReadOnlyList<Compilation>> LoadAsync(Repository repository, CancellationToken cancellationToken)
@@ -18,7 +14,6 @@ internal static class Solution
         if (failures.Length > 0)
             throw new ExtractionException($"MSBuild could not load the projects:\n{string.Join('\n', failures)}");
 
-        // Without GenerateDocumentationFile the compiler skips doc comments; the model wants the summaries.
         var solution = workspace.CurrentSolution;
         foreach (var id in solution.ProjectIds)
         {

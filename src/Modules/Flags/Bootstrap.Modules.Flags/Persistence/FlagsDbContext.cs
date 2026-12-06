@@ -29,7 +29,6 @@ internal sealed class FlagsDbContext(DbContextOptions<FlagsDbContext> options) :
         return written;
     }
 
-    /// <summary>Each <see cref="FlagChanged"/> becomes a row of the audit, in the same transaction as the change it records.</summary>
     private IReadOnlyList<IDomainEvent> Audit()
     {
         this.TouchChangedAggregates();

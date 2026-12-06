@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Bootstrap.Server.Auth;
 
-/// <summary>The session's endpoints, on the same origin as the web: the web navigates to login and logout, and reads the user.</summary>
 internal static class BffEndpoints
 {
     public static void MapBff(this IEndpointRouteBuilder endpoints)
@@ -22,7 +21,6 @@ internal static class BffEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized);
     }
 
-    /// <summary>Who is signed in, for the web: the name to show and what the roles allow. No token, no id.</summary>
     internal sealed record SessionUser(string Name, IReadOnlyList<string> Permissions);
 
     internal static Results<Ok<SessionUser>, UnauthorizedHttpResult> CurrentUser(ClaimsPrincipal user, PermissionCatalog permissions) =>
@@ -40,7 +38,6 @@ internal static class BffEndpoints
             title: "Signing in is not possible right now: the identity provider does not answer. Try again in a moment.");
     }
 
-    /// <summary>Revokes the session here, then ends it in Keycloak from the server: no token reaches the browser, not even an id token hint.</summary>
     internal static async Task<RedirectHttpResult> LogoutAsync(HttpContext context, CancellationToken ct)
     {
         var session = await context.AuthenticateAsync(Bff.Cookie);
@@ -50,7 +47,6 @@ internal static class BffEndpoints
         return TypedResults.LocalRedirect("/");
     }
 
-    /// <summary>A path of this site, or <c>/</c>: never another site (an open redirect) nor a scheme-relative URL.</summary>
     internal static string LocalPathOrRoot(string? returnUrl) =>
         returnUrl is ['/', not ('/' or '\\'), ..] or "/" && Uri.IsWellFormedUriString(returnUrl, UriKind.Relative) ? returnUrl : "/";
 }

@@ -3,7 +3,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Bootstrap.Model;
 
-/// <summary>The integration event handlers: what each handles, where it is registered, and the side effects it reaches.</summary>
 internal static class Handlers
 {
     private const string Handler = "Bootstrap.BuildingBlocks.Messaging.IIntegrationEventHandler<TEvent>";
@@ -28,7 +27,6 @@ internal static class Handlers
         return [.. handlers.OrderBy(handler => handler.Event, StringComparer.Ordinal).ThenBy(handler => handler.Name, StringComparer.Ordinal)];
     }
 
-    /// <summary>Every mail and table write reachable from a method, each once, at the nearest place that does it, with the chain of calls to it.</summary>
     public static IReadOnlyList<EffectFact> EffectsOf(ReadContext context, IMethodSymbol method)
     {
         var effects = new List<EffectFact>();
@@ -43,7 +41,6 @@ internal static class Handlers
         return [.. effects.OrderBy(effect => effect.Kind, StringComparer.Ordinal).ThenBy(effect => effect.Target, StringComparer.Ordinal)];
     }
 
-    /// <summary>The <c>AddIntegrationEventHandler&lt;TEvent, THandler&gt;()</c> calls in the modules.</summary>
     private static List<(string Event, string Handler, string At)> Registrations(ReadContext context)
     {
         var found = new List<(string, string, string)>();

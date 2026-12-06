@@ -29,7 +29,7 @@ model {
     description 'The modular monolith and what aspire start runs with it (src/Bootstrap.AppHost/AppHost.cs)'
     api = container 'api' {
       technology 'DotnetProjectResource'
-      description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:39)'
+      description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:30)'
       Flags = component 'Flags' {
         technology 'module'
         description 'Flags keeps the state of the ops and permission flags of the catalog in SQL Server, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are. (src/Modules/Flags/Bootstrap.Modules.Flags)'
@@ -45,23 +45,23 @@ model {
     }
     bff_client_secret = container 'bff-client-secret' {
       technology 'ParameterResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:27'
+      description 'src/Bootstrap.AppHost/AppHost.cs:22'
     }
     flags_sql_password = container 'flags-sql-password' {
       technology 'ParameterResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:18'
+      description 'src/Bootstrap.AppHost/AppHost.cs:16'
     }
     keycloak = container 'keycloak' {
       technology 'KeycloakResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:32'
+      description 'src/Bootstrap.AppHost/AppHost.cs:24'
     }
     mailpit = container 'mailpit' {
       technology 'MailPitContainerResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:21'
+      description 'src/Bootstrap.AppHost/AppHost.cs:19'
     }
     notifications_sql_password = container 'notifications-sql-password' {
       technology 'ParameterResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:16'
+      description 'src/Bootstrap.AppHost/AppHost.cs:14'
     }
     sql = database 'sql' {
       technology 'SqlServerServerResource'
@@ -73,11 +73,11 @@ model {
     }
     todos_sql_password = container 'todos-sql-password' {
       technology 'ParameterResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:14'
+      description 'src/Bootstrap.AppHost/AppHost.cs:12'
     }
     web = container 'web' {
       technology 'JavaScriptAppResource'
-      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:60)'
+      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:48)'
     }
   }
 

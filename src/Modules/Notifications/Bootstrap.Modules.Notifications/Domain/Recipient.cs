@@ -3,10 +3,6 @@ using Bootstrap.BuildingBlocks.Domain;
 
 namespace Bootstrap.Modules.Notifications.Domain;
 
-/// <summary>
-/// Who an item's assignee is by mail. An assignee is free text in Todos: an address is used as it is,
-/// and a user name gets the configured domain (<c>ana</c> becomes <c>ana@bootstrap.test</c>).
-/// </summary>
 internal readonly record struct Recipient : IValueObject<Recipient, string>
 {
     public const int MaxLength = 254;
@@ -15,7 +11,6 @@ internal readonly record struct Recipient : IValueObject<Recipient, string>
 
     public string Value { get; }
 
-    /// <summary>The address to mail, or null for nobody, or for text that is not an address that fits the column.</summary>
     public static Recipient? FromAssignee(string? assignee, string domain)
     {
         var trimmed = assignee?.Trim();

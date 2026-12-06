@@ -14,7 +14,6 @@ internal static class TodosSeed
         var today = DateOnly.FromDateTime(now.UtcDateTime);
         var created = CreatedAt.From(now);
 
-        // Written here, so an error is a bug in this file: OrThrow.
         var release = TodoList.Create(ListName.Create("Release checklist").OrThrow(), created);
         release.AddItem(ItemDraft.Create("Write the release notes", today.AddDays(2), "user-1").OrThrow(), created).OrThrow();
         release.AddItem(ItemDraft.Create("Tag the release", today.AddDays(3), "user-2").OrThrow(), created).OrThrow();

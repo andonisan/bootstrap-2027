@@ -3,10 +3,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Bootstrap.Model;
 
-/// <summary>
-/// The minimal-API endpoints of the modules: <c>MapGet</c>, <c>MapPost</c> and the rest, with the route prefixed by the
-/// <c>MapGroup</c> calls it hangs from, and what its handler reaches through the call graph.
-/// </summary>
 internal static class Endpoints
 {
     private static readonly string[] Verbs = ["MapGet", "MapPost", "MapPut", "MapPatch", "MapDelete"];
@@ -68,7 +64,6 @@ internal static class Endpoints
     private static bool IsDomain(IMethodSymbol method) =>
         method.MethodKind != MethodKind.AnonymousFunction && method.ContainingNamespace.ToDisplayString().EndsWith(".Domain", StringComparison.Ordinal);
 
-    /// <summary>The route prefix of a builder: the MapGroup calls it was made from, through locals and fluent calls.</summary>
     private static string Prefix(SemanticModel model, ExpressionSyntax builder)
     {
         switch (builder)
@@ -85,7 +80,6 @@ internal static class Endpoints
         }
     }
 
-    /// <summary><c>/api/lists</c> and <c>/</c> make <c>/api/lists</c>, as ASP.NET Core joins them.</summary>
     private static string Route(string joined)
     {
         var route = joined.Replace("//", "/", StringComparison.Ordinal);

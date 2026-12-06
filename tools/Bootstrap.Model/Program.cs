@@ -1,8 +1,6 @@
 using System.Text.Json;
 using Bootstrap.Model;
 
-// Usage: dotnet run --project tools/Bootstrap.Model -- [--root <repository>] [--out <file>]
-// Writes the code facts as JSON to --out, or to stdout. Exit 1 when the code does not compile or a fact is missing.
 var root = Path.GetFullPath(Option(args, "--root") ?? Repository.FindRoot(Directory.GetCurrentDirectory()));
 var output = Option(args, "--out");
 try

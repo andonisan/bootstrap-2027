@@ -2,7 +2,6 @@ using Bootstrap.Modules.Todos.Domain;
 
 namespace Bootstrap.Modules.Todos.Features.Items;
 
-/// <summary>An item as the API answers it, with whether it is overdue today.</summary>
 internal sealed record ItemView(
     Guid Id,
     string Title,

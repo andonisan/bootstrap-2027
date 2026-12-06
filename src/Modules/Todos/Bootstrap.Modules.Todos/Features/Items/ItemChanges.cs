@@ -4,7 +4,6 @@ using Bootstrap.Modules.Todos.Persistence;
 
 namespace Bootstrap.Modules.Todos.Features.Items;
 
-/// <summary>What every change to an item does: load its list, change the item through the list, save, and answer the item.</summary>
 internal static class ItemChanges
 {
     public static async Task<Result<ItemView>> ChangeItemAsync(

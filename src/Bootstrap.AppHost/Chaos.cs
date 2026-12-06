@@ -6,10 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.AppHost;
 
-/// <summary>
-/// Dashboard commands that break things on purpose under `aspire start` (never in publish mode). The cases they drive
-/// are in docs/chaos.md. Each method does nothing when the resource already has its commands.
-/// </summary>
 public static class Chaos
 {
     public const string PauseCommand = "chaos-pause";
@@ -19,7 +15,6 @@ public static class Chaos
     public const string OffCommand = "chaos-api-off";
     public const string MillisecondsArgument = "milliseconds";
 
-    /// <summary>Pause and resume the container: it keeps its data, but stops answering, like a hung server.</summary>
     public static IResourceBuilder<T> WithChaosPauseCommands<T>(this IResourceBuilder<T> container)
         where T : ContainerResource
     {
@@ -43,7 +38,6 @@ public static class Chaos
             });
     }
 
-    /// <summary>Switch the API's fault injection (Bootstrap.BuildingBlocks.Chaos), which only exists in Development.</summary>
     public static IResourceBuilder<T> WithChaosFaultCommands<T>(this IResourceBuilder<T> api)
         where T : IResourceWithEndpoints, IResourceWithEnvironment
     {

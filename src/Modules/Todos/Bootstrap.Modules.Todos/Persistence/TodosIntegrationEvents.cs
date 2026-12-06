@@ -5,10 +5,8 @@ using Bootstrap.Modules.Todos.Domain;
 
 namespace Bootstrap.Modules.Todos.Persistence;
 
-/// <summary>Which domain events Todos tells other modules about, and in what shape: the contracts carry primitives, the frontier of serialization.</summary>
 internal static class TodosIntegrationEvents
 {
-    // The arms create the contracts in place: tools/Bootstrap.Model reads each `DomainEvent e => new Contract(...)` as a mapping.
     public static IIntegrationEvent? From(IDomainEvent domainEvent) => domainEvent switch
     {
         ItemAssigned e => new Assignment(

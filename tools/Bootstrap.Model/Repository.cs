@@ -5,7 +5,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Bootstrap.Model;
 
-/// <summary>The repository being read: where it is, and how a place in it is written (<c>src/...cs:12</c>).</summary>
 internal sealed class Repository(string root)
 {
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -28,13 +27,11 @@ internal sealed class Repository(string root)
         return $"{Relative(span.Path)}:{span.StartLinePosition.Line + 1}";
     }
 
-    /// <summary>The line of a call's name, so each call of a fluent chain gets its own line.</summary>
     public string At(InvocationExpressionSyntax call) =>
         At(call.Expression is MemberAccessExpressionSyntax access ? access.Name.GetLocation() : call.GetLocation());
 
     public string At(ISymbol symbol) => symbol.Locations.FirstOrDefault(location => location.IsInSource) is { } location ? At(location) : symbol.ToDisplayString();
 
-    /// <summary>The module a file belongs to: the folder under <c>src/Modules/</c>, or null.</summary>
     public string? ModuleOf(string? path)
     {
         if (path is null)
@@ -56,12 +53,10 @@ internal sealed class Repository(string root)
     }
 }
 
-/// <summary>The code cannot be read into a model: it does not load, does not compile, or lacks a fact the model needs.</summary>
 internal sealed class ExtractionException(string message) : Exception(message);
 
 internal static class Required
 {
-    /// <summary>The value, or an <see cref="ExtractionException"/> that says which fact is missing.</summary>
     public static T OrFail<T>(this T? value, string fact) where T : class =>
         value ?? throw new ExtractionException($"The model needs {fact}, and the code does not give it.");
 }

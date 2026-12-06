@@ -3,11 +3,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Bootstrap.Model;
 
-/// <summary>
-/// The resources <c>aspire start</c> runs, read from <c>AppHost.cs</c>: each <c>Add*("name")</c> call, the resource it
-/// hangs from (a database from its server), the path it runs, and the <c>WithReference</c>, <c>WaitFor</c> and
-/// <c>WithEnvironment</c> calls between them. The opt-in resources added in other files are not part of it.
-/// </summary>
 internal static class AppHost
 {
     private static readonly string[] Uses = ["WithReference", "WaitFor", "WithEnvironment"];
@@ -41,7 +36,6 @@ internal static class AppHost
         return new ResourceFact(added.Name, added.Type, receiver, path is null ? null : repository.Relative(path), repository.At(invocation));
     }
 
-    /// <summary>The name and resource type of an <c>Add*("name")</c> call that returns a resource builder.</summary>
     private static (string Name, string Type)? Added(SemanticModel model, InvocationExpressionSyntax invocation)
     {
         if (model.GetSymbolInfo(invocation).Symbol is not IMethodSymbol { Name: var name } method || !name.StartsWith("Add", StringComparison.Ordinal))
@@ -63,7 +57,6 @@ internal static class AppHost
         return from is null || to is null || from == to ? null : new ResourceReferenceFact(from, to, access.Name.Identifier.Text, string.Empty);
     }
 
-    /// <summary>The resource an expression stands for: through fluent calls, locals and <c>GetEndpoint</c>.</summary>
     private static string? ResourceOf(SemanticModel model, ExpressionSyntax expression)
     {
         switch (expression)

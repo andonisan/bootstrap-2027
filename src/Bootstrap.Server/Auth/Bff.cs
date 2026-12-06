@@ -10,7 +10,6 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace Bootstrap.Server.Auth;
 
-/// <summary>The BFF: the server keeps the session and the browser only a cookie. OIDC (code + PKCE) runs only for <c>/auth/login</c>; elsewhere a challenge is a 401 and a forbid a 403.</summary>
 internal static partial class Bff
 {
     public const string Cookie = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -40,11 +39,9 @@ internal static partial class Bff
             })
             .AddCookie(Cookie, ConfigureCookie)
             .AddKeycloakOpenIdConnect(settings.ServiceName, settings.Realm, Oidc, ConfigureOidc);
-        // After the Keycloak integration's own configuration, so an Authority set here replaces its service-discovery one.
         builder.Services.AddSingleton<IConfigureOptions<CookieAuthenticationOptions>, BffSchemes>();
         builder.Services.AddSingleton<IConfigureOptions<OpenIdConnectOptions>, BffSchemes>();
 
-        // Calls to Keycloak end before the request's own timeout (10 s), and the code is redeemed once: a POST is never retried.
         builder.Services.Configure<HttpStandardResilienceOptions>($"{Backchannel}-standard", resilience =>
         {
             resilience.Retry.DisableForUnsafeHttpMethods();
@@ -83,7 +80,6 @@ internal static partial class Bff
         options.SignedOutRedirectUri = "/";
         options.TokenValidationParameters.NameClaimType = UserClaims.Name;
         options.TokenValidationParameters.RoleClaimType = UserClaims.Role;
-        // The callback is a top-level navigation back from Keycloak: Lax lets these two short-lived cookies come with it.
         options.CorrelationCookie.SameSite = SameSiteMode.Lax;
         options.CorrelationCookie.SecurePolicy = CookieSecurePolicy.Always;
         options.NonceCookie.SameSite = SameSiteMode.Lax;
@@ -97,7 +93,6 @@ internal static partial class Bff
         return Task.CompletedTask;
     }
 
-    /// <summary>Keycloak's answer to the callback could not be used (an error, a state that does not match, Keycloak down).</summary>
     private static async Task SignInFailedAsync(RemoteFailureContext context)
     {
         LogSignInFailed(context.HttpContext.RequestServices.GetRequiredService<ILogger<BffLog>>(), context.Failure);
@@ -138,7 +133,6 @@ internal sealed class BffSchemes(IOptions<BffOptions> bff, IHostEnvironment envi
         options.ClientSecret = bff.Value.ClientSecret;
         if (!string.IsNullOrEmpty(bff.Value.Authority))
             options.Authority = bff.Value.Authority;
-        // The AppHost's Keycloak answers on http, through service discovery; anywhere else the issuer is https.
         options.RequireHttpsMetadata = !environment.IsDevelopment();
     }
 

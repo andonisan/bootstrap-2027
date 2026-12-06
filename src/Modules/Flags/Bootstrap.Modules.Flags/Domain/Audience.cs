@@ -4,7 +4,6 @@ using Bootstrap.BuildingBlocks.Results;
 
 namespace Bootstrap.Modules.Flags.Domain;
 
-/// <summary>The <b>State</b> of a stored flag: <b>Off</b>, <b>On</b> for everyone, or on for a <b>Selected</b> <see cref="Audience"/>.</summary>
 internal enum FlagState
 {
     Off,
@@ -12,17 +11,12 @@ internal enum FlagState
     Selected,
 }
 
-/// <summary>
-/// The kinds of flag whose state this module keeps, as the catalog in code says. An <b>Ops</b> flag is on or off for
-/// everyone; a <b>Permission</b> flag can also be on for a selected audience.
-/// </summary>
 internal enum StoredKind
 {
     Ops,
     Permission,
 }
 
-/// <summary>The <b>Roles</b> a flag is on for: the role names the server knows, sorted, each once.</summary>
 internal readonly record struct RoleList : IValueObject<RoleList, string>
 {
     private RoleList(string value) => Value = value;
@@ -49,10 +43,6 @@ internal readonly record struct RoleList : IValueObject<RoleList, string>
     internal static string[] Split(string value) => value.Length == 0 ? [] : value.Split(',');
 }
 
-/// <summary>
-/// The <b>Users</b> a flag is on for, by the opaque id of their session: at most <see cref="MaxCount"/>, each at most
-/// <see cref="MaxLength"/> characters of letters, digits and <c>- _ . @ :</c>.
-/// </summary>
 internal readonly record struct UserList : IValueObject<UserList, string>
 {
     public const int MaxCount = 50;
@@ -81,7 +71,6 @@ internal readonly record struct UserList : IValueObject<UserList, string>
     private static bool IsIdCharacter(char c) => char.IsAsciiLetterOrDigit(c) || "-_.@:".Contains(c, StringComparison.Ordinal);
 }
 
-/// <summary>The <b>Rollout</b>: the share of the other signed-in users a flag is on for, from 0 to 100 percent.</summary>
 internal readonly record struct Rollout : IValueObject<Rollout, int>
 {
     private Rollout(int value) => Value = value;
@@ -100,7 +89,6 @@ internal readonly record struct Rollout : IValueObject<Rollout, int>
     static Rollout IValueObject<Rollout, int>.FromStore(int value) => new(value);
 }
 
-/// <summary>Who a <b>Selected</b> flag is on for: some roles, some users, and a stable share of everyone else signed in.</summary>
 internal readonly record struct Audience(RoleList Roles, UserList Users, Rollout Rollout) : IValueObject
 {
     public static Audience Nobody { get; } = new(RoleList.None, UserList.None, Rollout.None);
@@ -108,16 +96,10 @@ internal readonly record struct Audience(RoleList Roles, UserList Users, Rollout
     public bool IsEmpty => Roles.Names.Count == 0 && Users.Ids.Count == 0 && Rollout.Value == 0;
 }
 
-/// <summary>
-/// What an admin chose for a flag: a <see cref="FlagState"/>, and an <see cref="Audience"/> that only a <b>Selected</b>
-/// flag keeps. A selected flag needs someone in its audience.
-/// </summary>
 internal readonly record struct FlagChoice(FlagState State, Audience Audience) : IValueObject
 {
-    /// <summary>The choice for a state named as the API names it (<c>Off</c>, <c>On</c>, <c>Selected</c>) and an audience.</summary>
     public static Result<FlagChoice> Create(string? state, Audience audience) => StateOf(state).Then(parsed => Create(parsed, audience));
 
-    /// <summary>A state named as the API names it, apart from its audience, which the handler checks once it has one.</summary>
     public static Result<FlagState> StateOf(string? state) =>
         state is not null && Enum.GetNames<FlagState>().Contains(state, StringComparer.Ordinal) ? Enum.Parse<FlagState>(state) : FlagsErrors.InvalidState;
 
@@ -129,7 +111,6 @@ internal readonly record struct FlagChoice(FlagState State, Audience Audience) :
     }
 }
 
-/// <summary>A flag's state and audience at one moment, as JSON: what the audit keeps on each side of a change.</summary>
 internal readonly record struct FlagSnapshot : IValueObject<FlagSnapshot, string>
 {
     private FlagSnapshot(string value) => Value = value;

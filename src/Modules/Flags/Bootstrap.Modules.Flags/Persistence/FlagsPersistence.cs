@@ -21,15 +21,10 @@ internal static class FlagsPersistence
         var connection = ModuleConnection<FlagsDbContext>.From(builder.Configuration, ConnectionName, FlagsDbContext.Schema);
         builder.Services.AddSingleton(connection);
         builder.Services.AddDbContextPool<FlagsDbContext>(options => options.UseSqlServer(connection.Runtime, SqlServer));
-        // The database has one health check, outside the pool, instead of one per DbContext on pooled connections.
         builder.EnrichSqlServerDbContext<FlagsDbContext>(settings => settings.DisableHealthChecks = true);
         SqlServerHealthCheck.AddTo(builder.Services, ConnectionName, connection.Deploy);
     }
 
-    /// <summary>
-    /// Migrates with the database's connection, gives the module's own login, if it has one, its schema, and then gives
-    /// every ops and permission flag of the catalog a setting, off, so each one has a version to be changed against.
-    /// </summary>
     public static async Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken)
     {
         await services.GetRequiredService<ModuleConnection<FlagsDbContext>>().MigrateAsync(options => new FlagsDbContext(options), SqlServer, cancellationToken);
@@ -38,7 +33,6 @@ internal static class FlagsPersistence
         await RegisterAsync(db, services.GetRequiredService<FeatureFlagCatalog>(), cancellationToken);
     }
 
-    /// <summary>Adds a setting for each stored flag of the catalog that has none, and moves one whose kind changed. A setting the catalog no longer has is left alone: it is never on.</summary>
     internal static async Task RegisterAsync(FlagsDbContext db, FeatureFlagCatalog catalog, CancellationToken cancellationToken)
     {
         var settings = await db.Settings.ToDictionaryAsync(setting => setting.Key, cancellationToken);

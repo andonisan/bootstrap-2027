@@ -16,7 +16,6 @@ internal sealed class GetFlags : IUseCase
 
     internal sealed record Query : IQuery<FlagCatalogView>;
 
-    /// <summary>The roles an audience can name, and every flag.</summary>
     internal sealed record FlagCatalogView(string[] Roles, FlagView[] Flags);
 
     internal sealed class Handler(FeatureFlagCatalog catalog, FlagsDbContext db, IFlagGate gate, IConfiguration configuration) : IQueryHandler<Query, FlagCatalogView>

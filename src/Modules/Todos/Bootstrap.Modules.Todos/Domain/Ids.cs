@@ -3,7 +3,6 @@ using Bootstrap.BuildingBlocks.Domain;
 
 namespace Bootstrap.Modules.Todos.Domain;
 
-/// <summary>The id of a <see cref="TodoList"/>: a version 7 Guid, ordered by when the list was created.</summary>
 internal readonly record struct ListId : IValueObject<ListId, Guid>, IParsable<ListId>
 {
     private ListId(Guid value) => Value = value;
@@ -28,7 +27,6 @@ internal readonly record struct ListId : IValueObject<ListId, Guid>, IParsable<L
     public override string ToString() => Value.ToString();
 }
 
-/// <summary>The id of an <see cref="Item"/>: a version 7 Guid, ordered by when the item was added.</summary>
 internal readonly record struct ItemId : IValueObject<ItemId, Guid>, IParsable<ItemId>
 {
     private ItemId(Guid value) => Value = value;

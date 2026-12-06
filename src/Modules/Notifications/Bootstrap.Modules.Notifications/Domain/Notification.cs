@@ -2,7 +2,6 @@ using Bootstrap.BuildingBlocks.Domain;
 
 namespace Bootstrap.Modules.Notifications.Domain;
 
-/// <summary>A mail sent to a person because of an event: what was sent, to whom, and for which message.</summary>
 internal sealed class Notification : AggregateRoot
 {
     private Notification(NotificationId id, MessageId messageId, Recipient recipient, Subject subject, Body body, SentAt sentAt)

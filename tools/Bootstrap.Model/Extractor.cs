@@ -2,7 +2,6 @@ using Microsoft.CodeAnalysis;
 
 namespace Bootstrap.Model;
 
-/// <summary>Loads the solution and reads each kind of fact from it, sorted so that the same code gives the same file.</summary>
 internal static class Extractor
 {
     public const string IntegrationEvent = "Bootstrap.BuildingBlocks.Messaging.IIntegrationEvent";
@@ -37,10 +36,8 @@ internal static class Extractor
         type.TypeKind != TypeKind.Interface && type.AllInterfaces.Any(each => each.OriginalDefinition.ToDisplayString() == contract);
 }
 
-/// <summary>What every reader needs: the repository, the compilations, the call graph and the tables.</summary>
 internal sealed record ReadContext(Repository Repository, IReadOnlyList<Compilation> Compilations, CallGraph Graph, Tables Tables)
 {
-    /// <summary>The types declared in a module's projects (its Contracts included), in a stable order.</summary>
     public IEnumerable<INamedTypeSymbol> ModuleTypes => Graph.Types
         .Where(type => Repository.ModuleOf(type) is not null)
         .OrderBy(type => type.ToDisplayString(), StringComparer.Ordinal);

@@ -14,9 +14,6 @@ using Bootstrap.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// A Release build writes the OpenAPI document by running this entry point under GetDocument.Insider
-// (Microsoft.Extensions.ApiDescription.Server), with no SQL Server and no SMTP server. The modules get connection
-// strings that are never opened, so they register their services, and nothing migrates or seeds.
 var describingOnly = string.Equals(Assembly.GetEntryAssembly()?.GetName().Name, "GetDocument.Insider", StringComparison.Ordinal);
 if (describingOnly)
 {
@@ -29,7 +26,6 @@ if (describingOnly)
     });
 }
 
-// A registration that cannot be built, or a scoped service taken from the root, fails at startup in every environment.
 builder.Host.UseDefaultServiceProvider(options =>
 {
     options.ValidateOnBuild = true;

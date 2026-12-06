@@ -3,7 +3,6 @@ using Bootstrap.BuildingBlocks.Results;
 
 namespace Bootstrap.Modules.Todos.Domain;
 
-/// <summary>The name of a <see cref="TodoList"/>: trimmed, not empty, at most <see cref="MaxLength"/> characters.</summary>
 internal readonly record struct ListName : IValueObject<ListName, string>
 {
     public const int MaxLength = 100;
@@ -20,7 +19,6 @@ internal readonly record struct ListName : IValueObject<ListName, string>
     public override string ToString() => Value;
 }
 
-/// <summary>The title of an <see cref="Item"/>: trimmed, not empty, at most <see cref="MaxLength"/> characters.</summary>
 internal readonly record struct Title : IValueObject<Title, string>
 {
     public const int MaxLength = 200;
@@ -37,7 +35,6 @@ internal readonly record struct Title : IValueObject<Title, string>
     public override string ToString() => Value;
 }
 
-/// <summary>The <b>Assignee</b> of an <see cref="Item"/>, a name or a mail address: trimmed, at most <see cref="MaxLength"/> characters.</summary>
 internal readonly record struct Assignee : IValueObject<Assignee, string>
 {
     public const int MaxLength = 64;
@@ -54,9 +51,6 @@ internal readonly record struct Assignee : IValueObject<Assignee, string>
     public override string ToString() => Value;
 }
 
-/// <summary>
-/// Who an <see cref="Item"/> goes to: an <see cref="Assignee"/>, or nobody when the text is missing or blank.
-/// </summary>
 internal readonly record struct AssigneeChoice(Assignee? Assignee) : IValueObject
 {
     public static AssigneeChoice Nobody { get; } = new(null);
@@ -65,7 +59,6 @@ internal readonly record struct AssigneeChoice(Assignee? Assignee) : IValueObjec
         string.IsNullOrWhiteSpace(value) ? Nobody : Domain.Assignee.Create(value).Then<Assignee, AssigneeChoice>(assignee => new AssigneeChoice(assignee));
 }
 
-/// <summary>What a new <see cref="Item"/> starts with: its title, and an optional due date and assignee.</summary>
 internal readonly record struct ItemDraft(Title Title, DueDate? DueDate, Assignee? Assignee) : IValueObject
 {
     public static Result<ItemDraft> Create(string? title, DateOnly? dueDate, string? assignee) =>

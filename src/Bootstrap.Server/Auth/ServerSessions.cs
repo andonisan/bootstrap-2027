@@ -7,7 +7,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.Server.Auth;
 
-/// <summary>Sessions on the server, encrypted with Data Protection; the cookie holds a random key, and removing the entry revokes it.</summary>
 internal sealed class ServerSessions(IDistributedCache cache, IDataProtectionProvider protection, IOptions<BffOptions> options, TimeProvider clock) : ITicketStore
 {
     private const string Prefix = "bootstrap:session:";

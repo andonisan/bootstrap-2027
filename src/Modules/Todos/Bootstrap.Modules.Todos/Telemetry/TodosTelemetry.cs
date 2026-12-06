@@ -3,21 +3,13 @@ using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.Modules.Todos.Telemetry;
 
-/// <summary>
-/// The business metrics of Todos, its Domain Probe: <see cref="TodosProbe"/> calls it from the module's domain events.
-/// The span and the duration of each use case come from the use case decorator, under the source named <see cref="Name"/>.
-/// observability/telemetry-catalog.json lists both, the functional tests prove they are emitted, and the dashboards and
-/// alerts may only query them.
-/// </summary>
 internal sealed partial class TodosTelemetry
 {
-    // Named after the assembly: the service defaults listen to every "Bootstrap.*" source and meter.
     public const string Name = "Bootstrap.Modules.Todos";
 
     public const string ListIdTag = "todos.list.id";
     public const string ItemIdTag = "todos.item.id";
 
-    // From a minute to a month: an item is done in minutes or in weeks, never in milliseconds.
     private static readonly double[] TimeToCompleteBuckets = [60, 600, 3600, 21_600, 86_400, 259_200, 604_800, 2_592_000];
 
     private readonly Counter<long> _listsCreated;
@@ -38,8 +30,11 @@ internal sealed partial class TodosTelemetry
         _timeToComplete = meter.CreateHistogram("bootstrap.todos.items.time_to_complete", "s",
             "Time from adding an item to completing it", advice: new InstrumentAdvice<double> { HistogramBucketBoundaries = TimeToCompleteBuckets });
 
-        // A series that appears with its first increment hides that increment from rate() and increase():
-        // every counter starts at zero.
+        StartEveryCounterAtZero();
+    }
+
+    private void StartEveryCounterAtZero()
+    {
         _listsCreated.Add(0);
         _itemsAdded.Add(0);
         _itemsCompleted.Add(0);

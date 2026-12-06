@@ -3,10 +3,6 @@ using OpenTelemetry;
 
 namespace Bootstrap.ServiceDefaults;
 
-/// <summary>
-/// Leaves the health probes out of the traces. ASP.NET Core sets <c>url.path</c> when it starts the request span, so the
-/// span, and every span under it, is marked as not recorded before anything is exported.
-/// </summary>
 internal sealed class ProbeFilter(string source, params string[] paths) : BaseProcessor<Activity>
 {
     public override void OnStart(Activity data)

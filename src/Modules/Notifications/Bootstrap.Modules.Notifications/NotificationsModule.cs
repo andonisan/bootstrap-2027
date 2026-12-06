@@ -1,6 +1,7 @@
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.BuildingBlocks.Modules;
 using Bootstrap.BuildingBlocks.Options;
+using Bootstrap.BuildingBlocks.UseCases;
 using Bootstrap.Modules.Notifications.Mail;
 using Bootstrap.Modules.Notifications.Handlers;
 using Bootstrap.Modules.Notifications.Persistence;
@@ -26,7 +27,6 @@ public sealed class NotificationsModule : IModule
         builder.Services.AddOptions<NotificationsOptions>().BindConfiguration(NotificationsOptions.Section).ValidateWith(new NotificationsOptionsValidator()).ValidateOnStart();
         builder.Services.AddSingleton(SmtpEndpoint.Parse(smtp));
         builder.Services.AddSingleton<SmtpMailSender>();
-        // One circuit for the module: a singleton, so every handler sees the same state.
         builder.Services.AddSingleton<IMailSender>(services => ActivatorUtilities.CreateInstance<CircuitBreakingMailSender>(services, services.GetRequiredService<SmtpMailSender>()));
 
         builder.Services
@@ -37,10 +37,7 @@ public sealed class NotificationsModule : IModule
             .AddMessageRetention<NotificationsDbContext>();
     }
 
-    public void MapEndpoints(IEndpointRouteBuilder endpoints)
-    {
-        // No HTTP API: the module only reacts to events.
-    }
+    public void MapEndpoints(IEndpointRouteBuilder endpoints) => endpoints.MapUseCases(typeof(NotificationsModule).Assembly);
 
     public Task MigrateAsync(IServiceProvider services, CancellationToken cancellationToken) =>
         NotificationsPersistence.MigrateAsync(services, cancellationToken);

@@ -38,4 +38,4 @@ A line of configuration that turns a **Flag** off whatever its **Setting** says.
 The record of every change to a **Setting**: **Who** made it, when, and the **State** and **Audience** before and after.
 
 **Who**:
-The opaque id of the signed-in user who changed a **Setting**.
+The opaque id of the signed-in user who changed a **Setting**. It is never a name or a mail address, and the **Audit** doesn't store personal data.

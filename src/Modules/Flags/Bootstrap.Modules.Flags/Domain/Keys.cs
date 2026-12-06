@@ -4,7 +4,6 @@ using Bootstrap.BuildingBlocks.Results;
 
 namespace Bootstrap.Modules.Flags.Domain;
 
-/// <summary>The <b>Key</b> of a flag, as the catalog in code names it: kebab-case, at most <see cref="MaxLength"/> characters.</summary>
 internal readonly partial record struct FlagKey : IValueObject<FlagKey, string>
 {
     public const int MaxLength = 64;
@@ -26,7 +25,6 @@ internal readonly partial record struct FlagKey : IValueObject<FlagKey, string>
     private static partial Regex KebabCase();
 }
 
-/// <summary>The id of a <see cref="FlagChange"/>: a version 7 Guid, ordered by when the change was made.</summary>
 internal readonly record struct FlagChangeId : IValueObject<FlagChangeId, Guid>
 {
     private FlagChangeId(Guid value) => Value = value;
@@ -40,10 +38,6 @@ internal readonly record struct FlagChangeId : IValueObject<FlagChangeId, Guid>
     public override string ToString() => Value.ToString();
 }
 
-/// <summary>
-/// <b>Who</b> changed a flag: the opaque user id of their session, as Keycloak gives it. Never a name or a mail, so the
-/// audit holds no personal data beyond what the identity provider can resolve.
-/// </summary>
 internal readonly record struct ChangedBy : IValueObject<ChangedBy, string>
 {
     public const int MaxLength = 128;
@@ -60,7 +54,6 @@ internal readonly record struct ChangedBy : IValueObject<ChangedBy, string>
     public override string ToString() => Value;
 }
 
-/// <summary>When a flag was changed.</summary>
 internal readonly record struct ChangedAt : IValueObject<ChangedAt, DateTimeOffset>
 {
     private ChangedAt(DateTimeOffset value) => Value = value;

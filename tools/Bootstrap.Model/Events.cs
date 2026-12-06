@@ -3,7 +3,6 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Bootstrap.Model;
 
-/// <summary>The events, how domain events map to integration events, and the outbox table each mapping writes to.</summary>
 internal sealed record EventFacts(
     IReadOnlyList<DomainEventFact> DomainEvents,
     IReadOnlyList<IntegrationEventFact> IntegrationEvents,
@@ -32,14 +31,12 @@ internal static class Events
             mappings.ToDictionary(pair => pair.Key, pair => pair.Value.Name, StringComparer.Ordinal), Outboxes(context));
     }
 
-    /// <summary>The methods whose body creates the domain event: <c>Raise(new ItemCompleted(...))</c>.</summary>
     private static CodeRef[] RaisersOf(ReadContext context, INamedTypeSymbol domainEvent) =>
         [.. context.Graph.Methods
             .Where(method => method.Facts.Creates.ContainsKey(domainEvent))
             .Select(method => new CodeRef(CallGraph.Name(method.Method), context.Repository.At(method.Method)))
             .OrderBy(raiser => raiser.Name, StringComparer.Ordinal)];
 
-    /// <summary>The switch arms <c>DomainEvent e => new IntegrationEvent(...)</c>, by the domain event's full name.</summary>
     private static Dictionary<string, CodeRef> Mappings(ReadContext context)
     {
         var mappings = new Dictionary<string, CodeRef>(StringComparer.Ordinal);
@@ -67,7 +64,6 @@ internal static class Events
         _ => null,
     };
 
-    /// <summary>Each module whose DbContext calls EnqueueIntegrationEvents in SaveChanges, with its outbox table.</summary>
     private static Dictionary<string, string> Outboxes(ReadContext context)
     {
         var outboxes = new Dictionary<string, string>(StringComparer.Ordinal);

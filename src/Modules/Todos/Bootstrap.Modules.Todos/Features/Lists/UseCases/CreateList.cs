@@ -5,7 +5,6 @@ using FluentValidation;
 
 namespace Bootstrap.Modules.Todos.Features.Lists.UseCases;
 
-/// <summary>The slice to copy for a new use case: a route, a request, a command with its validator, and a handler.</summary>
 [UseCase("todos.list.create")]
 internal sealed class CreateList : IUseCase
 {
@@ -18,7 +17,6 @@ internal sealed class CreateList : IUseCase
 
     internal sealed record Request([property: MaxText(ListName.MaxLength)] string Name);
 
-    /// <summary>Gives back the list it created: the exception to CQS that a 201 with its body needs.</summary>
     internal sealed record Command(string Name) : ICommand<ListSummary>;
 
     internal sealed class Validator : AbstractValidator<Command>

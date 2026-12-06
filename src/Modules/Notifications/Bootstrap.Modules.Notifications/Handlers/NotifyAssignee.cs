@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.Modules.Notifications.Domain;
 using Bootstrap.Modules.Notifications.Mail;
@@ -8,11 +9,7 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.Modules.Notifications.Handlers;
 
-/// <summary>
-/// Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a
-/// redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two
-/// sends it again on the next attempt: at least once, never zero times.
-/// </summary>
+[Description("Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.")]
 internal sealed class NotifyAssignee(NotificationsDbContext db, IMailSender mail, TimeProvider clock, IOptions<NotificationsOptions> options)
     : IIntegrationEventHandler<Assignment>, IIntegrationEventHandler<Completion>, IIntegrationEventHandler<DueSoonNotice>, IIntegrationEventHandler<OverdueNotice>
 {

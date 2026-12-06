@@ -11,7 +11,7 @@ A **Mail** sent to a **Recipient** because of an **Assignment**, a **Due-soon no
 A message with a subject and a body, sent to one **Recipient**.
 
 **Recipient**:
-The mail address a **Notification** goes to, worked out from the **Assignee** of the item. An **Assignee** without a valid address has no recipient, and Notifications sends them nothing.
+The mail address a **Notification** goes to, worked out from the **Assignee** of the item. An **Assignee** written as an address is used as it is, and a user name gets the configured mail domain. An **Assignee** without a valid address has no recipient, and Notifications sends them nothing.
 
 **Assignee**:
 The person an item in Todos is assigned to, as Todos names them.

@@ -2,10 +2,6 @@ using Bootstrap.BuildingBlocks.Features;
 
 namespace Bootstrap.Modules.Todos.Features;
 
-/// <summary>
-/// The flags of the Todos module, each registered in <see cref="TodosModule"/>. A release flag guards its endpoints with
-/// RequireFlag; an ops or permission flag here changes only what the web shows, and its state is set from the admin screen.
-/// </summary>
 internal static class TodosFlags
 {
     public static readonly FeatureFlag DueDates = new(

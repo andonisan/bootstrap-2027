@@ -5,13 +5,8 @@ using Polly;
 
 namespace Bootstrap.Server.Auth;
 
-/// <summary>The calls to Keycloak outside the OIDC handler. A Keycloak that does not answer is logged, never thrown.</summary>
 internal static partial class IdentityProvider
 {
-    /// <summary>
-    /// Starts signing in: the handler reads the discovery document (once) and pushes the authorization request (PAR) from
-    /// the server. With Keycloak down either call fails, and this answers false instead of letting a 500 out.
-    /// </summary>
     public static async Task<bool> ChallengeAsync(HttpContext context, AuthenticationProperties properties)
     {
         try
@@ -26,7 +21,6 @@ internal static partial class IdentityProvider
         }
     }
 
-    /// <summary>Ends the user's session in Keycloak with the refresh token, client to server, as Keycloak's logout endpoint allows.</summary>
     public static async Task EndSessionAsync(HttpContext context, string refreshToken, CancellationToken ct)
     {
         var oidc = context.RequestServices.GetRequiredService<IOptionsMonitor<OpenIdConnectOptions>>().Get(Bff.Oidc);

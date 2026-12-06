@@ -2,7 +2,6 @@ using FluentValidation;
 
 namespace Bootstrap.Server.Auth;
 
-/// <summary>The <c>Authentication:Oidc</c> section. The client secret comes from the AppHost's <c>bff-client-secret</c> parameter.</summary>
 internal sealed class BffOptions
 {
     public const string Section = "Authentication:Oidc";
@@ -11,14 +10,12 @@ internal sealed class BffOptions
 
     public string Realm { get; set; } = "bootstrap";
 
-    /// <summary>The issuer outside the AppHost: required, and https, outside Development.</summary>
     public string? Authority { get; set; }
 
     public string ClientId { get; set; } = "bootstrap-bff";
 
     public string ClientSecret { get; set; } = string.Empty;
 
-    /// <summary>How long a session lasts without a request; each request moves its end.</summary>
     public TimeSpan SessionIdleTimeout { get; set; } = TimeSpan.FromHours(8);
 }
 

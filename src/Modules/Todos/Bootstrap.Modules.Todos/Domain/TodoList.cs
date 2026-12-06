@@ -3,10 +3,6 @@ using Bootstrap.BuildingBlocks.Results;
 
 namespace Bootstrap.Modules.Todos.Domain;
 
-/// <summary>
-/// The aggregate: a list and its items. Every change to an item goes through it, because one invariant, at most
-/// <see cref="MaxItems"/> items, spans both; it raises the events and its row carries the concurrency token.
-/// </summary>
 internal sealed class TodoList : AggregateRoot
 {
     public const int MaxItems = 200;
@@ -62,7 +58,6 @@ internal sealed class TodoList : AggregateRoot
         return null;
     });
 
-    /// <summary>Raises the due-soon and overdue notices its open items are owed on the day of <paramref name="at"/>.</summary>
     public void NoticeDueDates(OccurredAt at)
     {
         foreach (var notice in _items.Select(item => item.NoticeDueDate(at)).OfType<IDomainEvent>())

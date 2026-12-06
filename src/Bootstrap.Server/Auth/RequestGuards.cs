@@ -8,12 +8,10 @@ using Microsoft.Net.Http.Headers;
 
 namespace Bootstrap.Server.Auth;
 
-/// <summary>CSRF, no-store, the user's opaque id in telemetry, and an HTTP log without credentials.</summary>
 internal static partial class RequestGuards
 {
     public const string CrossSiteProblemType = "urn:bootstrap:cross-site-request";
 
-    /// <summary>The tag and the log scope key of the signed-in user: Keycloak's <c>sub</c>, an opaque id, never a name or a mail.</summary>
     public const string UserIdTag = "user.id";
 
     public static void AddHttpLogs(this IServiceCollection services) =>
@@ -22,20 +20,16 @@ internal static partial class RequestGuards
             logging.LoggingFields = HttpLoggingFields.RequestMethod | HttpLoggingFields.RequestPath | HttpLoggingFields.RequestHeaders
                 | HttpLoggingFields.ResponseStatusCode | HttpLoggingFields.Duration;
             logging.CombineLogs = true;
-            // Only allow-listed headers are written; the rest appear as [Redacted]. These must never be on the list.
             logging.RequestHeaders.Remove(HeaderNames.Cookie);
             logging.RequestHeaders.Remove(HeaderNames.Authorization);
             logging.ResponseHeaders.Remove(HeaderNames.SetCookie);
             logging.RequestHeaders.Add("Sec-Fetch-Site");
         });
 
-    /// <summary>A cross-site request that changes state is a 403, decided by <see cref="ICsrfProtection"/> (Fetch Metadata, then Origin).</summary>
     public static IApplicationBuilder UseCrossSiteRequestCheck(this IApplicationBuilder app) => app.Use(RefuseCrossSiteAsync);
 
-    /// <summary>Every answer of the API, the session's included, is <c>Cache-Control: no-store</c> unless it says otherwise.</summary>
     public static IApplicationBuilder UseNoStore(this IApplicationBuilder app) => app.Use(NoStoreAsync);
 
-    /// <summary>After authentication: the user's id on the request span and in the log scope of everything the request logs.</summary>
     public static IApplicationBuilder UseUserTelemetry(this IApplicationBuilder app) => app.Use(TagUserAsync);
 
     internal static async Task RefuseCrossSiteAsync(HttpContext context, RequestDelegate next)

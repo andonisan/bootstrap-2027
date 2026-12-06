@@ -4,12 +4,12 @@
       "name": "api",
       "type": "DotnetProjectResource",
       "path": "src/Bootstrap.Server/Bootstrap.Server.csproj",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:39"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:30"
     },
     {
       "name": "bff-client-secret",
       "type": "ParameterResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:27"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:22"
     },
     {
       "name": "bootstrap",
@@ -20,22 +20,22 @@
     {
       "name": "flags-sql-password",
       "type": "ParameterResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:18"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:16"
     },
     {
       "name": "keycloak",
       "type": "KeycloakResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:32"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:24"
     },
     {
       "name": "mailpit",
       "type": "MailPitContainerResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:21"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:19"
     },
     {
       "name": "notifications-sql-password",
       "type": "ParameterResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:16"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:14"
     },
     {
       "name": "sql",
@@ -45,13 +45,13 @@
     {
       "name": "todos-sql-password",
       "type": "ParameterResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:14"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:12"
     },
     {
       "name": "web",
       "type": "JavaScriptAppResource",
       "path": "apps/web",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:60"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:48"
     }
   ],
   "resourceReferences": [
@@ -59,61 +59,61 @@
       "from": "api",
       "to": "bff-client-secret",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:52"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:43"
     },
     {
       "from": "api",
       "to": "bootstrap",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:47"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:38"
     },
     {
       "from": "api",
       "to": "bootstrap",
       "kind": "WithReference",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:31"
+    },
+    {
+      "from": "api",
+      "to": "keycloak",
+      "kind": "WaitFor",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:42"
+    },
+    {
+      "from": "api",
+      "to": "keycloak",
+      "kind": "WithReference",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:41"
+    },
+    {
+      "from": "api",
+      "to": "mailpit",
+      "kind": "WaitFor",
       "at": "src/Bootstrap.AppHost/AppHost.cs:40"
     },
     {
       "from": "api",
-      "to": "keycloak",
-      "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:51"
-    },
-    {
-      "from": "api",
-      "to": "keycloak",
-      "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:50"
-    },
-    {
-      "from": "api",
-      "to": "mailpit",
-      "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:49"
-    },
-    {
-      "from": "api",
       "to": "mailpit",
       "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:48"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:39"
     },
     {
       "from": "keycloak",
       "to": "bff-client-secret",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:35"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:27"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:65"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:53"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:63"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:51"
     }
   ],
   "modules": [
@@ -121,7 +121,7 @@
       "name": "Flags",
       "project": "src/Modules/Flags/Bootstrap.Modules.Flags",
       "moduleClass": "FlagsModule",
-      "at": "src/Modules/Flags/Bootstrap.Modules.Flags/FlagsModule.cs:19",
+      "at": "src/Modules/Flags/Bootstrap.Modules.Flags/FlagsModule.cs:16",
       "summary": "Flags keeps the state of the ops and permission flags of the catalog in SQL Server, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are.",
       "schema": "flags",
       "tables": [
@@ -143,7 +143,7 @@
       "name": "Notifications",
       "project": "src/Modules/Notifications/Bootstrap.Modules.Notifications",
       "moduleClass": "NotificationsModule",
-      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:16",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:17",
       "schema": "notifications",
       "tables": [
         "notifications.InboxMessages",
@@ -219,7 +219,7 @@
         "DueSoonNotice",
         "OverdueNotice"
       ],
-      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/ContextMap.cs:4"
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/ContextMap.cs:3"
     }
   ],
   "endpoints": [
@@ -244,63 +244,63 @@
       "domainMethods": [
         {
           "name": "ChangedAt.Now",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:70"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:63"
         },
         {
           "name": "ChangedBy.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:55"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:49"
         },
         {
           "name": "FlagChoice.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:118"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:101"
         },
         {
           "name": "FlagChoice.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:124"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:106"
         },
         {
           "name": "FlagChoice.StateOf",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:121"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:103"
         },
         {
           "name": "FlagKey.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:16"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:15"
         },
         {
           "name": "FlagKey.KebabCase",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:26"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:25"
         },
         {
           "name": "FlagSetting.Apply",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:65"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:55"
         },
         {
           "name": "FlagSetting.Change",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:52"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:42"
         },
         {
           "name": "FlagSnapshot.Of",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:139"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:120"
         },
         {
           "name": "FlagsErrors.UnknownRole",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagsErrors.cs:41"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagsErrors.cs:40"
         },
         {
           "name": "RoleList.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:36"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:30"
         },
         {
           "name": "RoleList.Distinct",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:46"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:40"
         },
         {
           "name": "Rollout.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:93"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:82"
         },
         {
           "name": "UserList.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:69"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:59"
         }
       ],
       "domainEvents": [
@@ -327,31 +327,31 @@
       "method": "POST",
       "route": "/api/lists",
       "handler": "CreateList.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs:13",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs:12",
       "domainMethods": [
         {
           "name": "CreatedAt.Now",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:12"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:11"
         },
         {
           "name": "ListId.New",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Ids.cs:13"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Ids.cs:12"
         },
         {
           "name": "ListName.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:15"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:14"
         },
         {
           "name": "OccurredAt.From",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:45"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:41"
         },
         {
           "name": "TextRules.Required",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:78"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:71"
         },
         {
           "name": "TodoList.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:31"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:27"
         }
       ],
       "domainEvents": [
@@ -372,11 +372,11 @@
       "domainMethods": [
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:56"
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         }
       ],
       "domainEvents": [],
@@ -393,55 +393,55 @@
       "domainMethods": [
         {
           "name": "Assignee.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:49"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:46"
         },
         {
           "name": "AssigneeChoice.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:64"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:58"
         },
         {
           "name": "CreatedAt.Now",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:12"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:11"
         },
         {
           "name": "DueDate.From",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:60"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:52"
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:56"
         },
         {
           "name": "Item.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:44"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:38"
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         },
         {
           "name": "ItemDraft.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:71"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:64"
         },
         {
           "name": "ItemId.New",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Ids.cs:38"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Ids.cs:36"
         },
         {
           "name": "OccurredAt.From",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:45"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:41"
         },
         {
           "name": "TextRules.Required",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:78"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:71"
         },
         {
           "name": "Title.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:32"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:30"
         },
         {
           "name": "TodoList.AddItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:38"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:34"
         }
       ],
       "domainEvents": [
@@ -466,43 +466,43 @@
       "domainMethods": [
         {
           "name": "Assignee.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:49"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:46"
         },
         {
           "name": "AssigneeChoice.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:64"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:58"
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:56"
         },
         {
           "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:57"
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         },
         {
           "name": "OccurredAt.Now",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:43"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:39"
         },
         {
           "name": "TextRules.Required",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:78"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:71"
         },
         {
           "name": "TodoList.AssignItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:57"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:53"
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:72"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:67"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:47"
         }
       ],
       "domainEvents": [
@@ -525,35 +525,35 @@
       "domainMethods": [
         {
           "name": "CompletedAt.Now",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:29"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:26"
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:56"
         },
         {
           "name": "Item.Complete",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:48"
-        },
-        {
-          "name": "Item.DueStatusAt",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
         },
         {
+          "name": "Item.DueStatusAt",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
+        },
+        {
           "name": "OccurredAt.From",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:45"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:41"
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:72"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:67"
         },
         {
           "name": "TodoList.CompleteItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:53"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:49"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:47"
         }
       ],
       "domainEvents": [
@@ -576,31 +576,31 @@
       "domainMethods": [
         {
           "name": "DueDate.From",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:60"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:52"
         },
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:56"
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         },
         {
           "name": "Item.SetDueDate",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:73"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:64"
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:72"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:67"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:47"
         },
         {
           "name": "TodoList.SetItemDueDate",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:59"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:55"
         }
       ],
       "domainEvents": [],
@@ -619,31 +619,31 @@
       "domainMethods": [
         {
           "name": "DueDate.HasPassed",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:56"
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
         },
         {
           "name": "Item.Reopen",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:57"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:49"
         },
         {
           "name": "OccurredAt.Now",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:43"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:39"
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:72"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:67"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:47"
         },
         {
           "name": "TodoList.ReopenItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:55"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
         }
       ],
       "domainEvents": [
@@ -658,115 +658,115 @@
     {
       "name": "FlagChanged",
       "module": "Flags",
-      "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:75",
+      "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:65",
       "summary": "An admin changed a flag's setting: from what, to what, who and when.",
       "raisedBy": [
         {
           "name": "FlagSetting.Change",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:52"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:42"
         }
       ]
     },
     {
       "name": "ItemAdded",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:20",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:21",
       "summary": "Raised before ItemAssigned when the new item has an assignee. Only the module counts it.",
       "raisedBy": [
         {
           "name": "TodoList.AddItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:38"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:34"
         }
       ]
     },
     {
       "name": "ItemAssigned",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:5",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:6",
       "raisedBy": [
         {
           "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:66"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:57"
         },
         {
           "name": "TodoList.AddItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:38"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:34"
         }
       ],
       "mapsTo": {
         "name": "Assignment",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:14"
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:12"
       }
     },
     {
       "name": "ItemCompleted",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:8",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:9",
       "summary": "An open item became done. AddedAt tells how long it took.",
       "raisedBy": [
         {
           "name": "Item.Complete",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:48"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
         }
       ],
       "mapsTo": {
         "name": "Completion",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:16"
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:14"
       }
     },
     {
       "name": "ItemDueSoon",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:14",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:15",
       "summary": "An open item is due today or tomorrow. Raised once per due date, by the due-date job.",
       "raisedBy": [
         {
           "name": "Item.NoticeDueSoon",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:97"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:84"
         }
       ],
       "mapsTo": {
         "name": "DueSoonNotice",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:18"
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:16"
       }
     },
     {
       "name": "ItemOverdue",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:17",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:18",
       "summary": "An open item's due date has passed. Raised once per due date, by the due-date job.",
       "raisedBy": [
         {
           "name": "Item.NoticeOverdue",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:89"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:76"
         }
       ],
       "mapsTo": {
         "name": "OverdueNotice",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:20"
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:18"
       }
     },
     {
       "name": "ItemReopened",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:11",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:12",
       "summary": "Raised only when the item was done: reopening an open item leaves it as it is and raises nothing.",
       "raisedBy": [
         {
           "name": "Item.Reopen",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:57"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:49"
         }
       ]
     },
     {
       "name": "ListCreated",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:23",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:24",
       "summary": "Raised by TodoList.Create. No integration event follows it: only the module counts it.",
       "raisedBy": [
         {
           "name": "TodoList.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:31"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:27"
         }
       ]
     }
@@ -777,7 +777,7 @@
       "fullName": "Bootstrap.Modules.Todos.Contracts.Assignment",
       "owner": "Todos",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Assignment.cs:6",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Assignment.cs:7",
       "summary": "An item got an assignee, either when it is added with one or when the assignee changes to someone else.",
       "mappedFrom": [
         "ItemAssigned"
@@ -837,7 +837,7 @@
       "fullName": "Bootstrap.Modules.Todos.Contracts.Completion",
       "owner": "Todos",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs:6",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs:7",
       "summary": "An open item was completed. Completing a done item again is not a new completion.",
       "mappedFrom": [
         "ItemCompleted"
@@ -892,7 +892,7 @@
       "fullName": "Bootstrap.Modules.Todos.Contracts.DueSoonNotice",
       "owner": "Todos",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/DueSoonNotice.cs:6",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/DueSoonNotice.cs:7",
       "summary": "An open item is due today or tomorrow: sent once per due date.",
       "mappedFrom": [
         "ItemDueSoon"
@@ -953,7 +953,7 @@
       "fullName": "Bootstrap.Modules.Todos.Contracts.OverdueNotice",
       "owner": "Todos",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/OverdueNotice.cs:6",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/OverdueNotice.cs:7",
       "summary": "An open item's due date has passed: sent once per due date.",
       "mappedFrom": [
         "ItemOverdue"
@@ -1015,7 +1015,7 @@
       "name": "NotifyAssignee",
       "module": "Notifications",
       "event": "Assignment",
-      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:18",
       "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
         "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:33"
@@ -1024,7 +1024,7 @@
         {
           "kind": "mail",
           "target": "SMTP",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:27",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:21",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync",
@@ -1035,7 +1035,7 @@
         {
           "kind": "write",
           "target": "notifications.InboxMessages",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:55",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:52",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync"
@@ -1044,7 +1044,7 @@
         {
           "kind": "write",
           "target": "notifications.Notifications",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:31",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:30",
           "path": [
             "NotifyAssignee.HandleAsync",
             "Notification.ItemAssigned"
@@ -1061,7 +1061,7 @@
       "name": "NotifyAssignee",
       "module": "Notifications",
       "event": "Completion",
-      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:23",
       "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
         "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:34"
@@ -1070,7 +1070,7 @@
         {
           "kind": "mail",
           "target": "SMTP",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:27",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:21",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync",
@@ -1081,7 +1081,7 @@
         {
           "kind": "write",
           "target": "notifications.InboxMessages",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:55",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:52",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync"
@@ -1090,7 +1090,7 @@
         {
           "kind": "write",
           "target": "notifications.Notifications",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:40",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:39",
           "path": [
             "NotifyAssignee.HandleAsync",
             "Notification.ItemCompleted"
@@ -1107,7 +1107,7 @@
       "name": "NotifyAssignee",
       "module": "Notifications",
       "event": "DueSoonNotice",
-      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:31",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:28",
       "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
         "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:35"
@@ -1116,7 +1116,7 @@
         {
           "kind": "mail",
           "target": "SMTP",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:27",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:21",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync",
@@ -1127,7 +1127,7 @@
         {
           "kind": "write",
           "target": "notifications.InboxMessages",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:55",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:52",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync"
@@ -1136,7 +1136,7 @@
         {
           "kind": "write",
           "target": "notifications.Notifications",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:34",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:33",
           "path": [
             "NotifyAssignee.HandleAsync",
             "Notification.ItemDueSoon"
@@ -1153,7 +1153,7 @@
       "name": "NotifyAssignee",
       "module": "Notifications",
       "event": "OverdueNotice",
-      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:36",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:33",
       "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
         "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:36"
@@ -1162,7 +1162,7 @@
         {
           "kind": "mail",
           "target": "SMTP",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:27",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:21",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync",
@@ -1173,7 +1173,7 @@
         {
           "kind": "write",
           "target": "notifications.InboxMessages",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:55",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:52",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync"
@@ -1182,7 +1182,7 @@
         {
           "kind": "write",
           "target": "notifications.Notifications",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:37",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:36",
           "path": [
             "NotifyAssignee.HandleAsync",
             "Notification.ItemOverdue"
@@ -1204,7 +1204,7 @@
       "description": "Changing or clearing the due date of an item that already exists: PUT /api/lists/{listId}/items/{itemId}/due-date and the date field of each item in the web.",
       "owner": "Todos",
       "removeBy": "2027-03-31",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:11",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:7",
       "endpoints": [
         "PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date"
       ]
@@ -1215,7 +1215,7 @@
       "kind": "Permission",
       "description": "A checkbox on a list that hides its done items, for the audience the flag is on for while it is tried out.",
       "owner": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:24",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:20",
       "endpoints": []
     },
     {
@@ -1224,7 +1224,7 @@
       "kind": "Ops",
       "description": "The web reads the lists and the open list again every 10 seconds, so a change made elsewhere shows without a reload. Turn it off to shed that load.",
       "owner": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:17",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:13",
       "endpoints": []
     }
   ],

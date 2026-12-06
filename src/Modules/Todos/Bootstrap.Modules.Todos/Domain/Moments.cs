@@ -2,7 +2,6 @@ using Bootstrap.BuildingBlocks.Domain;
 
 namespace Bootstrap.Modules.Todos.Domain;
 
-/// <summary>When a <see cref="TodoList"/> or an <see cref="Item"/> was created.</summary>
 internal readonly record struct CreatedAt : IValueObject<CreatedAt, DateTimeOffset>
 {
     private CreatedAt(DateTimeOffset value) => Value = value;
@@ -15,11 +14,9 @@ internal readonly record struct CreatedAt : IValueObject<CreatedAt, DateTimeOffs
 
     static CreatedAt IValueObject<CreatedAt, DateTimeOffset>.FromStore(DateTimeOffset value) => new(value);
 
-    /// <summary>How long after this moment <paramref name="later"/> came.</summary>
     public TimeSpan Until(CompletedAt later) => later.Value - Value;
 }
 
-/// <summary>The moment of an <see cref="Item"/>'s <b>Completion</b>.</summary>
 internal readonly record struct CompletedAt : IValueObject<CompletedAt, DateTimeOffset>
 {
     private CompletedAt(DateTimeOffset value) => Value = value;
@@ -33,7 +30,6 @@ internal readonly record struct CompletedAt : IValueObject<CompletedAt, DateTime
     static CompletedAt IValueObject<CompletedAt, DateTimeOffset>.FromStore(DateTimeOffset value) => new(value);
 }
 
-/// <summary>When a domain event happened. No column holds it: the outbox stores the integration event's primitives.</summary>
 internal readonly record struct OccurredAt : IValueObject
 {
     private OccurredAt(DateTimeOffset value) => Value = value;
@@ -45,10 +41,6 @@ internal readonly record struct OccurredAt : IValueObject
     public static OccurredAt From(DateTimeOffset value) => new(value);
 }
 
-/// <summary>
-/// The <b>Due date</b> of an <see cref="Item"/>: a calendar day. It has passed once the next day has begun in UTC, so an item
-/// due on 1 March is <b>Overdue</b> from 2 March at 00:00:00 UTC.
-/// </summary>
 internal readonly record struct DueDate : IValueObject<DueDate, DateOnly>
 {
     private DueDate(DateOnly value) => Value = value;
@@ -63,7 +55,6 @@ internal readonly record struct DueDate : IValueObject<DueDate, DateOnly>
 
     public bool HasPassed(TimeProvider clock) => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime) > Value;
 
-    /// <summary>Earlier than <paramref name="right"/>; EF translates it to a comparison of the stored dates.</summary>
     public static bool operator <(DueDate left, DueDate right) => left.Value < right.Value;
 
     public static bool operator >(DueDate left, DueDate right) => left.Value > right.Value;

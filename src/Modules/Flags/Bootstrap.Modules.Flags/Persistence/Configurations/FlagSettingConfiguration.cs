@@ -6,7 +6,6 @@ namespace Bootstrap.Modules.Flags.Persistence.Configurations;
 
 internal sealed class FlagSettingConfiguration : IEntityTypeConfiguration<FlagSetting>
 {
-    /// <summary>The setting's rowversion: an admin's If-Match is checked against it, and every save moves it on.</summary>
     public const string Version = "Version";
 
     public void Configure(EntityTypeBuilder<FlagSetting> builder)

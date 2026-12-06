@@ -6,7 +6,6 @@ namespace Bootstrap.Modules.Todos.Persistence.Configurations;
 
 internal sealed class TodoListConfiguration : IEntityTypeConfiguration<TodoList>
 {
-    /// <summary>The list's rowversion: every save of the list or of one of its items checks it and moves it on.</summary>
     public const string Version = "Version";
 
     public void Configure(EntityTypeBuilder<TodoList> builder)

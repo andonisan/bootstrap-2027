@@ -2,7 +2,6 @@ using Microsoft.CodeAnalysis;
 
 namespace Bootstrap.Model;
 
-/// <summary>The modules (one bounded context each) and the context-map relationships their assemblies declare.</summary>
 internal static class Modules
 {
     private const string Module = "Bootstrap.BuildingBlocks.Modules.IModule";
@@ -30,7 +29,6 @@ internal static class Modules
         return [.. modules.OrderBy(module => module.Name, StringComparer.Ordinal)];
     }
 
-    /// <summary>Each <c>[assembly: ContextRelationship(upstream, pattern)]</c>, with the upstream's events the downstream handles.</summary>
     public static IReadOnlyList<RelationshipFact> Relationships(ReadContext context, IReadOnlyList<HandlerFact> handlers)
     {
         var relationships = new List<RelationshipFact>();

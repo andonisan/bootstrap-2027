@@ -7,10 +7,6 @@ using Microsoft.EntityFrameworkCore.Design;
 
 namespace Bootstrap.Model;
 
-/// <summary>
-/// The facts only the built assemblies give: an integration event's JSON Schema, from the outbox's own serializer
-/// options, and the tables each DbContext maps, from the model EF Core builds for its design-time factory.
-/// </summary>
 internal static class Runtime
 {
     private static readonly JsonSchemaExporterOptions SchemaOptions = new() { TreatNullObliviousAsNonNullable = true };
@@ -23,7 +19,6 @@ internal static class Runtime
         return schema;
     }
 
-    /// <summary>Every (DbContext, entity) of an assembly, by full type names, mapped to its <c>schema.Table</c>.</summary>
     public static IReadOnlyDictionary<(string Context, string Entity), string> TablesOf(string assembly)
     {
         var tables = new Dictionary<(string, string), string>();

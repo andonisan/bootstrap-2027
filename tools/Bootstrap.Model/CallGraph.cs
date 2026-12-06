@@ -3,24 +3,17 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Bootstrap.Model;
 
-/// <summary>A side effect found in a method body: a mail sent or a table written, and where.</summary>
 internal sealed record Sink(string Kind, string Target, Location At);
 
-/// <summary>What one method body does: the methods it calls (lambdas inside it included), the types it creates, its side effects.</summary>
 internal sealed class MethodFacts
 {
     public HashSet<IMethodSymbol> Calls { get; } = new(SymbolEqualityComparer.Default);
 
-    /// <summary>The types it creates with <c>new</c>, each with its first creation.</summary>
     public Dictionary<INamedTypeSymbol, Location> Creates { get; } = new(SymbolEqualityComparer.Default);
 
     public List<Sink> Sinks { get; } = [];
 }
 
-/// <summary>
-/// The calls between the methods of the loaded projects. A call through an interface declared in the solution reaches
-/// every implementation of it in the solution, so a handler's <c>IMailSender.SendAsync</c> reaches the SMTP client.
-/// </summary>
 internal sealed class CallGraph
 {
     private readonly Dictionary<IMethodSymbol, MethodFacts> _facts = new(SymbolEqualityComparer.Default);
@@ -42,14 +35,12 @@ internal sealed class CallGraph
         return graph;
     }
 
-    /// <summary>Every scanned method body, in a stable order.</summary>
     public IEnumerable<(IMethodSymbol Method, MethodFacts Facts)> Methods => _facts
         .Select(pair => (pair.Key, pair.Value))
         .OrderBy(pair => pair.Key.ToDisplayString(), StringComparer.Ordinal);
 
     public MethodFacts? FactsOf(IMethodSymbol method) => _facts.GetValueOrDefault(method.OriginalDefinition);
 
-    /// <summary>The method that handles an endpoint: a lambda, scanned here, or a method group.</summary>
     public IMethodSymbol Root(SemanticModel model, ExpressionSyntax handler)
     {
         if (handler is AnonymousFunctionExpressionSyntax lambda && model.GetSymbolInfo(lambda).Symbol is IMethodSymbol symbol)
@@ -62,7 +53,6 @@ internal sealed class CallGraph
             ?? throw new ExtractionException($"cannot tell which method handles {handler} at {handler.GetLocation().GetLineSpan()}");
     }
 
-    /// <summary>Every method reachable from <paramref name="start"/>, each with the shortest chain of calls to it.</summary>
     public IReadOnlyList<(IMethodSymbol Method, IReadOnlyList<IMethodSymbol> Path)> Reach(IMethodSymbol start)
     {
         var first = start.OriginalDefinition;
@@ -83,7 +73,6 @@ internal sealed class CallGraph
         return [.. order.Select(method => (method, paths[method]))];
     }
 
-    /// <summary>The calls a method makes, or, for a member of an interface declared here, its implementations here.</summary>
     private IEnumerable<IMethodSymbol> Next(IMethodSymbol method)
     {
         if (method.ContainingType.TypeKind == TypeKind.Interface)
@@ -138,7 +127,6 @@ internal sealed class CallGraph
             if (SinkOf(model, invocation, target) is { } sink)
                 facts.Sinks.Add(sink);
         }
-        // A mapped entity created in its module's code is a row its DbContext inserts: new Item(...) in TodoList.AddItem.
         var assembly = model.Compilation.AssemblyName ?? string.Empty;
         foreach (var (type, at) in facts.Creates)
         {
@@ -148,10 +136,6 @@ internal sealed class CallGraph
         return facts;
     }
 
-    /// <summary>
-    /// The method a call names. A member of a generic interface keeps its type arguments, so a call through
-    /// <c>ICommandHandler&lt;CompleteItem.Command, ItemView&gt;</c> reaches that command's handler and no other.
-    /// </summary>
     private static IMethodSymbol Called(IMethodSymbol target)
     {
         var method = target.ReducedFrom ?? target;

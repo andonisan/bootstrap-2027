@@ -83,7 +83,7 @@
         }
       ],
       "summary": "Notifications handles Assignment with NotifyAssignee.",
-      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:33. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:18), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:33. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
       "tags": [
         {
           "name": "Notifications"
@@ -119,7 +119,7 @@
         }
       ],
       "summary": "Notifications handles Completion with NotifyAssignee.",
-      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:34. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:23), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:34. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
       "tags": [
         {
           "name": "Notifications"
@@ -155,7 +155,7 @@
         }
       ],
       "summary": "Notifications handles DueSoonNotice with NotifyAssignee.",
-      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:31), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:35. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:28), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:35. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
       "tags": [
         {
           "name": "Notifications"
@@ -191,7 +191,7 @@
         }
       ],
       "summary": "Notifications handles OverdueNotice with NotifyAssignee.",
-      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:36), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:36. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:33), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:36. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
       "tags": [
         {
           "name": "Notifications"
@@ -205,7 +205,7 @@
         "name": "Assignment",
         "title": "Assignment",
         "summary": "An item got an assignee, either when it is added with one or when the assignee changes to someone else.",
-        "description": "Bootstrap.Modules.Todos.Contracts.Assignment (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Assignment.cs:6), serialized with the outbox's JSON options.",
+        "description": "Bootstrap.Modules.Todos.Contracts.Assignment (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Assignment.cs:7), serialized with the outbox's JSON options.",
         "contentType": "application/json",
         "payload": {
           "$ref": "#/components/schemas/Assignment"
@@ -215,7 +215,7 @@
         "name": "Completion",
         "title": "Completion",
         "summary": "An open item was completed. Completing a done item again is not a new completion.",
-        "description": "Bootstrap.Modules.Todos.Contracts.Completion (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs:6), serialized with the outbox's JSON options.",
+        "description": "Bootstrap.Modules.Todos.Contracts.Completion (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs:7), serialized with the outbox's JSON options.",
         "contentType": "application/json",
         "payload": {
           "$ref": "#/components/schemas/Completion"
@@ -225,7 +225,7 @@
         "name": "DueSoonNotice",
         "title": "DueSoonNotice",
         "summary": "An open item is due today or tomorrow: sent once per due date.",
-        "description": "Bootstrap.Modules.Todos.Contracts.DueSoonNotice (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/DueSoonNotice.cs:6), serialized with the outbox's JSON options.",
+        "description": "Bootstrap.Modules.Todos.Contracts.DueSoonNotice (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/DueSoonNotice.cs:7), serialized with the outbox's JSON options.",
         "contentType": "application/json",
         "payload": {
           "$ref": "#/components/schemas/DueSoonNotice"
@@ -235,7 +235,7 @@
         "name": "OverdueNotice",
         "title": "OverdueNotice",
         "summary": "An open item's due date has passed: sent once per due date.",
-        "description": "Bootstrap.Modules.Todos.Contracts.OverdueNotice (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/OverdueNotice.cs:6), serialized with the outbox's JSON options.",
+        "description": "Bootstrap.Modules.Todos.Contracts.OverdueNotice (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/OverdueNotice.cs:7), serialized with the outbox's JSON options.",
         "contentType": "application/json",
         "payload": {
           "$ref": "#/components/schemas/OverdueNotice"

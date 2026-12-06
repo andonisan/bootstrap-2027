@@ -4,18 +4,11 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Bootstrap.Model;
 
-/// <summary>
-/// The feature flags of the modules: each <c>new FeatureFlag(...)</c> a field of a module holds, with its constant key,
-/// description, owner, remove-by day (or <c>null</c>) and kind (release when left out), and the endpoints whose fluent
-/// chain calls <c>RequireFlag</c> with it.
-/// A <c>RequireFlag</c> anywhere else, or a flag the extractor cannot read as constants, stops the extraction.
-/// </summary>
 internal static class Flags
 {
     private const string FeatureFlag = "Bootstrap.BuildingBlocks.Features.FeatureFlag";
     private const string Extensions = "Bootstrap.BuildingBlocks.Features.FeatureFlagExtensions";
 
-    /// <summary>A flag as declared, by the field that holds it.</summary>
     internal sealed record Declaration(string Key, string Module, string Kind, string Description, string Owner, string? RemoveBy, string At);
 
     public static IReadOnlyDictionary<ISymbol, Declaration> Declarations(ReadContext context)
@@ -43,11 +36,6 @@ internal static class Flags
         return twice is null ? declarations : throw new ExtractionException($"the flag {twice.Key} is declared twice");
     }
 
-    /// <summary>
-    /// The endpoints with the keys of the flags they require: each RequireFlag call, followed down its receivers to the
-    /// MapGet, MapPost or other Map call of the endpoint it guards. One that reaches no Map call is on a group, or
-    /// elsewhere, and the model would not say which endpoints it hides: the extraction stops.
-    /// </summary>
     public static IReadOnlyList<EndpointFact> Guard(ReadContext context, IReadOnlyDictionary<ISymbol, Declaration> flags, IReadOnlyList<EndpointFact> endpoints)
     {
         var keysAt = new Dictionary<string, SortedSet<string>>(StringComparer.Ordinal);

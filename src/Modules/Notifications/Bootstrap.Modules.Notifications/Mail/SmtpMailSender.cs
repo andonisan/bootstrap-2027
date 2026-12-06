@@ -6,14 +6,8 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.Modules.Notifications.Mail;
 
-/// <summary>Sends plain-text mail over SMTP with System.Net.Mail: docs/decisions/2026-12-05-mail-through-mailpit.md says why.</summary>
 internal sealed class SmtpMailSender(SmtpEndpoint endpoint, IOptions<NotificationsOptions> options) : IMailSender
 {
-    /// <summary>
-    /// A send gives up after <see cref="NotificationsOptions.SendTimeout"/> with a <see cref="TimeoutException"/>, which the
-    /// outbox retries. <c>SmtpClient.Timeout</c> only bounds the synchronous Send, so the send's cancellation does it here:
-    /// without it, a server that keeps the connection but never answers (a paused Mailpit) holds the outbox dispatcher.
-    /// </summary>
     public async Task SendAsync(string to, string subject, string body, CancellationToken cancellationToken)
     {
         var settings = options.Value;

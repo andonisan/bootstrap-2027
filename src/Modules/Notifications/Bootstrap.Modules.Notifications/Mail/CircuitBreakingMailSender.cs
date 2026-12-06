@@ -7,13 +7,10 @@ using Polly.CircuitBreaker;
 
 namespace Bootstrap.Modules.Notifications.Mail;
 
-/// <summary>
-/// Stops calling the SMTP server for <see cref="NotificationsOptions.BreakDuration"/> once
-/// <see cref="NotificationsOptions.BreakAfterFailures"/> sends in a row within a minute failed: docs/decisions/2026-12-06-a-circuit-breaker-around-smtp.md.
-/// While it is open a send throws <see cref="BrokenCircuitException"/> at once, and the outbox retries the message later.
-/// </summary>
 internal sealed partial class CircuitBreakingMailSender : IMailSender
 {
+    private const double OnlyWhenEverySendFailed = 1.0;
+
     private readonly IMailSender _inner;
     private readonly ResiliencePipeline _pipeline;
 
@@ -24,8 +21,7 @@ internal sealed partial class CircuitBreakingMailSender : IMailSender
         _pipeline = new ResiliencePipelineBuilder { TimeProvider = clock }
             .AddCircuitBreaker(new CircuitBreakerStrategyOptions
             {
-                // Every send in the window failed: one bad address among good ones never opens it.
-                FailureRatio = 1.0,
+                FailureRatio = OnlyWhenEverySendFailed,
                 MinimumThroughput = settings.BreakAfterFailures,
                 SamplingDuration = TimeSpan.FromMinutes(1),
                 BreakDuration = settings.BreakDuration,

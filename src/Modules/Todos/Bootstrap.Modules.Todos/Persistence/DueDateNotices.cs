@@ -6,12 +6,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.Modules.Todos.Persistence;
 
-/// <summary>
-/// The job that tells the other modules when an item is due soon or overdue: nothing in the data changes when a day
-/// passes, so a clock has to look. Once a minute it loads up to <see cref="BatchSize"/> lists with an open item owed a
-/// notice, lets each list raise them, and saves: the notice and the record that it was given go to the outbox and the item in one transaction. A list
-/// changed by a request in between fails on its version, and the next run tries the batch again.
-/// </summary>
 internal sealed partial class DueDateNotices(IServiceScopeFactory scopes, TimeProvider clock, ILogger<DueDateNotices> logger) : BackgroundService
 {
     public static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
@@ -27,7 +21,6 @@ internal sealed partial class DueDateNotices(IServiceScopeFactory scopes, TimePr
         }
     }
 
-    /// <summary>One batch of the lists owed a notice; how many notices it raised and saved.</summary>
     internal async Task<int> RunOnceAsync(CancellationToken stoppingToken)
     {
         try
@@ -43,7 +36,7 @@ internal sealed partial class DueDateNotices(IServiceScopeFactory scopes, TimePr
             await db.SaveChangesAsync(stoppingToken);
             return raised;
         }
-        catch (Exception error) when (!stoppingToken.IsCancellationRequested) // The job outlives a failed run (a list changed in between, the database restarting); the next run retries.
+        catch (Exception error) when (!stoppingToken.IsCancellationRequested)
         {
             LogRunFailed(logger, error);
             return 0;

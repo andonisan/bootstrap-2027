@@ -1,13 +1,9 @@
+using System.ComponentModel;
 using Bootstrap.BuildingBlocks.Domain;
 using Bootstrap.BuildingBlocks.Results;
 
 namespace Bootstrap.Modules.Flags.Domain;
 
-/// <summary>
-/// The aggregate: the <b>Setting</b> of one ops or permission flag of the catalog, its state and its audience. Its row
-/// carries the concurrency token that an admin's If-Match is checked against, and every change raises
-/// <see cref="FlagChanged"/>, which the audit keeps.
-/// </summary>
 internal sealed class FlagSetting : AggregateRoot
 {
     private FlagSetting(FlagKey key, StoredKind kind)
@@ -34,10 +30,8 @@ internal sealed class FlagSetting : AggregateRoot
 
     public Audience Audience => new(Roles, Users, Rollout);
 
-    /// <summary>A flag of the catalog this module has no setting for yet: off, as every flag starts.</summary>
     public static FlagSetting Register(FlagKey key, StoredKind kind) => new(key, kind);
 
-    /// <summary>The catalog moved the flag to another stored kind. An ops flag cannot stay selected, so it goes off.</summary>
     public void Reclassify(StoredKind kind)
     {
         Kind = kind;
@@ -45,10 +39,6 @@ internal sealed class FlagSetting : AggregateRoot
             Apply(new FlagChoice(FlagState.Off, Audience.Nobody));
     }
 
-    /// <summary>
-    /// Sets the state and the audience. Only a permission flag can be selected. A choice equal to what the setting holds
-    /// changes nothing and raises nothing.
-    /// </summary>
     public Result<FlagSetting> Change(FlagChoice choice, ChangedBy by, ChangedAt at)
     {
         if (choice.State == FlagState.Selected && Kind == StoredKind.Ops)
@@ -71,13 +61,9 @@ internal sealed class FlagSetting : AggregateRoot
     }
 }
 
-/// <summary>An admin changed a flag's setting: from what, to what, who and when.</summary>
+[Description("An admin changed a flag's setting: from what, to what, who and when.")]
 internal sealed record FlagChanged(FlagKey Key, FlagSnapshot From, FlagSnapshot To, ChangedBy By, ChangedAt At) : IDomainEvent;
 
-/// <summary>
-/// A row of the <b>Audit</b>: one <see cref="FlagChanged"/>, kept as it happened. It is written in the same transaction as
-/// the change and never updated; it is not event sourcing, the setting's row is still the state.
-/// </summary>
 internal sealed class FlagChange : AggregateRoot
 {
     private FlagChange(FlagChangeId id, FlagKey key, FlagSnapshot from, FlagSnapshot to, ChangedBy by, ChangedAt at)
