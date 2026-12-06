@@ -304,3 +304,14 @@ test('the flags view lists each flag with its owner, its endpoints and the days 
   assert.ok(page({ model: { featureFlags }, builtOn: '2027-04-02T00:00:00Z' }).includes('<small class="danger">2 days past</small>'));
   assert.ok(page().includes('This build has no feature flag.'));
 });
+
+test('the flags view says the kind of each flag and where its state is, and that an ops flag has no day to be removed by', () => {
+  const featureFlags = [
+    { key: 'due-dates', kind: 'Release', description: 'Changing a due date.', owner: 'Todos', removeBy: '2027-03-31', at: 'src/Flags.cs:9', endpoints: [] },
+    { key: 'live-refresh', kind: 'Ops', description: 'Reads again.', owner: 'Todos', at: 'src/Flags.cs:17', endpoints: [] },
+  ];
+  const html = page({ model: { featureFlags }, builtOn: '2027-03-01T10:00:00Z' });
+  assert.ok(html.includes('Release<small>configuration of each deploy</small>'));
+  assert.ok(html.includes('Ops<small>SQL Server, set on the admin screen: off or on</small>'));
+  assert.ok(html.includes('<span class="muted">none</span><small>kept while its feature is</small>'));
+});

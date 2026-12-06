@@ -160,7 +160,7 @@ function viewCards(c) {
     ['architecture', 'Architecture', `${plural(model.modules.length, 'module')}, ${plural(model.resources.length, 'resource')}`],
     ['events', 'Events', `${plural(model.integrationEvents.length + model.domainEvents.length, 'event')}, ${plural(model.handlers.length, 'handler')}`],
     ['contracts', 'Contracts', `${plural(c.operations.length, 'HTTP endpoint')}, ${plural(c.channels.length, 'integration event')}`],
-    ['flags', 'Flags', `${plural(model.featureFlags.length, 'feature flag')}, each with a day to be removed by`],
+    ['flags', 'Flags', `${plural(model.featureFlags.length, 'feature flag')}, each with its kind, and a release flag with a day to be removed by`],
     ['decisions', 'Decisions', plural(c.decisions.length, 'decision')],
     ['practices', 'Practices', `${plural(c.practices.length, 'practice')}, each with the reason behind it`],
     ['specs', 'Specifications', `${plural(c.scenarios.length, 'scenario')}, ${plural(c.cases, 'case')} with their examples`],
@@ -427,18 +427,32 @@ function supplyChain(c) {
 
 const daysLeft = (removeBy, today) => Math.round((Date.parse(removeBy) - Date.parse(today)) / 86_400_000);
 
+// Where each kind keeps its state (docs/decisions/2026-12-06-flags-managed-from-a-screen.md).
+const FLAG_STATE = {
+  Release: 'configuration of each deploy',
+  Experiment: 'configuration of each deploy',
+  Ops: 'SQL Server, set on the admin screen: off or on',
+  Permission: 'SQL Server, set on the admin screen: off, on, or on for roles, users and a share',
+};
+
+function removeByCell(f, today) {
+  if (!f.removeBy) return '<td class="num"><span class="muted">none</span><small>kept while its feature is</small></td>';
+  const left = daysLeft(f.removeBy, today);
+  return `<td class="num">${escape(f.removeBy)}<small${left < 0 ? ' class="danger"' : ''}>${left < 0 ? `${plural(-left, 'day')} past` : `${plural(left, 'day')} left`}</small></td>`;
+}
+
 function flagsView(c) {
   const { model, commit } = c;
   const today = c.builtOn.slice(0, 10);
   const rows = model.featureFlags.map((f) => {
-    const left = daysLeft(f.removeBy, today);
+    const kind = f.kind ?? 'Release';
     return `<tr><td class="wide">${code(f.key)}<small>${escape(f.description ?? '')}</small></td><td>${escape(f.owner ?? '')}</td>`
-      + `<td class="num">${escape(f.removeBy ?? '')}<small${left < 0 ? ' class="danger"' : ''}>${left < 0 ? `${plural(-left, 'day')} past` : `${plural(left, 'day')} left`}</small></td>`
+      + `<td>${escape(kind)}<small>${escape(FLAG_STATE[kind] ?? '')}</small></td>${removeByCell(f, today)}`
       + `<td class="wrap">${tags(f.endpoints ?? [], code) || '<span class="muted">none</span>'}</td><td>${source(f.at, commit)}</td></tr>`;
   });
   return view('flags', 'Feature flags', `
-        <p class="intro">A flag lets a piece of the app be merged and deployed turned off. Each one is declared in its module with an owner and a day to be removed by, read from the code into the model, and checked by the <code>flags</code> step, which fails the day after. While a flag is off, the endpoints it guards answer 404, as if they did not exist, and the web hides what they serve. Its state comes from configuration, and the kill switch <code>FeatureFlags:ForceOff:&lt;key&gt;</code> turns it off whatever the state says.</p>${model.featureFlags.length ? `
-        ${table(['Flag', 'Owner', 'Remove by#', 'Endpoints it hides while off', 'Declared at'], rows)}` : `
+        <p class="intro">A flag lets a piece of the app be merged and deployed turned off. Each one is declared in its module with an owner and a kind (Pete Hodgson's four: release, ops, experiment and permission), read from the code into the model. A release flag has a day to be removed by, and the <code>flags</code> step fails the day after; the other kinds live as long as what they switch. A release or experiment flag takes its state from the configuration of each deploy; an ops or permission flag, from SQL Server, where an admin sets it on the <code>/admin/flags</code> screen, with a version against lost updates and an audit of who changed what. While a flag is off, the endpoints it guards answer 404, as if they did not exist, and the web hides what they serve. The kill switch <code>FeatureFlags:ForceOff:&lt;key&gt;</code> in configuration turns a flag off whatever its state says and wherever it is kept.</p>${model.featureFlags.length ? `
+        ${table(['Flag', 'Owner', 'Kind, and where its state is', 'Remove by#', 'Endpoints it hides while off', 'Declared at'], rows)}` : `
         <p>This build has no feature flag.</p>`}`);
 }
 

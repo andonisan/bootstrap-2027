@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { flagProblems, flagReport } from '../check-flags.mjs';
+import { flagProblems, flagReport, needsRemoveBy } from '../check-flags.mjs';
 
 const flag = (removeBy) => ({ key: 'due-dates', owner: 'Todos', at: 'TodosFlags.cs:9', removeBy, endpoints: ['PUT /due-date'] });
 
@@ -19,9 +19,18 @@ test('a flag the day after its remove-by day fails, with its owner and place', (
   assert.match(problem, /due-dates \(TodosFlags\.cs:9, owner Todos\) was to be removed by 2027-03-31/);
 });
 
-test('a flag without a remove-by day, or with one that is not a day, fails', () => {
-  assert.match(flagProblems({ featureFlags: [flag(undefined)] }, '2027-01-01')[0], /has no remove-by day/);
+test('a release flag without a remove-by day, or a flag with one that is not a day, fails', () => {
+  assert.match(flagProblems({ featureFlags: [flag(undefined)] }, '2027-01-01')[0], /is a release flag with no remove-by day/);
+  assert.match(flagProblems({ featureFlags: [{ ...flag(undefined), kind: 'Release' }] }, '2027-01-01')[0], /no remove-by day/);
   assert.match(flagProblems({ featureFlags: [flag('next spring')] }, '2027-01-01')[0], /not a day/);
+});
+
+test('an ops, permission or experiment flag may have no remove-by day, and one it has is checked', () => {
+  for (const kind of ['Ops', 'Permission', 'Experiment']) {
+    assert.deepEqual(flagProblems({ featureFlags: [{ ...flag(undefined), kind }] }, '2027-01-01'), []);
+    assert.match(flagProblems({ featureFlags: [{ ...flag('2027-03-31'), kind }] }, '2027-04-01')[0], /was to be removed by/);
+  }
+  assert.deepEqual(flagReport({ featureFlags: [{ ...flag(undefined), kind: 'Ops' }] }, '2027-03-01'), ['due-dates: Ops flag, kept while its feature is (PUT /due-date)']);
 });
 
 test('a model without flags fails: it predates them', () => {
@@ -44,10 +53,11 @@ test('the script exits 1 on a flag past its day and 0 otherwise', () => {
   assert.match(late.stderr, /FAIL due-dates/);
 });
 
-test('every flag of the committed model has an owner, a description and a remove-by day', () => {
+test('every flag of the committed model has a kind, an owner and a description, and every release flag a remove-by day', () => {
   const model = JSON.parse(readFileSync(new URL('../../docs/model/model.json', import.meta.url), 'utf8'));
   assert.ok(model.featureFlags.length > 0);
-  assert.ok(model.featureFlags.every((each) => each.removeBy && each.owner && each.description));
+  assert.ok(model.featureFlags.every((each) => each.kind && each.owner && each.description));
+  assert.ok(model.featureFlags.filter(needsRemoveBy).every((each) => each.removeBy));
 });
 
 test('the web knows exactly the flags of the catalog', () => {
