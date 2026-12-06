@@ -19,6 +19,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { homedir, tmpdir } from 'node:os';
 import { dirname, extname, join, resolve } from 'node:path';
 import { readDecisions } from './check-decisions.mjs';
+import { readPractices } from './check-practices.mjs';
 import { namePattern } from './check-public-ready.mjs';
 import { renderBoard } from './health/board.mjs';
 import { glossaryPath, glossaryTerms } from './model/glossary.mjs';
@@ -136,6 +137,11 @@ const decisions = () => readDecisions(ROOT).filter((decision) => !decision.error
   file, id: data.id, title: data.title, status: data.status, date: data.date, enforcedBy: data['enforced-by'] ?? [], tags: data.tags ?? [], modules: data.modules ?? [],
 }));
 
+/** The practice sheets' frontmatter, as the dashboard lists them; one that does not parse is left to the practices step. */
+const practices = () => readPractices(ROOT).filter((practice) => !practice.error).map(({ file, data }) => ({
+  file, id: data.id, title: data.title, decisions: data.decisions ?? [], rules: data.rules ?? [], steps: data.steps ?? [], unenforcedReason: data['unenforced-reason'],
+}));
+
 function features() {
   const dir = 'tests/Bootstrap.Specs/Features';
   return readdirSync(join(ROOT, dir)).filter((name) => name.endsWith('.feature')).sort()
@@ -184,6 +190,7 @@ async function main() {
     model,
     glossaries: glossaryTermCounts(model),
     decisions: decisions(),
+    practices: practices(),
     features: features(),
     supply: supply(opts.out, published),
     steps: JSON.parse(sh('node', ['scripts/verify.mjs', '--list'], { capture: true })),

@@ -17,7 +17,7 @@ export const STEP_GROUPS = [
     'duplication', 'modules-diagram', 'module-coupling', 'contrast']],
   ['Anti-slop and prose', ['slopwatch', 'aislop', 'prose', 'slopcheck', 'ai-guard', 'comments', 'markdown', 'pr-template']],
   ['Security', ['semgrep', 'gitleaks', 'trivy', 'sbom', 'loop-lint']],
-  ['Model, catalog and decisions', ['model', 'decisions', 'flags']],
+  ['Model, catalog and decisions', ['model', 'decisions', 'practices', 'flags']],
   ['Health and public-ready', ['health', 'public-ready']],
 ];
 
@@ -36,7 +36,7 @@ export function groupSteps(steps) {
 const NAV = [
   [null, [['overview', 'Overview']]],
   ['Quality', [['pipeline', 'Pipeline'], ['signals', 'Signals'], ['delivery', 'Delivery']]],
-  ['Design', [['architecture', 'Architecture'], ['events', 'Events'], ['contracts', 'Contracts'], ['flags', 'Flags'], ['decisions', 'Decisions']]],
+  ['Design', [['architecture', 'Architecture'], ['events', 'Events'], ['contracts', 'Contracts'], ['flags', 'Flags'], ['decisions', 'Decisions'], ['practices', 'Practices']]],
   ['Behaviour', [['specs', 'Specifications']]],
   ['Supply chain', [['supply-chain', 'SBOM']]],
 ];
@@ -110,14 +110,14 @@ function eventChannels(document) {
 
 /** What every view reads, worked out once from the data scripts/site.mjs gathered. */
 function context(data) {
-  const { steps, health, baseline, commit, builtOn = new Date().toISOString(), history = null, published = {}, model = {}, decisions = [], features = [], supply = null, contracts = {}, glossaries = {} } = data;
+  const { steps, health, baseline, commit, builtOn = new Date().toISOString(), history = null, published = {}, model = {}, decisions = [], practices = [], features = [], supply = null, contracts = {}, glossaries = {} } = data;
   const signals = health.signals ?? [];
   const byId = new Map(signals.map((signal) => [signal.id, signal]));
   const blocking = steps.filter((step) => modeOf(step) === 'blocking').length;
   const floors = Object.keys(baseline.floors).length;
   const scenarios = features.flatMap((feature) => feature.scenarios);
   return {
-    steps, health, commit, builtOn, history, published, decisions, features, supply, signals, byId, blocking, floors, scenarios, glossaries,
+    steps, health, commit, builtOn, history, published, decisions, practices, features, supply, signals, byId, blocking, floors, scenarios, glossaries,
     operations: httpOperations(contracts.openApi), channels: eventChannels(contracts.asyncApi),
     groups: groupSteps(steps),
     gapOf: new Map((health.steps ?? []).filter((step) => step.gap).map((step) => [step.id, step])),
@@ -162,6 +162,7 @@ function viewCards(c) {
     ['contracts', 'Contracts', `${plural(c.operations.length, 'HTTP endpoint')}, ${plural(c.channels.length, 'integration event')}`],
     ['flags', 'Flags', `${plural(model.featureFlags.length, 'feature flag')}, each with a day to be removed by`],
     ['decisions', 'Decisions', plural(c.decisions.length, 'decision')],
+    ['practices', 'Practices', `${plural(c.practices.length, 'practice')}, each with the reason behind it`],
     ['specs', 'Specifications', `${plural(c.scenarios.length, 'scenario')}, ${plural(c.cases, 'case')} with their examples`],
     ['supply-chain', 'SBOM', supply ? `${plural(supply.summary?.components ?? supply.packages.length, 'package')}, ${plural(accepted, 'accepted exception')}` : 'Not in this build'],
   ];
@@ -457,6 +458,22 @@ function decisionsView(c) {
         <p>This build read no decision.</p>`}`);
 }
 
+function practicesView(c) {
+  const link = (file, text) => `<a href="${escape(`${REPOSITORY}/blob/main/${encodeURI(file ?? '')}`)}">${escape(text)}</a>`;
+  const titles = new Map(c.decisions.map((d) => [d.id, d]));
+  const rows = c.practices.map((p) => `<tr data-row><td class="wide">${link(p.file, p.title ?? p.id)}</td>`
+    + `<td class="wrap">${(p.decisions ?? []).map((id) => (titles.has(id) ? link(titles.get(id).file, titles.get(id).title ?? id) : escape(id))).join('<br>')}</td>`
+    + `<td class="wrap">${tags((p.rules ?? []).map(code), (item) => item)}</td>`
+    + `<td class="wrap">${stepLinks(p.steps ?? []) || `<span class="muted">${escape(p.unenforcedReason ?? 'no step')}</span>`}</td></tr>`);
+  return view('practices', 'Practices', `
+        <p class="intro">Why the repository does each thing the way it does, one sheet per practice in <code>docs/practices/</code>: its essence, the problem it solves here, its cost, when not to apply it and where it comes from. Each one cites its decision and the rules and steps that enforce it, and the <code>practices</code> step fails when an accepted decision has no sheet.</p>${c.practices.length ? `
+        <div data-filter>
+          ${filters({ search: 'Search practices' })}
+          ${table(['Practice', 'Decision', 'Rules', 'Enforced by'], rows)}
+        </div>` : `
+        <p>This build read no practice.</p>`}`);
+}
+
 function sidebar() {
   const group = ([label, links], i) => `
         <div class="nav-group">${label ? `<p class="nav-label" id="nav-${i}">${label}</p>` : ''}
@@ -493,7 +510,7 @@ ${data.tokens}${STYLE}
   </header>
   <div class="shell">
     ${sidebar()}
-    <main class="main">${[overview, pipeline, signalsView, delivery, architecture, events, contractsView, flagsView, decisionsView, specs, supplyChain].map((render) => render(c)).join('')}
+    <main class="main">${[overview, pipeline, signalsView, delivery, architecture, events, contractsView, flagsView, decisionsView, practicesView, specs, supplyChain].map((render) => render(c)).join('')}
       <footer>Built from <a href="${REPOSITORY}/commit/${escape(encodeURIComponent(c.commit))}"><code>${c.short}</code></a>. MIT licensed.</footer>
     </main>
   </div>

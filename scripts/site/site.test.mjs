@@ -9,7 +9,7 @@ import { supplyChain } from './supply.mjs';
 
 const ROOT = join(import.meta.dirname, '../..');
 const steps = JSON.parse(spawnSync('node', ['scripts/verify.mjs', '--list'], { cwd: ROOT, encoding: 'utf8' }).stdout);
-const VIEWS = ['overview', 'pipeline', 'signals', 'delivery', 'architecture', 'events', 'contracts', 'flags', 'decisions', 'specs', 'supply-chain'];
+const VIEWS = ['overview', 'pipeline', 'signals', 'delivery', 'architecture', 'events', 'contracts', 'flags', 'decisions', 'practices', 'specs', 'supply-chain'];
 const page = (data = {}) => dashboardPage({ steps, health: { failures: [], signals: [] }, baseline: { floors: {} }, tokens: '', commit: 'abc', ...data });
 const count = (html, text) => html.split(text).length - 1;
 
@@ -179,6 +179,23 @@ test('the architecture, events and decisions views list what the model and the f
   assert.ok(html.includes('href="https://github.com/andonisan/bootstrap-2027/blob/main/docs/decisions/one.md">One &quot;model&quot;</a>'));
   assert.ok(html.includes('<a class="tag" href="#pipeline"><code>model</code></a>'));
   assert.ok(html.includes('data-chip="ci" aria-pressed="false">ci 1</button>'));
+});
+
+test('the practices view lists each sheet with its decisions, rules and steps, or why nothing enforces it', () => {
+  const html = page({
+    decisions: [{ id: 'one', title: 'One <decision>', status: 'accepted', file: 'docs/decisions/one.md' }],
+    practices: [
+      { id: 'enforced', title: 'Errors as values', file: 'docs/practices/enforced.md', decisions: ['one'], rules: ['CQS008'], steps: ['api-build'] },
+      { id: 'written', title: 'Only written', file: 'docs/practices/written.md', decisions: ['gone'], rules: [], steps: [], unenforcedReason: 'A choice of <framework>.' },
+    ],
+  });
+  assert.ok(html.includes('<p>2 practices, each with the reason behind it</p>'));
+  assert.ok(html.includes('href="https://github.com/andonisan/bootstrap-2027/blob/main/docs/practices/enforced.md">Errors as values</a>'));
+  assert.ok(html.includes('href="https://github.com/andonisan/bootstrap-2027/blob/main/docs/decisions/one.md">One &lt;decision&gt;</a>'));
+  assert.ok(html.includes('<span class="tag"><code>CQS008</code></span>'));
+  assert.ok(html.includes('<a class="tag" href="#pipeline"><code>api-build</code></a>'));
+  assert.ok(html.includes('<td class="wrap">gone</td>'));
+  assert.ok(html.includes('<span class="muted">A choice of &lt;framework&gt;.</span>'));
 });
 
 test('the contracts view groups the endpoints by tag and lists each event with who sends and receives it', () => {
