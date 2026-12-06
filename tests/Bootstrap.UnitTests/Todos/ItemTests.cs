@@ -34,7 +34,7 @@ public sealed class ItemTests
         var item = NewItem();
         _list.CompleteItem(item.Id, CompletedAt.From(A.Now)).OrThrow();
 
-        Assert.Same(item, _list.ReopenItem(item.Id).OrThrow());
+        Assert.Same(item, _list.ReopenItem(item.Id, OccurredAt.From(A.Now)).OrThrow());
 
         Assert.Equal(ItemState.Open, item.State);
         Assert.Null(item.CompletedAt);

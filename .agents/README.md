@@ -10,6 +10,8 @@ The skills here take one issue from an idea to a reviewed branch. Each is a `SKI
 | [`review-diff`](skills/review-diff/SKILL.md) | The branch after verify is green | `approved`, or `rejected` with findings |
 | [`retro`](skills/retro/SKILL.md) | The approved branch | What the change taught, or nothing |
 
+One skill is outside the loop and serves `implement`: [`add-a-slice`](skills/add-a-slice/SKILL.md) adds a use case to a module as one file, with its validator, its handler and its tests (`/add-a-slice Todos ArchiveList`).
+
 Verify is a script rather than a skill: `scripts/loop/verify.mjs` runs `aspire do ci` with `CI` set and `scripts/check-change.mjs` against the base, so whether the checks passed is never an agent's call.
 
 ## Slash commands, Conductor and other agents

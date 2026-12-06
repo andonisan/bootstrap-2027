@@ -6,8 +6,12 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.UnitTests.Messaging;
 
-public sealed class MessagingRegistrationTests
+public sealed class MessagingRegistrationTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
+    public async ValueTask InitializeAsync() => await database.ResetAsync(new MessagingDbContext(database.Options<MessagingDbContext>()));
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
+
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private sealed class Sink
@@ -24,13 +28,12 @@ public sealed class MessagingRegistrationTests
         }
     }
 
-    private static ServiceProvider Outbox(params KeyValuePair<string, string?>[] settings)
+    private ServiceProvider Outbox(params KeyValuePair<string, string?>[] settings)
     {
-        var database = Guid.NewGuid().ToString();
         return new ServiceCollection()
             .AddLogging()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection(settings).Build())
-            .AddDbContext<MessagingDbContext>(options => options.UseInMemoryDatabase(database))
+            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(database.ConnectionString))
             .AddOutbox<MessagingDbContext>()
             .BuildServiceProvider();
     }

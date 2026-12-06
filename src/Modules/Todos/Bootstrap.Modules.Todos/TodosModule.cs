@@ -1,9 +1,10 @@
 using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.BuildingBlocks.Modules;
+using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.BuildingBlocks.UseCases;
 using Bootstrap.Modules.Todos.Features;
-using Bootstrap.Modules.Todos.Features.Items;
+using Bootstrap.Modules.Todos.Domain;
 using Bootstrap.Modules.Todos.Persistence;
 using Bootstrap.Modules.Todos.Telemetry;
 using Microsoft.AspNetCore.Routing;
@@ -23,7 +24,11 @@ public sealed class TodosModule : IModule
         builder.Services.AddOutbox<TodosDbContext>();
         builder.Services.AddSingleton<TodosTelemetry>();
         builder.Services.AddFeatureFlag(TodosFlags.DueDates);
-        builder.Services.AddScoped<ItemChanges>();
+        builder.Services
+            .AddDomainEventHandler<ListCreated, TodosProbe>()
+            .AddDomainEventHandler<ItemAdded, TodosProbe>()
+            .AddDomainEventHandler<ItemCompleted, TodosProbe>()
+            .AddDomainEventHandler<ItemReopened, TodosProbe>();
         builder.Services.AddUseCases(typeof(TodosModule).Assembly);
     }
 

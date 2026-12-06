@@ -48,8 +48,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public async ValueTask InitializeAsync()
     {
-        await using var db = new NotificationsDbContext(new DbContextOptionsBuilder<NotificationsDbContext>().UseSqlServer(ConnectionString).Options);
-        await db.Database.EnsureDeletedAsync(TestContext.Current.CancellationToken);
+        await ModuleDatabase.EmptyAsync(ConnectionString, ModuleUsers.Schemas, TestContext.Current.CancellationToken);
         _ = Services;
     }
 

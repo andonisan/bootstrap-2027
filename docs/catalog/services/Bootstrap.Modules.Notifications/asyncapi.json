@@ -63,7 +63,7 @@
         }
       ],
       "summary": "Notifications handles Assignment with NotifyAssignee.",
-      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:30. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:31. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
       "tags": [
         {
           "name": "Notifications"
@@ -99,7 +99,7 @@
         }
       ],
       "summary": "Notifications handles Completion with NotifyAssignee.",
-      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:31. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:32. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
       "tags": [
         {
           "name": "Notifications"

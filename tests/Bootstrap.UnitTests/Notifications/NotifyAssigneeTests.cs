@@ -7,17 +7,18 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.UnitTests.Notifications;
 
-public sealed class NotifyAssigneeTests : IAsyncDisposable
+public sealed class NotifyAssigneeTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
 
-    private readonly string _database = Guid.NewGuid().ToString();
+    private readonly TestDatabase _database;
     private readonly FakeMailSender _mail = new();
     private readonly NotificationsDbContext _db;
     private readonly NotifyAssignee _handler;
 
-    public NotifyAssigneeTests()
+    public NotifyAssigneeTests(TestDatabase database)
     {
+        _database = database;
         _db = NewContext();
         _handler = new NotifyAssignee(_db, _mail, new Messaging.Clock(Now), Options.Create(new NotificationsOptions()));
     }
@@ -25,7 +26,9 @@ public sealed class NotifyAssigneeTests : IAsyncDisposable
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
     private NotificationsDbContext NewContext() =>
-        new(new DbContextOptionsBuilder<NotificationsDbContext>().UseInMemoryDatabase(_database).Options);
+        new(_database.Options<NotificationsDbContext>());
+
+    public async ValueTask InitializeAsync() => await _database.ResetAsync(NewContext());
 
     private static Assignment Assigned(string assignee = "ana") =>
         new(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), Guid.NewGuid(), "Book the van", assignee, null);

@@ -11,5 +11,13 @@ BOOT003 | Design | Error | IntegrationEventOwnershipAnalyzer
 OPT001 | Reliability | Error | OptionsValidatedOnStartAnalyzer
 DDD001 | Design | Error | NoPrimitivesInTheDomainAnalyzer
 DDD002 | Design | Error | ThroughTheAggregateRootAnalyzer
+CQS002 | Design | Error | UseCaseShapeAnalyzer
+CQS003 | Design | Error | UseCaseShapeAnalyzer
+CQS004 | Design | Error | UseCaseCodeAnalyzer
+CQS005 | Design | Error | UseCaseCodeAnalyzer
+CQS006 | Design | Error | UseCaseCodeAnalyzer
+CQS007 | Design | Error | UseCaseCodeAnalyzer
+CQS008 | Design | Error | UseCaseCodeAnalyzer
+CQS009 | Design | Error | UseCaseShapeAnalyzer
 CQS010 | Design | Error | ResultAnalyzer
 CQS011 | Design | Error | ResultAnalyzer

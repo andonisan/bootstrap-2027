@@ -4,9 +4,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bootstrap.UnitTests.Messaging;
 
-public sealed class EnqueueIntegrationEventsTests
+public sealed class EnqueueIntegrationEventsTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
+
+    private MessagingDbContext NewContext() => new(database.Options<MessagingDbContext>());
+
+    public async ValueTask InitializeAsync() => await database.ResetAsync(NewContext());
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -16,7 +22,7 @@ public sealed class EnqueueIntegrationEventsTests
     [Fact]
     public async Task The_mapped_domain_events_land_in_the_outbox_and_the_entity_forgets_them()
     {
-        await using var db = MessagingDbContext.Create(Guid.NewGuid().ToString());
+        await using var db = NewContext();
         var pinger = new Pinger();
         db.Pingers.Add(pinger);
         pinger.Ping("one");
@@ -36,7 +42,7 @@ public sealed class EnqueueIntegrationEventsTests
     [Fact]
     public async Task An_entity_added_by_reference_is_found_too()
     {
-        await using var db = MessagingDbContext.Create(Guid.NewGuid().ToString());
+        await using var db = NewContext();
         var pinger = new Pinger();
         db.Pingers.Add(pinger);
         await db.SaveChangesAsync(Ct);

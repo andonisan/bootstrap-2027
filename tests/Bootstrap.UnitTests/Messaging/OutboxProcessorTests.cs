@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.UnitTests.Messaging;
 
-public sealed class OutboxProcessorTests : IAsyncDisposable
+public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
 
@@ -17,15 +17,17 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
     private readonly RecordingLoggerProvider _logs = new();
     private readonly ServiceProvider _services;
 
-    public OutboxProcessorTests()
+    private readonly TestDatabase _database;
+
+    public OutboxProcessorTests(TestDatabase database)
     {
-        var database = Guid.NewGuid().ToString();
+        _database = database;
         _services = new ServiceCollection()
             .AddLogging(logging => logging.AddProvider(_logs))
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("Outbox:PollInterval", "00:00:00.010")]).Build())
             .AddSingleton<TimeProvider>(_clock)
             .AddSingleton(_handler)
-            .AddDbContext<MessagingDbContext>(options => options.UseInMemoryDatabase(database))
+            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString))
             .AddOutbox<MessagingDbContext>()
             .Configure<OutboxOptions>(options =>
             {
@@ -34,6 +36,12 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
             })
             .AddIntegrationEventHandler<Ping, PingHandler>()
             .BuildServiceProvider();
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        await using var scope = _services.CreateAsyncScope();
+        await _database.ResetAsync(scope.ServiceProvider.GetRequiredService<MessagingDbContext>());
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -237,13 +245,12 @@ public sealed class OutboxProcessorTests : IAsyncDisposable
     [Fact]
     public async Task The_dispatcher_takes_the_next_batch_at_once_and_waits_only_when_the_outbox_is_drained()
     {
-        var database = Guid.NewGuid().ToString();
         await using var slow = new ServiceCollection()
             .AddLogging()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("Outbox:PollInterval", "01:00:00"), new("Outbox:BatchSize", "2")]).Build())
             .AddSingleton<TimeProvider>(_clock)
             .AddSingleton(_handler)
-            .AddDbContext<MessagingDbContext>(options => options.UseInMemoryDatabase(database))
+            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString))
             .AddOutbox<MessagingDbContext>()
             .AddIntegrationEventHandler<Ping, PingHandler>()
             .BuildServiceProvider();

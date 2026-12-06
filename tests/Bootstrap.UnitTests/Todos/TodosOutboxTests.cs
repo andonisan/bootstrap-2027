@@ -8,10 +8,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bootstrap.UnitTests.Todos;
 
-public sealed class TodosOutboxTests
+public sealed class TodosOutboxTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
-    private static TodosDbContext NewContext(string? database = null) =>
-        new(new DbContextOptionsBuilder<TodosDbContext>().UseInMemoryDatabase(database ?? Guid.NewGuid().ToString()).Options);
+    private TodosDbContext NewContext() => new(database.Options<TodosDbContext>());
+
+    public async ValueTask InitializeAsync() => await database.ResetAsync(NewContext());
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
@@ -48,16 +51,15 @@ public sealed class TodosOutboxTests
     [Fact]
     public async Task The_value_objects_are_stored_as_their_values_and_read_back()
     {
-        var database = Guid.NewGuid().ToString();
         var list = A.List("Garden");
         var item = A.AddTo(list, "Cut the grass", new DateOnly(2027, 3, 4), "ana");
-        await using (var db = NewContext(database))
+        await using (var db = NewContext())
         {
             db.Lists.Add(list);
             await db.SaveChangesAsync(Ct);
         }
 
-        await using var read = NewContext(database);
+        await using var read = NewContext();
         var stored = await read.Lists.Include(l => l.Items).SingleAsync(l => l.Id == list.Id, Ct);
 
         Assert.Equal(list.Name, stored.Name);
@@ -68,14 +70,13 @@ public sealed class TodosOutboxTests
     [Fact]
     public async Task A_change_to_an_item_updates_its_list_so_the_list_version_is_checked()
     {
-        var database = Guid.NewGuid().ToString();
         var list = A.List();
-        await using (var db = NewContext(database))
+        await using (var db = NewContext())
         {
             db.Lists.Add(list);
             await db.SaveChangesAsync(Ct);
         }
-        await using var change = NewContext(database);
+        await using var change = NewContext();
         var loaded = await change.Lists.Include(l => l.Items).SingleAsync(Ct);
         var untouched = await change.Lists.CountAsync(Ct);
 
@@ -89,15 +90,14 @@ public sealed class TodosOutboxTests
     [Fact]
     public async Task An_unchanged_list_stays_unchanged()
     {
-        var database = Guid.NewGuid().ToString();
-        await using (var db = NewContext(database))
+        await using (var db = NewContext())
         {
             var list = A.List();
             A.AddTo(list);
             db.Lists.Add(list);
             await db.SaveChangesAsync(Ct);
         }
-        await using var read = NewContext(database);
+        await using var read = NewContext();
         var loaded = await read.Lists.Include(l => l.Items).SingleAsync(Ct);
 
         read.TouchChangedAggregates();

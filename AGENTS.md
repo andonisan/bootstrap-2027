@@ -17,6 +17,7 @@ aspire do <step>                        # one check and the steps it needs; node
 node scripts/verify.mjs                 # every check, in order, with a summary and timings
 node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
 dotnet test --project tests/Bootstrap.ChaosTests   # the chaos cases of docs/chaos.md, against the AppHost (needs a container runtime)
+node scripts/verify.mjs --step test-unit   # the unit tests, the database ones against a SQL Server of their own, emptied with Respawn
 node scripts/verify.mjs --step specs    # the Gherkin scenarios of tests/Bootstrap.Specs, with a SQL Server and a Mailpit of their own
 node scripts/verify.mjs --step sbom     # the CycloneDX SBOM in .verify/sbom/, and every licence against license-policy.json
 E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
@@ -82,7 +83,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The trend of each signal and the AI share | `/health/history.json` on the site (`scripts/health/trend.mjs`, extended by `scripts/site.mjs --history`), `scripts/health/ai.mjs` |
 | What must hold before the repository is public | `scripts/check-public-ready.mjs`, the names in `scripts/public-ready/config.json`, `LICENSE` |
 | Analyzer rules | `code-patterns.globalconfig` (Meziantou, Roslynator), `scripts/sonar-rules.mjs` (writes `sonar.globalconfig`), `SonarLint.xml` (thresholds) |
-| The repository's own analyzers (BOOT001 to BOOT003, OPT001, DDD001, DDD002, CQS010, CQS011) and their exemptions (composition root, test code) | `src/Bootstrap.Analyzers/`, `.editorconfig` |
+| The repository's own analyzers (BOOT001 to BOOT003, OPT001, DDD001, DDD002, CQS002 to CQS011) and their exemptions (composition root, test code) | `src/Bootstrap.Analyzers/`, `.editorconfig` |
 | The APIs no project may call (RS0030: the system clock, `Stopwatch.StartNew`, `Task.Delay` without a `TimeProvider`) | `BannedSymbols.txt` |
 | Result, Error and their translation to HTTP; typed ids and value objects | `src/Bootstrap.BuildingBlocks/Results/`, `Http/ResultHttp.cs`, `Domain/`; why, in `docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md` |
 | The module diagram | `docs/modules.mmd`, written by `scripts/modules-diagram.mjs` |

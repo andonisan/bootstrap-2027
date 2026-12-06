@@ -27,7 +27,7 @@ Tests keep their assertions and run: deleting, skipping or weakening one to get 
 
 Build and test what you changed, and record each command:
 
-- `dotnet build Bootstrap.slnx -c Release` and the test project you touched, such as `dotnet test --project tests/Bootstrap.UnitTests/Bootstrap.UnitTests.csproj -c Release`.
+- `dotnet build Bootstrap.slnx -c Release` and the tests you touched through their step, which starts the SQL Server they run against: `node scripts/verify.mjs --step test-unit`, `--step test-functional` or `--step specs`. A new use case follows the [`add-a-slice`](../add-a-slice/SKILL.md) skill.
 - For the web, `pnpm --filter @bootstrap/web exec vitest run` and `pnpm --filter @bootstrap/web exec tsc --noEmit -p tsconfig.json`.
 - `node scripts/check-change.mjs --base <base> --seam .loop/<n>/seam.txt`, which verify runs again.
 

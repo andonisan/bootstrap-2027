@@ -38,6 +38,12 @@
       "labels": ["rule"]
     },
     {
+      "name": "bootstrap.use_case.duration",
+      "type": "histogram",
+      "unit": "s",
+      "labels": ["use_case", "outcome"]
+    },
+    {
       "name": "http.server.request.duration",
       "type": "histogram",
       "unit": "s",
@@ -45,6 +51,8 @@
     }
   ],
   "spans": [
+    "todos.lists.get",
+    "todos.list.get",
     "todos.list.create",
     "todos.item.add",
     "todos.item.complete",

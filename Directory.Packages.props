@@ -23,6 +23,8 @@
 
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
     <PackageVersion Include="Microsoft.FeatureManagement" Version="4.8.0" />
+    <!-- One validator per command, calling the value objects' factories, and the options checked at startup (docs/decisions/2026-12-06-use-cases-behind-decorators.md). -->
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
     <PackageVersion Include="OpenTelemetry" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.21.0" />
@@ -33,7 +35,8 @@
 
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="11.0.0" />
+    <!-- Empties the tables between tests and keeps the schema and its migrations history: tests run against SQL Server, never EF Core InMemory. -->
+    <PackageVersion Include="Respawn" Version="7.0.0" />
     <!-- The version EF Core SqlServer 11.0.0 already brings; the chaos tests read the outbox with it. -->
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.1" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />

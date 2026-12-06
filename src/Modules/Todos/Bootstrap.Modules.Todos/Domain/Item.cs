@@ -44,10 +44,17 @@ internal sealed class Item : Entity
         if (State == ItemState.Done)
             return null;
         CompletedAt = at;
-        return new ItemCompleted(ListId, Id, Title, Assignee, OccurredAt.From(at.Value));
+        return new ItemCompleted(ListId, Id, Title, Assignee, CreatedAt, OccurredAt.From(at.Value));
     }
 
-    internal void Reopen() => CompletedAt = null;
+    /// <summary>Reopens a done item; an open one stays as it was, and nothing is reopened.</summary>
+    internal ItemReopened? Reopen(OccurredAt at)
+    {
+        if (State == ItemState.Open)
+            return null;
+        CompletedAt = null;
+        return new ItemReopened(ListId, Id, at);
+    }
 
     /// <summary>Sets or clears the assignee. Only someone new is an assignment.</summary>
     internal ItemAssigned? AssignTo(Assignee? assignee, OccurredAt at)

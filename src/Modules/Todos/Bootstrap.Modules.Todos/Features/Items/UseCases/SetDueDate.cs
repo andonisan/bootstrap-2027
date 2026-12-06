@@ -1,8 +1,11 @@
 using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.Modules.Todos.Domain;
+using Bootstrap.Modules.Todos.Persistence;
+using Bootstrap.Modules.Todos.Telemetry;
 
 namespace Bootstrap.Modules.Todos.Features.Items.UseCases;
 
+[UseCase("todos.item.set_due_date")]
 internal sealed class SetDueDate : IUseCase
 {
     public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
@@ -14,12 +17,13 @@ internal sealed class SetDueDate : IUseCase
 
     internal sealed record Request(DateOnly? DueDate);
 
-    internal sealed record Command(ListId ListId, ItemId ItemId, DateOnly? DueDate) : ICommand<ItemView>;
+    [WithoutValidator("Typed ids from the route and a date JSON already parsed; any day, or none, is a due date.")]
+    internal sealed record Command(
+        [property: SpanTag(TodosTelemetry.ListIdTag)] ListId ListId, [property: SpanTag(TodosTelemetry.ItemIdTag)] ItemId ItemId, DateOnly? DueDate) : ICommand<ItemView>;
 
-    internal sealed class Handler(ItemChanges changes) : ICommandHandler<Command, ItemView>
+    internal sealed class Handler(TodosDbContext db, TimeProvider clock) : ICommandHandler<Command, ItemView>
     {
         public Task<Result<ItemView>> HandleAsync(Command command, CancellationToken cancellationToken) =>
-            changes.ApplyAsync("todos.item.set_due_date", command.ListId, command.ItemId,
-                list => list.SetItemDueDate(command.ItemId, Domain.DueDate.From(command.DueDate)), cancellationToken);
+            db.ChangeItemAsync(command.ListId, list => list.SetItemDueDate(command.ItemId, Domain.DueDate.From(command.DueDate)), clock, cancellationToken);
     }
 }

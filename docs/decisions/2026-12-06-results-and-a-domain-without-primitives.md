@@ -74,7 +74,7 @@ Oskar Dudycz's rule from "Should you throw, return a result, or neither?":
 ### What stays from modules and validation
 
 - The server lists its modules in `Program.cs`. A module is one project whose only public type is its module class, with its layers as folders checked by ArchUnitNET.
-- Request fields are validated with DataAnnotations through `ValidationFilter<T>`, with the limits taken from the value objects (`Title.MaxLength`). A failure is a 400 ValidationProblem. The next phase replaces it with a validator per command that calls the value objects' factories.
+- Request fields are validated with DataAnnotations through `ValidationFilter<T>`, with the limits taken from the value objects (`Title.MaxLength`). A failure is a 400 ValidationProblem. The next phase replaced it with a validator per command that calls the value objects' factories, in [use cases behind decorators](2026-12-06-use-cases-behind-decorators.md).
 - The server migrates each module at startup and seeds in Development.
 
 ### Packages left out

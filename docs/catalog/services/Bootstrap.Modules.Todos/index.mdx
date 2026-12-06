@@ -24,18 +24,18 @@ specifications:
     path: asyncapi.json
     name: Integration events (AsyncAPI)
 ---
-Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:16`. The module's tables: `todos.Items`, `todos.Lists`, `todos.OutboxMessages`.
+Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:17`. The module's tables: `todos.Items`, `todos.Lists`, `todos.OutboxMessages`.
 
 ## Endpoints
 
-- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetLists.cs:9`)
-- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs:12`)
-- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetList.cs:10`)
-- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AddItem.cs:12`): sends Assignment through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AssignItem.cs:9`): sends Assignment through `todos.OutboxMessages`
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/CompleteItem.cs:8`): sends Completion through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/SetDueDate.cs:9`), behind the flag `due-dates`
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/ReopenItem.cs:8`)
+- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetLists.cs:10`)
+- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs:13`)
+- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetList.cs:12`)
+- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AddItem.cs:13`): sends Assignment through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AssignItem.cs:12`): sends Assignment through `todos.OutboxMessages`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/CompleteItem.cs:11`): sends Completion through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/SetDueDate.cs:12`), behind the flag `due-dates`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/ReopenItem.cs:11`)
 
 ## Decisions
 
@@ -52,5 +52,6 @@ Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:16`. Th
 - [The outbox traces real work only, and continues the trace that raised the event](../../../decisions/2026-12-05-outbox-traces.md) (`outbox-traces`)
 - [Result for expected failures, a domain without primitives, one door per aggregate](../../../decisions/2026-12-06-results-and-a-domain-without-primitives.md) (`results-and-a-domain-without-primitives`)
 - [Telemetry is tested against a catalog](../../../decisions/2026-12-05-telemetry-tested-against-a-catalog.md) (`telemetry-tested-against-a-catalog`)
+- [One file per use case, its handler behind a telemetry and a validation decorator, tested against SQL Server](../../../decisions/2026-12-06-use-cases-behind-decorators.md) (`use-cases-behind-decorators`)
 
 <NodeGraph />

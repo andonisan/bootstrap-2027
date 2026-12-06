@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.UnitTests.Messaging;
 
-public sealed class MessageRetentionTests : IAsyncDisposable
+public sealed class MessageRetentionTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Cutoff = Now.AddDays(-7);
@@ -18,16 +18,24 @@ public sealed class MessageRetentionTests : IAsyncDisposable
     private readonly RecordingLoggerProvider _logs = new();
     private readonly ServiceProvider _services;
 
-    public MessageRetentionTests()
+    private readonly TestDatabase _database;
+
+    public MessageRetentionTests(TestDatabase database)
     {
-        var database = Guid.NewGuid().ToString();
+        _database = database;
         _services = new ServiceCollection()
             .AddLogging(logging => logging.AddProvider(_logs).AddFilter("Microsoft", LogLevel.None))
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("MessageRetention:BatchSize", "1")]).Build())
             .AddSingleton<TimeProvider>(_clock)
-            .AddDbContext<MessagingDbContext>(options => options.UseInMemoryDatabase(database))
+            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString))
             .AddMessageRetention<MessagingDbContext>()
             .BuildServiceProvider();
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        await using var scope = _services.CreateAsyncScope();
+        await _database.ResetAsync(scope.ServiceProvider.GetRequiredService<MessagingDbContext>());
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
@@ -149,7 +157,7 @@ public sealed class MessageRetentionTests : IAsyncDisposable
         await using var services = new ServiceCollection()
             .AddLogging()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("MessageRetention:Retention", "2.00:00:00")]).Build())
-            .AddDbContext<MessagingDbContext>(options => options.UseInMemoryDatabase(Guid.NewGuid().ToString()))
+            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString))
             .AddOutbox<MessagingDbContext>()
             .AddMessageRetention<MessagingDbContext>()
             .BuildServiceProvider();

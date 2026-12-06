@@ -28,7 +28,12 @@ internal sealed class TodoList : AggregateRoot
 
     public IReadOnlyList<Item> Items => _items;
 
-    public static TodoList Create(ListName name, CreatedAt createdAt) => new(ListId.New(createdAt), name, createdAt);
+    public static TodoList Create(ListName name, CreatedAt createdAt)
+    {
+        var list = new TodoList(ListId.New(createdAt), name, createdAt);
+        list.Raise(new ListCreated(list.Id, OccurredAt.From(createdAt.Value)));
+        return list;
+    }
 
     public Result<Item> AddItem(ItemDraft draft, CreatedAt createdAt)
     {
@@ -37,6 +42,7 @@ internal sealed class TodoList : AggregateRoot
 
         var item = Item.Create(Id, draft, createdAt);
         _items.Add(item);
+        Raise(new ItemAdded(Id, item.Id, OccurredAt.From(createdAt.Value)));
         if (item.Assignee is { } assignee)
             Raise(new ItemAssigned(Id, item.Id, item.Title, assignee, item.DueDate, OccurredAt.From(createdAt.Value)));
         return item;
@@ -46,11 +52,7 @@ internal sealed class TodoList : AggregateRoot
 
     public Result<Item> CompleteItem(ItemId itemId, CompletedAt at) => Change(itemId, item => item.Complete(at));
 
-    public Result<Item> ReopenItem(ItemId itemId) => Change(itemId, item =>
-    {
-        item.Reopen();
-        return null;
-    });
+    public Result<Item> ReopenItem(ItemId itemId, OccurredAt at) => Change(itemId, item => item.Reopen(at));
 
     public Result<Item> AssignItem(ItemId itemId, AssigneeChoice choice, OccurredAt at) => Change(itemId, item => item.AssignTo(choice.Assignee, at));
 

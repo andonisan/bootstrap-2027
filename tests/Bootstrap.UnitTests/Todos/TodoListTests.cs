@@ -56,10 +56,10 @@ public sealed class TodoListTests
 
         Assert.Null(list.FindItem(unknown));
         Assert.Equal(TodosErrors.ItemNotFound, A.ErrorOf(list.CompleteItem(unknown, CompletedAt.From(A.Now))));
-        Assert.Equal(TodosErrors.ItemNotFound, A.ErrorOf(list.ReopenItem(unknown)));
+        Assert.Equal(TodosErrors.ItemNotFound, A.ErrorOf(list.ReopenItem(unknown, OccurredAt.From(A.Now))));
         Assert.Equal(TodosErrors.ItemNotFound, A.ErrorOf(list.AssignItem(unknown, A.Choice("ana"), OccurredAt.From(A.Now))));
         Assert.Equal(TodosErrors.ItemNotFound, A.ErrorOf(list.SetItemDueDate(unknown, null)));
-        Assert.Empty(list.DomainEvents);
+        Assert.IsType<ListCreated>(Assert.Single(list.DomainEvents));
     }
 
     [Fact]

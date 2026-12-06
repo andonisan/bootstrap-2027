@@ -85,7 +85,8 @@ public sealed class TelemetryTests(ApiFixture api)
         var listId = await BreakTheFullListRuleAsync();
 
         Assert.Equal(before + 1, Counter(RulesBroken, ("rule", "list.full")));
-        var refused = Assert.Single(SpansOf("todos.item.add", listId), span => span.GetTagItem(TodosTelemetry.ItemIdTag) is null);
+        var refused = Assert.Single(SpansOf("todos.item.add", listId), span => span.Status == ActivityStatusCode.Error);
+        Assert.Equal("list.full", refused.GetTagItem("error.type"));
         Assert.Contains(api.Telemetry.Logs, log =>
             log.EventName == "DomainRuleBroken" && Equals(log.Attributes["Rule"], "list.full") && log.TraceId == refused.TraceId);
     }
@@ -152,6 +153,8 @@ public sealed class TelemetryTests(ApiFixture api)
         Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"{item}/assignee", new { assignee = "user-1" }, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"{item}/due-date", new { dueDate = "2027-03-01" }, Ct)).StatusCode);
         await BreakTheFullListRuleAsync();
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(new Uri("/api/lists", UriKind.Relative), Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(new Uri($"/api/lists/{listId}", UriKind.Relative), Ct)).StatusCode);
         api.FlushMetrics();
 
         var catalog = Catalog.Load();

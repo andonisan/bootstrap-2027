@@ -3,11 +3,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bootstrap.Modules.Todos.Features.Lists.UseCases;
 
+[UseCase("todos.lists.get")]
 internal sealed class GetLists : IUseCase
 {
     public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
         endpoints.MapGet("/api/lists", async (IQueryHandler<Query, ListSummary[]> handler, CancellationToken ct) =>
-                (await handler.HandleAsync(new Query(), ct)).ToHttp(value => TypedResults.Ok(value)))
+                (await handler.HandleAsync(new Query(), ct)).ToHttp(lists => TypedResults.Ok(lists)))
             .WithTags("Todos").WithName("GetLists").WithSummary("Every list, oldest first, with how many items it has and how many are done.");
 
     internal sealed record Query : IQuery<ListSummary[]>;

@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
 
@@ -11,12 +11,20 @@ public sealed class MessageRetentionOptions
     /// A processed row older than this is deleted. An inbox row is needed only until the outbox's last retry (about 8 minutes
     /// with the defaults); after that, nothing delivers its message again. Given-up outbox rows stay for a person to look at.
     /// </summary>
-    [Range(typeof(TimeSpan), "00:00:01", "3650.00:00:00")]
     public TimeSpan Retention { get; set; } = TimeSpan.FromDays(7);
 
-    [Range(typeof(TimeSpan), "00:00:01", "1.00:00:00")]
     public TimeSpan PurgeInterval { get; set; } = TimeSpan.FromHours(1);
 
-    [Range(1, 100_000)]
     public int BatchSize { get; set; } = 500;
+}
+
+/// <summary>The ranges of <see cref="MessageRetentionOptions"/>, checked when the app starts.</summary>
+internal sealed class MessageRetentionOptionsValidator : AbstractValidator<MessageRetentionOptions>
+{
+    public MessageRetentionOptionsValidator()
+    {
+        RuleFor(options => options.Retention).InclusiveBetween(TimeSpan.FromSeconds(1), TimeSpan.FromDays(3650));
+        RuleFor(options => options.PurgeInterval).InclusiveBetween(TimeSpan.FromSeconds(1), TimeSpan.FromDays(1));
+        RuleFor(options => options.BatchSize).InclusiveBetween(1, 100_000);
+    }
 }

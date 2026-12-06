@@ -1,7 +1,10 @@
 using Bootstrap.Modules.Todos.Domain;
+using Bootstrap.Modules.Todos.Persistence;
+using Bootstrap.Modules.Todos.Telemetry;
 
 namespace Bootstrap.Modules.Todos.Features.Items.UseCases;
 
+[UseCase("todos.item.complete")]
 internal sealed class CompleteItem : IUseCase
 {
     public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
@@ -10,12 +13,13 @@ internal sealed class CompleteItem : IUseCase
             .WithTags("Todos").WithName("CompleteItem").WithSummary("Marks an item as done. Completing a done item changes nothing.")
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
 
-    internal sealed record Command(ListId ListId, ItemId ItemId) : ICommand<ItemView>;
+    [WithoutValidator("Two typed ids bound from the route: there is no field to get wrong.")]
+    internal sealed record Command(
+        [property: SpanTag(TodosTelemetry.ListIdTag)] ListId ListId, [property: SpanTag(TodosTelemetry.ItemIdTag)] ItemId ItemId) : ICommand<ItemView>;
 
-    internal sealed class Handler(ItemChanges changes, TimeProvider clock) : ICommandHandler<Command, ItemView>
+    internal sealed class Handler(TodosDbContext db, TimeProvider clock) : ICommandHandler<Command, ItemView>
     {
         public Task<Result<ItemView>> HandleAsync(Command command, CancellationToken cancellationToken) =>
-            changes.ApplyAsync("todos.item.complete", command.ListId, command.ItemId,
-                list => list.CompleteItem(command.ItemId, CompletedAt.Now(clock)), cancellationToken);
+            db.ChangeItemAsync(command.ListId, list => list.CompleteItem(command.ItemId, CompletedAt.Now(clock)), clock, cancellationToken);
     }
 }

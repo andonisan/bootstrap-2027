@@ -8,4 +8,9 @@
     <ProjectReference Include="../../src/Bootstrap.Server/Bootstrap.Server.csproj" />
   </ItemGroup>
 
+  <!-- The spans the API promises; UseCaseTests checks that every use case has its name there. -->
+  <ItemGroup>
+    <None Include="../../observability/telemetry-catalog.json" Link="telemetry-catalog.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

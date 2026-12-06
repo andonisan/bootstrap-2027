@@ -22,9 +22,6 @@ internal sealed class MessagingDbContext(DbContextOptions<MessagingDbContext> op
 {
     public DbSet<Pinger> Pingers => Set<Pinger>();
 
-    public static MessagingDbContext Create(string database) =>
-        new(new DbContextOptionsBuilder<MessagingDbContext>().UseInMemoryDatabase(database).Options);
-
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Pinger>().Ignore(pinger => pinger.DomainEvents);

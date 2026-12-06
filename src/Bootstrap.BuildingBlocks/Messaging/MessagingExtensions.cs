@@ -1,4 +1,5 @@
 using Bootstrap.BuildingBlocks.Domain;
+using Bootstrap.BuildingBlocks.Options;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -12,7 +13,7 @@ public static class MessagingExtensions
     public static IServiceCollection AddOutbox<TContext>(this IServiceCollection services)
         where TContext : DbContext
     {
-        services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.Section).ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.Section).ValidateWith(new OutboxOptionsValidator()).ValidateOnStart();
         services.TryAddSingleton<IntegrationEventPublisher>();
         services.AddScoped<OutboxProcessor<TContext>>();
         services.AddHostedService<OutboxDispatcher<TContext>>();
@@ -23,7 +24,7 @@ public static class MessagingExtensions
     public static IServiceCollection AddMessageRetention<TContext>(this IServiceCollection services)
         where TContext : DbContext
     {
-        services.AddOptions<MessageRetentionOptions>().BindConfiguration(MessageRetentionOptions.Section).ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<MessageRetentionOptions>().BindConfiguration(MessageRetentionOptions.Section).ValidateWith(new MessageRetentionOptionsValidator()).ValidateOnStart();
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IHostedService, MessageRetention<TContext>>());
         return services;

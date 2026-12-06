@@ -1,12 +1,13 @@
-using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.Modules.Todos.Telemetry;
 
 /// <summary>
-/// The spans and metrics the Todos module promises. observability/telemetry-catalog.json lists them,
-/// the functional tests prove they are emitted, and the dashboards and alerts may only query them.
+/// The business metrics of Todos, its Domain Probe: <see cref="TodosProbe"/> calls it from the module's domain events.
+/// The span and the duration of each use case come from the use case decorator, under the source named <see cref="Name"/>.
+/// observability/telemetry-catalog.json lists both, the functional tests prove they are emitted, and the dashboards and
+/// alerts may only query them.
 /// </summary>
 internal sealed partial class TodosTelemetry
 {
@@ -15,8 +16,6 @@ internal sealed partial class TodosTelemetry
 
     public const string ListIdTag = "todos.list.id";
     public const string ItemIdTag = "todos.item.id";
-
-    public static readonly ActivitySource Source = new(Name);
 
     // From a minute to a month: an item is done in minutes or in weeks, never in milliseconds.
     private static readonly double[] TimeToCompleteBuckets = [60, 600, 3600, 21_600, 86_400, 259_200, 604_800, 2_592_000];
@@ -45,23 +44,6 @@ internal sealed partial class TodosTelemetry
         _itemsAdded.Add(0);
         _itemsCompleted.Add(0);
         _itemsReopened.Add(0);
-    }
-
-    /// <summary>Starts the span of one operation on a list, or on one of its items.</summary>
-    public static Activity? StartActivity(string name, Guid? listId = null, Guid? itemId = null)
-    {
-        var activity = Source.StartActivity(name);
-        if (activity is not null)
-            Tag(activity, listId, itemId);
-        return activity;
-    }
-
-    public static void Tag(Activity? activity, Guid? listId, Guid? itemId = null)
-    {
-        if (listId is { } list)
-            activity?.SetTag(ListIdTag, list.ToString());
-        if (itemId is { } item)
-            activity?.SetTag(ItemIdTag, item.ToString());
     }
 
     public void ListCreated() => _listsCreated.Add(1);

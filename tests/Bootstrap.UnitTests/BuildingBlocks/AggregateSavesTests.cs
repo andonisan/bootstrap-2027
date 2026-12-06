@@ -6,14 +6,17 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Bootstrap.UnitTests.BuildingBlocks;
 
-public sealed class AggregateSavesTests
+public sealed class AggregateSavesTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly Error Changed = new Error.Conflict("pinger.changed", "Changed.");
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static MessagingDbContext Context(params IInterceptor[] interceptors) =>
-        new(new DbContextOptionsBuilder<MessagingDbContext>().UseInMemoryDatabase(Guid.NewGuid().ToString()).AddInterceptors(interceptors).Options);
+    private MessagingDbContext Context(params IInterceptor[] interceptors) => new(database.Options<MessagingDbContext>(interceptors));
+
+    public async ValueTask InitializeAsync() => await database.ResetAsync(Context());
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
     public async Task A_save_that_goes_through_gives_the_value_back()

@@ -35,7 +35,7 @@ internal sealed class TracedHandler : IIntegrationEventHandler<Ping>
     }
 }
 
-public sealed class MessagingTelemetryTests : IAsyncDisposable
+public sealed class MessagingTelemetryTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);
 
@@ -45,8 +45,11 @@ public sealed class MessagingTelemetryTests : IAsyncDisposable
     private readonly ActivityListener _listener;
     private readonly ServiceProvider _services;
 
-    public MessagingTelemetryTests()
+    private readonly TestDatabase _database;
+
+    public MessagingTelemetryTests(TestDatabase database)
     {
+        _database = database;
         _listener = new ActivityListener
         {
             ShouldListenTo = source => source.Name == MessagingTelemetry.Name,
@@ -58,16 +61,21 @@ public sealed class MessagingTelemetryTests : IAsyncDisposable
             },
         };
         ActivitySource.AddActivityListener(_listener);
-        var database = Guid.NewGuid().ToString();
         _services = new ServiceCollection()
             .AddLogging()
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().Build())
             .AddSingleton<TimeProvider>(new Clock(Now))
             .AddSingleton(_handler)
-            .AddDbContext<MessagingDbContext>(options => options.UseInMemoryDatabase(database).AddInterceptors(_probe))
+            .AddDbContext<MessagingDbContext>(options => options.UseSqlServer(_database.ConnectionString).AddInterceptors(_probe))
             .AddOutbox<MessagingDbContext>()
             .AddIntegrationEventHandler<Ping, TracedHandler>()
             .BuildServiceProvider();
+    }
+
+    public async ValueTask InitializeAsync()
+    {
+        await using var scope = _services.CreateAsyncScope();
+        await _database.ResetAsync(scope.ServiceProvider.GetRequiredService<MessagingDbContext>());
     }
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

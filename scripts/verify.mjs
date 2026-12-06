@@ -158,8 +158,9 @@ async function e2e() {
 // They build in their own configuration, Mutation, so their `dotnet build` writes bin/Mutation and obj/Mutation and never
 // the Release output that test-chaos, e2e and model run from while mutation-api runs. Concurrency is every core here.
 const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json' };
-const strykerNet = (config, out) => () => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
-  '--concurrency', String(availableParallelism())], { cwd: join(ROOT, 'tests/Bootstrap.UnitTests') });
+// The unit tests of the outbox and of the Todos persistence run against SQL Server, so each run has one of its own.
+const strykerNet = (config, out) => () => withSqlServer((server) => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
+  '--concurrency', String(availableParallelism())], { cwd: join(ROOT, 'tests/Bootstrap.UnitTests'), env: { ...process.env, BOOTSTRAP_TEST_CONNECTION: server } }));
 const strykerJs = () => web('stryker', 'run');
 
 function testProjects(suffix) {
@@ -344,8 +345,11 @@ const STEPS = [
       '-p:TreatWarningsAsErrors=true', '-p:EnforceCodeStyleInBuild=true')),
   },
   {
-    id: 'test-unit', name: 'api: unit tests', dependsOn: ['api-build'],
-    run: () => verdict(all(...testProjects('.UnitTests').map((project) => () => dotnetTest(project)))),
+    id: 'test-unit', name: 'api: unit tests (the database ones on one SQL Server container, emptied with Respawn)', dependsOn: ['api-build'],
+    run: () => containers
+      ? withSqlServer((server) => verdict(all(...testProjects('.UnitTests').map((project) =>
+        () => dotnetTest(project, { ...process.env, BOOTSTRAP_TEST_CONNECTION: server })))))
+      : noContainers,
   },
   {
     id: 'test-architecture', name: 'api: architecture tests', dependsOn: ['api-build'],
@@ -353,7 +357,7 @@ const STEPS = [
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
   {
-    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT003, OPT001, DDD001, DDD002, CQS010, CQS011)', dependsOn: ['api-build'],
+    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT003, OPT001, DDD001, DDD002, CQS002 to CQS011)', dependsOn: ['api-build'],
     run: () => verdict(all(...testProjects('.Analyzers.Tests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
@@ -412,7 +416,7 @@ const STEPS = [
   },
   {
     id: 'mutation-api', name: 'mutation testing (Stryker.NET on Todos, the outbox and Notifications)', dependsOn: ['test-unit'],
-    run: () => verdict(all(...Object.entries(STRYKER_NET).map(([out, config]) => strykerNet(config, out)))),
+    run: () => containers ? verdict(all(...Object.entries(STRYKER_NET).map(([out, config]) => strykerNet(config, out)))) : noContainers,
   },
   { id: 'mutation-web', name: 'mutation testing (StrykerJS on the web)', dependsOn: ['web-test'], run: () => verdict(strykerJs()) },
 

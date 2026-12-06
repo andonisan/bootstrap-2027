@@ -78,4 +78,80 @@ internal static class Rules
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         description: "Result<T> never crosses the wire. An endpoint handler passed to MapGet, MapPost, MapPut, MapPatch, MapDelete or MapMethods returns an IResult, and ToHttp translates a Result into one.");
+
+    private const string UseCases = "Bootstrap.BuildingBlocks.UseCases";
+
+    public static readonly DiagnosticDescriptor OneHandlerPerRequest = new(
+        "CQS002",
+        "A command or a query has one handler",
+        "'{0}' has more than one handler: {1}; the container would give its endpoint the last one registered",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "Each type that implements ICommand<T> or IQuery<T> is handled by exactly one class of its module, so the handler its endpoint gets is never a matter of registration order.",
+        customTags: WellKnownDiagnosticTags.CompilationEnd);
+
+    public static readonly DiagnosticDescriptor RequestInsideItsUseCase = new(
+        "CQS003",
+        "A request and its handler live inside their use case",
+        "'{0}' is a {1}; nest it in a class that implements " + UseCases + ".IUseCase, in a namespace Bootstrap.Modules.<Name>.Features.<Area>.UseCases",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "A command, a query or a handler is nested in the class of its use case, one file under Features/<Area>/UseCases/. The telemetry names its span after that class's [UseCase], and a reader finds the whole use case in one file.");
+
+    public static readonly DiagnosticDescriptor EndpointInjectsItsHandler = new(
+        "CQS004",
+        "An endpoint injects its own handler and nothing else",
+        "The endpoint of '{0}' takes '{1}'; it takes route values, its Request, a CancellationToken and the handler of its own command or query",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "An endpoint that reached the DbContext or another service would skip the validation and the telemetry the handler's decorators add. Its delegate takes values bound from the request, types nested in its use case, a CancellationToken and one ICommandHandler or IQueryHandler of a request nested in its use case.");
+
+    public static readonly DiagnosticDescriptor RoutesOnlyInUseCases = new(
+        "CQS005",
+        "A module maps routes only inside a use case",
+        "MapGet, MapPost and the rest are called outside a use case in '{0}'; map the route in the AddRoutes of a class that implements IUseCase",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "In Bootstrap.Modules.<Name>, every route is mapped in the AddRoutes of an IUseCase, so each endpoint goes through a handler and its decorators.");
+
+    public static readonly DiagnosticDescriptor QueriesDoNotWrite = new(
+        "CQS006",
+        "A query handler does not write",
+        "The query handler '{0}' calls '{1}', which writes; a query reads, and a change is a command",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "A class that implements IQueryHandler calls no SaveChanges, SaveAsync, Add, AddRange, Attach, Update, UpdateRange, Remove, RemoveRange, ExecuteUpdate or ExecuteDelete.");
+
+    public static readonly DiagnosticDescriptor HandlersLeaveTelemetryToTheDecorator = new(
+        "CQS007",
+        "A handler leaves spans and metrics to its decorator and its domain events",
+        "The handler '{0}' uses '{1}'; its span and duration come from the telemetry decorator, and a business metric from a domain event's handler",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "A class that implements ICommandHandler or IQueryHandler uses no Activity, ActivitySource, Meter or instrument, and no type named *Telemetry. The decorator opens the use case's span and records its duration; the module's telemetry class is called from the handlers of its domain events (Domain Probe).");
+
+    public static readonly DiagnosticDescriptor HandlersReturnExpectedFailures = new(
+        "CQS008",
+        "A handler returns its failures",
+        "The handler '{0}' throws; return an Error for a failure the business expects, and let a bug throw from below",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "A class that implements ICommandHandler or IQueryHandler has no throw. An expected failure is an Error in the Result its endpoint translates; an exception there would answer 500. A bug throws from the domain, from OrThrow or from the infrastructure.");
+
+    public static readonly DiagnosticDescriptor CommandsHaveAValidator = new(
+        "CQS009",
+        "A command has a validator",
+        "The command '{0}' has no AbstractValidator<{0}>; add one in its use case, or mark the command [WithoutValidator(\"why\")]",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        description: "Each type that implements ICommand<T> has a FluentValidation AbstractValidator of it in the same assembly, which the validation decorator runs before the handler. A command whose fields cannot be wrong (typed ids from the route) says why in [WithoutValidator].",
+        customTags: WellKnownDiagnosticTags.CompilationEnd);
 }

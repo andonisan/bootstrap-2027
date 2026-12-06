@@ -35,17 +35,17 @@ public sealed class TodosIntegrationEventsTests
     [Fact]
     public void A_completion_becomes_a_Completion()
     {
-        var mapped = Assert.IsType<Completion>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, At)));
+        var mapped = Assert.IsType<Completion>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, CreatedAt.From(At.Value), At)));
 
         Assert.Equal(new Completion(mapped.Id, A.Now, ListId.Value, ItemId.Value, "Door", null), mapped);
-        Assert.Equal("ana", Assert.IsType<Completion>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, Ana, At))).Assignee);
+        Assert.Equal("ana", Assert.IsType<Completion>(TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, Ana, CreatedAt.From(At.Value), At))).Assignee);
     }
 
     [Fact]
     public void Two_events_get_two_message_ids()
     {
-        var first = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, At));
-        var second = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, At));
+        var first = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, CreatedAt.From(At.Value), At));
+        var second = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, CreatedAt.From(At.Value), At));
 
         Assert.NotEqual(first!.Id, second!.Id);
     }

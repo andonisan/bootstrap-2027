@@ -82,7 +82,7 @@
       "name": "Notifications",
       "project": "src/Modules/Notifications/Bootstrap.Modules.Notifications",
       "moduleClass": "NotificationsModule",
-      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:15",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:16",
       "schema": "notifications",
       "tables": [
         "notifications.InboxMessages",
@@ -102,14 +102,15 @@
         "outbox-in-process",
         "outbox-traces",
         "results-and-a-domain-without-primitives",
-        "telemetry-tested-against-a-catalog"
+        "telemetry-tested-against-a-catalog",
+        "use-cases-behind-decorators"
       ]
     },
     {
       "name": "Todos",
       "project": "src/Modules/Todos/Bootstrap.Modules.Todos",
       "moduleClass": "TodosModule",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:16",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:17",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "schema": "todos",
       "tables": [
@@ -131,7 +132,8 @@
         "outbox-in-process",
         "outbox-traces",
         "results-and-a-domain-without-primitives",
-        "telemetry-tested-against-a-catalog"
+        "telemetry-tested-against-a-catalog",
+        "use-cases-behind-decorators"
       ]
     }
   ],
@@ -154,7 +156,7 @@
       "method": "GET",
       "route": "/api/lists",
       "handler": "GetLists.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetLists.cs:9",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetLists.cs:10",
       "domainMethods": [],
       "domainEvents": [],
       "integrationEvents": [],
@@ -166,7 +168,7 @@
       "method": "POST",
       "route": "/api/lists",
       "handler": "CreateList.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs:12",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs:13",
       "domainMethods": [
         {
           "name": "CreatedAt.Now",
@@ -181,6 +183,10 @@
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:15"
         },
         {
+          "name": "OccurredAt.From",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:45"
+        },
+        {
           "name": "TextRules.Required",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:78"
         },
@@ -189,7 +195,9 @@
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:31"
         }
       ],
-      "domainEvents": [],
+      "domainEvents": [
+        "ListCreated"
+      ],
       "integrationEvents": [],
       "writes": [
         "todos.Lists"
@@ -201,7 +209,7 @@
       "method": "GET",
       "route": "/api/lists/{listId:guid}",
       "handler": "GetList.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetList.cs:10",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetList.cs:12",
       "domainMethods": [
         {
           "name": "DueDate.HasPassed",
@@ -222,7 +230,7 @@
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items",
       "handler": "AddItem.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AddItem.cs:12",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AddItem.cs:13",
       "domainMethods": [
         {
           "name": "Assignee.Create",
@@ -274,10 +282,11 @@
         },
         {
           "name": "TodoList.AddItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:33"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:38"
         }
       ],
       "domainEvents": [
+        "ItemAdded",
         "ItemAssigned"
       ],
       "integrationEvents": [
@@ -294,7 +303,7 @@
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/assignee",
       "handler": "AssignItem.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AssignItem.cs:9",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AssignItem.cs:12",
       "domainMethods": [
         {
           "name": "Assignee.Create",
@@ -305,16 +314,12 @@
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:64"
         },
         {
-          "name": "CreatedAt.Until",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:19"
-        },
-        {
           "name": "DueDate.HasPassed",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
         },
         {
           "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:53"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:60"
         },
         {
           "name": "Item.DueStatusAt",
@@ -330,15 +335,15 @@
         },
         {
           "name": "TodoList.AssignItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:55"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:57"
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:63"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:65"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:45"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
         }
       ],
       "domainEvents": [
@@ -357,15 +362,11 @@
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/complete",
       "handler": "CompleteItem.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/CompleteItem.cs:8",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/CompleteItem.cs:11",
       "domainMethods": [
         {
           "name": "CompletedAt.Now",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:29"
-        },
-        {
-          "name": "CreatedAt.Until",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:19"
         },
         {
           "name": "DueDate.HasPassed",
@@ -385,15 +386,15 @@
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:63"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:65"
         },
         {
           "name": "TodoList.CompleteItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:47"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:53"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:45"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
         }
       ],
       "domainEvents": [
@@ -412,12 +413,8 @@
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/due-date",
       "handler": "SetDueDate.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/SetDueDate.cs:9",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/SetDueDate.cs:12",
       "domainMethods": [
-        {
-          "name": "CreatedAt.Until",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:19"
-        },
         {
           "name": "DueDate.From",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:60"
@@ -432,19 +429,19 @@
         },
         {
           "name": "Item.SetDueDate",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:60"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:67"
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:63"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:65"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:45"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
         },
         {
           "name": "TodoList.SetItemDueDate",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:57"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:59"
         }
       ],
       "domainEvents": [],
@@ -459,12 +456,8 @@
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/reopen",
       "handler": "ReopenItem.AddRoutes (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/ReopenItem.cs:8",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/ReopenItem.cs:11",
       "domainMethods": [
-        {
-          "name": "CreatedAt.Until",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:19"
-        },
         {
           "name": "DueDate.HasPassed",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:64"
@@ -475,22 +468,28 @@
         },
         {
           "name": "Item.Reopen",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:50"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:51"
+        },
+        {
+          "name": "OccurredAt.Now",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Moments.cs:43"
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:63"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:65"
         },
         {
           "name": "TodoList.FindItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:45"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:51"
         },
         {
           "name": "TodoList.ReopenItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:49"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:55"
         }
       ],
-      "domainEvents": [],
+      "domainEvents": [
+        "ItemReopened"
+      ],
       "integrationEvents": [],
       "writes": [],
       "flags": []
@@ -498,17 +497,29 @@
   ],
   "domainEvents": [
     {
+      "name": "ItemAdded",
+      "module": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:14",
+      "summary": "Raised before ItemAssigned when the new item has an assignee. Only the module counts it.",
+      "raisedBy": [
+        {
+          "name": "TodoList.AddItem",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:38"
+        }
+      ]
+    },
+    {
       "name": "ItemAssigned",
       "module": "Todos",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:5",
       "raisedBy": [
         {
           "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:53"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:60"
         },
         {
           "name": "TodoList.AddItem",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:33"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:38"
         }
       ],
       "mapsTo": {
@@ -519,7 +530,8 @@
     {
       "name": "ItemCompleted",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:7",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:8",
+      "summary": "An open item became done. AddedAt tells how long it took.",
       "raisedBy": [
         {
           "name": "Item.Complete",
@@ -530,6 +542,30 @@
         "name": "Completion",
         "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:15"
       }
+    },
+    {
+      "name": "ItemReopened",
+      "module": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:11",
+      "summary": "Raised only when the item was done: reopening an open item leaves it as it is and raises nothing.",
+      "raisedBy": [
+        {
+          "name": "Item.Reopen",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:51"
+        }
+      ]
+    },
+    {
+      "name": "ListCreated",
+      "module": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:17",
+      "summary": "Raised by TodoList.Create. No integration event follows it: only the module counts it.",
+      "raisedBy": [
+        {
+          "name": "TodoList.Create",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:31"
+        }
+      ]
     }
   ],
   "integrationEvents": [
@@ -657,7 +693,7 @@
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21",
       "summary": "Mails an item's assignee when the item is assigned to them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
-        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:30"
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:31"
       ],
       "effects": [
         {
@@ -702,7 +738,7 @@
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26",
       "summary": "Mails an item's assignee when the item is assigned to them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
-        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:31"
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:32"
       ],
       "effects": [
         {
@@ -850,6 +886,12 @@
       "title": "Result for expected failures, a domain without primitives, one door per aggregate",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md"
+    },
+    {
+      "id": "use-cases-behind-decorators",
+      "title": "One file per use case, its handler behind a telemetry and a validation decorator, tested against SQL Server",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-use-cases-behind-decorators.md"
     }
   ]
 }

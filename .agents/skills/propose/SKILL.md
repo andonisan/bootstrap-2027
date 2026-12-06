@@ -30,7 +30,7 @@ Turn issue `<n>` into a plan that `implement` can follow and `review-diff` can c
 
 **What changes.** The behaviour before and after, in the issue's words.
 
-**Where.** One line per file or folder that changes, with what changes in it. Tests go next to the code they cover. A change to a published event lists the contexts that consume it, from the `## Relationships` of `GLOSSARY-MAP.md`.
+**Where.** One line per file or folder that changes, with what changes in it. A new use case is one file, `Features/<Area>/UseCases/<UseCase>.cs`, made with the [`add-a-slice`](../add-a-slice/SKILL.md) skill, plus its span in `observability/telemetry-catalog.json`. Tests go next to the code they cover. A change to a published event lists the contexts that consume it, from the `## Relationships` of `GLOSSARY-MAP.md`.
 
 **How it is checked.** The tests that will show it works, by project and name, and what each asserts. Leave out `aspire do ci`: verify runs it after implement.
 

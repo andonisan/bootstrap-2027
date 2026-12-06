@@ -47,7 +47,7 @@ test('refuses an item with an empty title', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Add', exact: true }).click();
 
-  await expect(page.getByRole('alert')).toHaveText('The Title field is required.');
+  await expect(page.getByRole('alert')).toHaveText('The item title is required.');
   await expect(page.getByText('Nothing to do yet.')).toBeVisible();
 });
 

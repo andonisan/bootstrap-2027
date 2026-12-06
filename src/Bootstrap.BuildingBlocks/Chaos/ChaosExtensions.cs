@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-using Bootstrap.BuildingBlocks.Http;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -18,6 +16,9 @@ public static class ChaosExtensions
 {
     public const string EnabledKey = "Chaos:Enabled";
     public const string Path = "/_chaos";
+
+    /// <summary>Ten minutes, the most latency a chaos case adds to a request.</summary>
+    public const int MaxLatency = 600_000;
 
     public static bool IsChaosAllowed(this IHostApplicationBuilder builder) =>
         builder.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>(EnabledKey);
@@ -41,8 +42,12 @@ public static class ChaosExtensions
 
         var group = app.MapGroup(Path).ExcludeFromDescription();
         group.MapGet("/", () => TypedResults.Ok(chaos.State));
-        group.MapPost("/latency", (LatencyRequest request) => Switch(chaos, new ChaosState(ChaosFault.Latency, request.Milliseconds)))
-            .AddEndpointFilter<ValidationFilter<LatencyRequest>>();
+        group.MapPost("/latency", Results<Ok<ChaosState>, ValidationProblem> (LatencyRequest request) => request.Milliseconds is >= 1 and <= MaxLatency
+            ? Switch(chaos, new ChaosState(ChaosFault.Latency, request.Milliseconds))
+            : TypedResults.ValidationProblem(new Dictionary<string, string[]>(StringComparer.Ordinal)
+            {
+                [nameof(LatencyRequest.Milliseconds)] = [$"Between 1 and {MaxLatency}."],
+            }));
         group.MapPost("/errors", () => Switch(chaos, new ChaosState(ChaosFault.Errors, 0)));
         group.MapPost("/off", () => Switch(chaos, ChaosState.Off));
     }
@@ -53,5 +58,5 @@ public static class ChaosExtensions
         return TypedResults.Ok(state);
     }
 
-    internal sealed record LatencyRequest([property: Range(1, 600_000)] int Milliseconds);
+    internal sealed record LatencyRequest(int Milliseconds);
 }
