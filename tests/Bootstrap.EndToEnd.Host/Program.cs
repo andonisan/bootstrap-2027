@@ -13,6 +13,11 @@ foreach (var mount in sql.Annotations.OfType<ContainerMountAnnotation>().ToList(
 }
 
 builder.CreateResourceBuilder(sql).WithLifetime(ContainerLifetime.Session);
+
+// Every test signs in as the same member, from parallel workers: one caller to the rate limiter, at many times a person's pace.
+builder.CreateResourceBuilder<Aspire.Hosting.Dotnet.DotnetProjectResource>("api")
+    .WithEnvironment("RateLimiting__TokenLimit", "1000")
+    .WithEnvironment("RateLimiting__TokensPerPeriod", "200");
 await using var app = await builder.BuildAsync();
 await app.StartAsync();
 

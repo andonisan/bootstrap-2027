@@ -12,7 +12,8 @@ export default async function warmUp(config: FullConfig) {
     for (;;) {
       try {
         await page.goto(baseURL, { timeout: 60_000 });
-        await page.getByRole('heading', { name: 'Lists' }).waitFor({ timeout: 60_000 });
+        // Without a session the app sends the page to Keycloak's sign-in: the app's bundle has loaded by then.
+        await page.locator('#username').waitFor({ timeout: 60_000 });
         await page.waitForLoadState('networkidle');
         return;
       } catch (error) {
