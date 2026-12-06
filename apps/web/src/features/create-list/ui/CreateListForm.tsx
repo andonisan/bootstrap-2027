@@ -1,15 +1,16 @@
-import { type FormEvent, useState } from 'react';
+import type { FormEvent } from 'react';
 import { ApiError } from '@/shared/api';
+import { useDraft } from '@/shared/lib';
 import { Button, FieldError, TextInput } from '@/shared/ui';
 import { useCreateList } from '../model/useCreateList';
 
 export function CreateListForm() {
-  const [name, setName] = useState('');
+  const [name, setName, clearName] = useDraft('create-list', '');
   const createList = useCreateList();
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    createList.mutate(name, { onSuccess: () => setName('') });
+    createList.mutate(name, { onSuccess: clearName });
   };
 
   const error = createList.error instanceof ApiError ? createList.error.message : undefined;

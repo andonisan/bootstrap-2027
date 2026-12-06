@@ -21,7 +21,14 @@ const json = (status: number, body: unknown) =>
 
 const notFound = () => json(404, { title: 'Not found' });
 
-export function fakeApi(lists: FakeList[] = [], features: string[] = ['due-dates']) {
+const member = { name: 'Max Member', permissions: ['todos.lists.read', 'todos.lists.write'] };
+
+/** The API as the web sees it, signed in as a member unless session is null. */
+export function fakeApi(
+  lists: FakeList[] = [],
+  features: string[] = ['due-dates'],
+  session: { name: string; permissions: string[] } | null = member,
+) {
   let next = 0;
   const id = () => `id-${++next}`;
   const summary = (list: FakeList) => ({
@@ -69,6 +76,8 @@ export function fakeApi(lists: FakeList[] = [], features: string[] = ['due-dates
   };
 
   const route = (method: string, path: string, body: Body) => {
+    if (path === '/auth/user') return session ? json(200, session) : json(401, { title: 'Unauthorized' });
+    if (!session) return json(401, { title: 'Unauthorized' });
     if (path === '/api/features') return json(200, features);
     const [, , listId, , ...rest] = path.split('/').filter(Boolean);
     if (!listId) return onLists(method, body);

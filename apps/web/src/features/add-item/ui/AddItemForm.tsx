@@ -1,19 +1,20 @@
-import { type FormEvent, useState } from 'react';
+import type { FormEvent } from 'react';
 import { ApiError } from '@/shared/api';
+import { useDraft } from '@/shared/lib';
 import { Button, FieldError, TextInput } from '@/shared/ui';
 import { useAddItem } from '../model/useAddItem';
 
 const empty = { title: '', dueDate: '', assignee: '' };
 
 export function AddItemForm({ listId }: { listId: string }) {
-  const [draft, setDraft] = useState(empty);
+  const [draft, setDraft, clearDraft] = useDraft(`add-item:${listId}`, empty);
   const addItem = useAddItem(listId);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     addItem.mutate(
       { title: draft.title, dueDate: draft.dueDate || null, assignee: draft.assignee || null },
-      { onSuccess: () => setDraft(empty) },
+      { onSuccess: clearDraft },
     );
   };
 

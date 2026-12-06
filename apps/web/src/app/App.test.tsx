@@ -1,14 +1,14 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { createMemoryHistory, createRouter, RouterProvider } from '@tanstack/react-router';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi } from '@/shared/testing';
-import { routeTree } from './router';
+import { createAppRouter } from './router';
 
 function renderApp(path = '/') {
-  const router = createRouter({ routeTree, history: createMemoryHistory({ initialEntries: [path] }) });
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const router = createAppRouter(queryClient, createMemoryHistory({ initialEntries: [path] }));
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -115,7 +115,11 @@ describe('the todo app', () => {
     };
     vi.stubGlobal(
       'fetch',
-      vi.fn(() => Promise.resolve(new Response(JSON.stringify(timeout), { status: 503 }))),
+      vi.fn((input: RequestInfo | URL) =>
+        String(input) === '/auth/user'
+          ? api.fetch(input)
+          : Promise.resolve(new Response(JSON.stringify(timeout), { status: 503 })),
+      ),
     );
     renderApp();
 
@@ -136,5 +140,50 @@ describe('the todo app', () => {
     await user.click(await screen.findByRole('button', { name: 'Switch to dark theme' }));
 
     expect(document.documentElement.dataset.theme).toBe('dark');
+  });
+
+  it('shows who is signed in, with a sign-out form the server answers', async () => {
+    renderApp();
+
+    expect(await screen.findByText('Max Member')).toBeTruthy();
+    const signOut = screen.getByRole('button', { name: 'Sign out' }).closest('form');
+    expect(signOut?.getAttribute('method')).toBe('post');
+    expect(signOut?.getAttribute('action')).toBe('/auth/logout');
+  });
+
+  it('never asks for the lists without a session', async () => {
+    api = fakeApi([seeded()], ['due-dates'], null);
+    const fetch = vi.fn(api.fetch);
+    vi.stubGlobal('fetch', fetch);
+    renderApp('/lists/office');
+
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/auth/user', expect.anything()));
+    expect(fetch.mock.calls.map(([path]) => String(path))).not.toContain('/api/lists/office');
+    expect(screen.queryByText('Order coffee')).toBeNull();
+  });
+
+  it('says so when the server cannot tell who is signed in', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))),
+    );
+    renderApp();
+
+    expect((await screen.findByRole('alert')).textContent).toContain('The server could not be reached.');
+  });
+
+  it('keeps what was typed in a form across a sign-in, and forgets it once the list is created', async () => {
+    const user = userEvent.setup();
+    renderApp();
+    await user.type(await screen.findByLabelText('New list name'), 'Half typed');
+    cleanup();
+
+    renderApp();
+    const name = await screen.findByLabelText('New list name');
+    expect((name as HTMLInputElement).value).toBe('Half typed');
+    await user.click(screen.getByRole('button', { name: 'Create list' }));
+
+    await waitFor(() => expect((name as HTMLInputElement).value).toBe(''));
+    expect(sessionStorage.length).toBe(0);
   });
 });

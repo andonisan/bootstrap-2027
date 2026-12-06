@@ -3,4 +3,7 @@ import { afterEach } from 'vitest';
 
 window.scrollTo = () => undefined;
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+});
