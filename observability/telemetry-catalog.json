@@ -48,6 +48,12 @@
       "type": "histogram",
       "unit": "s",
       "labels": ["http.request.method", "http.route", "http.response.status_code", "url.scheme", "network.protocol.name", "network.protocol.version", "error.type"]
+    },
+    {
+      "name": "aspnetcore.rate_limiting.requests",
+      "type": "counter",
+      "unit": "{request}",
+      "labels": ["aspnetcore.rate_limiting.policy", "aspnetcore.rate_limiting.result"]
     }
   ],
   "spans": [

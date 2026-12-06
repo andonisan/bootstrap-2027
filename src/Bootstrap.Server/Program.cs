@@ -1,11 +1,14 @@
 using System.Reflection;
+using Bootstrap.BuildingBlocks.Authorization;
 using Bootstrap.BuildingBlocks.Chaos;
 using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.BuildingBlocks.Modules;
+using Bootstrap.BuildingBlocks.RateLimiting;
 using Bootstrap.Modules.Notifications;
 using Bootstrap.Modules.Todos;
 using Bootstrap.Server;
+using Bootstrap.Server.Auth;
 using Bootstrap.ServiceDefaults;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -20,6 +23,8 @@ if (describingOnly)
     {
         ["ConnectionStrings:bootstrap"] = "Server=unused;Database=unused",
         ["ConnectionStrings:mailpit"] = "Endpoint=smtp://unused:1025",
+        ["Authentication:Oidc:ClientSecret"] = "unused",
+        ["Authentication:Oidc:Authority"] = "https://unused/realms/bootstrap",
     });
 }
 
@@ -35,6 +40,10 @@ builder.Services.AddTracedProblemDetails();
 builder.AddRequestTimeout();
 builder.AddChaos();
 builder.AddFeatureFlags();
+builder.AddBff();
+builder.Services.AddPermissions();
+builder.AddRateLimits();
+builder.Services.AddHttpLogs();
 builder.Services.AddApiContract();
 builder.Services.AddSingleton(TimeProvider.System);
 
@@ -46,8 +55,15 @@ var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseHttpLogging();
+app.UseNoStore();
+app.UseCrossSiteRequestCheck();
 app.UseRequestTimeout();
 app.UseChaos();
+app.UseAuthentication();
+app.UseUserTelemetry();
+app.UseRateLimiter();
+app.UseAuthorization();
 
 if (!describingOnly)
 {
@@ -59,10 +75,11 @@ if (app.Environment.IsDevelopment() && !describingOnly)
 {
     foreach (var module in modules)
         await module.SeedDevelopmentAsync(app.Services, app.Lifetime.ApplicationStopping);
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
 }
 
 app.MapDefaultEndpoints();
+app.MapBff();
 app.MapFeatureFlags();
 foreach (var module in modules)
     module.MapEndpoints(app);

@@ -24,4 +24,9 @@
     <Compile Include="../Bootstrap.Modules.Notifications.FunctionalTests/ModuleUsers.cs" Link="Shared/ModuleUsers.cs" />
   </ItemGroup>
 
+  <!-- Sessions without Keycloak: a header signs a request in, and the real cookie still decides the rest. -->
+  <ItemGroup>
+    <Compile Include="../Shared/TestSessions.cs" Link="Shared/TestSessions.cs" />
+  </ItemGroup>
+
 </Project>

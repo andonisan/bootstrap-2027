@@ -40,7 +40,8 @@ public static class ChaosExtensions
 
         app.UseMiddleware<ChaosMiddleware>();
 
-        var group = app.MapGroup(Path).ExcludeFromDescription();
+        // The dashboard's commands call it without a session; it exists only in Development, with Chaos:Enabled.
+        var group = app.MapGroup(Path).ExcludeFromDescription().AllowAnonymous();
         group.MapGet("/", () => TypedResults.Ok(chaos.State));
         group.MapPost("/latency", Results<Ok<ChaosState>, ValidationProblem> (LatencyRequest request) => request.Milliseconds is >= 1 and <= MaxLatency
             ? Switch(chaos, new ChaosState(ChaosFault.Latency, request.Milliseconds))

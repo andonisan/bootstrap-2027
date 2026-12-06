@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.Configuration;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
@@ -68,10 +69,26 @@ public static class ServiceDefaultsExtensions
             builder.Services.AddOpenTelemetry().UseOtlpExporter();
     }
 
+    /// <summary>Outside Development the probes answer only on this port, which the ingress does not publish.</summary>
+    public const string HealthPortKey = "HealthChecks:Port";
+
+    /// <summary>
+    /// <c>/health</c> and <c>/alive</c>, without a session. In Development they answer on every port, for the AppHost and the
+    /// tests. Elsewhere they are not public: they answer only on the port <c>HealthChecks:Port</c> names, which the
+    /// platform's probes reach and the public listener does not, and without it they are not mapped at all.
+    /// </summary>
     public static WebApplication MapDefaultEndpoints(this WebApplication app)
     {
-        app.MapHealthChecks(HealthPath);
-        app.MapHealthChecks(AlivePath, new HealthCheckOptions { Predicate = check => check.Tags.Contains("live") });
+        var port = app.Configuration.GetValue<int?>(HealthPortKey);
+        if (!app.Environment.IsDevelopment() && port is null)
+            return app;
+        var health = app.MapHealthChecks(HealthPath).AllowAnonymous();
+        var alive = app.MapHealthChecks(AlivePath, new HealthCheckOptions { Predicate = check => check.Tags.Contains("live") }).AllowAnonymous();
+        if (!app.Environment.IsDevelopment())
+        {
+            health.RequireHost($"*:{port}");
+            alive.RequireHost($"*:{port}");
+        }
         return app;
     }
 }

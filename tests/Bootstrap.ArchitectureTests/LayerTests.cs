@@ -34,6 +34,30 @@ public sealed class LayerTests
         Assert.True(rule.HasNoViolations(Architecture), Describe(rule));
     }
 
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
+    public void Who_may_do_what_is_decided_at_the_endpoint_and_never_in_the_domain_or_the_persistence(string module)
+    {
+        var rule = Types().That().ResideInNamespaceOrBelow($"{module}.Domain")
+            .Or().ResideInNamespaceOrBelow($"{module}.Persistence")
+            .Should().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow("Bootstrap.BuildingBlocks.Authorization")
+            .AndShould().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow("Microsoft.AspNetCore.Authorization")
+            .AndShould().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow("System.Security.Claims");
+
+        Assert.True(rule.HasNoViolations(Architecture), Describe(rule));
+    }
+
+    [Theory]
+    [MemberData(nameof(ModuleNames))]
+    public void No_module_reads_the_signed_in_user_from_the_request(string module)
+    {
+        var rule = Types().That().ResideInNamespaceOrBelow(module)
+            .Should().NotDependOnAnyTypesThat().HaveFullName("Microsoft.AspNetCore.Http.IHttpContextAccessor")
+            .AndShould().NotDependOnAnyTypesThat().HaveFullName("System.Security.Claims.ClaimsPrincipal");
+
+        Assert.True(rule.HasNoViolations(Architecture), Describe(rule));
+    }
+
     private static string Describe(ArchUnitNET.Fluent.IArchRule rule) =>
         string.Join(Environment.NewLine, rule.Evaluate(Architecture).Where(result => !result.Passed).Select(result => result.Description));
 }

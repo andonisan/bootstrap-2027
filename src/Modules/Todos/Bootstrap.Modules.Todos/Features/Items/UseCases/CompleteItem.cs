@@ -10,7 +10,7 @@ internal sealed class CompleteItem : IUseCase
     public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
         endpoints.MapPost("/api/lists/{listId:guid}/items/{itemId:guid}/complete", async (ListId listId, ItemId itemId, ICommandHandler<Command, ItemView> handler, CancellationToken ct) =>
                 (await handler.HandleAsync(new Command(listId, itemId), ct)).ToHttp(item => TypedResults.Ok(item)))
-            .WithTags("Todos").WithName("CompleteItem").WithSummary("Marks an item as done. Completing a done item changes nothing.")
+            .WithTags("Todos").RequirePermission(TodosPermissions.ListsWrite).WithName("CompleteItem").WithSummary("Marks an item as done. Completing a done item changes nothing.")
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
 
     [WithoutValidator("Two typed ids bound from the route: there is no field to get wrong.")]

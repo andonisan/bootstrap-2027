@@ -20,4 +20,9 @@
     <None Include="../../docs/model/model.json" Link="model.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Sessions without Keycloak: a header signs a request in, and the real cookie still decides the rest. -->
+  <ItemGroup>
+    <Compile Include="../Shared/TestSessions.cs" Link="Shared/TestSessions.cs" />
+  </ItemGroup>
+
 </Project>

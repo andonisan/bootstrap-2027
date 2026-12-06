@@ -10,7 +10,7 @@ internal sealed class ReopenItem : IUseCase
     public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
         endpoints.MapPost("/api/lists/{listId:guid}/items/{itemId:guid}/reopen", async (ListId listId, ItemId itemId, ICommandHandler<Command, ItemView> handler, CancellationToken ct) =>
                 (await handler.HandleAsync(new Command(listId, itemId), ct)).ToHttp(item => TypedResults.Ok(item)))
-            .WithTags("Todos").WithName("ReopenItem").WithSummary("Marks a done item as not done.")
+            .WithTags("Todos").RequirePermission(TodosPermissions.ListsWrite).WithName("ReopenItem").WithSummary("Marks a done item as not done.")
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict);
 
     [WithoutValidator("The list and the item come from the route as typed ids, and reopening an open item is allowed: nothing to refuse.")]

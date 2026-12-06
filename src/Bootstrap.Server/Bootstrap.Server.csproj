@@ -10,10 +10,16 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Aspire.Keycloak.Authentication" />
     <PackageReference Include="Microsoft.Extensions.ApiDescription.Server">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <!-- The session's rules (the return URL, the session store) are tested directly as well as through HTTP. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Bootstrap.Modules.Todos.FunctionalTests" />
   </ItemGroup>
 
   <ItemGroup>

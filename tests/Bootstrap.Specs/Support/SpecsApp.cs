@@ -1,6 +1,8 @@
+using Bootstrap.BuildingBlocks.Authorization;
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.Modules.Notifications.FunctionalTests;
 using Bootstrap.Modules.Todos.Contracts;
+using Bootstrap.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -16,7 +18,11 @@ namespace Bootstrap.Specs.Support;
 /// </summary>
 public sealed class SpecsApp : WebApplicationFactory<Program>
 {
-    public SpecsApp() => ModuleUsers = new ModuleUsers(ConnectionString);
+    public SpecsApp()
+    {
+        ModuleUsers = new ModuleUsers(ConnectionString);
+        ClientOptions.BaseAddress = new Uri("https://localhost");
+    }
 
     public string ConnectionString { get; } = Required("BOOTSTRAP_TEST_CONNECTION");
 
@@ -57,10 +63,20 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
         foreach (var schema in ModuleUsers.Schemas)
             builder.UseSetting($"ConnectionStrings:bootstrap-{schema}", ModuleUsers.For(schema));
         builder.UseSetting("Outbox:PollInterval", "00:00:00.100");
+        builder.UseSetting("Authentication:Oidc:ClientSecret", "test-secret");
+        builder.UseSetting("RateLimiting:TokenLimit", "1000"); // The full-list scenario adds 200 items at once; the functional tests check the bucket.
         builder.ConfigureTestServices(services => services
+            .AddTestSessions()
             .AddSingleton(Deliveries)
             .AddIntegrationEventHandler<Assignment, DeliveryProbe>()
             .AddIntegrationEventHandler<Completion, DeliveryProbe>());
+    }
+
+    /// <summary>Every client is signed in as a member of its own, over https so the session cookie's Secure flag holds.</summary>
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        client.SignedInAs(Roles.Member);
     }
 
     /// <summary>Waits until every event the outbox holds for the item has gone through the handlers, its mail included.</summary>

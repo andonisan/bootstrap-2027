@@ -1,6 +1,10 @@
+using System.Globalization;
+using Bootstrap.BuildingBlocks.Authorization;
 using Bootstrap.Modules.Todos.Persistence;
+using Bootstrap.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -27,9 +31,16 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Each module runs on a login of its own, with rights on its schema only.</summary>
     public ModuleUsers ModuleUsers { get; }
 
-    public ApiFixture() => ModuleUsers = new ModuleUsers(_connectionString);
+    public ApiFixture()
+    {
+        ModuleUsers = new ModuleUsers(_connectionString);
+        ClientOptions.BaseAddress = new Uri("https://localhost");
+    }
 
     public OutboxPolls OutboxPolls { get; } = new();
+
+    /// <summary>A caller's bucket here: filling a list of 200 items at once is a test, not a caller.</summary>
+    public const int TokenLimit = 500;
 
     /// <summary>Exports every metric the API has recorded so far into <see cref="Telemetry"/>.</summary>
     public void FlushMetrics() =>
@@ -41,6 +52,8 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting($"ConnectionStrings:{TodosPersistence.ConnectionName}", _connectionString);
         builder.UseSetting("ConnectionStrings:mailpit", _smtp);
         builder.UseSetting("FeatureManagement:due-dates", "true");
+        builder.UseSetting("Authentication:Oidc:ClientSecret", "test-secret");
+        builder.UseSetting("RateLimiting:TokenLimit", TokenLimit.ToString(CultureInfo.InvariantCulture));
         foreach (var schema in ModuleUsers.Schemas)
             builder.UseSetting($"ConnectionStrings:{TodosPersistence.ConnectionName}-{schema}", ModuleUsers.For(schema));
         builder.ConfigureServices(services =>
@@ -52,6 +65,14 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddLogging(logging => logging.AddOpenTelemetry(options =>
                 options.AddProcessor(new SimpleLogRecordExportProcessor(Telemetry.LogExporter))));
         });
+        builder.ConfigureTestServices(services => services.AddTestSessions());
+    }
+
+    /// <summary>Every client is signed in as a member of its own, over https so the session cookie's Secure flag holds.</summary>
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        client.SignedInAs(Roles.Member);
     }
 
     public async ValueTask InitializeAsync()

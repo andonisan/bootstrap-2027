@@ -1,7 +1,9 @@
+using Bootstrap.BuildingBlocks.Authorization;
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.Modules.Notifications.Mail;
 using Bootstrap.Modules.Notifications.Persistence;
 using Bootstrap.Modules.Todos.Contracts;
+using Bootstrap.Testing;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -24,7 +26,11 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
     /// <summary>Each module runs on a login of its own, with rights on its schema only.</summary>
     public ModuleUsers ModuleUsers { get; }
 
-    public ApiFixture() => ModuleUsers = new ModuleUsers(ConnectionString);
+    public ApiFixture()
+    {
+        ModuleUsers = new ModuleUsers(ConnectionString);
+        ClientOptions.BaseAddress = new Uri("https://localhost");
+    }
 
     private readonly string _smtp = Required("BOOTSTRAP_TEST_SMTP");
 
@@ -40,10 +46,19 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         foreach (var schema in ModuleUsers.Schemas)
             builder.UseSetting($"ConnectionStrings:{NotificationsPersistence.ConnectionName}-{schema}", ModuleUsers.For(schema));
         builder.UseSetting("Outbox:PollInterval", "00:00:00.100");
+        builder.UseSetting("Authentication:Oidc:ClientSecret", "test-secret");
         builder.ConfigureTestServices(services => services
+            .AddTestSessions()
             .AddSingleton(Deliveries)
             .AddIntegrationEventHandler<Assignment, DeliveryProbe>()
             .AddIntegrationEventHandler<Completion, DeliveryProbe>());
+    }
+
+    /// <summary>Every client is signed in as a member of its own, over https so the session cookie's Secure flag holds.</summary>
+    protected override void ConfigureClient(HttpClient client)
+    {
+        base.ConfigureClient(client);
+        client.SignedInAs(Roles.Member);
     }
 
     public async ValueTask InitializeAsync()

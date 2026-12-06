@@ -11,7 +11,7 @@ internal sealed class GetList : IUseCase
     public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
         endpoints.MapGet("/api/lists/{listId:guid}", async (ListId listId, IQueryHandler<Query, ListDetails> handler, CancellationToken ct) =>
                 (await handler.HandleAsync(new Query(listId), ct)).ToHttp(list => TypedResults.Ok(list)))
-            .WithTags("Todos").WithName("GetList").WithSummary("A list and its items, oldest first, each with whether it is overdue today.")
+            .WithTags("Todos").RequirePermission(TodosPermissions.ListsRead).WithName("GetList").WithSummary("A list and its items, oldest first, each with whether it is overdue today.")
             .ProducesProblem(StatusCodes.Status404NotFound);
 
     internal sealed record Query([property: SpanTag(TodosTelemetry.ListIdTag)] ListId ListId) : IQuery<ListDetails>;

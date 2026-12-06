@@ -1,3 +1,4 @@
+using Bootstrap.BuildingBlocks.Authorization;
 using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.BuildingBlocks.Modules;
@@ -24,6 +25,7 @@ public sealed class TodosModule : IModule
         builder.Services.AddOutbox<TodosDbContext>();
         builder.Services.AddSingleton<TodosTelemetry>();
         builder.Services.AddFeatureFlag(TodosFlags.DueDates);
+        builder.Services.AddPermission(TodosPermissions.ListsRead).AddPermission(TodosPermissions.ListsWrite);
         builder.Services
             .AddDomainEventHandler<ListCreated, TodosProbe>()
             .AddDomainEventHandler<ItemAdded, TodosProbe>()

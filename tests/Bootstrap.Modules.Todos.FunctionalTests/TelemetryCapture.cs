@@ -6,7 +6,11 @@ using OpenTelemetry.Metrics;
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
 /// <summary>One log record, copied out of the exporter: OpenTelemetry reuses the LogRecord after export.</summary>
-public sealed record CapturedLog(string? Category, string? EventName, ActivityTraceId TraceId, IReadOnlyDictionary<string, object?> Attributes);
+public sealed record CapturedLog(string? Category, string? EventName, ActivityTraceId TraceId, IReadOnlyDictionary<string, object?> Attributes)
+{
+    /// <summary>The values of the log scopes the record was written in, by key; the last scope wins.</summary>
+    public IReadOnlyDictionary<string, object?> Scopes { get; init; } = new Dictionary<string, object?>(StringComparer.Ordinal);
+}
 
 /// <summary>
 /// What the API exports, kept in memory. The exporters hang off the same OpenTelemetry pipeline the
@@ -72,7 +76,13 @@ public sealed class TelemetryCapture
             foreach (var record in batch)
             {
                 var attributes = (record.Attributes ?? []).ToDictionary(pair => pair.Key, pair => pair.Value, StringComparer.Ordinal);
-                logs.Add(new CapturedLog(record.CategoryName, record.EventId.Name, record.TraceId, attributes));
+                var scopes = new Dictionary<string, object?>(StringComparer.Ordinal);
+                record.ForEachScope(static (scope, values) =>
+                {
+                    foreach (var (key, value) in scope)
+                        values[key] = value;
+                }, scopes);
+                logs.Add(new CapturedLog(record.CategoryName, record.EventId.Name, record.TraceId, attributes) { Scopes = scopes });
             }
 
             return ExportResult.Success;

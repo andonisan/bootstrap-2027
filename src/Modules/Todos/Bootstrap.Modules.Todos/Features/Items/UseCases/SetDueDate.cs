@@ -11,7 +11,7 @@ internal sealed class SetDueDate : IUseCase
     public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
         endpoints.MapPut("/api/lists/{listId:guid}/items/{itemId:guid}/due-date", async (ListId listId, ItemId itemId, Request request, ICommandHandler<Command, ItemView> handler, CancellationToken ct) =>
                 (await handler.HandleAsync(new Command(listId, itemId, request.DueDate), ct)).ToHttp(item => TypedResults.Ok(item)))
-            .WithTags("Todos").WithName("SetItemDueDate").WithSummary("Sets or clears an item's due date. Behind the due-dates flag: 404 while it is off.")
+            .WithTags("Todos").RequirePermission(TodosPermissions.ListsWrite).WithName("SetItemDueDate").WithSummary("Sets or clears an item's due date. Behind the due-dates flag: 404 while it is off.")
             .ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status409Conflict)
             .RequireFlag(TodosFlags.DueDates);
 
