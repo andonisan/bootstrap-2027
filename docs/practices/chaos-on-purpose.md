@@ -10,11 +10,11 @@ steps: [test-chaos, test-unit]
 
 ## Essence
 
-The failures a developer worries about can be caused from the Aspire dashboard: a slow or failing API, SQL Server stopped or frozen, Mailpit paused. Tests cause the same failures against the real AppHost and check what the app does.
+The failures a developer worries about can be caused from the Aspire dashboard: a slow or failing API, PostgreSQL stopped or frozen, Mailpit paused. Tests cause the same failures against the real AppHost and check what the app does.
 
 ## The problem it solves here
 
-Running the cases showed gaps that no other test saw. A request against a stopped SQL Server took 30 seconds and ended in a 500. With Mailpit paused, one send waited forever and every message behind it waited too. A message that could never be read was retried for eight minutes. Each gap got a fix and a test in `tests/Bootstrap.ChaosTests`, and a row in `docs/chaos.md`.
+Running the cases showed gaps that no other test saw. A request against a stopped database took 30 seconds and ended in a 500. With Mailpit paused, one send waited forever and every message behind it waited too. A message that could never be read was retried for eight minutes. Each gap got a fix and a test in `tests/Bootstrap.ChaosTests`, and a row in `docs/chaos.md`.
 
 ## Sketch
 
@@ -27,7 +27,7 @@ The commands are in [`Chaos.cs`](../../src/Bootstrap.AppHost/Chaos.cs), the API'
 
 ## The cost
 
-The chaos tests need a container runtime and take about two minutes, most of it starting and restarting SQL Server. The switch exists only in Development, so a mistake in the guard would expose `/_chaos`, and a unit test checks the five combinations of environment and setting.
+The chaos tests need a container runtime and take about two minutes, most of it starting and restarting PostgreSQL. The switch exists only in Development, so a mistake in the guard would expose `/_chaos`, and a unit test checks the five combinations of environment and setting.
 
 ## The signal that it is missing
 

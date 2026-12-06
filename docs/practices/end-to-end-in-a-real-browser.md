@@ -10,7 +10,7 @@ steps: [e2e]
 
 ## Essence
 
-Playwright drives Chromium against the app Aspire starts: the web, the API, SQL Server, Keycloak and Mailpit. The tests follow the main flows a person goes through, and one runs axe for accessibility.
+Playwright drives Chromium against the app Aspire starts: the web, the API, PostgreSQL, Keycloak and Mailpit. The tests follow the main flows a person goes through, and one runs axe for accessibility.
 
 ## The problem it solves here
 

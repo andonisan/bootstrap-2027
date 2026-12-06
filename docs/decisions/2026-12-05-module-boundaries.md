@@ -1,17 +1,19 @@
 ---
 id: module-boundaries
 title: "Module boundaries are measured in the history, checked in the types and enforced by SQL Server"
-status: accepted
+status: superseded
 date: 2026-12-05
 supersedes: []
-superseded-by: null
+superseded-by: postgresql-instead-of-sql-server
 enforced-by: [module-coupling, test-architecture, test-functional, test-chaos, e2e, test-unit, loop-test]
-scope: [src/Bootstrap.AppHost/AppHost.cs, scripts/check-module-coupling.mjs, "scripts/coupling/**", src/Bootstrap.BuildingBlocks/Persistence/ModuleConnection.cs, src/Bootstrap.BuildingBlocks/Persistence/ModuleSqlUser.cs, "src/Modules/*/Bootstrap.Modules.*/Persistence/*Persistence.cs", tests/Bootstrap.ArchitectureTests/ContextMapTests.cs, tests/Bootstrap.Modules.Todos.FunctionalTests/ModuleUserTests.cs, "tests/Bootstrap.Modules.*.FunctionalTests/ModuleUsers.cs"]
+scope: [src/Bootstrap.AppHost/AppHost.cs, scripts/check-module-coupling.mjs, "scripts/coupling/**", src/Bootstrap.BuildingBlocks/Persistence/ModuleConnection.cs, src/Bootstrap.BuildingBlocks/Persistence/ModuleRole.cs, "src/Modules/*/Bootstrap.Modules.*/Persistence/*Persistence.cs", tests/Bootstrap.ArchitectureTests/ContextMapTests.cs, tests/Bootstrap.Modules.Todos.FunctionalTests/ModuleUserTests.cs, "tests/Bootstrap.Modules.*.FunctionalTests/ModuleUsers.cs"]
 modules: [Todos, Notifications]
 tags: [architecture, modules, persistence, security]
 ---
 
 # Module boundaries are measured in the history, checked in the types and enforced by SQL Server
+
+Superseded by [PostgreSQL instead of SQL Server, and what it brings that was made by hand](2026-12-06-postgresql-instead-of-sql-server.md): the logins per module are PostgreSQL roles now. The coupling report and the rule against injecting another module's `DbContext` stay, and the new decision says so.
 
 ## Context
 

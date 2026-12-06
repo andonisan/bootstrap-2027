@@ -47,7 +47,7 @@ The Vite dev server proxies `/api`, `/auth` and `/signin-oidc` to the API with `
 - `GET /auth/user` answers the name and the permissions, or 401. It doesn't send a token or an id.
 - Every `/api` endpoint answers 401 without a session and 403 without the permission. It never redirects: the cookie scheme's redirects are turned into those status codes.
 - Every answer is `Cache-Control: no-store` unless it says otherwise.
-- The in-memory distributed cache holds the sessions of one instance. A restart signs everyone out. More than one instance needs a shared `IDistributedCache` (Redis, SQL Server) and a shared Data Protection key ring. That is a change of registration, not of code.
+- The in-memory distributed cache holds the sessions of one instance. A restart signs everyone out. More than one instance needs a shared `IDistributedCache` (Redis, PostgreSQL) and a shared Data Protection key ring. That is a change of registration, not of code.
 
 ### CSRF: Fetch Metadata, as ASP.NET Core 11 does it
 

@@ -22,11 +22,11 @@ The tests say what the code does in C# and TypeScript. A person who wants to kno
 Scenario: An event that arrives twice sends one mail
 ```
 
-The scenarios are in [`tests/Bootstrap.Specs/Features`](../../tests/Bootstrap.Specs/Features/), run by Reqnroll against a real SQL Server and a real Mailpit.
+The scenarios are in [`tests/Bootstrap.Specs/Features`](../../tests/Bootstrap.Specs/Features/), run by Reqnroll against a real PostgreSQL and a real Mailpit.
 
 ## The cost
 
-The step takes about 30 seconds, most of it starting SQL Server, and the step code is one more thing to maintain. The scenarios count toward neither coverage nor mutation testing.
+The step takes about 30 seconds, most of it starting PostgreSQL, and the step code is one more thing to maintain. The scenarios count toward neither coverage nor mutation testing.
 
 ## The signal that it is missing
 

@@ -30,5 +30,5 @@ Assignees are mailed about an item before its due date and after it passes. The 
 - "Today" is the UTC date, as `DueDate.HasPassed` already reads it. A person in another time zone may get a notice a few hours early or late.
 - The job reads at most 50 lists a minute. A backlog bigger than that takes more minutes.
 - A list a person changes while the job runs makes the job's save fail on the version, and the next run raises the notices again from the fresh list.
-- `DueDateNoticeTests` proves the rule, `DueDateNoticesJobTests` the job against SQL Server with a `FakeTimeProvider`, and `NotifyAssigneeTests` the mails.
+- `DueDateNoticeTests` proves the rule, `DueDateNoticesJobTests` the job against PostgreSQL with a `FakeTimeProvider`, and `NotifyAssigneeTests` the mails.
 - After Oskar Dudycz, "To-do list and passage of time patterns combined".

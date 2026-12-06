@@ -22,7 +22,7 @@ A remove-by day on `live-refresh`, which an operator turns off under load, would
 public static readonly FeatureFlag LiveRefresh = new("live-refresh", "...", "Todos", RemoveBy: null, FlagKind.Ops);
 ```
 
-In [`StoredFlagDefinitions.cs`](../../src/Modules/Flags/Bootstrap.Modules.Flags/Persistence/StoredFlagDefinitions.cs), a flag with stored state comes from SQL Server, and any other from the `FeatureManagement` section.
+In [`StoredFlagDefinitions.cs`](../../src/Modules/Flags/Bootstrap.Modules.Flags/Persistence/StoredFlagDefinitions.cs), a flag with stored state comes from PostgreSQL, and any other from the `FeatureManagement` section.
 
 ## The cost
 
@@ -49,5 +49,5 @@ Pete Hodgson, ["Feature Toggles (aka Feature Flags)"](https://martinfowler.com/a
 
 ## Decision
 
-- [Feature flags: kinds, ops and permission state in SQL Server, managed from a screen](../decisions/2026-12-06-flags-managed-from-a-screen.md).
+- [Feature flags: kinds, ops and permission state in the database, managed from a screen](../decisions/2026-12-06-flags-managed-from-a-screen.md).
 - [Feature flags: a catalog in code, one gate, state from configuration](../decisions/2026-12-06-feature-flags-in-code.md).

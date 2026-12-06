@@ -10,19 +10,19 @@ steps: [test-unit, test-functional, specs]
 
 ## Essence
 
-Tests that need a database run against SQL Server in a container, emptied between tests, and tests that need mail read it from Mailpit. No test mocks a `DbContext` or an SMTP client.
+Tests that need a database run against PostgreSQL in a container, emptied between tests, and tests that need mail read it from Mailpit. No test mocks a `DbContext` or an SMTP client.
 
 ## The problem it solves here
 
-The outbox, inbox and dispatcher tests ran on EF Core InMemory, which lacks transactions, rowversions and SQL. A test could pass there and fail on SQL Server. Now `TestDatabase` gives each test class its own database on one container, and Respawn empties it before each test. The Notifications tests call the API and read what arrived through Mailpit's HTTP API.
+The outbox, inbox and dispatcher tests ran on EF Core InMemory, which lacks transactions, row versions and SQL. A test could pass there and fail on a real database. Now `TestDatabase` gives each test class its own database on one container, and Respawn empties it before each test. The Notifications tests call the API and read what arrived through Mailpit's HTTP API.
 
 ## Sketch
 
-[`TestDatabase.cs`](../../tests/Bootstrap.UnitTests/TestDatabase.cs) creates the tables from the context's model once and empties them with Respawn. The functional tests empty the modules' schemas the same way before the run. The schemas, the logins and `__EFMigrationsHistory` stay. The server starts without creating them again.
+[`TestDatabase.cs`](../../tests/Bootstrap.UnitTests/TestDatabase.cs) creates the tables from the context's model once and empties them with Respawn. The functional tests empty the modules' schemas the same way before the run. The schemas, the roles and `__EFMigrationsHistory` stay. The server starts without creating them again.
 
 ## The cost
 
-The unit tests need a container runtime, and the step takes about 30 seconds more to start SQL Server. A laptop without Docker or Podman prints SKIP, and CI fails on it.
+The unit tests need a container runtime, and the step takes about 30 seconds more to start PostgreSQL. A laptop without Docker or Podman prints SKIP, and CI fails on it.
 
 ## The signal that it is missing
 
@@ -34,7 +34,7 @@ For pure domain logic, a plain unit test is faster and says more. The database i
 
 ## What enforces it
 
-- `test-unit` starts one SQL Server container for the database tests. `test-functional` and `specs` start SQL Server and Mailpit.
+- `test-unit` starts one PostgreSQL container for the database tests. `test-functional` and `specs` start PostgreSQL and Mailpit.
 - EF Core InMemory is no longer referenced, so a test cannot fall back to it.
 
 ## Where it comes from
@@ -43,4 +43,4 @@ Jimmy Bogard, ["Avoid in-memory databases for tests"](https://www.jimmybogard.co
 
 ## Decision
 
-[One file per use case, its handler behind a telemetry and a validation decorator, tested against SQL Server](../decisions/2026-12-06-use-cases-behind-decorators.md), and [mail through Mailpit](../decisions/2026-12-05-mail-through-mailpit.md).
+[One file per use case, its handler behind a telemetry and a validation decorator, tested against a real database](../decisions/2026-12-06-use-cases-behind-decorators.md), and [mail through Mailpit](../decisions/2026-12-05-mail-through-mailpit.md).

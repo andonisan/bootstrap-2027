@@ -40,7 +40,7 @@ When a consumer runs in another process, when one module's load has to be absorb
 
 ## What enforces it
 
-- The outbox, the inbox and the dispatcher are tested against SQL Server in `test-unit`, and end to end in `test-functional`.
+- The outbox, the inbox and the dispatcher are tested against PostgreSQL in `test-unit`, and end to end in `test-functional`.
 - `test-architecture` keeps modules from referencing each other's internals.
 - `mutation-api` mutates the messaging code (`stryker-messaging.json`), with a break threshold of 95.
 

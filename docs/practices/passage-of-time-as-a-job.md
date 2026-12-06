@@ -41,7 +41,7 @@ A scheduler that wakes at the date is cheaper than polling when the date is far 
 ## What enforces it
 
 - `RS0030` bans the system clock and `Task.Delay` without a `TimeProvider`, so the job's time is the one a test moves.
-- `test-unit` runs `DueDateNoticeTests` and `DueDateNoticesJobTests` against SQL Server with a `FakeTimeProvider`, and `NotifyAssigneeTests` for the mails.
+- `test-unit` runs `DueDateNoticeTests` and `DueDateNoticesJobTests` against PostgreSQL with a `FakeTimeProvider`, and `NotifyAssigneeTests` for the mails.
 - `mutation-api` mutates the Todos and Notifications domains, with a break threshold of 95.
 - `model` keeps the two events in `docs/contracts/asyncapi.json`.
 

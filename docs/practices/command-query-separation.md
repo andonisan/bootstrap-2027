@@ -48,4 +48,4 @@ Martin Fowler, ["CommandQuerySeparation"](https://martinfowler.com/bliki/Command
 
 ## Decision
 
-[One file per use case, its handler behind a telemetry and a validation decorator, tested against SQL Server](../decisions/2026-12-06-use-cases-behind-decorators.md).
+[One file per use case, its handler behind a telemetry and a validation decorator, tested against a real database](../decisions/2026-12-06-use-cases-behind-decorators.md).

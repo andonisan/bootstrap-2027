@@ -25,7 +25,7 @@ Start a new repository with an empty history and bring over only the practices t
 - Aspire as the one way to run (`aspire start`) and to check (`aspire do ci`, every step in parallel).
 - Warnings as errors and curated analyzers (Meziantou, Roslynator and a generated subset of Sonar rules with thresholds), from the first commit.
 - Architecture tests, coverage floors, a complexity gate, a duplication gate and a comment budget on diffs.
-- Functional tests that share one SQL Server container, with one database per test project, running in parallel.
+- Functional tests that share one database container, with one database per test project, running in parallel.
 - Design tokens with measured contrast, in light and dark.
 - Agents that propose while deterministic steps write, run as Microsoft Conductor workflows.
 

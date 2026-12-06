@@ -48,4 +48,4 @@ This repository's own choice, set against Martin Fowler's ["Event Sourcing"](htt
 
 ## Decision
 
-[Feature flags: kinds, ops and permission state in SQL Server, managed from a screen](../decisions/2026-12-06-flags-managed-from-a-screen.md).
+[Feature flags: kinds, ops and permission state in the database, managed from a screen](../decisions/2026-12-06-flags-managed-from-a-screen.md).

@@ -44,7 +44,7 @@ On a PUT or an action that leaves the same state when it runs twice, the key doe
 ## What enforces it
 
 - `test-functional` runs `IdempotencyTests`: a retry, another body, a failed command, two people with one key and five duplicates at once.
-- `test-chaos` sends the same request twice, at once, against the app that Aspire starts with SQL Server and Mailpit.
+- `test-chaos` sends the same request twice, at once, against the app that Aspire starts with PostgreSQL and Mailpit.
 - `model` fails when `docs/contracts/openapi.json` lacks the header on the two endpoints.
 
 ## Where it comes from

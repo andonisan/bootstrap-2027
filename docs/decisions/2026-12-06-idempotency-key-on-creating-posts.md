@@ -6,7 +6,7 @@ date: 2026-12-06
 supersedes: []
 superseded-by: null
 enforced-by: [test-functional, test-chaos, model]
-scope: [src/Bootstrap.BuildingBlocks/Http/IdempotencyExtensions.cs, src/Bootstrap.BuildingBlocks/Http/IdempotentRequest.cs, src/Bootstrap.BuildingBlocks/Persistence/SqlServerErrors.cs, src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs, src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AddItem.cs, src/Bootstrap.Server/ApiContract.cs]
+scope: [src/Bootstrap.BuildingBlocks/Http/IdempotencyExtensions.cs, src/Bootstrap.BuildingBlocks/Http/IdempotentRequest.cs, src/Bootstrap.BuildingBlocks/Persistence/PostgresErrors.cs, src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs, src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AddItem.cs, src/Bootstrap.Server/ApiContract.cs]
 modules: [Todos]
 tags: [api, resilience]
 ---
@@ -31,6 +31,6 @@ tags: [api, resilience]
 - A creating POST with the header costs a transaction, an insert and an update more.
 - The filter reads the `Location` of a result by reflection, because `Created<T>` and `Accepted<T>` each keep it on a property of their own.
 - The rows are not deleted yet. A purge after the retention, as `MessageRetention` does for the outbox, is the next step when the table grows.
-- The duplicate-key check reads SQL Server's error numbers (2627, 2601), in `SqlServerErrors.IsDuplicateKey`, the one place to change for another database.
+- The duplicate-key check reads SQLSTATE 23505, a unique violation, in `PostgresErrors.IsUniqueViolation`, the one place to change for another database. It read the driver's own error numbers before [PostgreSQL](2026-12-06-postgresql-instead-of-sql-server.md).
 - `IdempotencyTests` in the Todos functional tests and `DuplicateRequestTests.A_duplicated_request_creates_one_item_and_sends_one_mail` in the chaos tests prove it.
 - After Milan Jovanović (his posts on idempotent REST APIs in ASP.NET Core and on use cases that half succeed) and Oskar Dudycz ("Idempotent command handling").

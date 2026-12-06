@@ -1,6 +1,6 @@
 ---
 id: use-cases-behind-decorators
-title: "One file per use case, its handler behind a telemetry and a validation decorator, tested against SQL Server"
+title: "One file per use case, its handler behind a telemetry and a validation decorator, tested against a real database"
 status: accepted
 date: 2026-12-06
 supersedes: []
@@ -11,11 +11,11 @@ modules: [Todos, Notifications]
 tags: [architecture, modules, validation, telemetry, analyzers, testing]
 ---
 
-# One file per use case, its handler behind a telemetry and a validation decorator, tested against SQL Server
+# One file per use case, its handler behind a telemetry and a validation decorator, tested against a real database
 
 ## Context
 
-[Result, value objects and one door per aggregate](2026-12-06-results-and-a-domain-without-primitives.md) left three things for this phase. The endpoints validated their requests with DataAnnotations through `ValidationFilter<T>`, so a title's limit was written twice: once in `Title.Create` and once in an attribute. Each endpoint opened its own span and counted its own metrics by hand, so a new endpoint could forget either. And the tests of the outbox, the inbox and the dispatcher ran on EF Core InMemory, which lacks transactions, rowversions and SQL. A test can pass there and fail on SQL Server (Jimmy Bogard, «Avoid In-Memory Databases for Tests»).
+[Result, value objects and one door per aggregate](2026-12-06-results-and-a-domain-without-primitives.md) left three things for this phase. The endpoints validated their requests with DataAnnotations through `ValidationFilter<T>`, so a title's limit was written twice: once in `Title.Create` and once in an attribute. Each endpoint opened its own span and counted its own metrics by hand, so a new endpoint could forget either. And the tests of the outbox, the inbox and the dispatcher ran on EF Core InMemory, which lacks transactions, row versions and SQL. A test can pass there and fail on a real database (Jimmy Bogard, «Avoid In-Memory Databases for Tests»).
 
 The first commit of this phase moved Todos to slices with its behaviour unchanged: one file per use case in `Features/<Area>/UseCases/`, the endpoint injecting only its handler. This decision covers the second commit, the behaviour behind that structure.
 
@@ -49,11 +49,11 @@ The options types are validated the same way: `OutboxOptionsValidator`, `Message
 
 FluentValidation 12.2.0 is Apache-2.0 and has no dependencies. ASP.NET Core 10 and 11 have a built-in alternative, `builder.Services.AddValidation()`, which validates DataAnnotations on minimal API parameters through a source generator. It would keep the attributes, so each rule would still be written twice, once in the factory and once in the attribute, and it validates the request at the endpoint, before the handler, where a handler called from somewhere else would not get it. We chose FluentValidation in the decorator so the factory is the only place a rule lives and every caller of a handler goes through it.
 
-### Tests against SQL Server, emptied with Respawn
+### Tests against a real database, emptied with Respawn
 
-The unit tests that need a database, those of the outbox, the inbox, the dispatcher, the retention, the aggregate saves, the Todos outbox mapping and Notifications' handler, run against SQL Server. `TestDatabase` gives each test class a database of its own on the container that `test-unit` starts, creates the tables from the context's model once, and empties them before each test with Respawn 7.0.0, which is Apache-2.0 and has no dependencies. EF Core InMemory is no longer referenced. No test mocks a `DbContext`.
+The unit tests that need a database, those of the outbox, the inbox, the dispatcher, the retention, the aggregate saves, the Todos outbox mapping and Notifications' handler, run against PostgreSQL (another database until [the move](2026-12-06-postgresql-instead-of-sql-server.md)). `TestDatabase` gives each test class a database of its own on the container that `test-unit` starts, creates the tables from the context's model once, and empties them before each test with Respawn 7.0.0, which is Apache-2.0 and has no dependencies. EF Core InMemory is no longer referenced. No test mocks a `DbContext`.
 
-The functional tests empty the modules' schemas with Respawn before the run (`ModuleDatabase.EmptyAsync`), keeping `__EFMigrationsHistory`, instead of `EnsureDeletedAsync`. Against a database that a previous run left, the server starts without creating the schemas and the logins again. In CI every run starts a new container, where there is nothing to empty.
+The functional tests empty the modules' schemas with Respawn before the run (`ModuleDatabase.EmptyAsync`), keeping `__EFMigrationsHistory`, instead of `EnsureDeletedAsync`. Against a database that a previous run left, the server starts without creating the schemas and the roles again. In CI every run starts a new container, where there is nothing to empty.
 
 ### Rules that fail the build
 
@@ -101,13 +101,13 @@ Time of each step on this machine (Apple silicon, Docker Desktop), wall clock fr
 | `test-unit` | 24 s, 23 s (EF Core InMemory) | 52 s, 60 s |
 | `test-functional` | 96 s, 73 s (`EnsureDeletedAsync`) | 63 s, 67 s |
 
-The unit tests themselves take about as long as before, 17 to 22 s. The step is slower by the SQL Server container it now starts, about 30 s. The functional step did not get faster from Respawn: each run starts a new container, so there is no database to drop or to empty, and the spread between runs is larger than any difference. Respawn pays off when the tests run again against a database that is kept, as on a developer's machine.
+The unit tests themselves take about as long as before, 17 to 22 s. The step is slower by the database container it now starts, about 30 s. The functional step did not get faster from Respawn: each run starts a new container, so there is no database to drop or to empty, and the spread between runs is larger than any difference. Respawn pays off when the tests run again against a database that is kept, as on a developer's machine.
 
 ## Consequences
 
 - A new use case is one file and a line in the telemetry catalog, and the build tells what is missing: the validator, the name, the span. The skill [`add-a-slice`](../../.agents/skills/add-a-slice/SKILL.md) walks through it, and `refine` and `propose` name the use case and whether it is a command or a query.
 - A 400 now has the value object's message ("The item title is required.") instead of the DataAnnotations one ("The Title field is required."). It lists the first failure, not every one. The web shows the first field error, so the e2e test changed with it. A text with spaces around it is trimmed before its length is checked, as the domain always did. The attribute counted the spaces.
 - The counters now count what the domain did, wherever it came from: the development seed's lists and items are counted when the server starts, as any other save is.
-- The unit tests need a container runtime, like the functional tests: `test-unit` and `mutation-api` start a SQL Server and print SKIP without one. `dotnet test` alone on `Bootstrap.UnitTests` fails with a message that says how to run it.
+- The unit tests need a container runtime, like the functional tests: `test-unit` and `mutation-api` start a PostgreSQL and print SKIP without one. `dotnet test` alone on `Bootstrap.UnitTests` fails with a message that says how to run it.
 - The OpenAPI document is the same as before the phase: `CreateSchemaReferenceId` names each nested `Request` after its use case, a document transformer orders the paths, and `[MaxText]` keeps each `maxLength`.
 - Program.cs lost `public partial class Program;`: ASP.NET Core 11 generates it, and `WebApplicationFactory<Program>` still finds it. The OpenAPI setup moved to `ApiContract.cs`.

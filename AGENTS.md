@@ -10,15 +10,15 @@ How to work in this repository, for people and for agents alike. This file is an
 
 ```bash
 mise install                            # every tool, pinned in mise.toml
-aspire start                            # SQL Server, Mailpit, the API and the web, with the dashboard
+aspire start                            # PostgreSQL, Mailpit, the API and the web, with the dashboard
 aspire stop                             # stops it
 aspire do ci                            # every check, in parallel; what must pass before a merge
 aspire do <step>                        # one check and the steps it needs; node scripts/verify.mjs --list lists them
 node scripts/verify.mjs                 # every check, in order, with a summary and timings
 node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
 dotnet test --project tests/Bootstrap.ChaosTests   # the chaos cases of docs/chaos.md, against the AppHost (needs a container runtime)
-node scripts/verify.mjs --step test-unit   # the unit tests, the database ones against a SQL Server of their own, emptied with Respawn
-node scripts/verify.mjs --step specs    # the Gherkin scenarios of tests/Bootstrap.Specs, with a SQL Server and a Mailpit of their own
+node scripts/verify.mjs --step test-unit   # the unit tests, the database ones against a PostgreSQL of their own, emptied with Respawn
+node scripts/verify.mjs --step specs    # the Gherkin scenarios of tests/Bootstrap.Specs, with a PostgreSQL and a Mailpit of their own
 node scripts/verify.mjs --step sbom     # the CycloneDX SBOM in .verify/sbom/, and every licence against license-policy.json
 E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
@@ -95,7 +95,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The contracts: the HTTP API (OpenAPI) and the integration events (AsyncAPI) | `docs/contracts/openapi.json`, written by a Release build of `src/Bootstrap.Server` and copied by `scripts/model.mjs`; `docs/contracts/asyncapi.json`, written by `scripts/model/contracts.mjs` from the model |
 | What an endpoint or an event sets off, with file and line | `node scripts/ask.mjs flow <event or route>` |
 | The context map (which module is downstream of which, and with what pattern) | `[assembly: ContextRelationship]` in each downstream module, checked by `tests/Bootstrap.ArchitectureTests/ContextMapTests.cs`; drawn in `docs/model/context-map.mmd` |
-| The module logins and their rights | `src/Bootstrap.BuildingBlocks/Persistence/ModuleConnection.cs`, `ModuleSqlUser.cs`; the passwords are parameters in `src/Bootstrap.AppHost/AppHost.cs`; proved by `ModuleUserTests` |
+| The module roles and their rights | `src/Bootstrap.BuildingBlocks/Persistence/ModuleConnection.cs`, `ModuleRole.cs`; the passwords are parameters in `src/Bootstrap.AppHost/AppHost.cs`; proved by `ModuleUserTests` |
 | The pull request template | `.github/pull_request_template.md`, checked by `scripts/check-pr-template.mjs` |
 | Build settings for every project | `Directory.Build.props`, `.editorconfig` |
 | Coverage floors | Two: `quality.config.json` (fixed floors, checked by `scripts/check-coverage.mjs`) and `health-baseline.json` (the measured floors that only rise) |

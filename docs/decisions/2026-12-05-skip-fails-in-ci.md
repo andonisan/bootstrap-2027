@@ -24,5 +24,5 @@ A step that cannot run prints SKIP with its reason, such as a missing container 
 
 ## Consequences
 
-- A CI runner has to provide every tool the steps use: `mise install`, a container runtime for SQL Server and the scanners, and the `aspire` CLI for the end-to-end tests.
+- A CI runner has to provide every tool the steps use: `mise install`, a container runtime for PostgreSQL and the scanners, and the `aspire` CLI for the end-to-end tests.
 - To see on a laptop what CI would say, run `CI=1 aspire do ci`.

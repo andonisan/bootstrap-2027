@@ -26,7 +26,7 @@ C# 15 brings unions and closed hierarchies. They compile with `LangVersion` `lat
 Oskar Dudycz's rule from "Should you throw, return a result, or neither?":
 
 - **Result** for a failure the business expects: a list that is full, a name that is empty, an item that does not exist, a list someone else changed first. The signature says it can fail, and the caller has to handle both cases.
-- **Throw** for a bug or the infrastructure: a default `Result`, seed data that breaks a rule, SQL Server down. The exception handler answers all of them with a 500.
+- **Throw** for a bug or the infrastructure: a default `Result`, seed data that breaks a rule, the database down. The exception handler answers all of them with a 500.
 - **Neither** for a command that is idempotent and cannot fail: completing a done item leaves it as it is and returns it.
 
 ### Result and Error
@@ -55,7 +55,7 @@ Oskar Dudycz's rule from "Should you throw, return a result, or neither?":
 
 ### Concurrency per aggregate
 
-- `Lists` has a `rowversion` column, `Version`, a shadow property: the domain does not see it. `TouchChangedAggregates`, called from `SaveChanges`, marks an unchanged root as modified when one of its entities changed, so every save of an item updates the list's row and checks its version. Of two requests that add an item to a list with 199, one saves and the other gets 409 or 422; of two that read the list at once, the second save is a 409.
+- `Lists` has a version, `Version`, a shadow property mapped to the row's `xmin` since [PostgreSQL](2026-12-06-postgresql-instead-of-sql-server.md): the domain does not see it. `TouchChangedAggregates`, called from `SaveChanges`, marks an unchanged root as modified when one of its entities changed, so every save of an item updates the list's row and checks its version. Of two requests that add an item to a list with 199, one saves and the other gets 409 or 422; of two that read the list at once, the second save is a 409.
 - `SaveAsync` turns `DbUpdateConcurrencyException` into the module's `Conflict` error, which `ToHttp` answers with 409. The API takes no `If-Match` yet, and the client doesn't send a version.
 
 ### Time

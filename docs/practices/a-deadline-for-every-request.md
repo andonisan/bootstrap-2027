@@ -1,7 +1,7 @@
 ---
 id: a-deadline-for-every-request
 title: "Each request has a deadline"
-decisions: [request-timeout-and-sql-limits]
+decisions: [postgresql-instead-of-sql-server]
 rules: []
 steps: [test-unit, test-chaos, web-test]
 ---
@@ -10,23 +10,23 @@ steps: [test-unit, test-chaos, web-test]
 
 ## Essence
 
-The API gives up on a request after 10 seconds and answers 503 with `Retry-After`. The connection to SQL Server gives up after 5. The web gives up after 15. The API's answer arrives first.
+The API gives up on a request after 10 seconds and answers 503 with `Retry-After`. The connection to PostgreSQL gives up after 5, and a command after 10. The web gives up after 15. The API's answer arrives first.
 
 ## The problem it solves here
 
-A request against a stopped SQL Server took 30 seconds and ended in a 500, because EF Core retried twice with the default 15-second connect timeout. A request that hung had no upper bound, and the web showed "Loading…" for as long as the API did not answer. A failed open also blocked the SqlClient pool for up to a minute after SQL Server came back.
+A request against a stopped database took 30 seconds and ended in a 500, because EF Core retried with the default connect timeout. A request that hung had no upper bound, and the web showed "Loading…" for as long as the API did not answer. Against a frozen PostgreSQL, a query without a token waited for Npgsql's default 30-second command timeout.
 
 ## Sketch
 
 ```text
-web fetch 15 s  >  API request 10 s -> 503 urn:bootstrap:timeout  >  SQL connect 5 s, PoolBlockingPeriod=NeverBlock
+web fetch 15 s  >  API request 10 s -> 503 urn:bootstrap:timeout  >  PostgreSQL connect 5 s, command 10 s, statement_timeout 10 s
 ```
 
-The timeout is set in [`RequestTimeoutExtensions.cs`](../../src/Bootstrap.BuildingBlocks/Http/RequestTimeoutExtensions.cs), the connection string in [`SqlServerConnectionString.cs`](../../src/Bootstrap.BuildingBlocks/Persistence/SqlServerConnectionString.cs), and the web's in [`http.ts`](../../apps/web/src/shared/api/http.ts).
+The timeout is set in [`RequestTimeoutExtensions.cs`](../../src/Bootstrap.BuildingBlocks/Http/RequestTimeoutExtensions.cs), the connection string in [`PostgresConnectionString.cs`](../../src/Bootstrap.BuildingBlocks/Persistence/PostgresConnectionString.cs), and the web's in [`http.ts`](../../apps/web/src/shared/api/http.ts).
 
 ## The cost
 
-An endpoint that needs longer, such as a large export, opts out with `DisableRequestTimeout()`. On an open connection, a frozen SQL Server is still unbounded, because SqlClient ignores the token there. A test pins that limit.
+An endpoint that needs longer, such as a large export, opts out with `DisableRequestTimeout()`. Against a frozen PostgreSQL a request ends at about 20 seconds, not 10: Npgsql's cancel request needs a connection of its own, which the connect timeout bounds. A test pins that bound.
 
 ## The signal that it is missing
 
@@ -39,7 +39,7 @@ For a long-running job, a request is the wrong vehicle. Start it, answer 202, an
 ## What enforces it
 
 - `test-unit` checks the timeout, its 503 and the exception turned into the timeout.
-- `test-chaos` stops and freezes SQL Server and measures the answer.
+- `test-chaos` stops and freezes PostgreSQL and measures the answer.
 - `web-test` checks that the web's client gives up and shows its error state.
 
 ## Where it comes from
@@ -48,4 +48,4 @@ Milan Jovanović, ["Your ASP.NET Core endpoints don't have a timeout"](https://w
 
 ## Decision
 
-[A request timeout, a short SQL connect timeout, and the limit of a frozen SQL Server](../decisions/2026-12-05-request-timeout-and-sql-limits.md).
+[PostgreSQL, and what it brings that was made by hand](../decisions/2026-12-06-postgresql-instead-of-sql-server.md).

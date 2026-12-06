@@ -14,12 +14,12 @@ The aggregate root's row has a version column. Each save of the aggregate, a cha
 
 ## The problem it solves here
 
-A pair of requests that added an item to a list with 199 items could both pass the limit of 200, because each read the count before the other saved. Now `Lists` has a `rowversion` column, and `TouchChangedAggregates` marks the list as modified when one of its items changed. Of that pair, one saves and the other gets 409 or 422.
+A pair of requests that added an item to a list with 199 items could both pass the limit of 200, because each read the count before the other saved. Now `Lists` has a version, PostgreSQL's `xmin`, and `TouchChangedAggregates` marks the list as modified when one of its items changed. Of that pair, one saves and the other gets 409 or 422.
 
 ## Sketch
 
 ```csharp
-builder.Property<byte[]>(Version).IsRowVersion();   // a shadow property: the domain does not see it
+builder.Property<uint>(Version).IsRowVersion();   // xmin, a shadow property: the domain does not see it
 ```
 
 The column is set in [`TodoListConfiguration.cs`](../../src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/Configurations/TodoListConfiguration.cs). `SaveAsync` turns `DbUpdateConcurrencyException` into the module's `Conflict` error, and `ToHttp` answers it with 409.
@@ -38,7 +38,7 @@ For data with no invariant across rows, the last write can overwrite the earlier
 
 ## What enforces it
 
-- `AggregateSavesTests` in `test-unit`, against SQL Server.
+- `AggregateSavesTests` in `test-unit`, against PostgreSQL.
 - The functional tests in `test-functional` and the scenarios in `specs` send two concurrent additions and expect one 409 or 422.
 
 ## Where it comes from

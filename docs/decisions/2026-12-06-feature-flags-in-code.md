@@ -34,7 +34,7 @@ The first flag is `due-dates`. It guards changing the due date of an item that a
 
 The next phase brings sign-in (Keycloak behind a BFF) and an admin role that manages the flags from a screen, with their state stored in the database. It depends on the sign-in: who may change a flag, and who a flag is on for, both need a user. That phase:
 
-- replaces the configuration provider with one that reads the state from SQL Server. Endpoints, `RequireFlag`, `GET /api/features` and the web stay as they are, because they only talk to `IFlagGate`;
+- replaces the configuration provider with one that reads the state from the database. Endpoints, `RequireFlag`, `GET /api/features` and the web stay as they are, because they only talk to `IFlagGate`;
 - keeps the catalog in code. The database stores a state per key of the catalog, and a key it doesn't know is never on;
 - keeps the configuration kill switch above the stored state, so an operator can turn a flag off without the admin screen, the database or a sign-in;
 - makes "on for the caller" mean something: by role or by user, through the targeting of Microsoft.FeatureManagement, behind the same gate.

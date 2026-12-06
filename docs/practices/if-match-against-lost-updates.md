@@ -14,7 +14,7 @@ A client that changes a resource sends back the version it read in `If-Match`. W
 
 ## The problem it solves here
 
-Ana and Bea open the flags screen. Ana turns `live-refresh` on. Bea, still looking at "off", saves and turns it off again without knowing. Without a check, Bea's write replaces Ana's and nobody sees it. The row's `rowversion` already detects the race in the database (see [optimistic concurrency per aggregate](optimistic-concurrency-per-aggregate.md)). `If-Match` takes that version across HTTP, and `current` in the 409 lets the screen show the new state without another request.
+Ana and Bea open the flags screen. Ana turns `live-refresh` on. Bea, still looking at "off", saves and turns it off again without knowing. Without a check, Bea's write replaces Ana's and nobody sees it. The row's version (PostgreSQL's `xmin`) already detects the race in the database (see [optimistic concurrency per aggregate](optimistic-concurrency-per-aggregate.md)). `If-Match` takes that version across HTTP, and `current` in the 409 lets the screen show the new state without another request.
 
 ## Sketch
 
@@ -51,4 +51,4 @@ RFC 9110, [section 13.1.1, If-Match](https://www.rfc-editor.org/rfc/rfc9110#sect
 
 ## Decision
 
-[Feature flags: kinds, ops and permission state in SQL Server, managed from a screen](../decisions/2026-12-06-flags-managed-from-a-screen.md).
+[Feature flags: kinds, ops and permission state in the database, managed from a screen](../decisions/2026-12-06-flags-managed-from-a-screen.md).

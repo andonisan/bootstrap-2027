@@ -39,7 +39,7 @@ A `catch` in an endpoint that turns one exception type into a status code. An ex
 
 ## When not to apply it
 
-For a bug or for the infrastructure: SQL Server down, seed data that breaks a rule, a `default(Result<T>)`. Those throw, and the exception handler answers 500. Also not for a command that is idempotent and cannot fail, such as completing an item that is already done: it returns the item as it is.
+For a bug or for the infrastructure: the database down, seed data that breaks a rule, a `default(Result<T>)`. Those throw, and the exception handler answers 500. Also not for a command that is idempotent and cannot fail, such as completing an item that is already done: it returns the item as it is.
 
 ## What enforces it
 

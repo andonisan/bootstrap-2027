@@ -1,6 +1,6 @@
 # Architecture
 
-Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loads modules, a React SPA (`apps/web`), SQL Server and Mailpit, all started by the Aspire AppHost (`src/Bootstrap.AppHost`).
+Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loads modules, a React SPA (`apps/web`), PostgreSQL and Mailpit, all started by the Aspire AppHost (`src/Bootstrap.AppHost`).
 
 This page follows the arc42 template, sections 1 to 12. The views marked as generated come from one model of the code, `docs/model/model.json`, which `node scripts/model.mjs` extracts with Roslyn (see `docs/decisions/2026-12-05-one-model-from-the-code.md`). This page links them. A copy here would drift from them.
 
@@ -28,7 +28,7 @@ A working app to start a new repository from: a task list whose changes notify p
 ## 2. Constraints
 
 - .NET 11 and Aspire 17 for the backend and its orchestration. A React SPA built with Vite for the web (`docs/decisions/2026-12-05-vite-spa-instead-of-nextjs.md`).
-- SQL Server for every module, one database and one schema per module. Mailpit for mail in development (`docs/decisions/2026-12-05-mail-through-mailpit.md`).
+- PostgreSQL for every module, one database and one schema per module, and a role per module (`docs/decisions/2026-12-06-postgresql-instead-of-sql-server.md`). Mailpit for mail in development (`docs/decisions/2026-12-05-mail-through-mailpit.md`).
 - A container runtime (Docker or Podman) for `aspire start`, the functional tests and the chaos tests.
 - Tools pinned in `mise.toml`, npm packages at least a week old (`minimumReleaseAge` in `pnpm-workspace.yaml`), NuGet versions in `Directory.Packages.props`.
 - The repository starts from scratch, with the practices of an earlier bootstrap and none of its history (`docs/decisions/2026-12-05-start-from-scratch.md`).
@@ -38,13 +38,13 @@ A working app to start a new repository from: a task list whose changes notify p
 
 The bounded contexts and how they relate, generated: `docs/model/context-map.mmd`. Todos is upstream and publishes its events as a published language in `Bootstrap.Modules.Todos.Contracts`. Notifications is downstream behind an anti-corruption layer, declared in code with `[assembly: ContextRelationship("Todos", RelationshipPattern.AntiCorruptionLayer)]` and checked by `ContextMapTests` (`docs/decisions/2026-12-05-context-map-declared-in-code.md`).
 
-The system context, its containers and the modules inside the API, generated as a LikeC4 model: `docs/architecture/model.c4` (`npx likec4 start docs/architecture` draws it). The person signs in through Keycloak and uses the web, the web calls the API, the API stores in SQL Server and sends mail through Mailpit.
+The system context, its containers and the modules inside the API, generated as a LikeC4 model: `docs/architecture/model.c4` (`npx likec4 start docs/architecture` draws it). The person signs in through Keycloak and uses the web, the web calls the API, the API stores in PostgreSQL and sends mail through Mailpit.
 
 | Neighbour | Interface |
 | --- | --- |
 | A person | The web (`apps/web`), which calls the API's `/api` endpoints with a session cookie |
 | Keycloak | OpenID Connect, from the API as a confidential client: the person signs in on Keycloak's page, and the API keeps the session (section 8) |
-| SQL Server | The `bootstrap` database, one schema per module (`todos`, `notifications`, `flags`) |
+| PostgreSQL | The `bootstrap` database, one schema per module (`todos`, `notifications`, `flags`) |
 | Mailpit | SMTP, from Notifications' `SmtpMailSender` |
 | The Aspire dashboard | OpenTelemetry from the API (section 8) |
 | GitHub Actions | `.github/workflows/ci.yml` runs `aspire do ci` on every pull request and push to `main` (section 8) |
@@ -64,23 +64,23 @@ The system context, its containers and the modules inside the API, generated as 
 
 | Project | What it holds |
 | --- | --- |
-| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, Keycloak with the development realm of `Realms/`, the API and the web for `aspire start`, with a SQL Server login per module, and the `aspire do ci` steps (`CiPipeline.cs`) |
+| `src/Bootstrap.AppHost` | The Aspire AppHost: PostgreSQL, Mailpit, Keycloak with the development realm of `Realms/`, the API and the web for `aspire start`, with a PostgreSQL role per module, and the `aspire do ci` steps (`CiPipeline.cs`) |
 | `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
 | `src/Bootstrap.ServiceDefaults` | OpenTelemetry (listening to every `Bootstrap.*` source and meter), health checks, service discovery and resilience, shared by every service |
-| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `Result<T>` and its closed `Error` (`Results/`), entities, aggregate roots with their domain events and value objects (`Domain/`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their SQL logins, the value-object conventions and the per-aggregate concurrency check (`Persistence/`), the validation filter, `ToHttp` and the traced ProblemDetails (`Http/`), the request timeout, the chaos switch (`Chaos/`), the permissions and their policies (`Authorization/`), the rate limits (`RateLimiting/`) and the `ContextRelationship` attribute (`Modules/`) |
+| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `Result<T>` and its closed `Error` (`Results/`), entities, aggregate roots with their domain events and value objects (`Domain/`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their PostgreSQL roles, the value-object conventions and the per-aggregate concurrency check (`Persistence/`), the validation filter, `ToHttp` and the traced ProblemDetails (`Http/`), the request timeout, the chaos switch (`Chaos/`), the permissions and their policies (`Authorization/`), the rate limits (`RateLimiting/`) and the `ContextRelationship` attribute (`Modules/`) |
 | `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints; and the BFF (`Auth/`): sign-in with Keycloak, the sessions on the server, the cross-site check and the request guards |
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
 | `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `Assignment`, `Completion` |
 | `src/Modules/Notifications/Bootstrap.Modules.Notifications` | The Notifications module: mails an item's assignee when it is assigned or done, with an inbox against redelivery |
-| `src/Modules/Flags/Bootstrap.Modules.Flags` | The Flags module: the state of the ops and permission flags in SQL Server, behind the same gate, with its admin API (`/api/admin/flags`), a version per flag for `If-Match` and an audit of each change |
+| `src/Modules/Flags/Bootstrap.Modules.Flags` | The Flags module: the state of the ops and permission flags in PostgreSQL, behind the same gate, with its admin API (`/api/admin/flags`), a version per flag for `If-Match` and an audit of each change |
 | `tools/Bootstrap.Model` | The model extractor: reads the solution with Roslyn through MSBuild and writes the code facts that `scripts/model.mjs` turns into `docs/model/model.json` |
 | `tests/Bootstrap.UnitTests` | Domain tests, no I/O |
 | `tests/Bootstrap.Analyzers.Tests` | The analyzers, run on small sources |
 | `tests/Bootstrap.ArchitectureTests` | Module boundaries, layering and the context map, as tests |
-| `tests/Bootstrap.Modules.Todos.FunctionalTests` | The module's HTTP API against a real SQL Server, the module logins, and a real trace compared with the model |
+| `tests/Bootstrap.Modules.Todos.FunctionalTests` | The module's HTTP API against a real PostgreSQL, the module roles, and a real trace compared with the model |
 | `tests/Bootstrap.Modules.Notifications.FunctionalTests` | Todos changes through the API end in one mail in a real Mailpit, and a redelivered event in none |
-| `tests/Bootstrap.Modules.Flags.FunctionalTests` | The flags' admin API against a real SQL Server: the permission, the 409 with the current flag, the audit, the kill switch over a stored state and the audience by role, user and share |
-| `tests/Bootstrap.Specs` | The behaviour of lists, items and their mail as Gherkin scenarios (`Features/*.feature`), run by Reqnroll against the whole server, a real SQL Server and a real Mailpit |
+| `tests/Bootstrap.Modules.Flags.FunctionalTests` | The flags' admin API against a real PostgreSQL: the permission, the 409 with the current flag, the audit, the kill switch over a stored state and the audience by role, user and share |
+| `tests/Bootstrap.Specs` | The behaviour of lists, items and their mail as Gherkin scenarios (`Features/*.feature`), run by Reqnroll against the whole server, a real PostgreSQL and a real Mailpit |
 | `tests/Bootstrap.ChaosTests` | The chaos cases of `docs/chaos.md`, against the AppHost started with Aspire.Hosting.Testing |
 | `tests/Bootstrap.EndToEnd.Host` | A console app that starts the AppHost with Aspire.Hosting.Testing for the Playwright tests in `apps/web/e2e/` |
 
@@ -121,7 +121,7 @@ flowchart LR
   Bootstrap_Modules_Todos --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Todos --> Bootstrap_Modules_Todos_Contracts
   subgraph AppHost_resources["AppHost resources"]
-    res_sql[("sql")]
+    res_postgres[("postgres")]
     res_bootstrap[("bootstrap")]
     res_todos_sql_password["todos-sql-password"]
     res_notifications_sql_password["notifications-sql-password"]
@@ -132,7 +132,7 @@ flowchart LR
     res_api["api"]
     res_web["web"]
   end
-  res_sql --- res_bootstrap
+  res_postgres --- res_bootstrap
   res_api -. WithReference .-> res_bootstrap
   res_api -. WaitFor .-> res_bootstrap
   res_api -. WithReference .-> res_mailpit
@@ -167,7 +167,7 @@ A use case's endpoint injects its handler only, through `ICommandHandler<TComman
 
 ### Adding a module
 
-1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Features/<Area>/UseCases/`, registered with `AddUseCases` and mapped with `MapUseCases`. Copy the `InternalsVisibleTo` lines from the Todos project. To publish events, add a `Bootstrap.Modules.<Name>.Contracts` project, call `modelBuilder.AddOutbox()` and `services.AddOutbox<TContext>()`, and map the domain events in `SaveChanges`, as Todos does. To consume them, call `modelBuilder.AddInbox()`, register the handlers, call `services.AddMessageRetention<TContext>()` and declare the relationship with `[assembly: ContextRelationship(...)]`, as Notifications does. Read the connections with `ModuleConnection<TContext>.From`, migrate with `MigrateAsync` and add the database's check with `SqlServerHealthCheck.AddTo`.
+1. Create `src/Modules/<Name>/Bootstrap.Modules.<Name>/` with a `<Name>Module : IModule`, its `Domain/`, `Persistence/` (a `DbContext` with `public const string Schema = "<name>"`) and `Features/<Area>/UseCases/`, registered with `AddUseCases` and mapped with `MapUseCases`. Copy the `InternalsVisibleTo` lines from the Todos project. To publish events, add a `Bootstrap.Modules.<Name>.Contracts` project, call `modelBuilder.AddOutbox()` and `services.AddOutbox<TContext>()`, and map the domain events in `SaveChanges`, as Todos does. To consume them, call `modelBuilder.AddInbox()`, register the handlers, call `services.AddMessageRetention<TContext>()` and declare the relationship with `[assembly: ContextRelationship(...)]`, as Notifications does. Read the connections with `ModuleConnection<TContext>.From`, migrate with `MigrateAsync` and add the database's check with `PostgresHealthCheck.AddTo`.
 2. Add the first migration: `dotnet ef migrations add Initial<Name> -p <project> -s <project> -o Persistence/Migrations`.
 3. Reference it from `Bootstrap.Server` and add it to the `modules` array in `Program.cs`.
 4. Add it to `Bootstrap.slnx`, to the expected list in `ModuleBoundaryTests`, and give it a coverage floor in `quality.config.json` (the coverage step fails for a measured assembly without one, Contracts included).
@@ -202,7 +202,7 @@ Every endpoint, domain event, integration event, handler and side effect, genera
 ```mermaid
 sequenceDiagram
   participant API as Todos endpoint
-  participant DB as SQL Server
+  participant DB as PostgreSQL
   participant D as OutboxDispatcher
   participant N as Notifications (NotifyAssignee)
   participant M as Mailpit
@@ -233,15 +233,15 @@ sequenceDiagram
 
 | Resource | What it runs |
 | --- | --- |
-| `sql` | A SQL Server container with a persistent lifetime and a data volume, and the `bootstrap` database. Its image tag is fixed in `src/Bootstrap.AppHost/SqlServerImage.cs`, the one the functional tests' container uses too, so no run pulls `latest` |
+| `postgres` | A PostgreSQL container with a persistent lifetime and a data volume, and the `bootstrap` database. Its image tag is fixed in `src/Bootstrap.AppHost/PostgresImage.cs`, the one the functional tests' container uses too, so no run pulls `latest` |
 | `mailpit` | Mailpit, for SMTP and its web inbox |
 | `keycloak` | Keycloak 26.8 in development mode, on http, importing `src/Bootstrap.AppHost/Realms/bootstrap.json` on every start: the roles, the `bootstrap-bff` client and two test users. The integration is a preview |
 | `bff-client-secret` | Parameter: the `bootstrap-bff` client's secret, generated on the first start, kept in user secrets and given to both Keycloak and the API |
-| `todos-sql-password`, `notifications-sql-password`, `flags-sql-password` | Parameters: each module login's password, generated on the first start and kept in the AppHost's user secrets |
+| `todos-sql-password`, `notifications-sql-password`, `flags-sql-password` | Parameters: each module role's password, generated on the first start and kept in the AppHost's user secrets |
 | `api` | `Bootstrap.Server`, with references to `bootstrap`, `mailpit` and `keycloak` (which it waits for), a connection string per module and a health check on `/health` |
 | `web` | The Vite dev server, with `API_URL` pointing at the API |
 
-The API migrates each module's schema at start and seeds in Development. Each module can run on a SQL Server login of its own. `ConnectionStrings:bootstrap` is the deploy connection, which migrates and creates the module logins. `ConnectionStrings:bootstrap-<schema>`, when set, is the module's login, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on its schema and nothing else. `aspire start` sets both: `bootstrap-todos` logs in as `bootstrap_todos`, `bootstrap-notifications` as `bootstrap_notifications` and `bootstrap-flags` as `bootstrap_flags`, each with its password parameter. The functional and chaos tests run the same way (`docs/decisions/2026-12-05-module-boundaries.md`).
+The API migrates each module's schema at start and seeds in Development. Each module can run on a PostgreSQL role of its own. `ConnectionStrings:bootstrap` is the deploy connection, which migrates and creates the module roles. `ConnectionStrings:bootstrap-<schema>`, when set, is the module's role, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on its schema and nothing else. `aspire start` sets both: `bootstrap-todos` connects as `bootstrap_todos`, `bootstrap-notifications` as `bootstrap_notifications` and `bootstrap-flags` as `bootstrap_flags`, each with its password parameter. The functional and chaos tests run the same way (`docs/decisions/2026-12-06-postgresql-instead-of-sql-server.md`).
 
 There is no production deployment yet. The documentation site on GitHub Pages is the one thing published (section 8). Migrations at startup suit one instance (section 11). The outbox dispatchers of several replicas share the table under a row lock.
 
@@ -249,13 +249,13 @@ There is no production deployment yet. The documentation site on GitHub Pages is
 
 ### Errors and validation
 
-A field that its command's validator refuses gets a 400 ValidationProblem with the value object's message. When a domain rule breaks, the domain returns the error and the answer is a 422 ProblemDetails whose `type` names the rule (`urn:bootstrap:rule:list.full`). A missing list or item is a 404. When two requests change the same list at once, the second save fails on the list's rowversion and the answer is a 409 (`urn:bootstrap:conflict:list.changed`). An unhandled exception, a bug or a failure of the infrastructure, is thrown and becomes a 500 ProblemDetails with no stack trace. A ProblemDetails includes `traceId` (the trace the Aspire dashboard searches by) and `instance` (the path of the request).
+A field that its command's validator refuses gets a 400 ValidationProblem with the value object's message. When a domain rule breaks, the domain returns the error and the answer is a 422 ProblemDetails whose `type` names the rule (`urn:bootstrap:rule:list.full`). A missing list or item is a 404. When two requests change the same list at once, the second save fails on the list's version (`xmin`) and the answer is a 409 (`urn:bootstrap:conflict:list.changed`). An unhandled exception, a bug or a failure of the infrastructure, is thrown and becomes a 500 ProblemDetails with no stack trace. A ProblemDetails includes `traceId` (the trace the Aspire dashboard searches by) and `instance` (the path of the request).
 
 ### Timeouts and chaos
 
-A request has a timeout, whatever its endpoint (`Http:RequestTimeoutSeconds`, 10 s): past it the API answers 503 ProblemDetails `urn:bootstrap:timeout` with `Retry-After`, and an exception thrown after the timeout fired is reported as the timeout. A module's connection string gets a 5 s connect timeout, so a stopped SQL Server cannot hold a request for long. The web gives up after 15 s and shows its error state.
+A request has a timeout, whatever its endpoint (`Http:RequestTimeoutSeconds`, 10 s): past it the API answers 503 ProblemDetails `urn:bootstrap:timeout` with `Retry-After`, and an exception thrown after the timeout fired is reported as the timeout. A module's connection string gets a 5 s connect timeout and a 10 s command timeout, so a stopped or frozen PostgreSQL cannot hold a request for long. The web gives up after 15 s and shows its error state.
 
-`aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `sql`, `mailpit` and `keycloak`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
+`aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `postgres`, `mailpit` and `keycloak`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
 
 ### Sign-in, permissions and rate limits
 
@@ -302,9 +302,9 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | Area | Decisions |
 | --- | --- |
 | Starting point | `start-from-scratch`, `decisions-with-frontmatter`, `architecture-in-arc42` |
-| Modules and boundaries | `modules-and-validation`, `context-map-declared-in-code`, `module-boundaries`, `boot003-integration-event-ownership`, `own-roslyn-analyzers` |
+| Modules and boundaries | `modules-and-validation`, `context-map-declared-in-code`, `module-boundaries` (superseded), `boot003-integration-event-ownership`, `own-roslyn-analyzers` |
 | Messaging | `outbox-in-process`, `outbox-traces`, `notifications-under-chaos`, `mail-through-mailpit` |
-| Resilience | `request-timeout-and-sql-limits`, `chaos-from-the-dashboard` |
+| Resilience | `postgresql-instead-of-sql-server`, `request-timeout-and-sql-limits` (superseded), `chaos-from-the-dashboard` |
 | Observability | `telemetry-tested-against-a-catalog`, `aspire-dashboard-is-enough`, `observability-ideas-from-estimations`, and `grafana-stack-opt-in` (superseded) |
 | Views of the code | `one-model-from-the-code`, `module-diagram-from-code`, `contracts-from-the-code`, `domain-glossaries` |
 | Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `executable-specifications-in-gherkin`, `anti-slop-layer`, `scanners-cli-or-container`, `sbom-and-license-policy` |
@@ -324,12 +324,12 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 
 | Goal | Scenario | Expected | Test |
 | --- | --- | --- | --- |
-| Correct under failure | SQL Server stops while a person loads the lists | A 503 `urn:bootstrap:timeout` within the request timeout plus the connect timeout, and the API answers again after Start without a restart | `SqlServerTests.While_SQL_Server_is_stopped_the_api_answers_503_at_the_timeout_and_recovers_after_start` |
+| Correct under failure | PostgreSQL stops while a person loads the lists | A 503 `urn:bootstrap:timeout` within the request timeout plus the connect timeout, and the API answers again after Start without a restart | `PostgresTests.While_PostgreSQL_is_stopped_the_api_answers_503_at_the_timeout_and_recovers_after_start` |
 | Correct under failure | Mailpit stops, and a person completes an item | The API answers 200 at once, and the mail arrives once after Start | `NotificationsTests.While_Mailpit_is_stopped_completing_an_item_answers_at_once_and_the_mail_goes_out_once_after_start` |
 | Correct under failure | Mailpit freezes during a send | The send gives up after `Notifications:SendTimeout`, and the dispatcher moves on to the next message | `NotificationsTests.While_Mailpit_is_paused_the_send_times_out_and_the_mail_goes_out_once_after_the_resume` |
 | Correct under failure | An outbox row can't be read as its event | It is given up on its first attempt, and the messages behind it go out | `OutboxProcessorTests.A_poison_message_is_given_up_at_once_and_the_messages_behind_it_go_out` |
 | Correct under failure | A request hangs | A 503 at the request timeout, and the web shows its error state | `ApiFaultTests.A_hang_longer_than_the_request_timeout_is_a_503_problem_at_the_timeout` |
-| Changeable | A module's code sends SQL to another module's schema | SQL Server refuses it with error 229 | `ModuleUserTests` |
+| Changeable | A module's code sends SQL to another module's schema | PostgreSQL refuses it with SQLSTATE 42501 | `ModuleUserTests` |
 | Changeable | A change adds an event path the model lacks | The trace test fails until `node scripts/model.mjs` runs | `ModelTraceTests` |
 | Observable | A metric in the catalog is not emitted | The test fails | `TelemetryTests` |
 | Secure by default | A request without a session, or without the permission | A 401 or a 403 problem, never a redirect. The fallback policy refuses an endpoint that doesn't declare a permission | `SessionTests`, `EndpointAuthorizationTests` |
@@ -354,9 +354,9 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `test-unit` | Unit tests, with coverage |
 | `test-architecture` | Architecture tests |
 | `test-analyzers` | The tests of the repository's analyzers, BOOT001 to BOOT005 and the rest |
-| `test-functional` | Every `*.FunctionalTests` project in parallel against one SQL Server container (one database each) and one Mailpit container, with coverage |
-| `specs` | The Gherkin scenarios of `tests/Bootstrap.Specs` against one SQL Server and one Mailpit container of their own. A missing or pending step fails, and so does an `@ignore`d scenario. Reports in `.verify/specs/` |
-| `test-chaos` | The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own SQL Server |
+| `test-functional` | Every `*.FunctionalTests` project in parallel against one PostgreSQL container (one database each) and one Mailpit container, with coverage |
+| `specs` | The Gherkin scenarios of `tests/Bootstrap.Specs` against one PostgreSQL and one Mailpit container of their own. A missing or pending step fails, and so does an `@ignore`d scenario. Reports in `.verify/specs/` |
+| `test-chaos` | The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own PostgreSQL |
 | `api-coverage` | Merges the coverage and checks a floor per assembly |
 | `complexity` | Every API method: cyclomatic complexity at most 15, CRAP at most 30 |
 | `duplication` | jscpd: no clone of 10 lines and 70 tokens in `src` or `apps/web/src` |
@@ -391,14 +391,13 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 
 | Risk or debt | Effect | Where it is recorded | What would fix it |
 | --- | --- | --- | --- |
-| A frozen SQL Server | Microsoft.Data.SqlClient 7.1.1 doesn't end a read on an open connection when the server stops answering without closing it. A request waits until the resume, then gets its 503. The web's 15 s timeout is what spares the person | `docs/chaos.md`, `request-timeout-and-sql-limits` | A SqlClient that fixes it, which the paused case shows as a failing test |
-| More than one replica | Migrations at startup suit one instance. The outbox dispatchers already claim under `UPDLOCK, READPAST`, so they don't publish a message twice | `outbox-in-process`, `modules-and-validation` | A migration job |
-| Deploy credentials in the API | Each module runs on its own login, but the API's configuration also has the deploy credentials, since it migrates and creates the logins on start | `module-boundaries` | The migrations and the logins in a deploy step |
+| More than one replica | Migrations at startup suit one instance. The outbox dispatchers already claim with `FOR UPDATE SKIP LOCKED`, so they don't publish a message twice | `outbox-in-process`, `modules-and-validation` | A migration job |
+| Deploy credentials in the API | Each module runs on its own role, but the API's configuration also has the deploy credentials, since it migrates and creates the roles on start | `postgresql-instead-of-sql-server` | The migrations and the roles in a deploy step |
 | The model knows the conventions | An event raised outside `Raise(new ...)`, a mapping outside a switch arm, or a side effect through an unknown sink is missing from the model. An endpoint's writes leave out updates and deletes | `one-model-from-the-code` | `ModelTraceTests` catches the runtime edges it misses |
 | Telemetry checked by hand | In `docs/chaos.md`, only the latency and the error log lines are asserted. The rest of the telemetry column was read in the test runs' logs | `docs/chaos.md` | Assertions on the spans in the chaos tests |
 | A handler bug retries | A handler that throws on every attempt for a reason other than its payload takes its eight attempts before it is given up | `notifications-under-chaos` | A list of exception types, which would drift |
 | The purge scans | No index covers `ProcessedAt`. The retention scans the tables once an hour | `notifications-under-chaos` | An index on `ProcessedAt` and `ExecuteDeleteAsync` |
-| Coupling without a threshold | Notifications has 6 commits on `main`, too few to tell a normal share of cross-module commits from a bad one | `module-boundaries` | A threshold once each module has a few dozen commits |
+| Coupling without a threshold | Notifications has 6 commits on `main`, too few to tell a normal share of cross-module commits from a bad one | `postgresql-instead-of-sql-server` | A threshold once each module has a few dozen commits |
 | DORA without floors | `main` has one week of merges and CI runs, so the DORA signals and the workflow's duration are reported but not gated | `health-and-dora-without-deployment`, `health-baseline.json` | Floors once `main` has a quarter of merges and CI runs |
 | Flag state cached per instance | A flag saved on one instance is read from its cache by another for up to 30 seconds. A database that cannot be read turns every ops and permission flag off | `flags-managed-from-a-screen` | A HybridCache second level with a backplane; the kill switch in configuration turns a flag off everywhere meanwhile |
 | Sessions in memory | The sessions are in the in-memory distributed cache: a restart signs everyone out, and a second instance would not know the first one's sessions | `sign-in-through-a-bff` | A shared `IDistributedCache` and Data Protection key ring |
@@ -417,8 +416,8 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 | Inbox | The table in the consumer's schema that records each handled message, so a redelivery does nothing |
 | Poison message | An outbox row whose payload doesn't read as its event type, given up on its first attempt |
 | Context relationship | The pattern a downstream module declares for an upstream one: conformist, anti-corruption layer or customer-supplier |
-| Deploy connection | `ConnectionStrings:bootstrap`, which migrates and creates the module logins |
-| Module login | `ConnectionStrings:bootstrap-<schema>`, with rights on its module's schema only |
+| Deploy connection | `ConnectionStrings:bootstrap`, which migrates and creates the module roles |
+| Module role | `ConnectionStrings:bootstrap-<schema>`, with rights on its module's schema only |
 | The model | `docs/model/model.json`, extracted from the code, and the source of the generated views |
 | Step | A check with an id in `scripts/verify.mjs`, run by `aspire do <id>` |
 | SKIP | A step that can't run here, a failure when `CI` is set |

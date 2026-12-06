@@ -1,10 +1,10 @@
 ---
 id: request-timeout-and-sql-limits
 title: "A request timeout, a short SQL connect timeout, and the limit of a frozen SQL Server"
-status: accepted
+status: superseded
 date: 2026-12-05
 supersedes: []
-superseded-by: null
+superseded-by: postgresql-instead-of-sql-server
 enforced-by: [test-unit, test-chaos, web-test]
 scope: ["src/Bootstrap.BuildingBlocks/Http/**", "src/Bootstrap.BuildingBlocks/Persistence/**", "apps/web/src/shared/api/**"]
 modules: []
@@ -12,6 +12,8 @@ tags: [resilience, sql]
 ---
 
 # A request timeout, a short SQL connect timeout, and the limit of a frozen SQL Server
+
+Superseded by [PostgreSQL instead of SQL Server, and what it brings that was made by hand](2026-12-06-postgresql-instead-of-sql-server.md): the request timeout, the exception reported as the timeout and the web's 15 s stay, and the new decision says so. The connect timeout, the pool and the health check are PostgreSQL's now, and the limit of a frozen database is gone.
 
 ## Context
 

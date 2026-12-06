@@ -39,9 +39,9 @@ When the handler's effect is idempotent by nature, such as setting a value to wh
 
 ## What enforces it
 
-- The inbox tests in `test-unit`, against SQL Server.
+- The inbox tests in `test-unit`, against PostgreSQL.
 - The scenario "an event that arrives twice sends one mail" in `specs`.
-- The Notifications cases of `test-chaos`, with Mailpit paused and SQL Server stopped.
+- The Notifications cases of `test-chaos`, with Mailpit paused and PostgreSQL stopped.
 
 ## Where it comes from
 

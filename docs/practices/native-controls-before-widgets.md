@@ -51,4 +51,4 @@ Adrian Roselli, ["Under-Engineered Toggles"](https://adrianroselli.com/2019/08/u
 
 ## Decision
 
-[Feature flags: kinds, ops and permission state in SQL Server, managed from a screen](../decisions/2026-12-06-flags-managed-from-a-screen.md).
+[Feature flags: kinds, ops and permission state in the database, managed from a screen](../decisions/2026-12-06-flags-managed-from-a-screen.md).
