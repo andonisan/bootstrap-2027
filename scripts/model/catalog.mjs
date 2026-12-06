@@ -21,7 +21,7 @@ function serviceMarkdown(model, module) {
   const handlers = model.handlers.filter((h) => h.module === module.name);
   const lines = [`Generated from ${code(module.at)}. The module's tables: ${module.tables.map(code).join(', ') || 'none'}.`, ''];
   if (endpoints.length) lines.push('## Endpoints', '', ...endpoints.map((e) =>
-    `- ${code(`${e.method} ${e.route}`)} (${code(e.at)})${e.integrationEvents.length ? `: sends ${e.integrationEvents.join(', ')} through ${code(module.outbox)}` : ''}`), '');
+    `- ${code(`${e.method} ${e.route}`)} (${code(e.at)})${e.integrationEvents.length ? `: sends ${e.integrationEvents.join(', ')} through ${code(module.outbox)}` : ''}${(e.flags ?? []).length ? `, behind the flag ${e.flags.map(code).join(', ')}` : ''}`), '');
   if (handlers.length) lines.push('## Handlers', '', ...handlers.map((h) =>
     `- ${code(h.name)} handles ${h.event} (${code(h.at)}): ${h.effects.map((x) => `${x.kind} ${code(x.target)}`).join(', ')}`), '');
   if (module.decisions.length) lines.push('## Decisions', '', ...decisionsOf(model, module.decisions), '');

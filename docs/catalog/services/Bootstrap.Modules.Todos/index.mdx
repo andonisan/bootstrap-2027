@@ -24,18 +24,18 @@ specifications:
     path: asyncapi.json
     name: Integration events (AsyncAPI)
 ---
-Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:13`. The module's tables: `todos.Items`, `todos.Lists`, `todos.OutboxMessages`.
+Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:15`. The module's tables: `todos.Items`, `todos.Lists`, `todos.OutboxMessages`.
 
 ## Endpoints
 
-- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:19`)
-- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21`)
-- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:24`)
-- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:27`): sends Assignment through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:40`): sends Assignment through `todos.OutboxMessages`
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:32`): sends Completion through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:45`)
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:36`)
+- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21`)
+- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:23`)
+- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:26`)
+- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:29`): sends Assignment through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:42`): sends Assignment through `todos.OutboxMessages`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:34`): sends Completion through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:47`), behind the flag `due-dates`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:38`)
 
 ## Decisions
 
@@ -43,6 +43,7 @@ Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:13`. Th
 - [The OpenAPI and AsyncAPI contracts are generated from the code and checked](../../../decisions/2026-12-05-contracts-from-the-code.md) (`contracts-from-the-code`)
 - [Each module has a glossary written by hand, and GLOSSARY-MAP.md is generated from them and the model](../../../decisions/2026-12-05-domain-glossaries.md) (`domain-glossaries`)
 - [Executable specifications: Gherkin scenarios run by Reqnroll against the API](../../../decisions/2026-12-05-executable-specifications-in-gherkin.md) (`executable-specifications-in-gherkin`)
+- [Feature flags: a catalog in code, one gate, state from configuration](../../../decisions/2026-12-06-feature-flags-in-code.md) (`feature-flags-in-code`)
 - [Module boundaries are measured in the history, checked in the types and enforced by SQL Server](../../../decisions/2026-12-05-module-boundaries.md) (`module-boundaries`)
 - [The module diagram is generated from the code](../../../decisions/2026-12-05-module-diagram-from-code.md) (`module-diagram-from-code`)
 - [Modules: an explicit list, internal by default, two kinds of error](../../../decisions/2026-12-05-modules-and-validation.md) (`modules-and-validation`)

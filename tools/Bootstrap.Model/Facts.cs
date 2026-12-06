@@ -11,7 +11,8 @@ internal sealed record CodeFacts(
     IReadOnlyList<EndpointFact> Endpoints,
     IReadOnlyList<DomainEventFact> DomainEvents,
     IReadOnlyList<IntegrationEventFact> IntegrationEvents,
-    IReadOnlyList<HandlerFact> Handlers);
+    IReadOnlyList<HandlerFact> Handlers,
+    IReadOnlyList<FeatureFlagFact> FeatureFlags);
 
 /// <summary>A place in the code: a name and its <c>path:line</c>, relative to the repository.</summary>
 internal sealed record CodeRef(string Name, string At);
@@ -27,7 +28,11 @@ internal sealed record RelationshipFact(string Upstream, string Downstream, stri
 /// <summary>An HTTP endpoint, its route through its MapGroup chain, and what it reaches: domain methods, events, tables.</summary>
 internal sealed record EndpointFact(
     string Module, string Method, string Route, string Handler, string At,
-    IReadOnlyList<CodeRef> DomainMethods, IReadOnlyList<string> DomainEvents, IReadOnlyList<string> IntegrationEvents, IReadOnlyList<string> Writes);
+    IReadOnlyList<CodeRef> DomainMethods, IReadOnlyList<string> DomainEvents, IReadOnlyList<string> IntegrationEvents, IReadOnlyList<string> Writes,
+    IReadOnlyList<string> Flags);
+
+/// <summary>A feature flag of a module: its key, what it turns on, its owner, the day it has to be gone by, and the endpoints it hides while off.</summary>
+internal sealed record FeatureFlagFact(string Key, string Module, string Description, string Owner, string RemoveBy, string At, IReadOnlyList<string> Endpoints);
 
 /// <summary>A domain event, the methods that raise it, and the integration event it maps to, if any.</summary>
 internal sealed record DomainEventFact(string Name, string Module, string At, string? Summary, IReadOnlyList<CodeRef> RaisedBy, CodeRef? MapsTo);

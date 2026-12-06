@@ -28,6 +28,9 @@ var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.
     .WaitFor(database)
     .WithReference(mailpit)
     .WaitFor(mailpit)
+    // Feature flags (docs/decisions/2026-12-06-feature-flags-in-code.md): off unless configured, on where the app runs
+    // for development, the end-to-end tests and the chaos tests, so every flagged piece is exercised before it reaches production.
+    .WithEnvironment("FeatureManagement__due-dates", "true")
     .WithHttpHealthCheck("/health")
     .WithChaosFaultCommands();
 

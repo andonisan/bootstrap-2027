@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Item } from '@/entities/list';
+import { useFlag } from '@/shared/api';
 import { Checkbox, TextInput } from '@/shared/ui';
 import { useUpdateItem } from '../model/useUpdateItem';
 
@@ -18,6 +19,7 @@ export function DoneToggle({ listId, item }: { listId: string; item: Item }) {
 export function ItemFields({ listId, item }: { listId: string; item: Item }) {
   const update = useUpdateItem(listId, item.id);
   const [assignee, setAssignee] = useState(item.assignee ?? '');
+  const dueDates = useFlag('due-dates');
 
   const saveAssignee = () => {
     const next = assignee.trim() || null;
@@ -26,12 +28,14 @@ export function ItemFields({ listId, item }: { listId: string; item: Item }) {
 
   return (
     <div className="flex gap-2">
-      <TextInput
-        aria-label={`Due date of ${item.title}`}
-        type="date"
-        value={item.dueDate ?? ''}
-        onChange={(event) => update.mutate({ dueDate: event.target.value || null })}
-      />
+      {dueDates && (
+        <TextInput
+          aria-label={`Due date of ${item.title}`}
+          type="date"
+          value={item.dueDate ?? ''}
+          onChange={(event) => update.mutate({ dueDate: event.target.value || null })}
+        />
+      )}
       <TextInput
         aria-label={`Assignee of ${item.title}`}
         placeholder="Unassigned"

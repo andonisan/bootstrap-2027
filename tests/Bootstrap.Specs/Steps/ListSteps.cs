@@ -125,6 +125,9 @@ public sealed class ListSteps(ScenarioState state)
     [Then("{string} is assigned to {word}")]
     public async Task ThenIsAssignedTo(string title, string person) => Assert.Equal(state.Assignee(person), (await ItemAsync(title)).Assignee);
 
+    [Then("{string} is still due on {date}")]
+    public async Task ThenIsStillDueOn(string title, DateOnly dueDate) => Assert.Equal(dueDate, (await ItemAsync(title)).DueDate);
+
     [Then("{string} is overdue")]
     public async Task ThenIsOverdue(string title) => Assert.True((await ItemAsync(title)).IsOverdue);
 

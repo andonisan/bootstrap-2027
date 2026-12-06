@@ -9,7 +9,7 @@ import { supplyChain } from './supply.mjs';
 
 const ROOT = join(import.meta.dirname, '../..');
 const steps = JSON.parse(spawnSync('node', ['scripts/verify.mjs', '--list'], { cwd: ROOT, encoding: 'utf8' }).stdout);
-const VIEWS = ['overview', 'pipeline', 'signals', 'delivery', 'architecture', 'events', 'contracts', 'decisions', 'specs', 'supply-chain'];
+const VIEWS = ['overview', 'pipeline', 'signals', 'delivery', 'architecture', 'events', 'contracts', 'flags', 'decisions', 'specs', 'supply-chain'];
 const page = (data = {}) => dashboardPage({ steps, health: { failures: [], signals: [] }, baseline: { floors: {} }, tokens: '', commit: 'abc', ...data });
 const count = (html, text) => html.split(text).length - 1;
 
@@ -276,4 +276,14 @@ test('the specifications of the repository parse, each scenario with a name and 
     assert.ok(feature.name && feature.scenarios.length > 0, name);
     for (const scenario of feature.scenarios) assert.ok(scenario.name && scenario.steps.length > 0, `${name}: ${scenario.name}`);
   }
+});
+
+test('the flags view lists each flag with its owner, its endpoints and the days it has left', () => {
+  const featureFlags = [{ key: 'due-dates', description: 'Changing a due date.', owner: 'Todos', removeBy: '2027-03-31', at: 'src/Flags.cs:9', endpoints: ['PUT /due-date'] }];
+  const html = page({ model: { featureFlags }, builtOn: '2027-03-01T10:00:00Z' });
+  assert.ok(html.includes('<code>due-dates</code><small>Changing a due date.</small>'));
+  assert.ok(html.includes('30 days left'));
+  assert.ok(html.includes('<code>PUT /due-date</code>'));
+  assert.ok(page({ model: { featureFlags }, builtOn: '2027-04-02T00:00:00Z' }).includes('<small class="danger">2 days past</small>'));
+  assert.ok(page().includes('This build has no feature flag.'));
 });

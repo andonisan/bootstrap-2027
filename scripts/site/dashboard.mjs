@@ -17,7 +17,7 @@ export const STEP_GROUPS = [
     'duplication', 'modules-diagram', 'module-coupling', 'contrast']],
   ['Anti-slop and prose', ['slopwatch', 'aislop', 'prose', 'slopcheck', 'ai-guard', 'comments', 'markdown', 'pr-template']],
   ['Security', ['semgrep', 'gitleaks', 'trivy', 'sbom', 'loop-lint']],
-  ['Model, catalog and decisions', ['model', 'decisions']],
+  ['Model, catalog and decisions', ['model', 'decisions', 'flags']],
   ['Health and public-ready', ['health', 'public-ready']],
 ];
 
@@ -36,7 +36,7 @@ export function groupSteps(steps) {
 const NAV = [
   [null, [['overview', 'Overview']]],
   ['Quality', [['pipeline', 'Pipeline'], ['signals', 'Signals'], ['delivery', 'Delivery']]],
-  ['Design', [['architecture', 'Architecture'], ['events', 'Events'], ['contracts', 'Contracts'], ['decisions', 'Decisions']]],
+  ['Design', [['architecture', 'Architecture'], ['events', 'Events'], ['contracts', 'Contracts'], ['flags', 'Flags'], ['decisions', 'Decisions']]],
   ['Behaviour', [['specs', 'Specifications']]],
   ['Supply chain', [['supply-chain', 'SBOM']]],
 ];
@@ -110,14 +110,14 @@ function eventChannels(document) {
 
 /** What every view reads, worked out once from the data scripts/site.mjs gathered. */
 function context(data) {
-  const { steps, health, baseline, commit, history = null, published = {}, model = {}, decisions = [], features = [], supply = null, contracts = {}, glossaries = {} } = data;
+  const { steps, health, baseline, commit, builtOn = new Date().toISOString(), history = null, published = {}, model = {}, decisions = [], features = [], supply = null, contracts = {}, glossaries = {} } = data;
   const signals = health.signals ?? [];
   const byId = new Map(signals.map((signal) => [signal.id, signal]));
   const blocking = steps.filter((step) => modeOf(step) === 'blocking').length;
   const floors = Object.keys(baseline.floors).length;
   const scenarios = features.flatMap((feature) => feature.scenarios);
   return {
-    steps, health, commit, history, published, decisions, features, supply, signals, byId, blocking, floors, scenarios, glossaries,
+    steps, health, commit, builtOn, history, published, decisions, features, supply, signals, byId, blocking, floors, scenarios, glossaries,
     operations: httpOperations(contracts.openApi), channels: eventChannels(contracts.asyncApi),
     groups: groupSteps(steps),
     gapOf: new Map((health.steps ?? []).filter((step) => step.gap).map((step) => [step.id, step])),
@@ -126,7 +126,7 @@ function context(data) {
     floored: signals.filter((signal) => signal.floor),
     short: escape(commit.slice(0, 7)),
     cases: scenarios.reduce((sum, scenario) => sum + casesOf(scenario), 0),
-    model: Object.fromEntries(['resources', 'resourceReferences', 'modules', 'relationships', 'endpoints', 'domainEvents', 'integrationEvents', 'handlers']
+    model: Object.fromEntries(['resources', 'resourceReferences', 'modules', 'relationships', 'endpoints', 'domainEvents', 'integrationEvents', 'handlers', 'featureFlags']
       .map((key) => [key, model[key] ?? []])),
     trend: (signal) => sparklineSvg(history ? sparkline(history, signal.id) : null, `${signal.name ?? signal.id}, last runs against its floor`),
   };
@@ -160,6 +160,7 @@ function viewCards(c) {
     ['architecture', 'Architecture', `${plural(model.modules.length, 'module')}, ${plural(model.resources.length, 'resource')}`],
     ['events', 'Events', `${plural(model.integrationEvents.length + model.domainEvents.length, 'event')}, ${plural(model.handlers.length, 'handler')}`],
     ['contracts', 'Contracts', `${plural(c.operations.length, 'HTTP endpoint')}, ${plural(c.channels.length, 'integration event')}`],
+    ['flags', 'Flags', `${plural(model.featureFlags.length, 'feature flag')}, each with a day to be removed by`],
     ['decisions', 'Decisions', plural(c.decisions.length, 'decision')],
     ['specs', 'Specifications', `${plural(c.scenarios.length, 'scenario')}, ${plural(c.cases, 'case')} with their examples`],
     ['supply-chain', 'SBOM', supply ? `${plural(supply.summary?.components ?? supply.packages.length, 'package')}, ${plural(accepted, 'accepted exception')}` : 'Not in this build'],
@@ -423,6 +424,23 @@ function supplyChain(c) {
         </div>`);
 }
 
+const daysLeft = (removeBy, today) => Math.round((Date.parse(removeBy) - Date.parse(today)) / 86_400_000);
+
+function flagsView(c) {
+  const { model, commit } = c;
+  const today = c.builtOn.slice(0, 10);
+  const rows = model.featureFlags.map((f) => {
+    const left = daysLeft(f.removeBy, today);
+    return `<tr><td class="wide">${code(f.key)}<small>${escape(f.description ?? '')}</small></td><td>${escape(f.owner ?? '')}</td>`
+      + `<td class="num">${escape(f.removeBy ?? '')}<small${left < 0 ? ' class="danger"' : ''}>${left < 0 ? `${plural(-left, 'day')} past` : `${plural(left, 'day')} left`}</small></td>`
+      + `<td class="wrap">${tags(f.endpoints ?? [], code) || '<span class="muted">none</span>'}</td><td>${source(f.at, commit)}</td></tr>`;
+  });
+  return view('flags', 'Feature flags', `
+        <p class="intro">A flag lets a piece of the app be merged and deployed turned off. Each one is declared in its module with an owner and a day to be removed by, read from the code into the model, and checked by the <code>flags</code> step, which fails the day after. While a flag is off, the endpoints it guards answer 404, as if they did not exist, and the web hides what they serve. Its state comes from configuration, and the kill switch <code>FeatureFlags:ForceOff:&lt;key&gt;</code> turns it off whatever the state says.</p>${model.featureFlags.length ? `
+        ${table(['Flag', 'Owner', 'Remove by#', 'Endpoints it hides while off', 'Declared at'], rows)}` : `
+        <p>This build has no feature flag.</p>`}`);
+}
+
 function decisionsView(c) {
   const counts = new Map();
   for (const tag of c.decisions.flatMap((d) => d.tags ?? [])) counts.set(tag, (counts.get(tag) ?? 0) + 1);
@@ -475,7 +493,7 @@ ${data.tokens}${STYLE}
   </header>
   <div class="shell">
     ${sidebar()}
-    <main class="main">${[overview, pipeline, signalsView, delivery, architecture, events, contractsView, decisionsView, specs, supplyChain].map((render) => render(c)).join('')}
+    <main class="main">${[overview, pipeline, signalsView, delivery, architecture, events, contractsView, flagsView, decisionsView, specs, supplyChain].map((render) => render(c)).join('')}
       <footer>Built from <a href="${REPOSITORY}/commit/${escape(encodeURIComponent(c.commit))}"><code>${c.short}</code></a>. MIT licensed.</footer>
     </main>
   </div>

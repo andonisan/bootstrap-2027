@@ -192,6 +192,7 @@ async function main() {
     baseline: readJson(join(ROOT, 'health-baseline.json')),
     tokens: readFileSync(join(ROOT, 'apps/web/src/app/styles/tokens.css'), 'utf8'),
     commit: process.env.GITHUB_SHA ?? sh('git', ['rev-parse', 'HEAD'], { capture: true }).trim(),
+    builtOn: new Date().toISOString(),
   }));
   const found = leaks(opts.out);
   if (found.length) throw new Error(`the site holds private text:\n  ${found.slice(0, 20).join('\n  ')}`);

@@ -61,7 +61,7 @@ model {
     }
     web = container 'web' {
       technology 'JavaScriptAppResource'
-      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:34)'
+      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:37)'
     }
   }
 

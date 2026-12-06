@@ -6,7 +6,15 @@ public sealed class ScenarioState : IDisposable
     private readonly Dictionary<string, Guid> _items = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _people = new(StringComparer.Ordinal);
 
-    public HttpClient Client { get; } = Hooks.App.CreateClient();
+    private HttpClient? _flagsOff;
+
+    /// <summary>The API the scenario talks to: the server of the run, or the one with its flags off once a step turns them off.</summary>
+    public HttpClient Client => _flagsOff ?? Server;
+
+    private HttpClient Server { get; } = Hooks.App.CreateClient();
+
+    /// <summary>From here on, the scenario talks to the server whose due-dates flag is off, on the same database.</summary>
+    public void TurnDueDatesOff() => _flagsOff ??= Hooks.App.DueDatesOff.CreateClient();
 
     public Guid ListId { get; set; }
 
@@ -46,6 +54,7 @@ public sealed class ScenarioState : IDisposable
     public void Dispose()
     {
         LastResponse?.Dispose();
-        Client.Dispose();
+        _flagsOff?.Dispose();
+        Server.Dispose();
     }
 }

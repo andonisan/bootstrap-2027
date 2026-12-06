@@ -50,3 +50,19 @@ test('refuses an item with an empty title', async ({ page }) => {
   await expect(page.getByRole('alert')).toHaveText('The Title field is required.');
   await expect(page.getByText('Nothing to do yet.')).toBeVisible();
 });
+
+test('the app runs with the due-dates flag on', async ({ request }) => {
+  const features = await request.get('/api/features');
+
+  expect(features.ok()).toBe(true);
+  expect(await features.json()).toContain('due-dates');
+});
+
+test('hides the due date of an item while the due-dates flag is off', async ({ page }) => {
+  await page.route('**/api/features', (route) => route.fulfill({ json: [] }));
+  await openNewList(page);
+  await addItem(page, 'Pick up the keys');
+
+  await expect(page.getByLabel('Assignee of Pick up the keys')).toBeVisible();
+  await expect(page.getByLabel('Due date of Pick up the keys')).toHaveCount(0);
+});

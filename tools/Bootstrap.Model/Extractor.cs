@@ -18,16 +18,19 @@ internal static class Extractor
 
         var events = Events.Read(context);
         var handlers = Handlers.Read(context);
+        var flags = Flags.Declarations(context);
+        var endpoints = Flags.Guard(context, flags, Endpoints.Read(context, events));
         var appHost = AppHost.Read(repository, compilations.Single(compilation => compilation.AssemblyName == "Bootstrap.AppHost"));
         return new CodeFacts(
             appHost.Resources,
             appHost.References,
             Modules.Read(context, events.Outboxes),
             Modules.Relationships(context, handlers),
-            Endpoints.Read(context, events),
+            endpoints,
             events.DomainEvents,
             events.IntegrationEvents,
-            handlers);
+            handlers,
+            Flags.Read(flags, endpoints));
     }
 
     public static bool Implements(ITypeSymbol type, string contract) =>

@@ -1,5 +1,7 @@
+using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.Modules.Todos.Domain;
+using Bootstrap.Modules.Todos.Features;
 using Bootstrap.Modules.Todos.Persistence;
 using Bootstrap.Modules.Todos.Telemetry;
 using Microsoft.AspNetCore.Builder;
@@ -44,8 +46,9 @@ internal static class TodosEndpoints
             .ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound).ProducesProblem(StatusCodes.Status422UnprocessableEntity);
         itemRoutes.MapPut("/due-date", (Guid listId, Guid itemId, SetDueDateRequest request, [AsParameters] TodosServices services, CancellationToken ct) =>
             ChangeItemAsync(new ItemRef(listId, itemId, "todos.item.set_due_date"), services, item => item.SetDueDate(request.DueDate), ct))
-            .WithName("SetItemDueDate").WithSummary("Sets or clears an item's due date.")
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .WithName("SetItemDueDate").WithSummary("Sets or clears an item's due date. Behind the due-dates flag: 404 while it is off.")
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .RequireFlag(TodosFlags.DueDates);
     }
 
     private static async Task<Ok<ListSummary[]>> GetListsAsync(TodosDbContext db, CancellationToken ct)

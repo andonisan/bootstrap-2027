@@ -40,6 +40,7 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development");
         builder.UseSetting($"ConnectionStrings:{TodosPersistence.ConnectionName}", _connectionString);
         builder.UseSetting("ConnectionStrings:mailpit", _smtp);
+        builder.UseSetting("FeatureManagement:due-dates", "true");
         foreach (var schema in ModuleUsers.Schemas)
             builder.UseSetting($"ConnectionStrings:{TodosPersistence.ConnectionName}-{schema}", ModuleUsers.For(schema));
         builder.ConfigureServices(services =>

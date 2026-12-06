@@ -25,6 +25,8 @@ internal static class Endpoints
         return [.. endpoints.OrderBy(endpoint => endpoint.Route, StringComparer.Ordinal).ThenBy(endpoint => endpoint.Method, StringComparer.Ordinal)];
     }
 
+    public static bool IsMap(SemanticModel model, InvocationExpressionSyntax invocation) => IsMap(model, invocation, out _, out _);
+
     private static bool IsMap(SemanticModel model, InvocationExpressionSyntax invocation, out string verb, out ExpressionSyntax receiver)
     {
         verb = string.Empty;
@@ -59,7 +61,8 @@ internal static class Endpoints
             [.. reached.Where(method => IsDomain(method) && context.Repository.ModuleOf(method) == module).Select(method => new CodeRef(CallGraph.Name(method), context.Repository.At(method))).OrderBy(r => r.Name, StringComparer.Ordinal)],
             [.. domainEvents.Select(name => name.Split('.')[^1])],
             integrationEvents,
-            [.. writes.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)]);
+            [.. writes.Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal)],
+            []);
     }
 
     private static bool IsDomain(IMethodSymbol method) =>

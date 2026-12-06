@@ -387,11 +387,12 @@ const STEPS = [
     id: 'model', name: 'model: docs/model, the LikeC4 model, the event catalog, the contracts and GLOSSARY-MAP.md match the code', dependsOn: ['api-build', 'install'],
     run: () => verdict(run('node', ['scripts/model.mjs', '--check', '--no-build'])),
   },
+  { id: 'flags', name: 'feature flags: each has a remove-by day, and none is past it', run: () => verdict(run('node', ['scripts/check-flags.mjs'])) },
   { id: 'module-coupling', name: 'modules: commits that touch more than one module (report only)', mode: 'report', run: () => verdict(run('node', ['scripts/check-module-coupling.mjs'])) },
   { id: 'decisions', name: 'decisions: frontmatter, enforcing steps and scopes', run: () => verdict(run('node', ['scripts/check-decisions.mjs'])) },
   { id: 'loop-lint', name: 'loop: flow, skills, schemas and workflow files lint', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
   {
-    id: 'loop-test', name: 'tests of the loop, change-check, decisions, health, public-ready and site scripts',
+    id: 'loop-test', name: 'tests of the loop, change-check, decisions, flags, health, public-ready and site scripts',
     run: () => has('check-jsonschema') ? verdict(run('node', ['--test', 'scripts/**/*.test.mjs'])) : [SKIP, 'no check-jsonschema on the PATH: run mise install'],
   },
   {

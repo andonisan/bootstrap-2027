@@ -35,6 +35,7 @@ node scripts/site.mjs                   # the public site in _site/: the dashboa
 node scripts/check-public-ready.mjs     # license, names that must not be public, and gitleaks over the whole history
 node scripts/check-decisions.mjs        # the decisions' frontmatter: fields, enforcing steps, scopes, supersession
 node scripts/check-decisions.mjs --for <path>   # the decisions that govern a file or folder: id, status, title, file
+node scripts/check-flags.mjs            # every feature flag has a remove-by day, and none is past it
 node scripts/check-change.mjs --base <ref> [--seam <file>]   # tests touched, lost or skipped, and paths outside the declared ones
 node scripts/lint-loop.mjs              # yamllint, conductor validate, schemas, shellcheck, actionlint for the loop's files
 node scripts/loop/run.mjs <issue> [--dry-run]      # the issue loop for one issue, in its own worktree; nothing reaches the tracker
@@ -104,4 +105,5 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The agent skills (`refine`, `propose`, `implement`, `review-diff`, `retro`) and their rules | `.agents/README.md`, `.agents/skills/<name>/SKILL.md` (open skill format, any agent reads them); Claude Code's slash commands in `.claude/commands/`; Conductor loads the folder through `runtime.skills` |
 | The issue loop | `.conductor/workflows/issue-loop.yaml`, `scripts/loop/` |
 | Change checks (tests touched, lost or skipped, outside the declared paths) | `scripts/check-change.mjs`, `scripts/change/` |
+| Feature flags: the catalog, the gate, the kill switch and the remove-by check | `src/Bootstrap.BuildingBlocks/Features/` (`IFlagGate`, `RequireFlag`, `GET /api/features`), each module's `Features/` folder, `useFlag` in `apps/web/src/shared/api/features.ts`, `scripts/check-flags.mjs`; why, in `docs/decisions/2026-12-06-feature-flags-in-code.md` |
 | The chaos cases: what breaks, how to trigger it, what the user sees and the test | `docs/chaos.md`, the commands in `src/Bootstrap.AppHost/Chaos.cs`, the API's switch in `src/Bootstrap.BuildingBlocks/Chaos/`, the tests in `tests/Bootstrap.ChaosTests` |

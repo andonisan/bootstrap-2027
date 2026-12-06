@@ -36,7 +36,7 @@
       "name": "web",
       "type": "JavaScriptAppResource",
       "path": "apps/web",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:34"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:37"
     }
   ],
   "resourceReferences": [
@@ -68,13 +68,13 @@
       "from": "web",
       "to": "api",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:39"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:42"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:37"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:40"
     }
   ],
   "modules": [
@@ -109,7 +109,7 @@
       "name": "Todos",
       "project": "src/Modules/Todos/Bootstrap.Modules.Todos",
       "moduleClass": "TodosModule",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:13",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:15",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "schema": "todos",
       "tables": [
@@ -123,6 +123,7 @@
         "contracts-from-the-code",
         "domain-glossaries",
         "executable-specifications-in-gherkin",
+        "feature-flags-in-code",
         "module-boundaries",
         "module-diagram-from-code",
         "modules-and-validation",
@@ -153,18 +154,19 @@
       "method": "GET",
       "route": "/api/lists",
       "handler": "TodosEndpoints.GetListsAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:19",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21",
       "domainMethods": [],
       "domainEvents": [],
       "integrationEvents": [],
-      "writes": []
+      "writes": [],
+      "flags": []
     },
     {
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists",
       "handler": "TodosEndpoints.CreateListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:23",
       "domainMethods": [
         {
           "name": "Text.Bounded",
@@ -183,14 +185,15 @@
       "integrationEvents": [],
       "writes": [
         "todos.Lists"
-      ]
+      ],
+      "flags": []
     },
     {
       "module": "Todos",
       "method": "GET",
       "route": "/api/lists/{listId:guid}",
       "handler": "TodosEndpoints.GetListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:24",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:26",
       "domainMethods": [
         {
           "name": "Item.IsOverdue",
@@ -199,14 +202,15 @@
       ],
       "domainEvents": [],
       "integrationEvents": [],
-      "writes": []
+      "writes": [],
+      "flags": []
     },
     {
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items",
       "handler": "TodosEndpoints.AddItemAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:27",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:29",
       "domainMethods": [
         {
           "name": "Item.AssignTo",
@@ -246,14 +250,15 @@
       "writes": [
         "todos.Items",
         "todos.OutboxMessages"
-      ]
+      ],
+      "flags": []
     },
     {
       "module": "Todos",
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/assignee",
       "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:40",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:42",
       "domainMethods": [
         {
           "name": "Item.AssignTo",
@@ -284,14 +289,15 @@
       ],
       "writes": [
         "todos.OutboxMessages"
-      ]
+      ],
+      "flags": []
     },
     {
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/complete",
       "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:32",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:34",
       "domainMethods": [
         {
           "name": "Item.Complete",
@@ -314,14 +320,15 @@
       ],
       "writes": [
         "todos.OutboxMessages"
-      ]
+      ],
+      "flags": []
     },
     {
       "module": "Todos",
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/due-date",
       "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:45",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:47",
       "domainMethods": [
         {
           "name": "Item.IsOverdue",
@@ -338,14 +345,17 @@
       ],
       "domainEvents": [],
       "integrationEvents": [],
-      "writes": []
+      "writes": [],
+      "flags": [
+        "due-dates"
+      ]
     },
     {
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/reopen",
       "handler": "TodosEndpoints.MapTodosEndpoints (lambda)",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:36",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:38",
       "domainMethods": [
         {
           "name": "Item.IsOverdue",
@@ -362,7 +372,8 @@
       ],
       "domainEvents": [],
       "integrationEvents": [],
-      "writes": []
+      "writes": [],
+      "flags": []
     }
   ],
   "domainEvents": [
@@ -606,6 +617,19 @@
       ]
     }
   ],
+  "featureFlags": [
+    {
+      "key": "due-dates",
+      "module": "Todos",
+      "description": "Changing or clearing the due date of an item that already exists: PUT /api/lists/{listId}/items/{itemId}/due-date and the date field of each item in the web.",
+      "owner": "Todos",
+      "removeBy": "2027-03-31",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:8",
+      "endpoints": [
+        "PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date"
+      ]
+    }
+  ],
   "decisions": [
     {
       "id": "boot003-integration-event-ownership",
@@ -696,6 +720,12 @@
       "title": "Telemetry is tested against a catalog",
       "status": "accepted",
       "file": "docs/decisions/2026-12-05-telemetry-tested-against-a-catalog.md"
+    },
+    {
+      "id": "feature-flags-in-code",
+      "title": "Feature flags: a catalog in code, one gate, state from configuration",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-feature-flags-in-code.md"
     }
   ]
 }

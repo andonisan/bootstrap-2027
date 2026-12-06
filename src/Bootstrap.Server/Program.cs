@@ -1,5 +1,6 @@
 using System.Reflection;
 using Bootstrap.BuildingBlocks.Chaos;
+using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.BuildingBlocks.Modules;
 using Bootstrap.Modules.Notifications;
@@ -27,6 +28,7 @@ builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<DomainRuleExceptionHandler>();
 builder.AddRequestTimeout();
 builder.AddChaos();
+builder.AddFeatureFlags();
 // OpenAPI 3.1, not the 3.2 default of .NET 11: the validators and EventCatalog read 3.1.
 builder.Services.AddOpenApi(options =>
 {
@@ -65,6 +67,7 @@ if (app.Environment.IsDevelopment() && !describingOnly)
 }
 
 app.MapDefaultEndpoints();
+app.MapFeatureFlags();
 foreach (var module in modules)
     module.MapEndpoints(app);
 

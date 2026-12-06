@@ -6,6 +6,30 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/features": {
+      "get": {
+        "tags": [
+          "Features"
+        ],
+        "summary": "The keys of the feature flags that are on for the caller, in order. A flag that is off is not listed.",
+        "operationId": "GetFeatures",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lists": {
       "get": {
         "tags": [
@@ -381,7 +405,7 @@
         "tags": [
           "Todos"
         ],
-        "summary": "Sets or clears an item's due date.",
+        "summary": "Sets or clears an item's due date. Behind the due-dates flag: 404 while it is off.",
         "operationId": "SetItemDueDate",
         "parameters": [
           {
@@ -706,6 +730,9 @@
     }
   },
   "tags": [
+    {
+      "name": "Features"
+    },
     {
       "name": "Todos"
     }

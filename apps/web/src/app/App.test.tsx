@@ -74,12 +74,21 @@ describe('the todo app', () => {
     const assignee = await screen.findByLabelText('Assignee of Order coffee');
     await user.clear(assignee);
     await user.type(assignee, 'user-3{Enter}');
-    await user.clear(screen.getByLabelText('Due date of Order coffee'));
+    await user.clear(await screen.findByLabelText('Due date of Order coffee'));
     await user.click(screen.getByLabelText('Reopen Order coffee'));
 
     await waitFor(() =>
       expect(api.lists[0]?.items[0]).toMatchObject({ assignee: 'user-3', dueDate: null, isDone: false }),
     );
+  });
+
+  it('hides the due date of an item while the due-dates flag is off', async () => {
+    api = fakeApi([seeded()], []);
+    vi.stubGlobal('fetch', vi.fn(api.fetch));
+    renderApp('/lists/office');
+
+    expect(await screen.findByLabelText('Assignee of Order coffee')).toBeTruthy();
+    expect(screen.queryByLabelText('Due date of Order coffee')).toBeNull();
   });
 
   it('shows overdue items', async () => {

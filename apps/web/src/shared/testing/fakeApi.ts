@@ -21,7 +21,7 @@ const json = (status: number, body: unknown) =>
 
 const notFound = () => json(404, { title: 'Not found' });
 
-export function fakeApi(lists: FakeList[] = []) {
+export function fakeApi(lists: FakeList[] = [], features: string[] = ['due-dates']) {
   let next = 0;
   const id = () => `id-${++next}`;
   const summary = (list: FakeList) => ({
@@ -69,6 +69,7 @@ export function fakeApi(lists: FakeList[] = []) {
   };
 
   const route = (method: string, path: string, body: Body) => {
+    if (path === '/api/features') return json(200, features);
     const [, , listId, , ...rest] = path.split('/').filter(Boolean);
     if (!listId) return onLists(method, body);
     const list = lists.find((candidate) => candidate.id === listId);

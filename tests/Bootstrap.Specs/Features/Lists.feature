@@ -36,6 +36,13 @@ Feature: Lists and their items
     When I set the due date of "Return the keys" to 2000-01-01
     Then "Return the keys" is overdue
 
+  Scenario: With due dates turned off, an item's due date cannot be changed
+    Given the list has the item "Return the keys" due on 2027-03-01
+    And due dates are turned off
+    When I set the due date of "Return the keys" to 2027-04-01
+    Then the request is refused as not found
+    And "Return the keys" is still due on 2027-03-01
+
   Scenario: A done item is never overdue
     Given the list has the item "Return the keys" due on 2000-01-01
     When I complete "Return the keys"

@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace Bootstrap.Specs.Support;
 
@@ -25,6 +26,22 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
 
     public ModuleUsers ModuleUsers { get; }
 
+    private WebApplicationFactory<Program>? _dueDatesOff;
+
+    /// <summary>
+    /// A second server on the same database with the due-dates kill switch on, started the first time a scenario asks for
+    /// it. Without the outbox's background services: the server of the run delivers every event.
+    /// </summary>
+    public WebApplicationFactory<Program> DueDatesOff => _dueDatesOff ??= WithWebHostBuilder(builder =>
+    {
+        builder.UseSetting("FeatureFlags:ForceOff:due-dates", "true");
+        builder.ConfigureTestServices(services =>
+        {
+            foreach (var hosted in services.Where(d => d.ServiceType == typeof(IHostedService) && d.ImplementationType?.Namespace?.StartsWith("Bootstrap.", StringComparison.Ordinal) == true).ToArray())
+                services.Remove(hosted);
+        });
+    });
+
     private readonly string _smtp = Required("BOOTSTRAP_TEST_SMTP");
 
     private static string Required(string variable) => Environment.GetEnvironmentVariable(variable)
@@ -36,6 +53,7 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:bootstrap", ConnectionString);
         builder.UseSetting("ConnectionStrings:mailpit", _smtp);
+        builder.UseSetting("FeatureManagement:due-dates", "true");
         foreach (var schema in ModuleUsers.Schemas)
             builder.UseSetting($"ConnectionStrings:bootstrap-{schema}", ModuleUsers.For(schema));
         builder.UseSetting("Outbox:PollInterval", "00:00:00.100");
@@ -89,6 +107,8 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
     public override async ValueTask DisposeAsync()
     {
         Mailpit.Dispose();
+        if (_dueDatesOff is not null)
+            await _dueDatesOff.DisposeAsync();
         await base.DisposeAsync();
     }
 }
