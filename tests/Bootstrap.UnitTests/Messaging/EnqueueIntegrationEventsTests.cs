@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bootstrap.UnitTests.Messaging;
 
+[Trait("Size", "medium")]
 public sealed class EnqueueIntegrationEventsTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);

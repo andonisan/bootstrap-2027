@@ -9,7 +9,7 @@ internal static class CiPipeline
 {
     private const string Verify = "scripts/verify.mjs";
 
-    private sealed record Step(string Id, string Name, string[] DependsOn);
+    private sealed record Step(string Id, string Name, string[] DependsOn, string Stage);
 
     public static void AddCiPipeline(this IDistributedApplicationBuilder builder)
     {
@@ -22,8 +22,13 @@ internal static class CiPipeline
         foreach (var step in steps)
             builder.Pipeline.AddStep(step.Id, context => RunStepAsync(root, step, context), dependsOn: step.DependsOn);
 
+        builder.Pipeline.AddStep("commit-stage", _ => Task.CompletedTask, dependsOn: StageOf(steps, "commit"));
+        builder.Pipeline.AddStep("acceptance-stage", _ => Task.CompletedTask, dependsOn: StageOf(steps, "acceptance"));
         builder.Pipeline.AddStep("ci", _ => Task.CompletedTask, dependsOn: steps.Select(step => step.Id).ToArray());
     }
+
+    private static string[] StageOf(List<Step> steps, string stage) =>
+        steps.Where(step => string.Equals(step.Stage, stage, StringComparison.Ordinal)).Select(step => step.Id).ToArray();
 
     private static List<Step> ListSteps(string root)
     {

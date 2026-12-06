@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.UnitTests.Notifications;
 
+[Trait("Size", "medium")]
 public sealed class NotifyAssigneeTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);

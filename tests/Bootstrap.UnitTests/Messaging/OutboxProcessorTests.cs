@@ -8,6 +8,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.UnitTests.Messaging;
 
+[Trait("Size", "medium")]
 public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);

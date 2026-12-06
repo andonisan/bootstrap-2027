@@ -13,6 +13,8 @@ mise install                            # every tool, pinned in mise.toml
 aspire start                            # PostgreSQL, Mailpit, the API and the web, with the dashboard
 aspire stop                             # stops it
 aspire do ci                            # every check, in parallel; what must pass before a merge
+aspire do commit-stage                  # the commit stage alone: build, small tests, analyzers, lint (minutes)
+aspire do acceptance-stage              # the acceptance stage: medium and large tests, mutation, e2e, chaos, model, security, health
 aspire do <step>                        # one check and the steps it needs; node scripts/verify.mjs --list lists them
 node scripts/verify.mjs                 # every check, in order, with a summary and timings
 node scripts/verify.mjs --step <step>   # one check alone, the way aspire do runs it
@@ -46,7 +48,7 @@ node scripts/loop/publish.mjs <issue> [--apply]    # what the loop proposes for 
 dotnet ef migrations add <Name> -p src/Modules/<Module>/Bootstrap.Modules.<Module> -s src/Modules/<Module>/Bootstrap.Modules.<Module> -o Persistence/Migrations
 ```
 
-Before calling a change done: `aspire do ci` is green. A step that cannot run here prints SKIP with the reason. With `CI` set, as in CI, a SKIP fails (`CI=1 aspire do ci` shows what CI would say). CI (`.github/workflows/ci.yml`) runs the same `CI=1 aspire do ci` on every pull request and push to main.
+Before calling a change done: `aspire do ci` is green. A step that cannot run here prints SKIP with the reason. With `CI` set, as in CI, a SKIP fails (`CI=1 aspire do ci` shows what CI would say). CI (`.github/workflows/ci.yml`) runs the same steps on every pull request and push to main, with `CI` set, in two jobs: `aspire do commit-stage`, then `aspire do acceptance-stage` once it passed.
 
 ## Rules
 
@@ -80,7 +82,9 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The mail that was sent | Mailpit, the `mailpit` resource in the Aspire dashboard |
 | The web app | `apps/web/src/` (FSD layers: `app`, `pages`, `features`, `entities`, `shared`) |
 | Every check and its dependencies | `scripts/verify.mjs`; `src/Bootstrap.AppHost/CiPipeline.cs` registers them |
-| CI | `.github/workflows/ci.yml`: one job that runs `aspire do ci` with `CI` set and uploads the reports health reads, and on `main` two jobs that build and deploy the site |
+| CI | `.github/workflows/ci.yml`: the commit stage, then the acceptance stage, which uploads the reports health reads, and on `main` two jobs that build and deploy the site; the stage of each step is in `scripts/verify.mjs` |
+| Test sizes (small, medium, large) | `<TestSize>` in each `tests/*/*.csproj`, `[Trait("Size", "medium")]` on the database tests of `Bootstrap.UnitTests`; why, in `docs/decisions/2026-12-06-ci-in-two-stages.md` |
+| Where packages come from and what they may do | `nuget.config`, the `packages.lock.json` of each project, `Directory.Build.targets`, `scripts/check-nuget.mjs` |
 | The public site (`https://andonisan.github.io/bootstrap-2027/`) | `scripts/site.mjs`, `scripts/site/dashboard.mjs` (the dashboard, its views and its step groups), `shell.mjs` (its styles and script), `gherkin.mjs`, `supply.mjs` and `catalog.mjs` next to it |
 | The project's health, its floors and its board | `scripts/health.mjs`, `scripts/health/`, `health-baseline.json`; the board is `docs/health/index.html`, generated, and a CI artifact |
 | The mode of each check, the modes expected and the gaps | `mode` on a step of `scripts/verify.mjs`, `expectedModes` in `health-baseline.json`, `scripts/health/modes.mjs` |

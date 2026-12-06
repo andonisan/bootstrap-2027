@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <TestSize>small</TestSize>
+  </PropertyGroup>
+
   <ItemGroup>
     <PackageReference Include="TngTech.ArchUnitNET" />
   </ItemGroup>

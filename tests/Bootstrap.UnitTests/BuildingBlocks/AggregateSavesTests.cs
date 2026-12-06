@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Bootstrap.UnitTests.BuildingBlocks;
 
+[Trait("Size", "medium")]
 public sealed class AggregateSavesTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly Error Changed = new Error.Conflict("pinger.changed", "Changed.");

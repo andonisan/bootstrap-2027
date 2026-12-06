@@ -9,6 +9,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.UnitTests.Todos;
 
+[Trait("Size", "medium")]
 public sealed class DueDateNoticesJobTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateOnly Today = DateOnly.FromDateTime(A.Now.UtcDateTime);

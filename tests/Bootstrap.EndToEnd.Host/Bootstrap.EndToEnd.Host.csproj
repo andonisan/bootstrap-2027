@@ -2,6 +2,7 @@
 
   <!-- A console app, not a test project: it starts the AppHost for the Playwright tests in apps/web/e2e. -->
   <PropertyGroup>
+    <TestSize>large</TestSize>
     <IsTestProject>false</IsTestProject>
     <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>
   </PropertyGroup>

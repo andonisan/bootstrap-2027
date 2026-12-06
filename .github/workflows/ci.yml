@@ -1,5 +1,6 @@
-# Every check of the repository, the same `aspire do ci` as on a laptop, with CI set so that a SKIP fails.
-# docs/decisions/2026-12-05-ci-on-github-actions.md says why it is one job and what it caches.
+# Every check of the repository, the same steps as `aspire do ci` on a laptop, with CI set so that a SKIP fails,
+# in two stages: commit, then acceptance.
+# docs/decisions/2026-12-05-ci-on-github-actions.md says what it caches; docs/decisions/2026-12-06-ci-in-two-stages.md why two stages.
 name: ci
 
 on:
@@ -14,13 +15,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  ci:
-    name: aspire do ci
+  # The commit stage: build, small tests, architecture, analyzers and lint, the steps with stage "commit" in
+  # scripts/verify.mjs. docs/decisions/2026-12-06-ci-in-two-stages.md says what goes where and why.
+  commit:
+    name: commit stage
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 20
     permissions:
-      contents: read  # check out the repository and its full history (change checks, DORA)
-      actions: read   # scripts/health.mjs reads this workflow's runs on main for the DORA signals
+      contents: read  # check out the repository and its full history (change checks, module coupling)
     env:
       CI: "true"
       DOTNET_CLI_TELEMETRY_OPTOUT: "1"
@@ -61,7 +63,92 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: ~/.nuget/packages
-          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '.config/dotnet-tools.json', '**/*.csproj', '**/packages.lock.json') }}
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '.config/dotnet-tools.json', '**/packages.lock.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Cache the pnpm store and the Playwright browser
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: |
+            ~/.local/share/pnpm/store
+            ~/.cache/ms-playwright
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: pnpm-${{ runner.os }}-
+
+      - name: Cache the npx packages of scripts/verify.mjs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.npm/_npx
+          key: npx-${{ runner.os }}-${{ hashFiles('scripts/verify.mjs', 'pnpm-lock.yaml') }}
+
+      - name: Install the packages
+        run: pnpm install --frozen-lockfile
+
+      - name: aspire do commit-stage
+        # "do" is quoted because shellcheck reads a bare one as the shell keyword.
+        run: aspire "do" commit-stage
+
+      - name: Keep the timings of the commit stage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: commit-${{ github.run_id }}
+          path: .verify/timings.jsonl
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 30
+
+  # The acceptance stage: medium and large tests, mutation, e2e, chaos, specifications, the model, security and health.
+  # It runs only when the commit stage passed, and builds again what it needs: a job starts on a clean runner.
+  acceptance:
+    name: acceptance stage
+    needs: commit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read  # check out the repository and its full history (change checks, DORA)
+      actions: read   # scripts/health.mjs reads this workflow's runs and jobs for the DORA, stage and flakiness signals
+    env:
+      CI: "true"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      ASPIRE_CLI_TELEMETRY_OPTOUT: "true"
+      DO_NOT_TRACK: "1"
+    steps:
+      # The runner starts with about 13 GB free and the job needs about 12 GB more (tools, packages, build,
+      # containers, scanner databases), so the first run died with a full disk. Nothing here uses these
+      # toolchains of the image; dotnet and node come from mise.toml. With them gone, about 49 GB are free.
+      - name: Free disk space on the runner
+        run: |
+          df -h /
+          for dir in /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
+            /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /usr/share/dotnet \
+            /usr/share/swift /usr/local/share/powershell /usr/local/share/chromium /opt/az /opt/microsoft \
+            /opt/google /usr/lib/jvm; do
+            sudo rm -rf "$dir" &
+          done
+          docker image prune --all --force > /dev/null &
+          wait
+          df -h /
+
+      - name: Check out, with the whole history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install the tools of mise.toml
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78  # v5.3.0
+        with:
+          version: 2026.11.14
+          install: true
+          cache: true
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('global.json', 'Directory.Packages.props', '.config/dotnet-tools.json', '**/packages.lock.json') }}
           restore-keys: nuget-${{ runner.os }}-
 
       - name: Cache the pnpm store and the Playwright browser
@@ -96,11 +183,11 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm --filter @bootstrap/web exec playwright install --with-deps chromium
 
-      - name: aspire do ci
+      - name: aspire do acceptance-stage
         env:
           GH_TOKEN: ${{ github.token }}
         # "do" is quoted because shellcheck reads a bare one as the shell keyword.
-        run: aspire "do" ci
+        run: aspire "do" acceptance-stage
 
       - name: Keep the reports that scripts/health.mjs reads
         if: ${{ !cancelled() }}
@@ -126,7 +213,7 @@ jobs:
   pages-build:
     name: build the site
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
-    needs: ci
+    needs: acceptance
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

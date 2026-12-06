@@ -14,6 +14,7 @@ using static Bootstrap.UnitTests.Todos.A;
 
 namespace Bootstrap.UnitTests.Flags;
 
+[Trait("Size", "medium")]
 public sealed class FlagsPersistenceTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly FeatureFlag Live = new("live", "An ops toggle.", "Todos", null, FlagKind.Ops);

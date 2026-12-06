@@ -6,6 +6,7 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.UnitTests.Messaging;
 
+[Trait("Size", "medium")]
 public sealed class MessagingRegistrationTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     public async ValueTask InitializeAsync() => await database.ResetAsync(new MessagingDbContext(database.Options<MessagingDbContext>()));

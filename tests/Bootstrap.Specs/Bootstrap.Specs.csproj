@@ -4,6 +4,7 @@
        a real PostgreSQL and a real Mailpit. The specs step of scripts/verify.mjs starts both. -->
   <!-- The code Reqnroll generates from each .feature goes to obj/, never next to the feature. -->
   <PropertyGroup>
+    <TestSize>medium</TestSize>
     <ReqnrollUseIntermediateOutputPathForCodeBehind>true</ReqnrollUseIntermediateOutputPathForCodeBehind>
   </PropertyGroup>
 

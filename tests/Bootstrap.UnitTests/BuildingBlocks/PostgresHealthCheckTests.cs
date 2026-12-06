@@ -39,6 +39,7 @@ public sealed class PostgresHealthCheckTests
     }
 
     [Fact]
+    [Trait("Size", "medium")]
     public async Task A_server_that_answers_passes_the_check()
     {
         var server = Environment.GetEnvironmentVariable("BOOTSTRAP_TEST_CONNECTION")

@@ -7,7 +7,7 @@ import { casesOf } from './gherkin.mjs';
 import { SCRIPT, STYLE } from './shell.mjs';
 
 export const STEP_GROUPS = [
-  ['Build and tests', ['install', 'web-typecheck', 'web-test', 'web-build', 'api-restore', 'api-build', 'test-unit',
+  ['Build and tests', ['install', 'web-typecheck', 'web-test', 'web-build', 'api-restore', 'api-build', 'test-unit-small', 'test-unit',
     'test-functional', 'specs', 'test-chaos', 'e2e', 'loop-test', 'change-checks']],
   ['Coverage and mutation', ['api-coverage', 'mutation-api', 'mutation-web']],
   ['Architecture and analyzers', ['web-lint', 'web-fsd', 'test-architecture', 'test-analyzers', 'sonar-rules', 'complexity',

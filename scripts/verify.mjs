@@ -162,6 +162,24 @@ function testProjects(suffix) {
     .sort();
 }
 
+const SIZES = ['small', 'medium', 'large'];
+function testSize(csproj) {
+  const size = /<TestSize>([a-z]+)<\/TestSize>/.exec(csproj)?.[1];
+  return SIZES.includes(size) ? size : null;
+}
+
+function sizedProjects(size) {
+  const projects = readdirSync(join(ROOT, 'tests')).filter((name) => existsSync(join(ROOT, 'tests', name, `${name}.csproj`))).sort();
+  const unsized = projects.filter((name) => !testSize(readFileSync(join(ROOT, 'tests', name, `${name}.csproj`), 'utf8')));
+  if (unsized.length) throw new Error(`no <TestSize>small|medium|large</TestSize> in ${unsized.join(', ')}`);
+  return projects.filter((name) => testSize(readFileSync(join(ROOT, 'tests', name, `${name}.csproj`), 'utf8')) === size);
+}
+
+const smallTests = () => verdict(all(...sizedProjects('small').filter((project) => project.endsWith('.UnitTests')).map((project) =>
+  () => run('dotnet', ['test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release',
+    '--filter-not-trait', 'Size=medium', '--filter-not-trait', 'Size=large'],
+  { env: Object.fromEntries(Object.entries(process.env).filter(([name]) => name !== 'BOOTSTRAP_TEST_CONNECTION')) }))));
+
 function dotnetTest(project, env) {
   rmSync(join(COVERAGE, project), { recursive: true, force: true });
   return run('dotnet', [
@@ -332,6 +350,7 @@ const STEPS = [
     run: () => verdict(dotnet('build', 'Bootstrap.slnx', '--no-restore', '-c', 'Release',
       '-p:TreatWarningsAsErrors=true', '-p:EnforceCodeStyleInBuild=true')),
   },
+  { id: 'test-unit-small', name: 'api: the small unit tests, without a database (Size=medium and Size=large left out)', dependsOn: ['api-build'], run: smallTests },
   {
     id: 'test-unit', name: 'api: unit tests (the database ones on one PostgreSQL container, emptied with Respawn)', dependsOn: ['api-build'],
     run: () => containers
@@ -440,15 +459,24 @@ const STEPS = [
   },
 ];
 
+const COMMIT_STAGE = new Set(['install', 'web-lint', 'web-typecheck', 'web-fsd', 'web-test', 'web-build', 'contrast', 'api-restore', 'nuget',
+  'sonar-rules', 'api-build', 'test-unit-small', 'test-architecture', 'test-analyzers', 'duplication', 'comments', 'markdown',
+  'modules-diagram', 'flags', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template',
+  'slopwatch', 'prose', 'slopcheck', 'ai-guard', 'gitleaks']);
+
 for (const step of STEPS) {
   step.dependsOn ??= [];
   step.mode ??= 'blocking';
+  step.stage = COMMIT_STAGE.has(step.id) ? 'commit' : 'acceptance';
 }
+for (const step of STEPS.filter((s) => s.stage === 'commit'))
+  for (const id of step.dependsOn)
+    if (!COMMIT_STAGE.has(id)) throw new Error(`verify.mjs: the commit-stage step ${step.id} depends on ${id}, which is in the acceptance stage`);
 
 const argv = process.argv.slice(2);
 
 if (argv.includes('--list')) {
-  console.log(JSON.stringify(STEPS.map(({ id, name, dependsOn, mode }) => ({ id, name, dependsOn, mode }))));
+  console.log(JSON.stringify(STEPS.map(({ id, name, dependsOn, mode, stage }) => ({ id, name, dependsOn, mode, stage }))));
   process.exit(0);
 }
 

@@ -33,6 +33,7 @@ internal sealed class TracedHandler : IIntegrationEventHandler<Ping>
     }
 }
 
+[Trait("Size", "medium")]
 public sealed class MessagingTelemetryTests : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private static readonly DateTimeOffset Now = new(2027, 3, 1, 9, 0, 0, TimeSpan.Zero);

@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bootstrap.UnitTests.Todos;
 
+[Trait("Size", "medium")]
 public sealed class TodosOutboxTests(TestDatabase database) : IClassFixture<TestDatabase>, IAsyncLifetime
 {
     private TodosDbContext NewContext() => new(database.Options<TodosDbContext>());
