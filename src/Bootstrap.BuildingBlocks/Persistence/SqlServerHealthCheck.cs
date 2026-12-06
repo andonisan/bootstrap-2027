@@ -4,16 +4,10 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 
 namespace Bootstrap.BuildingBlocks.Persistence;
 
-/// <summary>
-/// One health check per database, whatever the number of modules on it. Each check logs in on a connection of its own,
-/// outside the pool: a pooled connection to a frozen SQL Server can wait forever on its first read (docs/chaos.md), and
-/// the outbox dispatcher keeps one in the pool. A login is bounded by the connect timeout and by the check's token.
-/// </summary>
 public sealed class SqlServerHealthCheck(string connectionString) : IHealthCheck
 {
     private readonly string _connectionString = new SqlConnectionStringBuilder(connectionString) { Pooling = false }.ConnectionString;
 
-    /// <summary>Adds the check for the database behind <paramref name="connectionName"/>, once however many modules ask.</summary>
     public static void AddTo(IServiceCollection services, string connectionName, string connectionString)
     {
         var name = $"{connectionName}-sql";

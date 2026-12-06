@@ -7,14 +7,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
 
-/// <summary>
-/// Publishes one batch of a module's due outbox messages, one message at a time, and records each attempt. A message
-/// waits while an earlier one with the same <see cref="OutboxMessage.OrderingKey"/> is pending, in a backoff included, so
-/// the events of one item reach the consumers in the order they occurred. Each message is claimed, published and recorded
-/// in one transaction, under an update lock that another dispatcher skips (READPAST), so two dispatchers never publish the
-/// same message. The poll emits no span; each message's publish and the save of its attempt run under its own
-/// <c>process</c> span (<see cref="MessagingTelemetry"/>).
-/// </summary>
 public sealed partial class OutboxProcessor<TContext>(
     TContext db, IntegrationEventPublisher publisher, TimeProvider clock, IOptions<OutboxOptions> options, ILogger<OutboxProcessor<TContext>> logger)
     where TContext : DbContext
@@ -49,10 +41,6 @@ public sealed partial class OutboxProcessor<TContext>(
         return claimed is [var message] ? message : null;
     }
 
-    /// <summary>
-    /// The one T-SQL of the outbox: the oldest due message with no earlier pending one of its key, under UPDLOCK and READPAST.
-    /// A message given up waits for a person, not its key.
-    /// </summary>
     private static string SqlServerClaimNext(DbContext db)
     {
         if (db.Model.FindEntityType(typeof(OutboxMessage)) is not { } entity || entity.GetTableName() is not { } name)
@@ -82,7 +70,7 @@ public sealed partial class OutboxProcessor<TContext>(
             message.MarkPoisoned(error, clock.GetUtcNow());
             LogPoisoned(logger, error, message.Type, message.Id);
         }
-        catch (Exception error) when (!cancellationToken.IsCancellationRequested) // Any other failure may pass (a timeout, a server down): retried after a backoff.
+        catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
             MessagingTelemetry.Failed(activity, error);
             message.MarkFailed(error, clock.GetUtcNow(), settings);

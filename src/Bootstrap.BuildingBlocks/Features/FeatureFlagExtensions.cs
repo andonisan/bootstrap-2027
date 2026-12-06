@@ -8,14 +8,8 @@ using Microsoft.FeatureManagement;
 
 namespace Bootstrap.BuildingBlocks.Features;
 
-/// <summary>Feature flags: the catalog, the gate, the endpoint guard and the list the web reads.</summary>
 public static class FeatureFlagExtensions
 {
-    /// <summary>
-    /// The gate and the catalog of every flag registered with <see cref="AddFeatureFlag"/>, with the targeting filter
-    /// matching the session's user. The state is read from the <c>FeatureManagement</c> section unless a module replaces
-    /// the <see cref="IFeatureDefinitionProvider"/>, as the Flags module does for the kinds it stores.
-    /// </summary>
     public static void AddFeatureFlags(this IHostApplicationBuilder builder)
     {
         builder.Services.AddHttpContextAccessor();
@@ -26,10 +20,6 @@ public static class FeatureFlagExtensions
 
     public static IServiceCollection AddFeatureFlag(this IServiceCollection services, FeatureFlag flag) => services.AddSingleton(flag);
 
-    /// <summary>
-    /// While the flag is off, the endpoint answers 404, the same as a route that does not exist. The check wraps the
-    /// endpoint's whole request delegate, so it runs before the body is read and before any filter or validation.
-    /// </summary>
     public static TBuilder RequireFlag<TBuilder>(this TBuilder builder, FeatureFlag flag)
         where TBuilder : IEndpointConventionBuilder
     {
@@ -51,10 +41,6 @@ public static class FeatureFlagExtensions
         return builder;
     }
 
-    /// <summary>
-    /// <c>GET /api/features</c>: the keys of the flags that are on for whoever calls, for the web to show or hide what they
-    /// gate. Anyone may ask, signed in or not: it lists what is on for the caller and nothing else.
-    /// </summary>
     public static void MapFeatureFlags(this IEndpointRouteBuilder endpoints) =>
         endpoints.MapGet("/api/features", OnAsync)
             .WithTags("Features").WithName("GetFeatures")

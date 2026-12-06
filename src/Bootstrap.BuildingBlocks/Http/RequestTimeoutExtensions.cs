@@ -8,10 +8,6 @@ using Microsoft.Extensions.Hosting;
 
 namespace Bootstrap.BuildingBlocks.Http;
 
-/// <summary>
-/// No request runs longer than <c>Http:RequestTimeoutSeconds</c> (10 by default). One that does is answered with a
-/// 503 ProblemDetails and a Retry-After, instead of hanging while a dependency (SQL Server) does not answer.
-/// </summary>
 public static class RequestTimeoutExtensions
 {
     public const string SecondsKey = "Http:RequestTimeoutSeconds";
@@ -30,10 +26,6 @@ public static class RequestTimeoutExtensions
         });
     }
 
-    /// <summary>
-    /// The timeout middleware, and inside it a step that turns any exception thrown after the timeout fired (SqlClient
-    /// throws its own exception when a login is cut short) into the cancellation the timeout middleware answers.
-    /// </summary>
     public static void UseRequestTimeout(this WebApplication app)
     {
         app.UseRequestTimeouts();

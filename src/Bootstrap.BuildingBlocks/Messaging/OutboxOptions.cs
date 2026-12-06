@@ -2,10 +2,6 @@ using FluentValidation;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
 
-/// <summary>
-/// How the outbox dispatcher polls and retries; bound from the <c>Outbox</c> configuration section and checked when the
-/// app starts, so a wrong value stops it instead of a dispatcher that never polls.
-/// </summary>
 public sealed class OutboxOptions
 {
     public const string Section = "Outbox";
@@ -20,7 +16,6 @@ public sealed class OutboxOptions
 
     public TimeSpan RetryMaxDelay { get; set; } = TimeSpan.FromMinutes(5);
 
-    /// <summary>The wait after the given number of failed attempts: the base delay, doubled each time, up to the maximum.</summary>
     public TimeSpan DelayAfter(int failedAttempts)
     {
         var doublings = Math.Min(Math.Max(failedAttempts - 1, 0), 30);
@@ -29,7 +24,6 @@ public sealed class OutboxOptions
     }
 }
 
-/// <summary>The ranges of <see cref="OutboxOptions"/>, checked when the app starts.</summary>
 internal sealed class OutboxOptionsValidator : AbstractValidator<OutboxOptions>
 {
     public OutboxOptionsValidator()

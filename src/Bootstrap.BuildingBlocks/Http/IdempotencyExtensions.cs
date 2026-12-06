@@ -4,13 +4,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Bootstrap.BuildingBlocks.Http;
 
-/// <summary>Marks an endpoint that takes an <c>Idempotency-Key</c>, for the OpenAPI document.</summary>
 public sealed class IdempotencyKeyMetadata;
 
-/// <summary>
-/// The <c>Idempotency-Key</c> header on a creating POST (draft-ietf-httpapi-idempotency-key-header): see
-/// <see cref="IdempotencyFilter{TContext, TRequest}"/>. A request without the header runs as before.
-/// </summary>
 public static class IdempotencyExtensions
 {
     public const string Header = "Idempotency-Key";

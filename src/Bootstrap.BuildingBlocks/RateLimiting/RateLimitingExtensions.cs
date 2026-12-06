@@ -12,7 +12,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.BuildingBlocks.RateLimiting;
 
-/// <summary>A token bucket per caller (user id, or IP without a session) on every request but health, a sliding window on <see cref="Sensitive"/>, and a 429 problem with Retry-After.</summary>
 public static class RateLimitingExtensions
 {
     public const string Sensitive = "sensitive";
@@ -29,12 +28,10 @@ public static class RateLimitingExtensions
         builder.Services.AddSingleton<IConfigureOptions<RateLimiterOptions>, ConfigureRateLimits>();
     }
 
-    /// <summary>Signing in and administration: the sliding window on top of the token bucket every request spends.</summary>
     public static TBuilder RequireSensitiveRateLimit<TBuilder>(this TBuilder builder)
         where TBuilder : IEndpointConventionBuilder =>
         builder.RequireRateLimiting(Sensitive);
 
-    /// <summary>The partition of a caller: its user id when it has a session, its IP address when it does not.</summary>
     internal static string CallerOf(HttpContext context) =>
         context.User.FindFirst(UserClaims.Id)?.Value is { Length: > 0 } user
             ? "user:" + user

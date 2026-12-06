@@ -7,11 +7,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.BuildingBlocks.Http;
 
-/// <summary>
-/// Every ProblemDetails the API writes carries the trace it belongs to (<c>traceId</c>, the id the Aspire dashboard
-/// searches by) and the path it answers (<c>instance</c>), whether an endpoint, a status code page or the exception
-/// handler writes it. A refusal by a domain rule is also counted and logged, by its rule.
-/// </summary>
 public static class ProblemDetailsExtensions
 {
     public const string TraceIdKey = "traceId";
@@ -42,14 +37,12 @@ internal sealed class TracedProblemDetails(RuleTelemetry rules) : IConfigureOpti
     };
 }
 
-/// <summary>The requests a domain rule refused: <c>bootstrap.domain_rules.broken</c> by rule, and a warning in the request's trace.</summary>
 public sealed partial class RuleTelemetry
 {
     public const string MeterName = "Bootstrap.BuildingBlocks";
 
     private readonly ILogger<RuleTelemetry> _logger;
 
-    // The rule tag takes the error codes written in the domain code, a bounded set; never a value a user typed.
     private readonly Counter<long> _broken;
 
     public RuleTelemetry(IMeterFactory meters, ILogger<RuleTelemetry> logger)

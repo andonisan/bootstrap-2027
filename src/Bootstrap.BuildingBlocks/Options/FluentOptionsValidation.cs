@@ -4,7 +4,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.BuildingBlocks.Options;
 
-/// <summary>Options checked with a FluentValidation validator, the way commands are; with ValidateOnStart, a wrong setting stops the app when it starts.</summary>
 public static class FluentOptionsValidation
 {
     public static OptionsBuilder<TOptions> ValidateWith<TOptions>(this OptionsBuilder<TOptions> builder, IValidator<TOptions> validator)

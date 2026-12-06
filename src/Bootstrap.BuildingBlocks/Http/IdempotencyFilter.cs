@@ -11,12 +11,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.BuildingBlocks.Http;
 
-/// <summary>
-/// The first request with a key runs the command and stores the key, a fingerprint of the request and the response, in the
-/// command's own transaction; a failed command stores nothing. A retry with the same key and body gets the stored response
-/// and the command does not run again; the same key with another body is a 422. A duplicate sent while the first runs
-/// waits on its row and then gets its response.
-/// </summary>
 public sealed class IdempotencyFilter<TContext, TRequest>(TContext db, ICaller caller, TimeProvider clock, IOptions<JsonOptions> json) : IEndpointFilter
     where TContext : DbContext
     where TRequest : notnull
@@ -47,7 +41,7 @@ public sealed class IdempotencyFilter<TContext, TRequest>(TContext db, ICaller c
             {
                 await db.SaveChangesAsync(cancellationToken);
             }
-            catch (DbUpdateException error) when (SqlServerErrors.IsDuplicateKey(error)) // The same key's first request committed while this one waited on its row.
+            catch (DbUpdateException error) when (SqlServerErrors.IsDuplicateKey(error))
             {
                 await transaction.RollbackAsync(cancellationToken);
                 db.ChangeTracker.Clear();
@@ -71,7 +65,6 @@ public sealed class IdempotencyFilter<TContext, TRequest>(TContext db, ICaller c
         db.Set<IdempotentRequest>().AsNoTracking().FirstOrDefaultAsync(stored => stored.Caller == who && stored.Key == key, cancellationToken);
 }
 
-/// <summary>What the filter reads from a request and a result, and how it answers from a stored response.</summary>
 internal static class IdempotentResponses
 {
     public static object Replay(HttpContext http, IdempotentRequest stored, string fingerprint)
@@ -91,7 +84,6 @@ internal static class IdempotentResponses
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     }
 
-    /// <summary>The status, location and body of a 2xx result; null for anything else, which is not stored.</summary>
     public static (int Status, string? Location, string? Body)? Succeeded(object? result, JsonSerializerOptions json)
     {
         var inner = result is INestedHttpResult { Result: var wrapped } ? wrapped : result;
@@ -100,7 +92,6 @@ internal static class IdempotentResponses
             : null;
     }
 
-    // Created<T> and Accepted<T> keep the location on a property of their own.
     private static string? LocationOf(IStatusCodeHttpResult result) =>
         result.GetType().GetProperty("Location")?.GetValue(result) as string;
 

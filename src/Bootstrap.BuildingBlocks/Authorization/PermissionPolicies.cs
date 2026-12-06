@@ -5,7 +5,6 @@ namespace Bootstrap.BuildingBlocks.Authorization;
 
 public sealed record PermissionRequirement(string Permission) : IAuthorizationRequirement;
 
-/// <summary>Met when the caller's roles grant the permission, through the <see cref="PermissionCatalog"/>.</summary>
 internal sealed class PermissionHandler(PermissionCatalog catalog) : AuthorizationHandler<PermissionRequirement>
 {
     protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, PermissionRequirement requirement)
@@ -16,14 +15,12 @@ internal sealed class PermissionHandler(PermissionCatalog catalog) : Authorizati
     }
 }
 
-/// <summary>Builds <c>permission:&lt;name&gt;</c> policies on demand; the fallback denies an endpoint that declares nothing.</summary>
 internal sealed class PermissionPolicies(IOptions<AuthorizationOptions> options, PermissionCatalog catalog) : IAuthorizationPolicyProvider
 {
     private readonly DefaultAuthorizationPolicyProvider _default = new(options);
 
     public const string Prefix = "permission:";
 
-    /// <summary>Denies everyone: a caller who is not signed in gets a 401, one who is gets a 403.</summary>
     public static AuthorizationPolicy DenyByDefault { get; } = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .RequireAssertion(_ => false)

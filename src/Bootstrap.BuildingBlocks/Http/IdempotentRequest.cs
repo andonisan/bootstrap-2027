@@ -1,9 +1,5 @@
 namespace Bootstrap.BuildingBlocks.Http;
 
-/// <summary>
-/// A request made with an <c>Idempotency-Key</c>, and the response it got: stored in the module's own schema, in the
-/// transaction of the command, only when the command succeeded.
-/// </summary>
 public sealed class IdempotentRequest
 {
     public const int CallerMaxLength = 128;
@@ -19,12 +15,10 @@ public sealed class IdempotentRequest
         CreatedAt = createdAt;
     }
 
-    /// <summary>The session's user id: the same key from two people is two requests.</summary>
     public string Caller { get; private set; }
 
     public string Key { get; private set; }
 
-    /// <summary>The SHA-256 of the method, the path and the request body, in hex.</summary>
     public string Fingerprint { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }

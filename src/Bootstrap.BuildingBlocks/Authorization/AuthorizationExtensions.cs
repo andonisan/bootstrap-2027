@@ -5,7 +5,6 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Bootstrap.BuildingBlocks.Authorization;
 
-/// <summary>Permissions: the catalog the modules fill, the policy of each permission by its name, and the endpoint guard.</summary>
 public static class AuthorizationExtensions
 {
     public static IServiceCollection AddPermissions(this IServiceCollection services)
@@ -21,7 +20,6 @@ public static class AuthorizationExtensions
 
     public static IServiceCollection AddPermission(this IServiceCollection services, Permission permission) => services.AddSingleton(permission);
 
-    /// <summary>Without a session the endpoint answers 401; with roles that do not grant the permission, 403.</summary>
     public static TBuilder RequirePermission<TBuilder>(this TBuilder builder, Permission permission)
         where TBuilder : IEndpointConventionBuilder
     {

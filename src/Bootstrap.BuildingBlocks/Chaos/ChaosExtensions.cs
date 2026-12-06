@@ -8,16 +8,11 @@ using Microsoft.Extensions.Hosting;
 
 namespace Bootstrap.BuildingBlocks.Chaos;
 
-/// <summary>
-/// Fault injection for the chaos cases in docs/chaos.md. It exists only in Development with <c>Chaos:Enabled</c> set,
-/// which the AppHost's chaos commands do; in any other environment nothing is registered and /_chaos is a 404.
-/// </summary>
 public static class ChaosExtensions
 {
     public const string EnabledKey = "Chaos:Enabled";
     public const string Path = "/_chaos";
 
-    /// <summary>Ten minutes, the most latency a chaos case adds to a request.</summary>
     public const int MaxLatency = 600_000;
 
     public static bool IsChaosAllowed(this IHostApplicationBuilder builder) =>
@@ -40,7 +35,6 @@ public static class ChaosExtensions
 
         app.UseMiddleware<ChaosMiddleware>();
 
-        // The dashboard's commands call it without a session; it exists only in Development, with Chaos:Enabled.
         var group = app.MapGroup(Path).ExcludeFromDescription().AllowAnonymous();
         group.MapGet("/", () => TypedResults.Ok(chaos.State));
         group.MapPost("/latency", Results<Ok<ChaosState>, ValidationProblem> (LatencyRequest request) => request.Milliseconds is >= 1 and <= MaxLatency

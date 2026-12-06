@@ -6,11 +6,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
 
-/// <summary>
-/// The background worker that deletes a module's processed outbox and inbox rows once they are older than the retention:
-/// at start, then once per purge interval, in batches. A context without one of the tables skips it. Looking for rows
-/// emits no span; only a delete does.
-/// </summary>
 public sealed partial class MessageRetention<TContext>(
     IServiceScopeFactory scopes, TimeProvider clock, IOptions<MessageRetentionOptions> options, ILogger<MessageRetention<TContext>> logger)
     : BackgroundService
@@ -42,12 +37,12 @@ public sealed partial class MessageRetention<TContext>(
                 LogPurged(logger, purged, typeof(TContext).Name, before);
             return purged;
         }
-        catch (Exception error) when (!stoppingToken.IsCancellationRequested) // The worker outlives a failed purge (the database restarting); the next one retries.
+        catch (Exception error) when (!stoppingToken.IsCancellationRequested)
         {
             LogPurgeFailed(logger, error, typeof(TContext).Name);
             return 0;
         }
-        catch (Exception error) when (error is not OperationCanceledException) // Stopping cuts SQL off with a SqlException; the host takes only a cancellation as a clean stop.
+        catch (Exception error) when (error is not OperationCanceledException)
         {
             throw new OperationCanceledException("The retention worker stopped during a purge.", error, stoppingToken);
         }
@@ -63,7 +58,7 @@ public sealed partial class MessageRetention<TContext>(
             if (batch.Count == 0)
                 return deleted;
             db.RemoveRange(batch);
-            await db.SaveChangesAsync(cancellationToken); // Saving detaches the deleted rows: the tracker stays empty between batches.
+            await db.SaveChangesAsync(cancellationToken);
             deleted += batch.Count;
         }
     }

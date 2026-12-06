@@ -3,7 +3,6 @@ using System.Text.RegularExpressions;
 
 namespace Bootstrap.BuildingBlocks.Authorization;
 
-/// <summary>The permissions the modules registered, checked at startup; translates a caller's roles to permissions.</summary>
 public sealed partial class PermissionCatalog
 {
     private readonly Dictionary<string, Permission> _byName;
@@ -28,7 +27,6 @@ public sealed partial class PermissionCatalog
 
     public bool Contains(string name) => _byName.ContainsKey(name);
 
-    /// <summary>The names of the permissions the caller's roles grant, in order. None for a caller who is not signed in.</summary>
     public IReadOnlyList<string> Of(ClaimsPrincipal user)
     {
         if (user.Identity?.IsAuthenticated != true)

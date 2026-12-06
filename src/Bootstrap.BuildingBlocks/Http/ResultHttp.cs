@@ -4,17 +4,11 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Bootstrap.BuildingBlocks.Http;
 
-/// <summary>
-/// The one translation of a <see cref="Result{T}"/> into HTTP. The value becomes the endpoint's success result; an error
-/// becomes a ProblemDetails: <see cref="Error.NotFound"/> 404, <see cref="Error.Conflict"/> 409 (with its current value),
-/// <see cref="Error.Validation"/> 400 and <see cref="Error.Rule"/> 422 with <c>urn:bootstrap:rule:{code}</c> as its type.
-/// </summary>
 public static class ResultHttp
 {
     public const string RuleType = "urn:bootstrap:rule:";
     public const string ConflictType = "urn:bootstrap:conflict:";
 
-    /// <summary>The member of a 409 problem that holds what the thing looks like now, when the conflict says.</summary>
     public const string CurrentExtension = "current";
 
     public static Results<TOk, ProblemHttpResult> ToHttp<T, TOk>(this Result<T> result, Func<T, TOk> ok)

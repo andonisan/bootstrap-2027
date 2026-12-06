@@ -7,12 +7,6 @@ using Microsoft.Extensions.Logging;
 
 namespace Bootstrap.BuildingBlocks.UseCases;
 
-/// <summary>
-/// What every use case emits, the same way: a span named after its <see cref="UseCaseAttribute"/> from its module's
-/// ActivitySource, tagged with the request's <see cref="SpanTagAttribute"/> properties; its duration in
-/// <c>bootstrap.use_case.duration</c> by use case and outcome; and a log only when it fails. The business metrics are not
-/// here: each module counts them from its domain events.
-/// </summary>
 public sealed partial class UseCaseTelemetry
 {
     public const string MeterName = "Bootstrap.BuildingBlocks";
@@ -21,7 +15,6 @@ public sealed partial class UseCaseTelemetry
     public const string OutcomeLabel = "outcome";
     public const string Ok = "ok";
 
-    // Named after each module's assembly, as the module's own telemetry is: the service defaults listen to "Bootstrap.*".
     private static readonly ConcurrentDictionary<Assembly, ActivitySource> Sources = new();
 
     private readonly Histogram<double> _duration;
@@ -76,12 +69,10 @@ public sealed partial class UseCaseTelemetry
         };
     }
 
-    /// <summary>The name of a request's use case, from the class it is nested in.</summary>
     public static string NameOf(Type request) =>
         request.DeclaringType?.GetCustomAttribute<UseCaseAttribute>()?.Name
         ?? throw new InvalidOperationException($"{request.FullName} is not nested in a use case with [UseCase(\"<module>.<entity>.<action>\")]");
 
-    /// <summary>What the telemetry reads from a request type, read once.</summary>
     private static class Describe<TRequest>
     {
         public static readonly string Name = NameOf(typeof(TRequest));

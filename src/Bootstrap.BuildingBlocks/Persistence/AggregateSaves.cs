@@ -6,16 +6,8 @@ using Microsoft.EntityFrameworkCore.Metadata;
 
 namespace Bootstrap.BuildingBlocks.Persistence;
 
-/// <summary>
-/// Optimistic concurrency per aggregate. The root carries the concurrency token (a rowversion), and a change to any
-/// entity under it updates the root's row too, so two requests that change the same aggregate cannot both save.
-/// </summary>
 public static class AggregateSaves
 {
-    /// <summary>
-    /// Marks as modified every unchanged root whose entities changed, so SaveChanges updates its row and checks its
-    /// token. Called from the module's SaveChanges, before it writes.
-    /// </summary>
     public static void TouchChangedAggregates(this DbContext db)
     {
         var roots = db.ChangeTracker.Entries<AggregateRoot>().Where(root => root.State == EntityState.Unchanged).ToArray();
@@ -33,10 +25,6 @@ public static class AggregateSaves
         _ => false,
     };
 
-    /// <summary>
-    /// Saves, and answers <paramref name="conflict"/> instead when another request saved the same aggregate first.
-    /// The change tracker is cleared then: what it holds is stale.
-    /// </summary>
     public static async Task<Result<T>> SaveAsync<T>(this DbContext db, T saved, Error conflict, CancellationToken cancellationToken)
     {
         try

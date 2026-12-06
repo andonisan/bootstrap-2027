@@ -2,10 +2,6 @@ using Microsoft.Data.SqlClient;
 
 namespace Bootstrap.BuildingBlocks.Persistence;
 
-/// <summary>
-/// Creates a module's SQL Server login and its user in the database, or resets the password of a login that exists,
-/// and grants it SELECT, INSERT, UPDATE and DELETE on its schema and nothing else.
-/// </summary>
 internal static class ModuleSqlUser
 {
     public static async Task GrantAsync(string deploy, string schema, SqlConnectionStringBuilder module, CancellationToken cancellationToken)
@@ -16,7 +12,6 @@ internal static class ModuleSqlUser
         await using var connection = new SqlConnection(deploy);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        // The names and the password travel as parameters; QUOTENAME and the doubled quote make them safe inside the dynamic SQL.
         command.CommandText = """
             DECLARE @sql nvarchar(max);
             DECLARE @secret nvarchar(max) = N'''' + REPLACE(@password, N'''', N'''''') + N'''';

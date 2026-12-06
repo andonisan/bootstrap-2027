@@ -2,7 +2,6 @@ using FluentValidation;
 
 namespace Bootstrap.BuildingBlocks.RateLimiting;
 
-/// <summary>The limits of the <c>RateLimiting</c> section.</summary>
 public sealed class RateLimitingOptions
 {
     public const string Section = "RateLimiting";

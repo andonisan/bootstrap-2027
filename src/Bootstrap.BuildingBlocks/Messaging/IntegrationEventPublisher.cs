@@ -3,13 +3,8 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
 
-/// <summary>One handler of one event type, registered by <see cref="MessagingExtensions.AddIntegrationEventHandler{TEvent, THandler}"/>.</summary>
 public sealed record IntegrationEventSubscription(string EventName, Func<IServiceProvider, string, CancellationToken, Task> Handle);
 
-/// <summary>
-/// Publishes in process: every handler of the event's type runs in its own scope, one after the other.
-/// An event nobody subscribes to is published to no one, which is not an error.
-/// </summary>
 public sealed class IntegrationEventPublisher(IServiceScopeFactory scopes, IEnumerable<IntegrationEventSubscription> subscriptions)
 {
     private readonly ILookup<string, IntegrationEventSubscription> _byName = subscriptions.ToLookup(s => s.EventName, StringComparer.Ordinal);
@@ -31,7 +26,6 @@ public sealed class IntegrationEventPublisher(IServiceScopeFactory scopes, IEnum
         (services, payload, cancellationToken) =>
             services.GetRequiredService<THandler>().HandleAsync(Read<TEvent>(payload), cancellationToken);
 
-    /// <summary>The event in the payload. A payload that does not read as <typeparamref name="TEvent"/> is a poison message.</summary>
     internal static TEvent Read<TEvent>(string payload)
     {
         TEvent? integrationEvent;

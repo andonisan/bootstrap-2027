@@ -9,7 +9,6 @@ namespace Bootstrap.BuildingBlocks.Messaging;
 
 public static class MessagingExtensions
 {
-    /// <summary>Registers the dispatcher that drains the outbox table of <typeparamref name="TContext"/>.</summary>
     public static IServiceCollection AddOutbox<TContext>(this IServiceCollection services)
         where TContext : DbContext
     {
@@ -20,7 +19,6 @@ public static class MessagingExtensions
         return services.AddMessageRetention<TContext>();
     }
 
-    /// <summary>Registers the worker that deletes the processed outbox and inbox rows of <typeparamref name="TContext"/> after the retention.</summary>
     public static IServiceCollection AddMessageRetention<TContext>(this IServiceCollection services)
         where TContext : DbContext
     {
@@ -68,10 +66,6 @@ public static class MessagingExtensions
         return modelBuilder;
     }
 
-    /// <summary>
-    /// Moves the domain events of the tracked entities into the outbox, mapped to integration events, so the
-    /// caller's next SaveChanges writes them in the same transaction as the change that raised them.
-    /// </summary>
     public static void EnqueueIntegrationEvents(this DbContext db, Func<IDomainEvent, IIntegrationEvent?> map)
     {
         var entities = db.ChangeTracker.Entries<AggregateRoot>().Select(entry => entry.Entity).ToArray();

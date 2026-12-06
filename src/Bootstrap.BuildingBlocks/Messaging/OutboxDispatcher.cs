@@ -6,7 +6,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.BuildingBlocks.Messaging;
 
-/// <summary>The background worker that drains one module's outbox: a batch at a time, and a pause when it is empty.</summary>
 public sealed partial class OutboxDispatcher<TContext>(
     IServiceScopeFactory scopes, TimeProvider clock, IOptions<OutboxOptions> options, ILogger<OutboxDispatcher<TContext>> logger)
     : BackgroundService
@@ -29,12 +28,12 @@ public sealed partial class OutboxDispatcher<TContext>(
             await using var scope = scopes.CreateAsyncScope();
             return await scope.ServiceProvider.GetRequiredService<OutboxProcessor<TContext>>().ProcessBatchAsync(stoppingToken);
         }
-        catch (Exception error) when (!stoppingToken.IsCancellationRequested) // The worker outlives a failed poll (the database restarting); the next poll retries.
+        catch (Exception error) when (!stoppingToken.IsCancellationRequested)
         {
             LogPollFailed(logger, error, typeof(TContext).Name);
             return 0;
         }
-        catch (Exception error) when (error is not OperationCanceledException) // Stopping cuts SQL off with a SqlException; the host takes only a cancellation as a clean stop.
+        catch (Exception error) when (error is not OperationCanceledException)
         {
             throw new OperationCanceledException("The outbox dispatcher stopped during a poll.", error, stoppingToken);
         }

@@ -2,10 +2,6 @@ using System.Text.RegularExpressions;
 
 namespace Bootstrap.BuildingBlocks.Features;
 
-/// <summary>
-/// Every flag the modules declare, checked once when the app starts: a key in kebab-case, unique, with a description
-/// and an owner, and a remove-by day when it is a release flag. A flag outside the catalog is never on.
-/// </summary>
 public sealed partial class FeatureFlagCatalog
 {
     private readonly Dictionary<string, FeatureFlag> _flags;
@@ -23,7 +19,6 @@ public sealed partial class FeatureFlagCatalog
         }
     }
 
-    /// <summary>What is wrong with a flag on its own, or null when nothing is.</summary>
     private static string? Refusal(FeatureFlag flag)
     {
         if (!KebabCase().IsMatch(flag.Key))
@@ -37,7 +32,6 @@ public sealed partial class FeatureFlagCatalog
 
     public bool Contains(FeatureFlag flag) => _flags.TryGetValue(flag.Key, out var known) && known == flag;
 
-    /// <summary>The flag with this key, or null when the catalog has none.</summary>
     public FeatureFlag? Find(string key) => _flags.GetValueOrDefault(key);
 
     [GeneratedRegex("^[a-z][a-z0-9]*(-[a-z0-9]+)*$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 100)]
