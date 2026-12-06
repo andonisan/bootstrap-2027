@@ -16,6 +16,7 @@ export default defineConfig({
       ['/api', '/auth', '/signin-oidc'].map((path) => [path, { target: apiUrl, changeOrigin: false }]),
     ),
   },
+  preview: { port, strictPort: true },
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'jsdom',

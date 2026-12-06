@@ -407,7 +407,7 @@ const STEPS = [
   },
   { id: 'mutation-web', name: 'mutation testing (StrykerJS on the web)', dependsOn: ['web-test'], run: () => verdict(strykerJs()) },
 
-  { id: 'e2e', name: 'e2e: Playwright and axe against the app Aspire starts', dependsOn: ['install', 'api-build'], run: e2e },
+  { id: 'e2e', name: 'e2e: Playwright and axe against the app Aspire starts, the web built by web-build', dependsOn: ['install', 'api-build', 'web-build'], run: e2e },
 
   {
     id: 'health', name: 'project health against health-baseline.json (scripts/health.mjs)',

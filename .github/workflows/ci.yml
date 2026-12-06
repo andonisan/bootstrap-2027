@@ -116,6 +116,7 @@ jobs:
             .verify/stryker/web-incremental.json
             .verify/sbom/
             .verify/specs/
+            .verify/e2e/
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
