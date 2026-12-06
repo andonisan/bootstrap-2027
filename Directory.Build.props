@@ -24,7 +24,15 @@
     <AdditionalFiles Include="$(MSBuildThisFileDirectory)BannedSymbols.txt" Visible="false" />
   </ItemGroup>
 
-  <!-- The repository's own analyzers (BOOT001 to BOOT003, OPT001, DDD001, DDD002, CQS002 to CQS011), in every project but themselves and their tests. -->
+  <PropertyGroup>
+    <BootstrapToday Condition="'$(BootstrapToday)' == ''">$(BOOTSTRAP_TODAY)</BootstrapToday>
+    <BootstrapToday Condition="'$(BootstrapToday)' == ''">$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd'))</BootstrapToday>
+  </PropertyGroup>
+  <ItemGroup>
+    <CompilerVisibleProperty Include="BootstrapToday" />
+  </ItemGroup>
+
+  <!-- The repository's own analyzers (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS011), in every project but themselves and their tests. -->
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'Bootstrap.Analyzers' And '$(MSBuildProjectName)' != 'Bootstrap.Analyzers.Tests'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)src/Bootstrap.Analyzers/Bootstrap.Analyzers.csproj"
                       OutputItemType="Analyzer"

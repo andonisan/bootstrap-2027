@@ -9,7 +9,6 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Bootstrap.Analyzers;
 
-/// <summary>What the CQS rules recognise: the use case contracts of the building blocks, by their full names.</summary>
 internal static class UseCaseTypes
 {
     public const string Namespace = "Bootstrap.BuildingBlocks.UseCases";

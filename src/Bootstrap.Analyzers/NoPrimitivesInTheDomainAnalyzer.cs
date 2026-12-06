@@ -6,11 +6,6 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Bootstrap.Analyzers;
 
-/// <summary>
-/// DDD001. Every type in a module's Domain namespace that is not static, an enum, an interface or a value object is an
-/// entity, an aggregate or a domain event. None of its non-private members (properties, fields, method parameters and
-/// returns, constructor parameters) uses a primitive, even inside a nullable, an array or a generic argument.
-/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class NoPrimitivesInTheDomainAnalyzer : DiagnosticAnalyzer
 {
@@ -88,7 +83,6 @@ public sealed class NoPrimitivesInTheDomainAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    /// <summary>The primitive a type is or carries: <c>string</c>, <c>Guid?</c>, <c>DateOnly[]</c>, <c>IReadOnlyList&lt;string&gt;</c>.</summary>
     private static string? Primitive(ITypeSymbol type)
     {
         if (type is IArrayTypeSymbol array)

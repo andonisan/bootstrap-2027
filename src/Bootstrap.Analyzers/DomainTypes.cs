@@ -5,7 +5,6 @@ using Microsoft.CodeAnalysis.Diagnostics;
 
 namespace Bootstrap.Analyzers;
 
-/// <summary>What the DDD and CQS rules recognise: a module's domain namespace, entities, value objects and Result.</summary>
 internal static class DomainTypes
 {
     public const string Entity = "Bootstrap.BuildingBlocks.Domain.Entity";
@@ -29,7 +28,6 @@ internal static class DomainTypes
         return false;
     }
 
-    /// <summary>Whether the type is <c>Result&lt;T&gt;</c> of the building blocks.</summary>
     public static bool IsResult(ITypeSymbol? type) =>
         type is INamedTypeSymbol { IsGenericType: true } named
         && named.ContainingNamespace?.ToDisplayString() + "." + named.Name == Result;

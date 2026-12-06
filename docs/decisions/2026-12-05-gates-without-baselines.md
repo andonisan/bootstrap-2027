@@ -5,8 +5,8 @@ status: accepted
 date: 2026-12-05
 supersedes: []
 superseded-by: null
-enforced-by: [complexity, duplication, comments, api-coverage, web-test]
-scope: [scripts/check-complexity.mjs, ".jscpd.json", scripts/check-comments.mjs, scripts/check-coverage.mjs, quality.config.json]
+enforced-by: [complexity, duplication, api-coverage, web-test]
+scope: [scripts/check-complexity.mjs, ".jscpd.json", scripts/check-coverage.mjs, quality.config.json]
 modules: []
 tags: [quality]
 ---
@@ -21,7 +21,7 @@ The earlier app's complexity and duplication gates carried baseline files: lists
 
 - **Complexity:** `scripts/check-complexity.mjs` reads the merged Cobertura report and fails on any API method with a cyclomatic complexity above 15 or a CRAP score above 30. No baseline and no escape hatch. The web gets the same limit from Biome's `noExcessiveCognitiveComplexity` (15), and the API also with Sonar's S3776 (15).
 - **Duplication:** jscpd 5 with `exitCode: 1` fails on any clone of 10 lines and 70 tokens in `src` or `apps/web/src`. No baseline and no wrapper script.
-- **Comments:** `scripts/check-comments.mjs` counts the comment lines a diff adds: at most 2 plus 10% of the code lines added. The same step checks that every C# suppression has its reason on its line.
+- **Comments:** at first, `scripts/check-comments.mjs` counted the comment lines a diff adds, at most 2 plus 10% of the code lines added. [Comments expire](2026-12-06-comments-expire.md) replaced that budget on 2026-12-06: no comment is allowed unless it starts with its expiry day.
 - **Coverage:** floors per assembly and for the web in `quality.config.json`, set just under the measured value, and the check fails if a floor is lower than in the last commit.
 
 ## Consequences

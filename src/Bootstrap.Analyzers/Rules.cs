@@ -6,8 +6,9 @@ internal static class Rules
 {
     public const string CompositionRootOption = "bootstrap_composition_root";
     public const string TestCodeOption = "bootstrap_test_code";
+    public const string TodayOption = "build_property.BootstrapToday";
+    public const int CommentDaysAhead = 90;
 
-    /// <summary>The practice sheet that says why the rule exists, which IDEs link from the diagnostic.</summary>
     private static string Practice(string id) => $"https://github.com/andonisan/bootstrap-2027/blob/main/docs/practices/{id}.md";
 
     public static readonly DiagnosticDescriptor NoServiceProviderInjection = new(
@@ -39,6 +40,26 @@ internal static class Rules
         isEnabledByDefault: true,
         helpLinkUri: Practice("only-the-owner-creates-its-events"),
         description: "An integration event is declared in Bootstrap.Modules.<Name>.Contracts, and only Bootstrap.Modules.<Name> may create one, with new or with a with expression. Other modules receive it from the outbox. Test code may create events; .editorconfig marks it with bootstrap_test_code = true.");
+
+    public static readonly DiagnosticDescriptor CommentsExpire = new(
+        "BOOT004",
+        "A comment starts with the day it expires",
+        "{0}",
+        "Maintainability",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("comments-expire"),
+        description: "Names and tests say what the code does, and decisions, practice sheets and commits say why. The only comment allowed is a temporary one that starts with 'until YYYY-MM-DD: reason', at most 90 days after the build's day (the BootstrapToday property). Past that day the build fails, as a release flag past its remove-by day does.");
+
+    public static readonly DiagnosticDescriptor NoPragmaWarningDisable = new(
+        "BOOT005",
+        "A warning is suppressed with its justification, not with #pragma",
+        "#pragma warning disable hides its reason in a comment; use [SuppressMessage(..., Justification = \"...\")] or a severity in .editorconfig",
+        "Maintainability",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("comments-expire"),
+        description: "A suppression carries its reason as data: the Justification of a SuppressMessage attribute, or a severity in .editorconfig whose reason is in a decision. A #pragma warning disable could only carry it in a comment.");
 
     public static readonly DiagnosticDescriptor OptionsValidatedOnStart = new(
         "OPT001",

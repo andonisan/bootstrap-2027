@@ -2,7 +2,6 @@ namespace Bootstrap.Analyzers.Tests;
 
 public sealed class OptionsValidatedOnStartTests
 {
-    // The options API, reduced to what the rule reads: the analyzer matches the types by their full names.
     private const string Options = """
         namespace Microsoft.Extensions.DependencyInjection
         {

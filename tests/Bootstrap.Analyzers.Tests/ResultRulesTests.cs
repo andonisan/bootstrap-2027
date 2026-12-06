@@ -2,7 +2,6 @@ namespace Bootstrap.Analyzers.Tests;
 
 public sealed class ResultRulesTests
 {
-    // Result as the rules see it, by its full name; the union itself needs a C# 15 compiler the tests do not load.
     private const string Types = """
         namespace Bootstrap.BuildingBlocks.Results
         {

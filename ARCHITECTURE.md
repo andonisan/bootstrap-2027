@@ -32,7 +32,7 @@ A working app to start a new repository from: a task list whose changes notify p
 - A container runtime (Docker or Podman) for `aspire start`, the functional tests and the chaos tests.
 - Tools pinned in `mise.toml`, npm packages at least a week old (`minimumReleaseAge` in `pnpm-workspace.yaml`), NuGet versions in `Directory.Packages.props`.
 - The repository starts from scratch, with the practices of an earlier bootstrap and none of its history (`docs/decisions/2026-12-05-start-from-scratch.md`).
-- The code, its comments and its docs are in English. Prose passes Vale (`prose` step).
+- The code and its docs are in English. The code has no comments, except a temporary one that starts with its expiry day ([comments expire](docs/decisions/2026-12-06-comments-expire.md)). Prose passes Vale (`prose` step).
 
 ## 3. Context and scope
 
@@ -184,6 +184,8 @@ A use case's endpoint injects its handler only, through `ICommandHandler<TComman
 | `BOOT001` | A constructor (or primary constructor) that takes `IServiceProvider`. Composition-root files may: `.editorconfig` marks them with `bootstrap_composition_root = true` (the server's `Program.cs` and the module classes) |
 | `BOOT002` | A `catch` whose body only returns a default (`null`, `default`, `false`, an empty collection, `Array.Empty`, `Enumerable.Empty`), or that calls a `Microsoft.Extensions.Logging` method without passing an exception |
 | `BOOT003` | Creating an integration event (`new` or `with`) outside the module that owns it. An event declared in `Bootstrap.Modules.<Name>.Contracts` may be created there and in `Bootstrap.Modules.<Name>`, nowhere else. Also an integration event declared outside a Contracts project. Test code may: `.editorconfig` marks it with `bootstrap_test_code = true` |
+| `BOOT004` | A comment (`//`, `/* */`, `///`) that does not start with `until YYYY-MM-DD: reason`, whose day has passed, or whose day is more than 90 days after the build's `BootstrapToday` |
+| `BOOT005` | A `#pragma warning disable`. A suppression is a `[SuppressMessage]` with its `Justification`, or a severity in `.editorconfig` with its reason in a decision |
 
 A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and a test in `tests/Bootstrap.Analyzers.Tests`.
 
@@ -351,14 +353,14 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `api-build` | Release build, warnings as errors, code style enforced, curated analyzers |
 | `test-unit` | Unit tests, with coverage |
 | `test-architecture` | Architecture tests |
-| `test-analyzers` | The BOOT001, BOOT002 and BOOT003 analyzers' tests |
+| `test-analyzers` | The tests of the repository's analyzers, BOOT001 to BOOT005 and the rest |
 | `test-functional` | Every `*.FunctionalTests` project in parallel against one SQL Server container (one database each) and one Mailpit container, with coverage |
 | `specs` | The Gherkin scenarios of `tests/Bootstrap.Specs` against one SQL Server and one Mailpit container of their own. A missing or pending step fails, and so does an `@ignore`d scenario. Reports in `.verify/specs/` |
 | `test-chaos` | The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own SQL Server |
 | `api-coverage` | Merges the coverage and checks a floor per assembly |
 | `complexity` | Every API method: cyclomatic complexity at most 15, CRAP at most 30 |
 | `duplication` | jscpd: no clone of 10 lines and 70 tokens in `src` or `apps/web/src` |
-| `comments` | The diff adds at most 2 comment lines plus 10% of its code lines, and every C# suppression has its reason on the same line |
+| `comments` | No comment in TypeScript, JavaScript, CSS or the analyzers' own C# unless it starts with `until YYYY-MM-DD: reason`, at most 90 days ahead; no `#pragma warning disable` there, and no `[SuppressMessage]` without a `Justification` anywhere |
 | `markdown` | markdownlint, with one paragraph per line (a term entry of a `GLOSSARY.md` keeps its three lines) |
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
 | `model` | `docs/model/`, `docs/architecture/model.c4`, `docs/catalog/`, `docs/contracts/` and `GLOSSARY-MAP.md` are what `scripts/model.mjs` generates from the code and the glossaries, every module has a `GLOSSARY.md`, and the generated files pass `likec4 validate`, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI |

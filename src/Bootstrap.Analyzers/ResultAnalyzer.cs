@@ -8,10 +8,6 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Bootstrap.Analyzers;
 
-/// <summary>
-/// CQS010: a switch over Result&lt;T&gt; has no discard, <c>var</c> or <c>default</c> arm.
-/// CQS011: the handler of a minimal-API endpoint does not return Result&lt;T&gt;, or a Task or ValueTask of it.
-/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ResultAnalyzer : DiagnosticAnalyzer
 {
@@ -80,7 +76,6 @@ public sealed class ResultAnalyzer : DiagnosticAnalyzer
             : null;
     }
 
-    /// <summary>T from Task&lt;T&gt; or ValueTask&lt;T&gt;; any other type as it is.</summary>
     private static ITypeSymbol? Unwrap(ITypeSymbol? type) =>
         type is INamedTypeSymbol { IsGenericType: true, TypeArguments.Length: 1 } named
         && named.ContainingNamespace?.ToDisplayString() == "System.Threading.Tasks"

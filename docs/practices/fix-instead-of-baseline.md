@@ -3,7 +3,7 @@ id: fix-instead-of-baseline
 title: "A gate is fixed, never baselined"
 decisions: [gates-without-baselines]
 rules: [S3776, noExcessiveCognitiveComplexity]
-steps: [complexity, duplication, comments, api-coverage, web-test]
+steps: [complexity, duplication, api-coverage, web-test]
 ---
 
 # A gate is fixed, never baselined
@@ -20,10 +20,10 @@ The earlier app's complexity and duplication gates carried baseline files: the m
 
 ```text
 complexity: CC <= 15 and CRAP <= 30 per API method      duplication: no clone of 10 lines and 70 tokens
-comments: at most 2 + 10% of the code lines a diff adds  coverage: floors per assembly, just under the measured value
+coverage: floors per assembly, just under the measured value
 ```
 
-The gates are [`check-complexity.mjs`](../../scripts/check-complexity.mjs), [`.jscpd.json`](../../.jscpd.json), [`check-comments.mjs`](../../scripts/check-comments.mjs) and [`quality.config.json`](../../quality.config.json).
+The gates are [`check-complexity.mjs`](../../scripts/check-complexity.mjs), [`.jscpd.json`](../../.jscpd.json) and [`quality.config.json`](../../quality.config.json).
 
 ## The cost
 
@@ -41,7 +41,6 @@ On a legacy codebase, a baseline is the way to start: fail on new offenders and 
 
 - `complexity` reads the merged coverage report. Sonar's S3776 (15) holds the API, and Biome's `noExcessiveCognitiveComplexity` (15) the web.
 - `duplication` runs jscpd over `src` and `apps/web/src`.
-- `comments` checks the diff's comment budget and that each suppression has its reason on its line.
 - `api-coverage` and `web-test` fail under their floors.
 
 ## Where it comes from

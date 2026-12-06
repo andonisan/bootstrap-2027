@@ -18,7 +18,6 @@ internal static class AnalyzerRunner
     public static Task<string[]> DiagnosticIdsAsync(DiagnosticAnalyzer analyzer, string source, bool compositionRoot = false) =>
         DiagnosticIdsAsync(analyzer, source, "Test", [], compositionRoot ? ["bootstrap_composition_root"] : []);
 
-    /// <summary>Compiles <paramref name="source"/> as the assembly <paramref name="assemblyName"/> and returns the analyzer's diagnostic ids.</summary>
     public static async Task<string[]> DiagnosticIdsAsync(
         DiagnosticAnalyzer analyzer, string source, string assemblyName, MetadataReference[] references, string[] trueOptions) =>
         [.. (await DiagnosticsAsync(analyzer, source, assemblyName, references, trueOptions)).Select(d => d.Id)];
@@ -32,7 +31,6 @@ internal static class AnalyzerRunner
         return [.. await compilation.WithAnalyzers([analyzer], options).GetAnalyzerDiagnosticsAsync(ct)];
     }
 
-    /// <summary>Compiles a library that another test source can reference, failing the test on a compiler error.</summary>
     public static CSharpCompilation Compile(string source, string assemblyName, MetadataReference[] references)
     {
         var ct = TestContext.Current.CancellationToken;

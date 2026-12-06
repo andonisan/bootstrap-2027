@@ -8,10 +8,6 @@ using static Bootstrap.Analyzers.UseCaseTypes;
 
 namespace Bootstrap.Analyzers;
 
-/// <summary>
-/// CQS002, CQS003 and CQS009, the types of a use case: a command or a query has one handler (CQS002) and lives with it
-/// inside its use case (CQS003), and a command has a validator, or says why not (CQS009). Test code is exempt.
-/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UseCaseShapeAnalyzer : DiagnosticAnalyzer
 {
@@ -29,7 +25,6 @@ public sealed class UseCaseShapeAnalyzer : DiagnosticAnalyzer
         });
     }
 
-    /// <summary>What the compilation declares, gathered type by type and reported once it is all known.</summary>
     private sealed class Seen
     {
         public ConcurrentBag<(INamedTypeSymbol Request, INamedTypeSymbol Handler)> Handlers { get; } = [];
@@ -73,7 +68,6 @@ public sealed class UseCaseShapeAnalyzer : DiagnosticAnalyzer
             seen.Commands.Add(type);
         }
 
-        // A generic handler wraps another one: a decorator, not a use case.
         if (type.IsGenericType)
             return;
         if (!IsInsideAUseCase(type))

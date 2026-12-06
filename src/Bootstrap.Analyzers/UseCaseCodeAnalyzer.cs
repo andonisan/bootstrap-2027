@@ -8,11 +8,6 @@ using static Bootstrap.Analyzers.UseCaseTypes;
 
 namespace Bootstrap.Analyzers;
 
-/// <summary>
-/// CQS004 to CQS008, the code of a use case: the endpoint injects its own handler only (CQS004), and only a use case maps
-/// routes (CQS005); a query handler writes nothing (CQS006); a handler opens no span and records no metric (CQS007) and
-/// throws nothing (CQS008). Test code is exempt.
-/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class UseCaseCodeAnalyzer : DiagnosticAnalyzer
 {
@@ -97,7 +92,6 @@ public sealed class UseCaseCodeAnalyzer : DiagnosticAnalyzer
         return false;
     }
 
-    /// <summary>A value bound from the request, a type of the use case, the token, or the handler of the use case's own request.</summary>
     private static bool Allowed(ITypeSymbol type, INamedTypeSymbol useCase)
     {
         if (IsHandlerContract(type))
@@ -135,7 +129,6 @@ public sealed class UseCaseCodeAnalyzer : DiagnosticAnalyzer
         }
     }
 
-    /// <summary>A method of EF Core or of the building blocks' persistence: what a query may not call to write.</summary>
     private static bool IsData(IMethodSymbol method)
     {
         var owner = (method.ReducedFrom ?? method).ContainingType;

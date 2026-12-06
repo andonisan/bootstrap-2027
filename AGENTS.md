@@ -52,13 +52,14 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 
 - **A piece enters with its check.** Every addition to the repository comes with the step in `aspire do ci` that fails when it breaks. A rule written only in prose is a wish.
 - **Agents propose, scripts write.** An agent in the issue loop writes files in `.loop/<n>/` and ends with a done record (`.agents/schemas/done.v1.json`). Only `scripts/loop/publish.mjs`, run by a person, writes to the tracker or pushes.
-- **Warnings are errors**, from the first commit. Analyzer rules are curated in one file. A suppression states its reason on the same line.
+- **Warnings are errors**, from the first commit. Analyzer rules are curated in one file. A suppression keeps its reason as data: `[SuppressMessage(..., Justification = "...")]`, or a severity in `.editorconfig` with its reason in a decision. No `#pragma warning disable` (BOOT005).
 - **The checks only tighten.** A threshold, a floor or a baseline is never loosened to go green.
 - **Modules talk through events.** A module never references another module's internals; it publishes an integration event through its outbox, and the other module reacts.
 - **The model follows the code.** A change to an endpoint, a domain event, a mapping, a handler, an event's shape or a decision's scope runs `node scripts/model.mjs` before the commit. `aspire do model` fails on a stale model, stale contracts, a stale `GLOSSARY-MAP.md` or a module without a `GLOSSARY.md`.
 - **The module for tasks is `Todos`, not `Tasks`**, which would clash with `System.Threading.Tasks`.
 - **No dependency on a company platform.** Everything here is this repository's own or a public open-source package.
-- **Commit messages in Spanish; code, comments, docs and identifiers in English.**
+- **No comments in the code, except one that expires.** Names and tests say what the code does. The why goes to a decision, a practice sheet, a glossary, a script's `--help` or the commit. A temporary comment starts with `// until YYYY-MM-DD: reason`, at most 90 days ahead, and fails the build after that day (BOOT004 in C#, the `comments` step elsewhere). [Why](docs/practices/comments-expire.md).
+- **Commit messages in Spanish; code, docs and identifiers in English.**
 
 ## Where things are
 
@@ -86,7 +87,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The trend of each signal and the AI share | `/health/history.json` on the site (`scripts/health/trend.mjs`, extended by `scripts/site.mjs --history`), `scripts/health/ai.mjs` |
 | What must hold before the repository is public | `scripts/check-public-ready.mjs`, the names in `scripts/public-ready/config.json`, `LICENSE` |
 | Analyzer rules | `code-patterns.globalconfig` (Meziantou, Roslynator), `scripts/sonar-rules.mjs` (writes `sonar.globalconfig`), `SonarLint.xml` (thresholds) |
-| The repository's own analyzers (BOOT001 to BOOT003, OPT001, DDD001, DDD002, CQS002 to CQS011) and their exemptions (composition root, test code) | `src/Bootstrap.Analyzers/`, `.editorconfig` |
+| The repository's own analyzers (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS011) and their exemptions (composition root, test code) | `src/Bootstrap.Analyzers/`, `.editorconfig` |
 | The APIs no project may call (RS0030: the system clock, `Stopwatch.StartNew`, `Task.Delay` without a `TimeProvider`) | `BannedSymbols.txt` |
 | Result, Error and their translation to HTTP; typed ids and value objects | `src/Bootstrap.BuildingBlocks/Results/`, `Http/ResultHttp.cs`, `Domain/`; why, in `docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md` |
 | The module diagram | `docs/modules.mmd`, written by `scripts/modules-diagram.mjs` |
@@ -98,7 +99,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The pull request template | `.github/pull_request_template.md`, checked by `scripts/check-pr-template.mjs` |
 | Build settings for every project | `Directory.Build.props`, `.editorconfig` |
 | Coverage floors | Two: `quality.config.json` (fixed floors, checked by `scripts/check-coverage.mjs`) and `health-baseline.json` (the measured floors that only rise) |
-| The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs`, `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
+| The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs` (`--help`), `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
 | Anti-slop tools and their settings | `.slopwatch/baseline.json`, `.aislop/config.yml`, `.vale.ini`, the `NPX` pins in `scripts/verify.mjs` |
 | End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts`, and `tests/Bootstrap.EndToEnd.Host`, which starts the app for them |
 | Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json` (Todos), `stryker-messaging.json` (the outbox), `stryker-notifications.json`, `apps/web/stryker.config.json` |

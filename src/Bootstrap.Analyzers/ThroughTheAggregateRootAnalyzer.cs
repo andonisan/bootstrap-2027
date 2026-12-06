@@ -6,11 +6,6 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Bootstrap.Analyzers;
 
-/// <summary>
-/// DDD002. A child entity derives Entity and not AggregateRoot. Its mutators are not public, and only code in its own
-/// namespace (the aggregate root's) calls a non-public method of it. A public method of a child entity that returns
-/// nothing can only change it, so it is reported where it is declared.
-/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class ThroughTheAggregateRootAnalyzer : DiagnosticAnalyzer
 {

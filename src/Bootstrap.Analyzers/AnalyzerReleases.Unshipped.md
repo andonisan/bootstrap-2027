@@ -8,6 +8,8 @@ Rule ID | Category | Severity | Notes
 BOOT001 | Design | Error | NoServiceProviderInjectionAnalyzer
 BOOT002 | Reliability | Error | NoSwallowedExceptionAnalyzer
 BOOT003 | Design | Error | IntegrationEventOwnershipAnalyzer
+BOOT004 | Maintainability | Error | CommentsExpireAnalyzer
+BOOT005 | Maintainability | Error | CommentsExpireAnalyzer
 OPT001 | Reliability | Error | OptionsValidatedOnStartAnalyzer
 DDD001 | Design | Error | NoPrimitivesInTheDomainAnalyzer
 DDD002 | Design | Error | ThroughTheAggregateRootAnalyzer

@@ -2,7 +2,6 @@ namespace Bootstrap.Analyzers.Tests;
 
 public sealed class UseCaseRulesTests
 {
-    // The contracts as the rules see them, by their full names, and enough of ASP.NET Core, EF Core and FluentValidation.
     private const string Types = """
         namespace Bootstrap.BuildingBlocks.Results { public readonly struct Result<T> { } }
         namespace Bootstrap.BuildingBlocks.UseCases
@@ -51,7 +50,6 @@ public sealed class UseCaseRulesTests
         return [.. shape.Concat(code).Order(StringComparer.Ordinal)];
     }
 
-    /// <summary>A use case of the shape the rules ask for, with a hole for one part.</summary>
     private static string UseCase(string endpoint = "(Request request, ICommandHandler<Command, int> handler, CancellationToken ct) => 1",
         string body = "return Task.FromResult(default(Result<int>));", string extra = "", string space = "Bootstrap.Modules.Todos.Features.Items.UseCases") => $$"""
         namespace {{space}}
@@ -87,7 +85,6 @@ public sealed class UseCaseRulesTests
     [Fact]
     public async Task A_command_may_give_back_what_it_created()
     {
-        // The exception to CQS (Fowler on Meyer): ICommand<T> names the id or the resource the command created or changed.
         Assert.Empty(await Run(UseCase(endpoint: "(Request request, ICommandHandler<Command, int> handler, CancellationToken ct) => handler")));
     }
 

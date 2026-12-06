@@ -7,11 +7,6 @@ using Microsoft.CodeAnalysis.Operations;
 
 namespace Bootstrap.Analyzers;
 
-/// <summary>
-/// BOOT003. An integration event is a type that implements Bootstrap.BuildingBlocks.Messaging.IIntegrationEvent.
-/// It is declared in an assembly named Bootstrap.Modules.&lt;Name&gt;.Contracts, and only that assembly and
-/// Bootstrap.Modules.&lt;Name&gt; may create one: <c>new</c> (explicit or target-typed) and <c>with</c>.
-/// </summary>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
 public sealed class IntegrationEventOwnershipAnalyzer : DiagnosticAnalyzer
 {
