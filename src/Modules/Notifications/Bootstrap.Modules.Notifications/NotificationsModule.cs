@@ -25,7 +25,9 @@ public sealed class NotificationsModule : IModule
             ?? throw new InvalidOperationException($"ConnectionStrings:{SmtpEndpoint.ConnectionName} is not set; aspire start sets it.");
         builder.Services.AddOptions<NotificationsOptions>().BindConfiguration(NotificationsOptions.Section).ValidateWith(new NotificationsOptionsValidator()).ValidateOnStart();
         builder.Services.AddSingleton(SmtpEndpoint.Parse(smtp));
-        builder.Services.AddSingleton<IMailSender, SmtpMailSender>();
+        builder.Services.AddSingleton<SmtpMailSender>();
+        // One circuit for the module: a singleton, so every handler sees the same state.
+        builder.Services.AddSingleton<IMailSender>(services => ActivatorUtilities.CreateInstance<CircuitBreakingMailSender>(services, services.GetRequiredService<SmtpMailSender>()));
 
         builder.Services
             .AddIntegrationEventHandler<Assignment, NotifyAssignee>()

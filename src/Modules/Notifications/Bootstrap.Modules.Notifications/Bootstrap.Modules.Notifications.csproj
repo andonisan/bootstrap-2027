@@ -5,6 +5,7 @@
     <PackageReference Include="Aspire.Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Polly.Core" />
   </ItemGroup>
 
   <!-- Todos only through its Contracts: the events it publishes. -->

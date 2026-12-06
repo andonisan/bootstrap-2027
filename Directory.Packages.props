@@ -25,6 +25,8 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
 
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
+    <!-- The circuit breaker around SMTP (docs/decisions/2026-12-06-a-circuit-breaker-around-smtp.md): the version Aspire.Hosting 17 already brings. -->
+    <PackageVersion Include="Polly.Core" Version="8.7.0" />
     <PackageVersion Include="Microsoft.FeatureManagement" Version="4.8.0" />
     <!-- The stored state of the ops and permission flags, read once and forgotten when it is saved (docs/decisions/2026-12-06-flags-managed-from-a-screen.md). -->
     <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="11.0.1" />

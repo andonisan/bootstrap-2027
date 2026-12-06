@@ -151,6 +151,7 @@
       ],
       "inbox": "notifications.InboxMessages",
       "decisions": [
+        "a-circuit-breaker-around-smtp",
         "context-map-declared-in-code",
         "contracts-from-the-code",
         "domain-glossaries",
@@ -1017,7 +1018,7 @@
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21",
       "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
-        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:31"
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:33"
       ],
       "effects": [
         {
@@ -1063,7 +1064,7 @@
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26",
       "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
-        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:32"
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:34"
       ],
       "effects": [
         {
@@ -1109,7 +1110,7 @@
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:31",
       "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
-        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:33"
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:35"
       ],
       "effects": [
         {
@@ -1155,7 +1156,7 @@
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:36",
       "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
-        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:34"
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:36"
       ],
       "effects": [
         {
@@ -1311,6 +1312,12 @@
       "title": "Telemetry is tested against a catalog",
       "status": "accepted",
       "file": "docs/decisions/2026-12-05-telemetry-tested-against-a-catalog.md"
+    },
+    {
+      "id": "a-circuit-breaker-around-smtp",
+      "title": "A circuit breaker around the SMTP send, with Polly",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-a-circuit-breaker-around-smtp.md"
     },
     {
       "id": "due-date-notices-from-a-job",
