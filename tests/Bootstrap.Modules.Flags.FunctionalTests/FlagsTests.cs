@@ -58,7 +58,7 @@ public sealed class FlagsTests(ApiFixture api)
     {
         await using var sql = new SqlConnection(api.ConnectionString);
         await sql.OpenAsync(Ct);
-        await using var command = new SqlCommand("SELECT [From], [To], [By] FROM flags.Changes WHERE [Key] = @key ORDER BY [Id]", sql);
+        await using var command = new SqlCommand("SELECT [From], [To], [By] FROM flags.Changes WHERE [Key] = @key ORDER BY [At]", sql);
         command.Parameters.AddWithValue("@key", key);
         await using var reader = await command.ExecuteReaderAsync(Ct);
         var rows = new List<(string, string, string)>();
@@ -121,8 +121,7 @@ public sealed class FlagsTests(ApiFixture api)
         Assert.Equal("On", saved.GetProperty("state").GetString());
         Assert.True(saved.GetProperty("on").GetBoolean());
         Assert.Contains(LiveRefresh, await FeaturesAsync(Member()));
-        var (from, to, by) = (await AuditAsync(LiveRefresh))[^1];
-        Assert.Equal(who, by);
+        var (from, to, _) = Assert.Single(await AuditAsync(LiveRefresh), row => row.By == who && row.To.Contains("\"On\"", StringComparison.Ordinal));
         Assert.Equal("Off", JsonDocument.Parse(from).RootElement.GetProperty("state").GetString());
         Assert.Equal("On", JsonDocument.Parse(to).RootElement.GetProperty("state").GetString());
     }

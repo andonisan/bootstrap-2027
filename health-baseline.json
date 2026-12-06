@@ -7,6 +7,9 @@
     "coverage.api.Bootstrap.BuildingBlocks": {
       "min": 98.44
     },
+    "coverage.api.Bootstrap.Modules.Flags": {
+      "min": 98.5
+    },
     "coverage.api.Bootstrap.Modules.Notifications": {
       "min": 99.05
     },
