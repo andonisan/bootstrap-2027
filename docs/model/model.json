@@ -4,12 +4,12 @@
       "name": "api",
       "type": "DotnetProjectResource",
       "path": "src/Bootstrap.Server/Bootstrap.Server.csproj",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:37"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:39"
     },
     {
       "name": "bff-client-secret",
       "type": "ParameterResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:25"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:27"
     },
     {
       "name": "bootstrap",
@@ -18,14 +18,19 @@
       "at": "src/Bootstrap.AppHost/AppHost.cs:10"
     },
     {
+      "name": "flags-sql-password",
+      "type": "ParameterResource",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:18"
+    },
+    {
       "name": "keycloak",
       "type": "KeycloakResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:30"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:32"
     },
     {
       "name": "mailpit",
       "type": "MailPitContainerResource",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:19"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:21"
     },
     {
       "name": "notifications-sql-password",
@@ -46,7 +51,7 @@
       "name": "web",
       "type": "JavaScriptAppResource",
       "path": "apps/web",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:55"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:60"
     }
   ],
   "resourceReferences": [
@@ -54,64 +59,86 @@
       "from": "api",
       "to": "bff-client-secret",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:48"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:52"
     },
     {
       "from": "api",
       "to": "bootstrap",
-      "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:43"
-    },
-    {
-      "from": "api",
-      "to": "bootstrap",
-      "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:38"
-    },
-    {
-      "from": "api",
-      "to": "keycloak",
       "kind": "WaitFor",
       "at": "src/Bootstrap.AppHost/AppHost.cs:47"
     },
     {
       "from": "api",
+      "to": "bootstrap",
+      "kind": "WithReference",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:40"
+    },
+    {
+      "from": "api",
+      "to": "keycloak",
+      "kind": "WaitFor",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:51"
+    },
+    {
+      "from": "api",
       "to": "keycloak",
       "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:46"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:50"
     },
     {
       "from": "api",
       "to": "mailpit",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:45"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:49"
     },
     {
       "from": "api",
       "to": "mailpit",
       "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:44"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:48"
     },
     {
       "from": "keycloak",
       "to": "bff-client-secret",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:33"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:35"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:60"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:65"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:58"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:63"
     }
   ],
   "modules": [
+    {
+      "name": "Flags",
+      "project": "src/Modules/Flags/Bootstrap.Modules.Flags",
+      "moduleClass": "FlagsModule",
+      "at": "src/Modules/Flags/Bootstrap.Modules.Flags/FlagsModule.cs:19",
+      "summary": "Flags keeps the state of the ops and permission flags of the catalog in SQL Server, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are.",
+      "schema": "flags",
+      "tables": [
+        "flags.Changes",
+        "flags.Settings"
+      ],
+      "decisions": [
+        "feature-flags-in-code",
+        "flags-managed-from-a-screen",
+        "module-boundaries",
+        "module-diagram-from-code",
+        "results-and-a-domain-without-primitives",
+        "sign-in-through-a-bff",
+        "telemetry-tested-against-a-catalog",
+        "use-cases-behind-decorators"
+      ]
+    },
     {
       "name": "Notifications",
       "project": "src/Modules/Notifications/Bootstrap.Modules.Notifications",
@@ -159,6 +186,7 @@
         "domain-glossaries",
         "executable-specifications-in-gherkin",
         "feature-flags-in-code",
+        "flags-managed-from-a-screen",
         "module-boundaries",
         "module-diagram-from-code",
         "observability-ideas-from-estimations",
@@ -186,6 +214,93 @@
     }
   ],
   "endpoints": [
+    {
+      "module": "Flags",
+      "method": "GET",
+      "route": "/api/admin/flags",
+      "handler": "GetFlags.AddRoutes (lambda)",
+      "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Features/Flags/UseCases/GetFlags.cs:12",
+      "domainMethods": [],
+      "domainEvents": [],
+      "integrationEvents": [],
+      "writes": [],
+      "flags": []
+    },
+    {
+      "module": "Flags",
+      "method": "PUT",
+      "route": "/api/admin/flags/{key}",
+      "handler": "ChangeFlag.AddRoutes (lambda)",
+      "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Features/Flags/UseCases/ChangeFlag.cs:16",
+      "domainMethods": [
+        {
+          "name": "ChangedAt.Now",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:70"
+        },
+        {
+          "name": "ChangedBy.Create",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:55"
+        },
+        {
+          "name": "FlagChoice.Create",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:118"
+        },
+        {
+          "name": "FlagChoice.Create",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:124"
+        },
+        {
+          "name": "FlagChoice.StateOf",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:121"
+        },
+        {
+          "name": "FlagKey.Create",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:16"
+        },
+        {
+          "name": "FlagKey.KebabCase",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Keys.cs:26"
+        },
+        {
+          "name": "FlagSetting.Apply",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:65"
+        },
+        {
+          "name": "FlagSetting.Change",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:52"
+        },
+        {
+          "name": "FlagSnapshot.Of",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:139"
+        },
+        {
+          "name": "FlagsErrors.UnknownRole",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagsErrors.cs:41"
+        },
+        {
+          "name": "RoleList.Create",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:36"
+        },
+        {
+          "name": "RoleList.Distinct",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:46"
+        },
+        {
+          "name": "Rollout.Create",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:93"
+        },
+        {
+          "name": "UserList.Create",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:69"
+        }
+      ],
+      "domainEvents": [
+        "FlagChanged"
+      ],
+      "integrationEvents": [],
+      "writes": [],
+      "flags": []
+    },
     {
       "module": "Todos",
       "method": "GET",
@@ -532,6 +647,18 @@
   ],
   "domainEvents": [
     {
+      "name": "FlagChanged",
+      "module": "Flags",
+      "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:75",
+      "summary": "An admin changed a flag's setting: from what, to what, who and when.",
+      "raisedBy": [
+        {
+          "name": "FlagSetting.Change",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagSetting.cs:52"
+        }
+      ]
+    },
+    {
       "name": "ItemAdded",
       "module": "Todos",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:14",
@@ -816,13 +943,32 @@
     {
       "key": "due-dates",
       "module": "Todos",
+      "kind": "Release",
       "description": "Changing or clearing the due date of an item that already exists: PUT /api/lists/{listId}/items/{itemId}/due-date and the date field of each item in the web.",
       "owner": "Todos",
       "removeBy": "2027-03-31",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:8",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:11",
       "endpoints": [
         "PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date"
       ]
+    },
+    {
+      "key": "hide-completed",
+      "module": "Todos",
+      "kind": "Permission",
+      "description": "A checkbox on a list that hides its done items, for the audience the flag is on for while it is tried out.",
+      "owner": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:24",
+      "endpoints": []
+    },
+    {
+      "key": "live-refresh",
+      "module": "Todos",
+      "kind": "Ops",
+      "description": "The web reads the lists and the open list again every 10 seconds, so a change made elsewhere shows without a reload. Turn it off to shed that load.",
+      "owner": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs:17",
+      "endpoints": []
     }
   ],
   "decisions": [
@@ -915,6 +1061,12 @@
       "title": "Feature flags: a catalog in code, one gate, state from configuration",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-feature-flags-in-code.md"
+    },
+    {
+      "id": "flags-managed-from-a-screen",
+      "title": "Feature flags: kinds, ops and permission state in SQL Server, managed from a screen",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-flags-managed-from-a-screen.md"
     },
     {
       "id": "results-and-a-domain-without-primitives",

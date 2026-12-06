@@ -6,7 +6,8 @@ namespace Bootstrap.Model;
 
 /// <summary>
 /// The feature flags of the modules: each <c>new FeatureFlag(...)</c> a field of a module holds, with its constant key,
-/// description, owner and remove-by day, and the endpoints whose fluent chain calls <c>RequireFlag</c> with it.
+/// description, owner, remove-by day (or <c>null</c>) and kind (release when left out), and the endpoints whose fluent
+/// chain calls <c>RequireFlag</c> with it.
 /// A <c>RequireFlag</c> anywhere else, or a flag the extractor cannot read as constants, stops the extraction.
 /// </summary>
 internal static class Flags
@@ -15,7 +16,7 @@ internal static class Flags
     private const string Extensions = "Bootstrap.BuildingBlocks.Features.FeatureFlagExtensions";
 
     /// <summary>A flag as declared, by the field that holds it.</summary>
-    internal sealed record Declaration(string Key, string Module, string Description, string Owner, string RemoveBy, string At);
+    internal sealed record Declaration(string Key, string Module, string Kind, string Description, string Owner, string? RemoveBy, string At);
 
     public static IReadOnlyDictionary<ISymbol, Declaration> Declarations(ReadContext context)
     {
@@ -29,11 +30,12 @@ internal static class Flags
                     || model.GetDeclaredSymbol(declarator) is not IFieldSymbol field)
                     continue;
                 var arguments = creation.ArgumentList?.Arguments ?? default;
-                if (arguments.Count != 4)
-                    throw new ExtractionException($"the flag at {context.Repository.At(field)} does not pass its four values in order");
+                if (arguments.Count is not (4 or 5))
+                    throw new ExtractionException($"the flag at {context.Repository.At(field)} does not pass its key, description, owner, remove-by day and kind in order");
                 var module = context.Repository.ModuleOf(tree.FilePath).OrFail($"the module of {tree.FilePath}");
                 declarations[field] = new Declaration(
-                    Text(model, arguments[0].Expression), module, Text(model, arguments[1].Expression), Text(model, arguments[2].Expression),
+                    Text(model, arguments[0].Expression), module, arguments.Count == 5 ? Kind(model, arguments[4].Expression) : "Release",
+                    Text(model, arguments[1].Expression), Text(model, arguments[2].Expression),
                     Day(model, arguments[3].Expression), context.Repository.At(field));
             }
         }
@@ -77,7 +79,7 @@ internal static class Flags
 
     public static IReadOnlyList<FeatureFlagFact> Read(IReadOnlyDictionary<ISymbol, Declaration> flags, IReadOnlyList<EndpointFact> endpoints) =>
         [.. flags.Values.OrderBy(flag => flag.Key, StringComparer.Ordinal).Select(flag => new FeatureFlagFact(
-            flag.Key, flag.Module, flag.Description, flag.Owner, flag.RemoveBy, flag.At,
+            flag.Key, flag.Module, flag.Kind, flag.Description, flag.Owner, flag.RemoveBy, flag.At,
             [.. endpoints.Where(endpoint => endpoint.Flags.Contains(flag.Key, StringComparer.Ordinal)).Select(endpoint => $"{endpoint.Method} {endpoint.Route}")]))];
 
     private static bool IsRequireFlag(SemanticModel model, InvocationExpressionSyntax call) =>
@@ -97,8 +99,14 @@ internal static class Flags
         model.GetConstantValue(expression) is { HasValue: true, Value: string text } ? text
             : throw new ExtractionException($"{expression} at {expression.GetLocation().GetLineSpan()} is not a constant string");
 
-    private static string Day(SemanticModel model, ExpressionSyntax expression)
+    private static string Kind(SemanticModel model, ExpressionSyntax expression) =>
+        model.GetSymbolInfo(expression).Symbol is IFieldSymbol { ContainingType.Name: "FlagKind" } kind ? kind.Name
+            : throw new ExtractionException($"{expression} at {expression.GetLocation().GetLineSpan()} is not a FlagKind member");
+
+    private static string? Day(SemanticModel model, ExpressionSyntax expression)
     {
+        if (model.GetConstantValue(expression) is { HasValue: true, Value: null })
+            return null;
         var parts = expression is BaseObjectCreationExpressionSyntax { ArgumentList.Arguments: { Count: 3 } arguments }
             ? arguments.Select(argument => model.GetConstantValue(argument.Expression)).OfType<Optional<object?>>()
                 .Where(part => part.HasValue).Select(part => part.Value).OfType<int>().ToArray()

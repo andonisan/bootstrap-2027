@@ -29,7 +29,11 @@ model {
     description 'The modular monolith and what aspire start runs with it (src/Bootstrap.AppHost/AppHost.cs)'
     api = container 'api' {
       technology 'DotnetProjectResource'
-      description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:37)'
+      description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:39)'
+      Flags = component 'Flags' {
+        technology 'module'
+        description 'Flags keeps the state of the ops and permission flags of the catalog in SQL Server, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are. (src/Modules/Flags/Bootstrap.Modules.Flags)'
+      }
       Notifications = component 'Notifications' {
         technology 'module'
         description 'The Notifications bounded context (src/Modules/Notifications/Bootstrap.Modules.Notifications)'
@@ -41,15 +45,19 @@ model {
     }
     bff_client_secret = container 'bff-client-secret' {
       technology 'ParameterResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:25'
+      description 'src/Bootstrap.AppHost/AppHost.cs:27'
+    }
+    flags_sql_password = container 'flags-sql-password' {
+      technology 'ParameterResource'
+      description 'src/Bootstrap.AppHost/AppHost.cs:18'
     }
     keycloak = container 'keycloak' {
       technology 'KeycloakResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:30'
+      description 'src/Bootstrap.AppHost/AppHost.cs:32'
     }
     mailpit = container 'mailpit' {
       technology 'MailPitContainerResource'
-      description 'src/Bootstrap.AppHost/AppHost.cs:19'
+      description 'src/Bootstrap.AppHost/AppHost.cs:21'
     }
     notifications_sql_password = container 'notifications-sql-password' {
       technology 'ParameterResource'
@@ -60,7 +68,7 @@ model {
       description 'src/Bootstrap.AppHost/AppHost.cs:5'
       bootstrap = database 'bootstrap' {
         technology 'SqlServerDatabaseResource'
-        description 'Schemas notifications, todos (src/Bootstrap.AppHost/AppHost.cs:10)'
+        description 'Schemas flags, notifications, todos (src/Bootstrap.AppHost/AppHost.cs:10)'
       }
     }
     todos_sql_password = container 'todos-sql-password' {
@@ -69,7 +77,7 @@ model {
     }
     web = container 'web' {
       technology 'JavaScriptAppResource'
-      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:55)'
+      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:60)'
     }
   }
 
@@ -81,6 +89,7 @@ model {
   bootstrap.keycloak -> bootstrap.bff_client_secret 'WithEnvironment'
   bootstrap.web -> bootstrap.api 'WaitFor, WithEnvironment'
   bootstrap.api.Todos -[async]-> bootstrap.api.Notifications 'Assignment, Completion through the outbox (AntiCorruptionLayer)'
+  bootstrap.api.Flags -> bootstrap.sql.bootstrap 'schema flags'
   bootstrap.api.Notifications -> bootstrap.sql.bootstrap 'schema notifications'
   bootstrap.api.Todos -> bootstrap.sql.bootstrap 'schema todos'
   bootstrap.api.Notifications -> bootstrap.mailpit 'mail over SMTP'

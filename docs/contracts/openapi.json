@@ -9,20 +9,105 @@
     "/api/admin/flags": {
       "get": {
         "tags": [
-          "Features"
+          "Flags"
         ],
-        "summary": "Every feature flag of the catalog, in order, with its owner, its remove-by day and whether it is on.",
-        "operationId": "GetFlagCatalog",
+        "summary": "Every flag of the catalog, in order, with its kind, the states it can take here, its state, its audience, whether the kill switch holds it off, whether it is on for the caller, and its version; and the roles an audience can name.",
+        "operationId": "GetFlags",
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/FlagState"
-                  }
+                  "$ref": "#/components/schemas/FlagCatalogView"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/flags/{key}": {
+      "put": {
+        "tags": [
+          "Flags"
+        ],
+        "summary": "Sets the state and the audience of an ops or permission flag. If-Match carries the version read; a stale one is a 409 whose current member is the flag as it is now.",
+        "operationId": "ChangeFlag",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeFlagRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlagView"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -652,6 +737,82 @@
           }
         }
       },
+      "AudienceView": {
+        "required": [
+          "roles",
+          "users",
+          "percentage"
+        ],
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "users": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "percentage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "ChangeFlagRequest": {
+        "required": [
+          "state",
+          "roles",
+          "users",
+          "percentage"
+        ],
+        "type": "object",
+        "properties": {
+          "state": {
+            "maxLength": 16,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "roles": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "users": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "percentage": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "CreateListRequest": {
         "required": [
           "name"
@@ -665,13 +826,40 @@
           }
         }
       },
-      "FlagState": {
+      "FlagCatalogView": {
+        "required": [
+          "roles",
+          "flags"
+        ],
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "flags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FlagView"
+            }
+          }
+        }
+      },
+      "FlagView": {
         "required": [
           "key",
           "description",
           "owner",
+          "kind",
           "removeBy",
-          "on"
+          "states",
+          "state",
+          "audience",
+          "forcedOff",
+          "on",
+          "version"
         ],
         "type": "object",
         "properties": {
@@ -684,12 +872,42 @@
           "owner": {
             "type": "string"
           },
+          "kind": {
+            "type": "string"
+          },
           "removeBy": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "date"
+          },
+          "states": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "audience": {
+            "$ref": "#/components/schemas/AudienceView"
+          },
+          "forcedOff": {
+            "type": "boolean"
           },
           "on": {
             "type": "boolean"
+          },
+          "version": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -920,6 +1138,9 @@
   "tags": [
     {
       "name": "Features"
+    },
+    {
+      "name": "Flags"
     },
     {
       "name": "Session"
