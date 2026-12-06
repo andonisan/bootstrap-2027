@@ -119,7 +119,7 @@ internal readonly record struct FlagChoice(FlagState State, Audience Audience) :
 
     /// <summary>A state named as the API names it, apart from its audience, which the handler checks once it has one.</summary>
     public static Result<FlagState> StateOf(string? state) =>
-        Enum.GetNames<FlagState>().Contains(state, StringComparer.Ordinal) ? Enum.Parse<FlagState>(state!) : FlagsErrors.InvalidState;
+        state is not null && Enum.GetNames<FlagState>().Contains(state, StringComparer.Ordinal) ? Enum.Parse<FlagState>(state) : FlagsErrors.InvalidState;
 
     public static Result<FlagChoice> Create(FlagState state, Audience audience)
     {
