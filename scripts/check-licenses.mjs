@@ -1,16 +1,9 @@
 #!/usr/bin/env node
-// The licence of every component of a CycloneDX SBOM against license-policy.json. A component passes when its
-// licence expression is made of allowed licences, or when an exception names it, with its reason. An unknown
-// licence fails, and so does an exception that matches no component or contradicts what the SBOM says. A package the
-// policy denies fails whatever its licence, with the policy's reason.
-//
-//   node scripts/check-licenses.mjs <sbom.cdx.json> [--summary <file>]   exit 1 on a finding
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-/** The licences of each distinct package (by purl) of a CycloneDX SBOM, joined with AND when it lists several. */
 export function components(sbom) {
   const byPurl = new Map();
   for (const component of sbom.components ?? []) {
@@ -25,7 +18,6 @@ export function components(sbom) {
   return [...byPurl].map(([purl, licenses]) => ({ purl, license: [...licenses].sort().join(' AND ') || null }));
 }
 
-/** Whether a purl matches a pattern in which `*` stands for any run of characters. */
 export function matches(pattern, purl) {
   const [first, ...rest] = pattern.split('*');
   if (!purl.startsWith(first)) return false;
@@ -39,7 +31,6 @@ export function matches(pattern, purl) {
   return at === purl.length;
 }
 
-/** Whether an SPDX expression holds with these licences: one side of an OR, every side of an AND. */
 export function satisfies(expression, allowed) {
   const plain = expression.replace(/[()]/g, ' ');
   return plain.split(/\s+OR\s+/).some((alternative) => alternative.split(/\s+AND\s+/).every((id) => allowed.has(id.trim())));
@@ -79,7 +70,18 @@ export function check(sbom, policy) {
   return { components: all.length, licenses: counts, accepted: excepted, findings };
 }
 
+const HELP = `The licence of every component of a CycloneDX SBOM against license-policy.json. A component passes when
+its licence expression is made of allowed licences, or when an exception names it, with its reason. An unknown
+licence fails, and so does an exception that matches no component or contradicts what the SBOM says. A package
+the policy denies fails whatever its licence, with the policy's reason.
+
+  node scripts/check-licenses.mjs <sbom.cdx.json> [--summary <file>]   exit 1 on a finding`;
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const [file, flag, summaryFile] = process.argv.slice(2);
   if (!file || (flag && flag !== '--summary')) {
     console.error('usage: node scripts/check-licenses.mjs <sbom.cdx.json> [--summary <file>]');

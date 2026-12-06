@@ -1,12 +1,9 @@
 #!/usr/bin/env node
-// For each module, the share of the first-parent commits that touch it and another module too. Report only, no threshold
-// yet (docs/decisions/2026-12-05-module-boundaries.md). Options: --ref <ref>, --root <dir>, --json.
 import { spawnSync } from 'node:child_process';
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-/** The module a repository path belongs to, or null. */
 export function moduleOf(path, modules) {
   const match = /^src\/Modules\/([^/]+)\//.exec(path)
     ?? /^tests\/Bootstrap\.Modules\.([^./]+)\./.exec(path)
@@ -14,7 +11,6 @@ export function moduleOf(path, modules) {
   return match && modules.includes(match[1]) ? match[1] : null;
 }
 
-/** Per module: the commits that touch it, those that touch another module too, the share, and the other modules. */
 export function coupling(commits, modules) {
   return modules.map((module) => {
     const touching = commits.filter((commit) => commit.modules.includes(module));
@@ -25,7 +21,6 @@ export function coupling(commits, modules) {
   });
 }
 
-/** The first-parent commits of a ref, each with the modules its changed paths belong to. */
 export function commitsOf(root, ref, modules) {
   const r = spawnSync('git', ['log', '--first-parent', '--no-renames', '--name-only', '--format=%x00%H', ref], { cwd: root, encoding: 'utf8', maxBuffer: 64 << 20 });
   if (r.status !== 0) throw new Error(`git log ${ref} failed: ${r.stderr.trim()}`);
@@ -64,7 +59,16 @@ function main(argv) {
   return 0;
 }
 
+const HELP = `For each module, the share of the first-parent commits that touch it and another module too.
+Report only, no threshold yet (docs/decisions/2026-12-05-module-boundaries.md).
+
+  node scripts/check-module-coupling.mjs [--ref <ref>] [--root <dir>] [--json]`;
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

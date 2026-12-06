@@ -14,7 +14,6 @@ const git = (cwd, ...args) => {
   assert.equal(r.status, 0, r.stderr);
 };
 
-/** A repository whose commits change the given paths, one commit per list. */
 function repoWith(commits) {
   const repo = mkdtempSync(join(tmpdir(), 'coupling-'));
   git(repo, 'init', '-q', '-b', 'main');

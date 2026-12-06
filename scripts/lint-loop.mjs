@@ -1,10 +1,18 @@
 #!/usr/bin/env node
-// Lints the loop's own files: the Conductor flows, the skills and their commands, the JSON schemas
-// and example records, any shell script, and the GitHub workflows. Every tool is pinned in mise.toml.
-// Exit 0 clean, 1 a finding, 3 a tool is missing (the step prints SKIP).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+
+const HELP = `Lints the loop's own files: the Conductor flows, the skills and their commands, the JSON schemas
+and example records, any shell script, and the GitHub workflows. Every tool is pinned in mise.toml.
+
+  node scripts/lint-loop.mjs
+
+Exit 0 clean, 1 a finding, 3 a tool is missing (the step prints SKIP).`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const ROOT = join(import.meta.dirname, '..');
 const SCHEMAS = '.agents/schemas';

@@ -1,15 +1,10 @@
 #!/usr/bin/env node
-// The only step that writes to the tracker. It reads what the run proposed (its done records and
-// result.json), checks every file it would publish, and prints the commands; --apply runs them
-// with the person's credential. Run it in the issue's worktree.
-//   node scripts/loop/publish.mjs <issue> [--apply]
 import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { DONE_SCHEMA, issueDir, parseIssue, STAGES, validate } from './lib.mjs';
 
 export const STATUS_LABELS = ['status:needs-refinement', 'status:holding', 'status:reviewed'];
-// What judges the loop is changed by a person, never by a branch the loop publishes, whatever its seam says.
 export const PROTECTED = [/^\.github\//, /^\.conductor\//, /^\.agents\//, /^\.claude\//, /^scripts\/(loop|change)\//,
   /^scripts\/(check-change|lint-loop|verify)\.mjs$/, /^src\/Bootstrap\.AppHost\/CiPipeline\.cs$/, /^(quality\.config\.json|mise\.toml|\.yamllint\.yaml)$/];
 const MAX_BYTES = 65_536;
@@ -63,7 +58,18 @@ export function plan({ root, issue, title, result, records, changed = [] }) {
   return commands;
 }
 
+const HELP = `The only step that writes to the tracker. It reads what the run proposed (its done records and
+result.json), checks every file it would publish, and prints the commands. --apply runs them with the
+person's credential. Run it in the issue's worktree. It refuses a branch that changes what judges the
+loop (PROTECTED), whatever its seam says.
+
+  node scripts/loop/publish.mjs <issue> [--apply]`;
+
 if (import.meta.main) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   try {
     const [issueText, flag] = process.argv.slice(2);
     const issue = parseIssue(issueText);

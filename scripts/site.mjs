@@ -1,19 +1,4 @@
 #!/usr/bin/env node
-// The public site, for GitHub Pages: a dashboard at the root that renders the build's data and embeds the LikeC4
-// views and the event catalog, which also keep their own paths next to the health board and the contracts.
-// The pages job of .github/workflows/ci.yml runs it on main, after `aspire do ci`; on a laptop it runs after
-// `aspire do ci` or `node scripts/health.mjs`, which write docs/health/.
-//
-//   node scripts/site.mjs [--health <dir>] [--out <dir>] [--base <path>] [--history <url or file>]
-//   --health <dir>   the board and health.json (default: docs/health)
-//   --reports <dir>  .verify/ of the same build, for the Gherkin report and the SBOM (default: .verify; skipped when absent)
-//   --history <src>  the history.json published last, which this run extends (default: none, a history of one run);
-//                    a missing or unreadable one starts a new history
-//   --out <dir>      where the site goes (default: _site, which git ignores)
-//   --base <path>    the path the site is served under (default: /bootstrap-2027/)
-//
-// Exit 1 when a part is missing or fails to build, when the catalog has a broken link, or when a file of the
-// site holds a local path or a name of scripts/public-ready/config.json.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
@@ -29,9 +14,26 @@ import { dashboardPage } from './site/dashboard.mjs';
 import { parseFeature } from './site/gherkin.mjs';
 import { supplyChain } from './site/supply.mjs';
 
+const HELP = `The public site, for GitHub Pages: a dashboard at the root that renders the build's data and embeds
+the LikeC4 views and the event catalog, next to the health board and the contracts. Run it after
+\`aspire do ci\` or \`node scripts/health.mjs\`, which write docs/health/.
+
+  node scripts/site.mjs [--health <dir>] [--reports <dir>] [--history <url or file>] [--out <dir>] [--base <path>]
+  --health <dir>   the board and health.json (default: docs/health)
+  --reports <dir>  .verify/ of the same build, for the Gherkin report and the SBOM (default: .verify; skipped when absent)
+  --history <src>  the history.json published last, which this run extends (default: none, a history of one run);
+                   a missing or unreadable one starts a new history
+  --out <dir>      where the site goes (default: _site, which git ignores)
+  --base <path>    the path the site is served under (default: /bootstrap-2027/)
+
+Exit 1 when a part is missing or fails to build, when the catalog has a broken link, or when a file of the
+site holds a local path or a name of scripts/public-ready/config.json.`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const ROOT = resolve(import.meta.dirname, '..');
-// At least a week old on 2026-12-05 (5.21.1 was not). Its dependencies resolve as of the same date, so every build
-// installs the same tree without a lockfile in the repository.
 const EVENTCATALOG = { core: '5.19.1', before: '2026-11-28T00:00:00Z' };
 const TEXT = new Set(['.html', '.js', '.mjs', '.css', '.json', '.txt', '.xml', '.svg', '.md', '.map', '.webmanifest']);
 const CATALOG_WORK = 'bootstrap-catalog-';
@@ -55,14 +57,12 @@ function sh(cmd, args, { cwd = ROOT, env = QUIET, capture = false } = {}) {
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-/** The number of terms in each module's GLOSSARY.md, by module name; a module without one is left out. */
 const glossaryTermCounts = (model) => Object.fromEntries(model.modules.filter((m) => m.project && existsSync(join(ROOT, glossaryPath(m))))
   .map((m) => [m.name, glossaryTerms(readFileSync(join(ROOT, glossaryPath(m)), 'utf8')).length]));
 
 const walk = (dir) => readdirSync(dir, { withFileTypes: true, recursive: true })
   .filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
 
-/** The Gherkin living document and the SBOM with its licence verdicts, when this build produced them. */
 function reports(from, to) {
   const parts = [
     [join(from, 'specs/specs.html'), join(to, 'specs/index.html')],
@@ -103,7 +103,6 @@ function catalog(to, base) {
   }
 }
 
-/** The OpenAPI and AsyncAPI documents of docs/contracts, copied to contracts/ for download, and parsed for the dashboard. */
 function contracts(to) {
   const files = { openApi: 'openapi.json', asyncApi: 'asyncapi.json' };
   mkdirSync(to, { recursive: true });
@@ -115,7 +114,6 @@ function contracts(to) {
   }));
 }
 
-/** The history published last, or an empty one when there is none yet or it can't be read; never a failure. */
 async function previousHistory(source) {
   if (!source) return emptyHistory();
   try {
@@ -132,12 +130,10 @@ async function previousHistory(source) {
   }
 }
 
-/** The decisions' frontmatter, as the dashboard lists them; one that does not parse is left to the decisions step. */
 const decisions = () => readDecisions(ROOT).filter((decision) => !decision.error).map(({ file, data }) => ({
   file, id: data.id, title: data.title, status: data.status, date: data.date, enforcedBy: data['enforced-by'] ?? [], tags: data.tags ?? [], modules: data.modules ?? [],
 }));
 
-/** The practice sheets' frontmatter, as the dashboard lists them; one that does not parse is left to the practices step. */
 const practices = () => readPractices(ROOT).filter((practice) => !practice.error).map(({ file, data }) => ({
   file, id: data.id, title: data.title, decisions: data.decisions ?? [], rules: data.rules ?? [], steps: data.steps ?? [], unenforcedReason: data['unenforced-reason'],
 }));
@@ -148,7 +144,6 @@ function features() {
     .map((name) => ({ ...parseFeature(readFileSync(join(ROOT, dir, name), 'utf8')), file: `${dir}/${name}` }));
 }
 
-/** The packages and their licences, from the SBOM this build published; null without one. */
 function supply(out, published) {
   if (!published.sbom) return null;
   const summary = join(out, 'sbom/licenses.json');
@@ -159,8 +154,7 @@ function supply(out, published) {
   });
 }
 
-/** Nothing private leaves the laptop: no local path, no name that check-public-ready forbids. */
-function leaks(out) {
+function privateTextIn(out) {
   const paths = [ROOT, homedir(), CATALOG_WORK].map((p) => p.replace(/\/+$/, ''));
   const names = readJson(join(ROOT, 'scripts/public-ready/config.json')).names.map((name) => [name, namePattern(name)]);
   const found = [];
@@ -201,7 +195,7 @@ async function main() {
     commit: process.env.GITHUB_SHA ?? sh('git', ['rev-parse', 'HEAD'], { capture: true }).trim(),
     builtOn: new Date().toISOString(),
   }));
-  const found = leaks(opts.out);
+  const found = privateTextIn(opts.out);
   if (found.length) throw new Error(`the site holds private text:\n  ${found.slice(0, 20).join('\n  ')}`);
   console.log(`site: ${opts.out}, served under ${opts.base}`);
 }

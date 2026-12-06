@@ -1,4 +1,3 @@
-// The compatibility check of the integration events, on two small AsyncAPI documents.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { describeChange, eventChanges } from './compat.mjs';

@@ -1,11 +1,19 @@
 #!/usr/bin/env node
-// What a change did to the tests, and whether it stayed where its plan said it would land.
-//   node scripts/check-change.mjs --base <ref> [--head <ref>] [--seam <file>] [--only <id,id>] [--json]
-// Checks: tests-touched (a test that stood at the base was changed outside the seam),
-// tests-lost-or-skipped (a test name is gone, or a skip was added) and out-of-seam (a path the
-// seam does not cover). The seam is one path or glob per line. Exit 0 clear, 1 findings, 2 could not tell.
 import { readFileSync } from 'node:fs';
 import { CHECKS, runChecks } from './change/checks.mjs';
+
+const HELP = `What a change did to the tests, and whether it stayed where its plan said it would land.
+
+  node scripts/check-change.mjs --base <ref> [--head <ref>] [--seam <file>] [--only <id,id>] [--json]
+
+Checks: tests-touched (a test that stood at the base was changed outside the seam), tests-lost-or-skipped
+(a test name is gone, or a skip was added) and out-of-seam (a path the seam does not cover). The seam is
+one line per path, folder (everything under it) or glob (* and ? within a folder, ** across folders).
+Exit 0 clear, 1 findings, 2 could not tell.`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 function options(argv) {
   const opts = { base: process.env.CHECK_BASE ?? null, head: 'HEAD', seam: null, only: CHECKS, json: false };

@@ -8,7 +8,6 @@ import { expandBraces, matchesGlob, parseFrontmatter } from '../check-decisions.
 
 const FIXTURES = join(import.meta.dirname, 'fixtures');
 const CLI = join(import.meta.dirname, '..', 'check-decisions.mjs');
-// Every fixture repository has these files, so scopes and modules have something to match.
 const COMMON = ['README.md', 'src/app/main.ts', 'src/Modules/Todos/readme.txt', 'src/Modules/Notifications/readme.txt'];
 const STEPS = ['test-unit', 'decisions'];
 
@@ -17,7 +16,6 @@ const git = (cwd, ...args) => {
   assert.equal(r.status, 0, r.stderr);
 };
 
-/** A git repository with the fixture's decisions (their `.fixture` suffix dropped) and the common files, all tracked. */
 function fixtureRepo(name) {
   const repo = mkdtempSync(join(tmpdir(), `check-decisions-${name}-`));
   cpSync(join(FIXTURES, name, 'docs'), join(repo, 'docs'), { recursive: true });

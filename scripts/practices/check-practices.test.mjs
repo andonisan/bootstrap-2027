@@ -15,11 +15,9 @@ const git = (cwd, ...args) => {
   assert.equal(r.status, 0, r.stderr);
 };
 
-/** Every file below a folder, as paths relative to it. */
 const walk = (dir, prefix = '') => readdirSync(join(dir, prefix), { withFileTypes: true })
   .flatMap((entry) => (entry.isDirectory() ? walk(dir, join(prefix, entry.name)) : [join(prefix, entry.name)]));
 
-/** A git repository with the fixture's files, their `.fixture` suffix dropped, all tracked. */
 function fixtureRepo(name) {
   const repo = mkdtempSync(join(tmpdir(), `check-practices-${name}-`));
   const source = join(FIXTURES, name);

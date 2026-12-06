@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// The loop's verify step. No agent: it runs the repository's checks and the change checks against
-// the base, with no credential in the environment, and prints one JSON object the flow routes on.
-//   node scripts/loop/verify.mjs <issue> <base> [<command>]   (`aspire do ci` by default; split on spaces, no shell)
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, openSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -31,7 +28,16 @@ export function verify({ issue, base, command, root = process.cwd(), env = proce
   return result;
 }
 
+const HELP = `The loop's verify step. No agent: it runs the repository's checks and the change checks against the base,
+with no credential in the environment, and prints one JSON object the flow routes on.
+
+  node scripts/loop/verify.mjs <issue> <base> [<command>]   (aspire do ci by default; split on spaces, no shell)`;
+
 if (import.meta.main) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const [issue, base, command = 'aspire do ci'] = process.argv.slice(2);
   console.log(JSON.stringify(verify({ issue: parseIssue(issue), base, command })));
 }

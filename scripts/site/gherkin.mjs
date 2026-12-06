@@ -1,5 +1,3 @@
-// A reader for the subset of Gherkin the specifications use: one feature per file with its description, a
-// background, scenarios and outlines with their steps, data tables, doc strings, examples and tags.
 const HEADING = /^(Feature|Background|Rule|Scenario Outline|Scenario Template|Scenario|Example|Examples|Scenarios):\s*(.*)$/;
 const STEP = /^(Given|When|Then|And|But|\*)\s+(.*)$/;
 const FENCE = /^("""|```)/;
@@ -38,7 +36,6 @@ function prose(state, line) {
   if (state.block && !state.step) state.block.description = `${state.block.description} ${line}`.trim();
 }
 
-/** A .feature file as { name, description, tags, background, scenarios }; each scenario has steps and, for an outline, examples. */
 export function parseFeature(text) {
   const state = { feature: { name: '', description: '', tags: [], background: null, scenarios: [] }, block: null, scenario: null, step: null, examples: null };
   let tags = [];
@@ -67,5 +64,4 @@ export function parseFeature(text) {
   return state.feature;
 }
 
-/** How many times a scenario runs: once, or once per example row of an outline. */
 export const casesOf = (scenario) => scenario.examples.reduce((sum, table) => sum + Math.max(table.length - 1, 0), 0) || 1;

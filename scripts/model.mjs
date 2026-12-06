@@ -1,11 +1,4 @@
 #!/usr/bin/env node
-// One model of the code, and every view generated from it: tools/Bootstrap.Model extracts the code facts, this script
-// adds the decisions and writes docs/model/ (model.json, events.mmd, context-map.mmd), docs/architecture/model.c4,
-// docs/catalog/ and docs/contracts/ (the OpenAPI document the Release build of the API wrote, and the AsyncAPI document
-// of the integration events), and GLOSSARY-MAP.md, the map of the GLOSSARY.md written by hand next to each module. --views:
-// only the views, from the committed model and OpenAPI document. --check: generate into a temporary folder, validate with likec4, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI,
-// and fail on any difference, or on an integration event changed in a way its consumers can't read (scripts/model/compat.mjs) against the
-// base commit (BASE_REF, else the merge base with origin/main, else HEAD). --no-build: run the extractor, and read the OpenAPI document, as api-build left them.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -17,6 +10,24 @@ import { describeChange, eventChanges } from './model/compat.mjs';
 import { ASYNCAPI, BUILT_OPENAPI, OPENAPI, asyncApi, asyncApiProblems, asyncApiText, openApiProblems, openApiText } from './model/contracts.mjs';
 import { GLOSSARY_MAP, glossaryMap, glossaryPath } from './model/glossary.mjs';
 import { contextMapMermaid, eventsMermaid, likeC4, withDecisions } from './model/views.mjs';
+
+const HELP = `One model of the code, and every view generated from it. tools/Bootstrap.Model extracts the code facts.
+This script adds the decisions and writes docs/model/ (model.json, events.mmd, context-map.mmd),
+docs/architecture/model.c4, docs/catalog/, docs/contracts/ (the OpenAPI document the Release build of the API
+wrote, and the AsyncAPI document of the integration events) and GLOSSARY-MAP.md.
+
+  node scripts/model.mjs              extract the model and rewrite every output
+  node scripts/model.mjs --views      only the views, from the committed model and OpenAPI document
+  node scripts/model.mjs --check      generate into a temporary folder, validate with likec4, the EventCatalog
+                                      linter and the JSON Schemas of OpenAPI and AsyncAPI, and fail on any
+                                      difference, or on an integration event changed in a way its consumers
+                                      can't read, against the base commit (BASE_REF, else the merge base with
+                                      origin/main, else HEAD)
+  --no-build                          run the extractor, and read the OpenAPI document, as api-build left them`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const MODEL = 'docs/model/model.json';
@@ -31,18 +42,15 @@ function extract(out) {
   return JSON.parse(readFileSync(out, 'utf8'));
 }
 
-/** The OpenAPI document of the last Release build of the API, as the committed file holds it. */
 function builtOpenApi() {
   const file = join(ROOT, BUILT_OPENAPI);
   if (!existsSync(file)) throw new Error(`${BUILT_OPENAPI} is missing: build the API in Release (dotnet build -c Release)`);
   return openApiText(readFileSync(file, 'utf8'));
 }
 
-/** The GLOSSARY.md of each module, written by hand, by module name. A module without one is left out, and the map fails on it. */
 const glossaries = (model) => Object.fromEntries(model.modules.map((m) => [m.name, join(ROOT, glossaryPath(m))])
   .filter(([, file]) => existsSync(file)).map(([name, file]) => [name, readFileSync(file, 'utf8')]));
 
-/** Writes every output of a model, and the OpenAPI document given, under a root folder. */
 async function generate(model, root, openApi) {
   const write = (path, text) => {
     mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -96,7 +104,6 @@ async function validate(root) {
   return tools && !contracts.length;
 }
 
-/** The AsyncAPI document of the base commit, or null when that commit has none. */
 function baseAsyncApi() {
   const git = (...args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
   const base = process.env.BASE_REF
@@ -105,7 +112,6 @@ function baseAsyncApi() {
   return shown.status === 0 ? JSON.parse(shown.stdout) : null;
 }
 
-/** Prints how the integration events changed against the base commit; false when a change breaks a consumer. */
 function eventsCompatible(asyncApiDocument) {
   const changes = eventChanges(baseAsyncApi(), asyncApiDocument);
   for (const change of changes) (change.breaking ? console.error : console.log)(describeChange(change));

@@ -1,5 +1,3 @@
-// The trend of every signal without a database: the site keeps history.json next to the board, fetches the
-// one it published last, appends the current run and publishes it again. The sparklines are plain SVG paths.
 
 export const HISTORY_CAP = 100;
 export const emptyHistory = () => ({ version: 1, runs: [] });
@@ -7,7 +5,6 @@ export const emptyHistory = () => ({ version: 1, runs: [] });
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
 const numbers = (object) => Object.fromEntries(Object.entries(object ?? {}).filter(([, v]) => isNumber(v)));
 
-/** A history read from JSON, keeping only well-formed runs; anything else is an empty history. */
 export function parseHistory(text) {
   let data;
   try {
@@ -23,7 +20,6 @@ export function parseHistory(text) {
 
 const boundOf = (floor) => (floor ? floor.min ?? floor.max : undefined);
 
-/** The history with the report's run appended (a run of the same commit replaced), at most `cap` runs. */
 export function appendRun(history, report, cap = HISTORY_CAP) {
   const run = {
     commit: report.commit,
@@ -36,7 +32,6 @@ export function appendRun(history, report, cap = HISTORY_CAP) {
 
 const fixed = (n) => Number(n.toFixed(1));
 
-/** The line of values and the floor line of one signal, as SVG path data in a width x height box; null under two values. */
 export function sparkline(history, id, { width = 120, height = 28, pad = 3 } = {}) {
   const points = history.runs.map((r) => ({ value: r.values[id], floor: r.floors[id] }));
   if (points.filter((p) => isNumber(p.value)).length < 2) return null;
@@ -63,7 +58,6 @@ export function sparkline(history, id, { width = 120, height = 28, pad = 3 } = {
 
 const escape = (text) => String(text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-/** A sparkline as an inline SVG string, coloured by the page's CSS (classes spark, spark-line, spark-floor). */
 export function sparklineSvg(spark, label) {
   if (!spark) return '';
   const floor = spark.floor ? `<path class="spark-floor" d="${spark.floor}"/>` : '';

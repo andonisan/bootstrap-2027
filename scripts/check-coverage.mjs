@@ -1,12 +1,17 @@
 #!/usr/bin/env node
-// Coverage floors, per .NET assembly and for the web, from quality.config.json. A floor is only raised:
-// this fails if any floor is lower than in the last commit, or if a floor of the last commit is gone.
-//
-//   node scripts/check-coverage.mjs --api <merged Cobertura.xml>
-//   node scripts/check-coverage.mjs --web <cobertura-coverage.xml>
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+const HELP = `Coverage floors, per .NET assembly and for the web, from quality.config.json. A floor is only raised:
+this fails if any floor is lower than in the last commit, or if a floor of the last commit is gone.
+
+  node scripts/check-coverage.mjs --api <merged Cobertura.xml>
+  node scripts/check-coverage.mjs --web <cobertura-coverage.xml>`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const ROOT = join(import.meta.dirname, '..');
 const CONFIG = 'quality.config.json';

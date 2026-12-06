@@ -1,12 +1,17 @@
 #!/usr/bin/env node
-// Writes docs/modules.mmd, a Mermaid diagram generated from the code: the projects under src/ grouped
-// by module, their project references, and the resources the AppHost declares. The same diagram is
-// embedded in ARCHITECTURE.md between the modules-diagram markers.
-//
-//   node scripts/modules-diagram.mjs            rewrite both
-//   node scripts/modules-diagram.mjs --check    fail if either differs from what the code says
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve } from 'node:path';
+
+const HELP = `Writes docs/modules.mmd, a Mermaid diagram generated from the code: the projects under src/ grouped
+by module, their project references, and the resources the AppHost declares. The same diagram is
+embedded in ARCHITECTURE.md between the modules-diagram markers.
+
+  node scripts/modules-diagram.mjs            rewrite both
+  node scripts/modules-diagram.mjs --check    fail if either differs from what the code says`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const ROOT = join(import.meta.dirname, '..');
 const DIAGRAM = join(ROOT, 'docs/modules.mmd');

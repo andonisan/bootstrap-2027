@@ -1,15 +1,20 @@
 #!/usr/bin/env node
-// Writes sonar.globalconfig: the SonarAnalyzer.CSharp rules that run, each as a build error, and every
-// other rule id of the installed package set to none. A rule is an error or it is off.
-//
-//   node scripts/sonar-rules.mjs            rewrite the file (after changing RULES or upgrading the package)
-//   node scripts/sonar-rules.mjs --check    fail if the file is not what this script would write
-//
-// Thresholds live in SonarLint.xml and only go down: --check also fails if one is higher than in HEAD.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+
+const HELP = `Writes sonar.globalconfig: the SonarAnalyzer.CSharp rules that run, each as a build error, and every
+other rule id of the installed package set to none. A rule is an error or it is off.
+
+  node scripts/sonar-rules.mjs            rewrite the file (after changing RULES or upgrading the package)
+  node scripts/sonar-rules.mjs --check    fail if the file is not what this script would write
+
+Thresholds live in SonarLint.xml and only go down: --check also fails if one is higher than in HEAD.`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const ROOT = join(import.meta.dirname, '..');
 const TARGET = join(ROOT, 'sonar.globalconfig');

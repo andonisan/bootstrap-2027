@@ -1,5 +1,3 @@
-// DORA's four keys for a repository that never deploys: a merge or push to main stands for a deployment.
-// docs/decisions/2026-12-05-health-and-dora-without-deployment.md says how each one is adapted.
 import { spawnSync } from 'node:child_process';
 import { median, round } from './parsers.mjs';
 
@@ -16,7 +14,6 @@ function git(root, ...args) {
 
 const records = (out) => out.split(RECORD).map((r) => r.replace(/^\n/, '')).filter(Boolean).map((r) => r.split(FIELD));
 
-/** Every change that reached the ref through its first parents: a merge with its branch's commits, or a commit pushed straight. */
 export function readHistory(root, ref) {
   const log = git(root, 'log', '--first-parent', `--format=%H${FIELD}%P${FIELD}%aI${FIELD}%cI${FIELD}%B${RECORD}`, ref);
   return records(log).map(([sha, parents, authored, committed, message]) => {
@@ -31,7 +28,6 @@ export function readHistory(root, ref) {
 
 const REFERENCES = [/This reverts commit ([0-9a-f]{7,40})/g, /^Fixes:\s*([0-9a-f]{7,40})\b/gim];
 
-/** The changes a later change reverted or fixed, by the sha a revert or a `Fixes:` trailer names, with when it was fixed. */
 export function fixedByGit(changes) {
   const fixed = new Map();
   for (const change of changes) {
@@ -46,7 +42,6 @@ export function fixedByGit(changes) {
   return fixed;
 }
 
-/** The stretches during which main's CI stayed red, from the first red run to the next green one, in ms. */
 export function redStretches(runs) {
   const done = runs.filter((r) => ['success', 'failure'].includes(r.conclusion))
     .sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
@@ -64,7 +59,6 @@ export function redStretches(runs) {
 
 const signal = (id, name, unit, value, detail) => ({ id, group: 'dora', name, unit, direction: null, value, detail, source: '' });
 
-/** The four keys over the last `windowDays`. `runs` are main's push runs of the CI workflow, or null when GitHub is not reachable. */
 export function dora(changes, runs, { now = Date.now(), windowDays = 90 } = {}) {
   const since = now - windowDays * DAY;
   const recent = changes.filter((c) => c.committed >= since);

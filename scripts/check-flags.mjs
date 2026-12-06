@@ -1,24 +1,12 @@
 #!/usr/bin/env node
-// Release flags are temporary. Every release flag of the catalog, as docs/model/model.json holds it (the `model` step
-// fails when that file differs from the code), needs a remove-by day, and the build fails the day after it: the flag is
-// deleted, or its day is moved in a commit that says why. Ops and permission flags live as long as the feature they
-// switch, and an experiment as long as its decision (docs/decisions/2026-12-06-flags-managed-from-a-screen.md): a
-// remove-by day is optional for them, and checked the same way when they have one. A flag without a kind is a release
-// flag, as every flag was before kinds.
-//
-//   node scripts/check-flags.mjs                 check the flags of docs/model/model.json against today (UTC)
-//   --model <file>   another model.json (for the tests)
-//   --today <day>    another today, as YYYY-MM-DD (for the tests)
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** Whether a flag must have a remove-by day: a release flag, or one from before kinds. */
 export const needsRemoveBy = (flag) => (flag.kind ?? 'Release') === 'Release';
 
-/** The problems of a model's flags on a day (YYYY-MM-DD): a release flag with no remove-by, one that is not a day, or one already past. */
 export function flagProblems(model, today) {
   const flags = model.featureFlags;
   if (!Array.isArray(flags)) return ['the model has no featureFlags: run node scripts/model.mjs'];
@@ -30,7 +18,6 @@ export function flagProblems(model, today) {
   });
 }
 
-/** One line per flag with the days it has left, for the log. */
 export function flagReport(model, today) {
   const days = (day) => Math.round((Date.parse(day) - Date.parse(today)) / 86_400_000);
   const endpoints = (flag) => (flag.endpoints ?? []).join(', ') || 'no endpoint';
@@ -40,7 +27,20 @@ export function flagReport(model, today) {
       : `${flag.key}: ${flag.kind} flag, kept while its feature is (${endpoints(flag)})`));
 }
 
+const HELP = `Release flags are temporary. Every release flag in docs/model/model.json needs a remove-by day, and
+the build fails the day after it: delete the flag, or move its day in a commit that says why. Ops,
+permission and experiment flags may have a remove-by day, checked the same way. A flag without a kind
+is a release flag.
+
+  node scripts/check-flags.mjs     check the flags of docs/model/model.json against today (UTC)
+  --model <file>   another model.json (for the tests)
+  --today <day>    another today, as YYYY-MM-DD (for the tests)`;
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const argv = process.argv.slice(2);
   const option = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : undefined);
   const root = fileURLToPath(new URL('..', import.meta.url));

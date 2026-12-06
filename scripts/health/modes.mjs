@@ -1,6 +1,3 @@
-// How each practice holds: blocking fails the build, threshold holds a number to its floor or ceiling, report
-// measures and never fails. A step declares its mode in scripts/verify.mjs; a signal's mode follows from
-// health-baseline.json. `expectedModes` there names the practices meant to be stricter than they are.
 export const MODES = ['report', 'threshold', 'blocking'];
 const rank = (mode) => MODES.indexOf(mode);
 const stepKey = (id) => `step:${id}`;
@@ -11,7 +8,6 @@ const matches = (key, practice) => key === practice || (key.endsWith('.*') && pr
 const lookup = (practice, expected) => (Object.hasOwn(expected, practice) ? expected[practice]
   : Object.entries(expected).find(([key]) => matches(key, practice))?.[1] ?? null);
 
-/** Expectations that are invalid, match no practice, or are gone or looser than in HEAD. */
 function problemsOf(expected, committed, keys) {
   const problems = [];
   for (const [key, entry] of Object.entries(expected)) {
@@ -27,10 +23,6 @@ function problemsOf(expected, committed, keys) {
   return problems;
 }
 
-/**
- * Every step and signal with its mode, the mode expected of it and whether it falls short; the counts per mode;
- * and the problems that fail the health step. A gap alone does not fail it (the decision says why).
- */
 export function modes({ steps, signals, expected = {}, committed = null }) {
   const practices = [
     ...steps.map((s) => ({ kind: 'step', id: s.id, key: stepKey(s.id), name: s.name, mode: s.mode ?? 'blocking' })),

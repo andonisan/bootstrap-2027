@@ -1,7 +1,4 @@
 #!/usr/bin/env node
-// Writes the done record a loop skill ends with, and refuses one the schema does not accept.
-//   node scripts/loop/done.mjs <stage> <issue> <outcome> [--reason <text>] [--problem <text>]...
-//     [--passed <command>]... [--failed <command>]... [--not-run <command>]... [--propose <type>=<file>]...
 import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { DONE_SCHEMA, doneFile, issueDir, parseIssue, validate } from './lib.mjs';
 
@@ -22,7 +19,16 @@ export function record(argv, now = new Date()) {
   return done;
 }
 
+const HELP = `Writes the done record a loop skill ends with, and refuses one the schema does not accept.
+
+  node scripts/loop/done.mjs <stage> <issue> <outcome> [--reason <text>] [--problem <text>]...
+    [--passed <command>]... [--failed <command>]... [--not-run <command>]... [--propose <type>=<file>]...`;
+
 if (import.meta.main) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   try {
     const done = record(process.argv.slice(2));
     mkdirSync(issueDir(done.issue), { recursive: true });

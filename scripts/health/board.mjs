@@ -1,5 +1,3 @@
-// The static board: one HTML file with the report inside it, so it opens from disk or from a CI artifact
-// without a server. The page builds its rows with textContent; no value reaches innerHTML.
 import { aiSentence } from './ai.mjs';
 import { sparkline } from './trend.mjs';
 
@@ -131,7 +129,6 @@ if (report.steps?.length) {
 
 const json = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
 
-/** The parts the page draws that are not in the report: the AI sentence and each signal's sparkline. */
 export function boardView(report, history) {
   const counts = report.modes?.counts;
   const floors = report.signals.filter((s) => s.floor).length;
@@ -144,7 +141,6 @@ export function boardView(report, history) {
   return { ai, trend };
 }
 
-/** The board; with `history` (scripts/health/trend.mjs), each signal with two runs or more gets its sparkline. */
 export function renderBoard(report, history = null) {
   return `<!doctype html>
 <html lang="en">

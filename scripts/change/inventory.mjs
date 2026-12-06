@@ -1,7 +1,3 @@
-// What a test file is, and the tests a test file declares, read from source without building it.
-// C# (xunit.v3): Class.Method for every [Fact] and [Theory]. TypeScript (Vitest, Playwright):
-// the describe titles and the test title, joined by " > ". Gherkin (Reqnroll): the feature and the
-// scenario, and for a Scenario Outline one test per Examples row, as Reqnroll generates them.
 
 export function isTest(path) {
   const name = path.split('/').pop();

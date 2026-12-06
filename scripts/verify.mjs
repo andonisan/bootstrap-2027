@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-// Every check of the repository, as named steps. `aspire do ci` runs them in parallel through the
-// AppHost's CiPipeline.cs, which reads --list and runs each one with --step.
-//
-//   node scripts/verify.mjs               run every step here, in dependency order, and print a summary
-//   node scripts/verify.mjs --list        the steps and their dependencies, as JSON
-//   node scripts/verify.mjs --step <id>   one step; exit 1 if it fails
-//
-// A step that cannot run here prints SKIP and the reason; it never passes silently. With CI set, a SKIP fails.
 import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -14,13 +6,26 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+const HELP = `Every check of the repository, as named steps. \`aspire do ci\` runs them in parallel through
+the AppHost's CiPipeline.cs, which reads --list and runs each one with --step.
+
+  node scripts/verify.mjs               run every step here, in dependency order, and print a summary
+  node scripts/verify.mjs --list        the steps and their dependencies, as JSON
+  node scripts/verify.mjs --step <id>   one step; exit 1 if it fails
+
+A step that cannot run here prints SKIP and the reason. With CI set, a SKIP fails.
+Each step appends its verdict and duration to .verify/timings.jsonl, which scripts/health.mjs reads.`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
+
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(ROOT, '.verify');
 const COVERAGE = join(OUT, 'coverage');
 const MERGED = join(COVERAGE, 'merged/Cobertura.xml');
 const FUNCTIONAL_SKIPPED = join(OUT, 'functional-skipped');
 const SQL_IMAGE = `mcr.microsoft.com/mssql/server:${sqlServerTag()}`;
-// The image and tag that CommunityToolkit.Aspire.Hosting.MailPit 17.0.0 runs for `aspire start`.
 const MAILPIT_IMAGE = 'docker.io/axllent/mailpit:v1.31.2';
 const IMAGES = {
   semgrep: 'docker.io/semgrep/semgrep:1.188.0',
@@ -28,8 +33,6 @@ const IMAGES = {
   trivy: 'docker.io/aquasec/trivy:0.77.0',
   vale: 'docker.io/jdkato/vale:v3.29.0',
 };
-// Anti-slop tools that run through npx, pinned. Each was at least a week old when pinned, except
-// aislop (see docs/decisions/2026-12-05-anti-slop-layer.md).
 const NPX = {
   aislop: 'aislop@0.24.0',
   slopcheck: 'slopcheck@0.2.0',
@@ -42,8 +45,6 @@ function sqlServerTag() {
   return tag;
 }
 const NO_TELEMETRY = { ...process.env, DO_NOT_TRACK: '1', AISLOP_NO_TELEMETRY: '1' };
-// The e2e and chaos steps start AppHosts of their own. Under `aspire do`, each would inherit the CLI's backchannel
-// socket path and try to bind it, and when both start at once one of them fails with "Address already in use".
 const OWN_APPHOST = Object.fromEntries(Object.entries(process.env)
   .filter(([name]) => name !== 'ASPIRE_BACKCHANNEL_PATH' && !name.startsWith('ASPIRE_CLI_')));
 
@@ -97,11 +98,10 @@ async function prose() {
   return verdict(all(() => vale('sync'), () => vale('--output=line', ...files)));
 }
 
-// A script whose exit code says SKIP: lint-loop exits 3 when a linter is missing, check-change 2 when it cannot read the change.
-const exitStep = (cmd, args, skipCode, why) => {
+const exitStep = (cmd, args, skipExitCode, why) => {
   const r = spawnSync(cmd, args, { cwd: ROOT, stdio: 'inherit' });
   if (r.status === 0) return PASS;
-  return r.status === skipCode ? [SKIP, why] : FAIL;
+  return r.status === skipExitCode ? [SKIP, why] : FAIL;
 };
 const changeBase = () => process.env.BASE_REF
   ?? (quiet('git', ['rev-parse', '--verify', '-q', 'origin/main'], { cwd: ROOT }) ? quiet('git', ['merge-base', 'HEAD', 'origin/main'], { cwd: ROOT })?.trim() : 'HEAD');
@@ -112,13 +112,10 @@ async function slopwatch() {
     console.error(`.slopwatch/baseline.json has ${baseline.entries.length} entries: fix them instead of accepting them`);
     return FAIL;
   }
-  // Its default patterns, on the repository's files: walking the tree, it follows StrykerJS's sandbox links forever.
   const files = tracked('*.cs', '*.razor', '*.cshtml', '*.csproj', '*.props', '*.targets');
   return verdict(dotnet('tool', 'run', 'slopwatch', '--', 'analyze', '--fail-on', 'warning', '--files', ...files));
 }
 
-// Starts the AppHost through tests/Bootstrap.EndToEnd.Host (Aspire.Hosting.Testing, in its own
-// process) and resolves with the web and Mailpit URLs it prints, and a function that stops it.
 function startAppHost() {
   return new Promise((resolve, reject) => {
     const host = spawn('dotnet', ['run', '--project', 'tests/Bootstrap.EndToEnd.Host', '--no-build', '-c', 'Release'],
@@ -154,11 +151,7 @@ async function e2e() {
   }
 }
 
-// One Stryker.NET run per mutated project: the Todos domain, the outbox in BuildingBlocks, and Notifications.
-// They build in their own configuration, Mutation, so their `dotnet build` writes bin/Mutation and obj/Mutation and never
-// the Release output that test-chaos, e2e and model run from while mutation-api runs. Concurrency is every core here.
 const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json' };
-// The unit tests of the outbox and of the Todos persistence run against SQL Server, so each run has one of its own.
 const strykerNet = (config, out) => () => withSqlServer((server) => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
   '--concurrency', String(availableParallelism())], { cwd: join(ROOT, 'tests/Bootstrap.UnitTests'), env: { ...process.env, BOOTSTRAP_TEST_CONNECTION: server } }));
 const strykerJs = () => web('stryker', 'run');
@@ -236,8 +229,6 @@ async function functionalTests() {
   return verdict(results.every(Boolean));
 }
 
-// The Gherkin scenarios of tests/Bootstrap.Specs, on a SQL Server and a Mailpit of their own. --fail-skips makes an
-// @ignore'd scenario fail, and reqnroll.json makes a missing or pending step fail. The reports go to .verify/specs.
 const SPECS = join(OUT, 'specs');
 async function specs() {
   if (!containers) return noContainers;
@@ -284,9 +275,6 @@ async function scanner(cli, image, args) {
   return verdict(run(containers, ['run', '--rm', '-v', `${tree}:/src:Z`, '-w', '/src', '--entrypoint', cli, image, ...args('/src')]));
 }
 
-// A CycloneDX SBOM of every NuGet and npm package the repository restores, dev and test tools included, and its
-// licences against license-policy.json. Trivy reads NuGet licences from packages.lock.json and the .nuspec files in
-// the NuGet cache, and npm licences from node_modules, so the staged copy is restored with lock files first.
 const SBOM = join(OUT, 'sbom');
 async function sbom() {
   const tree = stagedTree();
@@ -311,7 +299,6 @@ async function sbom() {
   return verdict(run('node', ['scripts/check-licenses.mjs', join(SBOM, 'sbom.cdx.json'), '--summary', join(SBOM, 'licenses.json')]));
 }
 
-// Each step appends its verdict and duration here; scripts/health.mjs reads the last line per step.
 const TIMINGS = join(OUT, 'timings.jsonl');
 function recordTiming(id, result, ms) {
   mkdirSync(OUT, { recursive: true });
@@ -357,7 +344,7 @@ const STEPS = [
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
   {
-    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT003, OPT001, DDD001, DDD002, CQS002 to CQS011)', dependsOn: ['api-build'],
+    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS011)', dependsOn: ['api-build'],
     run: () => verdict(all(...testProjects('.Analyzers.Tests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
@@ -384,7 +371,7 @@ const STEPS = [
   },
 
   { id: 'duplication', name: 'duplication gate (jscpd)', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'jscpd', '-c', '.jscpd.json', 'src', 'apps/web/src')) },
-  { id: 'comments', name: 'comment budget on the diff', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
+  { id: 'comments', name: 'comments: none without its expiry day (TypeScript, JavaScript, CSS, the analyzers)', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
   { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
   { id: 'modules-diagram', name: 'module diagram matches the code', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
   {
@@ -412,7 +399,6 @@ const STEPS = [
   { id: 'slopcheck', name: 'anti-slop: package names in docs and config (slopcheck)', run: () => npx([NPX.slopcheck, ...tracked('*.md', '*.yml', '*.yaml', '*.json', ':!pnpm-lock.yaml')]) },
   {
     id: 'ai-guard', name: 'anti-slop: web code patterns (ai-guard)',
-    // On the tracked files only: in apps/web itself, Vitest and Stryker create and delete folders while it scans.
     run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(stagedTree(), 'apps/web') }),
   },
   {
@@ -453,7 +439,6 @@ const STEPS = [
   },
 ];
 
-// A step's mode: blocking (fails the build, the default) or report (prints, never fails); see scripts/health/modes.mjs.
 for (const step of STEPS) {
   step.dependsOn ??= [];
   step.mode ??= 'blocking';
@@ -466,7 +451,6 @@ if (argv.includes('--list')) {
   process.exit(0);
 }
 
-// In CI (the CI variable is set) a step that cannot run fails: CI has to provide what every step needs.
 const inCi = Boolean(process.env.CI);
 
 async function runStep(step) {

@@ -1,6 +1,3 @@
-// The change checks: what a diff from a base commit to a head commit did to the tests and where it
-// landed. Each check answers { status, findings, why }, with status clear, findings, unknown
-// (could not tell) or not-applicable.
 import { spawnSync } from 'node:child_process';
 import { isTest, language, SKIP_PATTERNS, testsIn } from './inventory.mjs';
 
@@ -39,7 +36,6 @@ function segmentsMatch(globs, names) {
   return names.length > 0 && segmentMatches(globs[0], names[0]) && segmentsMatch(globs.slice(1), names.slice(1));
 }
 
-// A seam line matches a path, a folder and everything under it, or a glob: `*` and `?` within a folder, `**` across folders.
 export const seamLine = (line) => {
   const globs = line.replace(/\/+$/, '').split('/');
   return (path) => segmentsMatch(globs, path.split('/'));

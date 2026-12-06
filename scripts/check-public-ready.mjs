@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-// Whether the repository can be made public: a license and a README line about it, none of the names in
-// scripts/public-ready/config.json in the tracked files, their paths or the commit messages, and no secret
-// anywhere in the git history (gitleaks git, the CLI when installed, else its container).
-//
-//   node scripts/check-public-ready.mjs [--identities] [--root <dir>] [--config <file>]
-//   --identities   also look for the names in every author, committer and tagger of the history
-//
-// Exit 0 ready, 1 a finding, 3 gitleaks could not run (the step prints SKIP).
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
@@ -15,7 +7,6 @@ const GITLEAKS_IMAGE = 'docker.io/zricethezav/gitleaks:v8.30.1';
 
 const SEPARATOR = new Set([' ', '\t', '.', '_', '-']);
 
-/** A case-insensitive matcher for a name, in which a space also matches nothing, a dot, a dash or an underscore. No RegExp is built from the name. */
 export function namePattern(name) {
   const words = name.trim().toLowerCase().split(/\s+/);
   const matchesAt = (text, start) => {
@@ -51,7 +42,6 @@ export function licenseFindings(root, config) {
   return findings;
 }
 
-/** Each place a configured name appears: a tracked file's line, a tracked path, a commit message, and with `identities` an author, committer or tagger. */
 export function nameFindings(root, config, configPath, { identities = false } = {}) {
   const patterns = config.names.map((name) => [name, namePattern(name)]);
   const skip = relative(root, configPath);
@@ -84,7 +74,6 @@ export function nameFindings(root, config, configPath, { identities = false } = 
 
 const answers = (cmd, args) => run(process.cwd(), cmd, args, { timeout: 30_000 }).status === 0;
 
-/** gitleaks over every commit of every ref: 'pass', 'fail', or the reason it could not run. */
 export function gitleaks(root, { has = answers, exec = (cmd, args) => run(root, cmd, args, { stdio: 'inherit' }) } = {}) {
   const args = (dir) => ['git', dir, '--no-banner', '--redact', '--log-opts=--all', '--exit-code', '1'];
   let r;
@@ -98,7 +87,20 @@ export function gitleaks(root, { has = answers, exec = (cmd, args) => run(root, 
   return r.status === 0 ? 'pass' : 'fail';
 }
 
+const HELP = `Whether the repository can be made public: a license and a README line about it, none of the names in
+scripts/public-ready/config.json in the tracked files, their paths or the commit messages, and no secret
+anywhere in the git history (gitleaks git, the CLI when installed, else its container).
+
+  node scripts/check-public-ready.mjs [--identities] [--root <dir>] [--config <file>]
+  --identities   also look for the names in every author, committer and tagger of the history
+
+Exit 0 ready, 1 a finding, 3 gitleaks could not run (the step prints SKIP).`;
+
 if (import.meta.filename === process.argv[1]) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const argv = process.argv.slice(2);
   const value = (flag, fallback) => (argv.includes(flag) ? resolve(argv[argv.indexOf(flag) + 1]) : fallback);
   const root = value('--root', resolve(import.meta.dirname, '..'));

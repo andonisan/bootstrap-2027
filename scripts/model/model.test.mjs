@@ -1,4 +1,3 @@
-// The model's views and the questions agents ask of it, against a fixture model of two made-up modules.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';

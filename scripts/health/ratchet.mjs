@@ -1,9 +1,6 @@
-// The ratchet: every signal has a floor (min) or a ceiling (max) in health-baseline.json, or is listed
-// as report-only with its reason. A floor only moves towards better, and never by hand.
 
 export const better = (direction, a, b) => (direction === 'min' ? a >= b : a <= b);
 
-/** The report-only reason for a signal id: an exact key, or a `prefix.*` key. */
 export function reportOnly(id, list = {}) {
   if (Object.hasOwn(list, id)) return list[id];
   const prefix = Object.keys(list).find((key) => key.endsWith('.*') && id.startsWith(key.slice(0, -1)));
@@ -12,7 +9,6 @@ export function reportOnly(id, list = {}) {
 
 const bound = (floor) => (floor && 'min' in floor ? ['min', floor.min] : floor && 'max' in floor ? ['max', floor.max] : [null, null]);
 
-/** A floor's `noise` is how far a measurement may wander below it on unchanged code; the floor still moves only up. */
 const noiseOf = (floor) => floor?.noise ?? 0;
 const effective = (floor) => {
   const [kind, value] = bound(floor);
@@ -24,7 +20,6 @@ const asFloor = (floor) => {
   return kind ? { [kind]: value, ...(noiseOf(floor) ? { noise: noiseOf(floor) } : {}) } : null;
 };
 
-/** Floors that are looser than, or missing from, the committed baseline. */
 export function loosened(baseline, committed) {
   if (!committed) return [];
   const problems = [];
@@ -38,7 +33,6 @@ export function loosened(baseline, committed) {
   return problems;
 }
 
-/** Each signal with its floor and a status: ok, better, worse, skip, report; plus the failures of the whole run. */
 export function evaluate(signals, baseline, committed) {
   const failures = loosened(baseline, committed).map((p) => `baseline loosened: ${p}`);
   const results = signals.map((signal) => {
@@ -70,7 +64,6 @@ export function evaluate(signals, baseline, committed) {
   return { results, failures };
 }
 
-/** The baseline with every floor moved to what was measured, when that is better, and a floor for every new signal. */
 export function raise(baseline, signals) {
   const floors = { ...baseline.floors };
   for (const signal of signals) {
@@ -82,6 +75,5 @@ export function raise(baseline, signals) {
   return { ...baseline, floors: Object.fromEntries(Object.entries(floors).sort(([a], [b]) => a.localeCompare(b))) };
 }
 
-/** 1 when something failed, 3 when a signal that is not report-only could not be measured, else 0. */
 export const exitCode = ({ results, failures }) =>
   failures.length ? 1 : results.some((r) => r.status === 'skip' && !r.reportOnly) ? 3 : 0;

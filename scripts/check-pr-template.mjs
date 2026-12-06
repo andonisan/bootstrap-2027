@@ -1,7 +1,14 @@
 #!/usr/bin/env node
-// The pull request template keeps its three sections and the lines each one asks for.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+const HELP = `The pull request template keeps its three sections and the lines each one asks for.
+
+  node scripts/check-pr-template.mjs`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const text = readFileSync(join(import.meta.dirname, '..', '.github/pull_request_template.md'), 'utf8');
 const required = ['## Summary', '## Evidence', 'Not run:', '## Merge Danger', '**Door:**', 'one-way', 'two-way', '**Blast radius:**', '**Why:**'];

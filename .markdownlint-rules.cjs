@@ -1,6 +1,3 @@
-// One paragraph per line: prose is not hard-wrapped at a column, so a diff shows the sentence that changed.
-// One exception, in a GLOSSARY.md only: a term entry of the domain-modeling format of mattpocock/skills, which puts
-// the bold term, its definition and an optional `_Avoid_:` line on consecutive lines (see GLOSSARY-MAP.md).
 const TERM = /^\*\*[^*]+\*\*:$/;
 const ENTRY = [TERM, /^(?!_Avoid_:).+$/, /^_Avoid_: .+$/];
 
@@ -9,7 +6,7 @@ const glossaryEntry = (lines) =>
 
 module.exports = {
   names: ['no-hard-wrapped-prose'],
-  description: 'A paragraph stays on one line',
+  description: 'A paragraph stays on one line, so a diff shows the sentence that changed',
   tags: ['prose'],
   function: (params, onError) => {
     const glossary = /(?:^|\/)GLOSSARY\.md$/.test(params.name);

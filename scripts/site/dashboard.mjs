@@ -1,5 +1,3 @@
-// The dashboard at the root of the public site: one page with a sidebar and a view per subject, every view
-// rendered here from the build's data. No file system, so scripts/site/site.test.mjs runs it.
 import { aiSentence } from '../health/ai.mjs';
 import { GROUPS as SIGNAL_GROUPS } from '../health/board.mjs';
 import { sparkline, sparklineSvg } from '../health/trend.mjs';
@@ -8,7 +6,6 @@ import { REPOSITORY } from './catalog.mjs';
 import { casesOf } from './gherkin.mjs';
 import { SCRIPT, STYLE } from './shell.mjs';
 
-// Every step of scripts/verify.mjs belongs to one group. A step with no group fails the build of the site.
 export const STEP_GROUPS = [
   ['Build and tests', ['install', 'web-typecheck', 'web-test', 'web-build', 'api-restore', 'api-build', 'test-unit',
     'test-functional', 'specs', 'test-chaos', 'e2e', 'loop-test', 'change-checks']],
@@ -21,7 +18,6 @@ export const STEP_GROUPS = [
   ['Health and public-ready', ['health', 'public-ready']],
 ];
 
-/** The steps of `verify.mjs --list` sorted into STEP_GROUPS; throws on a step without a group or a group entry without a step. */
 export function groupSteps(steps) {
   const ids = new Set(steps.map((step) => step.id));
   const grouped = new Set(STEP_GROUPS.flatMap(([, members]) => members));
@@ -73,7 +69,6 @@ function embed(src, title, open) {
       <div class="embed" hidden><iframe data-src="${src}" title="${escape(title)}" loading="lazy"></iframe></div>`;
 }
 
-/** `path:line` of the model as a link to that line of the file on GitHub, at the commit the site was built from. */
 function source(at, commit) {
   if (!at) return '<span class="muted">-</span>';
   const [path, line] = at.split(':');
@@ -88,7 +83,6 @@ function view(id, title, body) {
       </section>`;
 }
 
-/** Every operation of an OpenAPI document: method, path, tag, name, summary and response codes. */
 function httpOperations(document) {
   return Object.entries(document?.paths ?? {}).flatMap(([path, item]) => HTTP_METHODS.filter((method) => item[method]).map((method) => {
     const operation = item[method];
@@ -96,7 +90,6 @@ function httpOperations(document) {
   }));
 }
 
-/** Every channel of an AsyncAPI 3 document, with the modules that send on it and the ones that receive from it (the operations' tags). */
 function eventChannels(document) {
   const operations = Object.values(document?.operations ?? {});
   const modulesOf = (name, action) => [...new Set(operations.filter((o) => o.action === action && o.channel?.$ref === `#/channels/${name}`)
@@ -108,7 +101,6 @@ function eventChannels(document) {
   });
 }
 
-/** What every view reads, worked out once from the data scripts/site.mjs gathered. */
 function context(data) {
   const { steps, health, baseline, commit, builtOn = new Date().toISOString(), history = null, published = {}, model = {}, decisions = [], practices = [], features = [], supply = null, contracts = {}, glossaries = {} } = data;
   const signals = health.signals ?? [];
@@ -427,7 +419,6 @@ function supplyChain(c) {
 
 const daysLeft = (removeBy, today) => Math.round((Date.parse(removeBy) - Date.parse(today)) / 86_400_000);
 
-// Where each kind keeps its state (docs/decisions/2026-12-06-flags-managed-from-a-screen.md).
 const FLAG_STATE = {
   Release: 'configuration of each deploy',
   Experiment: 'configuration of each deploy',
@@ -497,11 +488,6 @@ function sidebar() {
       </nav>`;
 }
 
-/**
- * The dashboard. Every number on it is read from the build: the steps from `verify.mjs --list`, the signals from
- * health.json, the floors from health-baseline.json, the model, the contracts, the decisions, the feature files and the SBOM.
- * `tokens` is apps/web's tokens.css, so the page wears the app's design system (DESIGN.md).
- */
 export function dashboardPage(data) {
   const c = context(data);
   return `<!doctype html>

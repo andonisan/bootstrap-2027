@@ -1,12 +1,8 @@
-// The share of commits that an AI assistant co-wrote, read from their Co-Authored-By trailers. Report-only:
-// it says who wrote the changes, next to the checks that every change passes whoever wrote it.
 
-// Matched as whole words in the trailer's name, case-insensitive. Small on purpose: add one when it shows up.
 export const AI_ASSISTANTS = ['Claude', 'Copilot', 'Cursor', 'Codex', 'Gemini', 'Aider'];
 const TRAILER = /^Co-Authored-By:[ \t]*(.+)$/gim;
 const DAY = 86_400_000;
 
-/** The assistant a commit message names in a Co-Authored-By trailer, or null. */
 export function assistantOf(message, assistants = AI_ASSISTANTS) {
   for (const [, who] of message.matchAll(TRAILER)) {
     const words = who.toLowerCase().split(/[^a-z0-9]+/);
@@ -21,7 +17,6 @@ const share = (commits) => {
   return { ai, total: commits.length, percent: commits.length ? Math.round((ai / commits.length) * 10_000) / 100 : null };
 };
 
-/** `commits` are { date (ms), message }; the share over all of them and over the last `days`, and the count per assistant. */
 export function aiShare(commits, { now = Date.now(), days = 30 } = {}) {
   const tagged = commits.map((c) => ({ ...c, assistant: assistantOf(c.message) }));
   const by = {};
@@ -31,7 +26,6 @@ export function aiShare(commits, { now = Date.now(), days = 30 } = {}) {
 
 const detail = ({ ai, total }, by) => `${ai} of ${total} commits${Object.keys(by).length ? ` (${Object.entries(by).map(([k, v]) => `${k} ${v}`).join(', ')})` : ''}`;
 
-/** The two signals of the ai group: the whole history of main, and its last `days`. */
 export function aiSignals(result, source) {
   const make = (id, name, part, text) => ({ id, group: 'ai', name, unit: '%', direction: null, source, value: part.percent, detail: text, count: part.ai, total: part.total });
   return [
@@ -42,7 +36,6 @@ export function aiSignals(result, source) {
 
 const pct = (value) => `${Number.isInteger(value) ? value : value.toFixed(1)}%`;
 
-/** The one sentence that puts the AI share next to the checks; null when the share was not measured. */
 export function aiSentence(signal, { blocking, floors }) {
   if (!signal || signal.value === null || signal.value === undefined) return null;
   const who = signal.count !== undefined ? ` (${signal.count} of ${signal.total})` : '';

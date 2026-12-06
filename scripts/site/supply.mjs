@@ -1,17 +1,10 @@
-// What the supply chain view shows, from the CycloneDX SBOM, the licence summary of scripts/check-licenses.mjs
-// and license-policy.json. Pure: scripts/site.mjs reads the files.
 import { matches } from '../check-licenses.mjs';
 
 const licenseOf = (component) => [...new Set((component.licenses ?? [])
   .map((entry) => entry.expression ?? entry.license?.id ?? entry.license?.name).filter(Boolean))].sort().join(' AND ');
 
-/** `pkg:npm/%40scope/name@1.0.0` is of the `npm` ecosystem. */
 export const ecosystemOf = (purl) => (purl.startsWith('pkg:') ? purl.slice(4).split('/')[0] : '');
 
-/**
- * One row per distinct package (by purl), its licence read from the SBOM or, when the SBOM has none, from the
- * exception of the policy that names it (`fromPolicy`). The exceptions carry how many packages each one matches.
- */
 export function supplyChain({ sbom, summary = null, policy = { exceptions: [] } }) {
   const byPurl = new Map();
   for (const component of sbom.components ?? []) {

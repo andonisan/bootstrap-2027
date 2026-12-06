@@ -1,12 +1,18 @@
 #!/usr/bin/env node
-// Runs the issue loop for one issue: context (reads the tracker), the Conductor flow (no tracker
-// credential), then shows what publish would write. Nothing reaches the tracker without publish --apply.
-//   node scripts/loop/run.mjs <issue> [--base <ref>] [--worktree <dir>] [--from <issue.json>] [--dry-run]
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { issueDir, parseIssue, withoutCredentials } from './lib.mjs';
+
+const HELP = `Runs the issue loop for one issue: context (reads the tracker), the Conductor flow (no tracker
+credential), then shows what publish would write. Nothing reaches the tracker without publish --apply.
+
+  node scripts/loop/run.mjs <issue> [--base <ref>] [--worktree <dir>] [--from <issue.json>] [--dry-run]`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const HERE = import.meta.dirname;
 const FLOW = join(HERE, '..', '..', '.conductor', 'workflows', 'issue-loop.yaml');

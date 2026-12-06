@@ -1,12 +1,4 @@
 #!/usr/bin/env node
-// Short answers about the code for agents and people, read from docs/model/model.json (node scripts/model.mjs writes
-// it from the code). Every answer points at file:line.
-//   node scripts/ask.mjs flow <event | route fragment>   what raises an event and what handles it, down to the mail
-//   node scripts/ask.mjs who-handles <event>             the handlers of an event and where they are registered
-//   node scripts/ask.mjs events <module>                 what a module publishes, raises and handles
-//   node scripts/ask.mjs decisions <path>                the decisions that govern a path (check-decisions.mjs --for)
-//   --model <file>                                       another model.json (the tests use a fixture)
-// Exit 1 when nothing in the model matches.
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -16,7 +8,6 @@ const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const same = (a, b) => a.toLowerCase() === b.toLowerCase();
 const has = (text, fragment) => text.toLowerCase().includes(fragment.toLowerCase());
 
-/** The integration event a name stands for: the event itself, or a domain event that maps to it. */
 function eventNamed(model, name) {
   return model.integrationEvents.find((e) => same(e.name, name))
     ?? model.integrationEvents.find((e) => e.mappedFrom.some((d) => same(d, name)));
@@ -117,4 +108,21 @@ function main(argv) {
   return 0;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = main(process.argv.slice(2));
+const HELP = `Short answers about the code for agents and people, read from docs/model/model.json (node scripts/model.mjs
+writes it from the code). Every answer points at file:line.
+
+  node scripts/ask.mjs flow <event | route fragment>   what raises an event and what handles it, down to the mail
+  node scripts/ask.mjs who-handles <event>             the handlers of an event and where they are registered
+  node scripts/ask.mjs events <module>                 what a module publishes, raises and handles
+  node scripts/ask.mjs decisions <path>                the decisions that govern a path (check-decisions.mjs --for)
+  --model <file>                                       another model.json (the tests use a fixture)
+
+Exit 1 when nothing in the model matches.`;
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
+  process.exitCode = main(process.argv.slice(2));
+}

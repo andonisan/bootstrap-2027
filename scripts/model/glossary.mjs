@@ -1,5 +1,3 @@
-// GLOSSARY-MAP.md, in the domain-modeling format of mattpocock/skills (f72828b, MIT). Each context's line is the first
-// paragraph of its hand-written GLOSSARY.md, and the relationships come from the model, so the map can't contradict them.
 import { posix } from 'node:path';
 
 export const GLOSSARY_MAP = 'GLOSSARY-MAP.md';
@@ -13,7 +11,6 @@ const PATTERNS = { AntiCorruptionLayer: 'anti-corruption layer', Conformist: 'co
 
 export const glossaryPath = (module) => `${posix.dirname(module.project)}/GLOSSARY.md`;
 
-/** The first paragraph after the H1 of a glossary: its one or two sentence description. Throws when it has none. */
 export function glossaryDescription(text, file = 'GLOSSARY.md') {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const title = lines.findIndex((line) => /^# \S/.test(line));
@@ -69,7 +66,6 @@ function relationships(model) {
   return all.length ? all : ['The contexts are independent: none consumes an event of another.'];
 }
 
-/** GLOSSARY-MAP.md from the model and each module's GLOSSARY.md text by module name. A missing glossary throws. */
 export function glossaryMap(model, glossaries) {
   return [
     '# Glossary Map', '',

@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-// The decisions in docs/decisions/ carry YAML frontmatter, so an agent can find the ones that govern a path
-// without reading them all. This script checks that frontmatter, and answers that question.
-//
-//   node scripts/check-decisions.mjs                 check every decision; exit 1 on the first list of errors
-//   node scripts/check-decisions.mjs --for <path>    the decisions whose scope matches a file or folder:
-//                                                    id, status, title and file, one per line
-//   --root <dir>        the repository to read (default: this one); its tracked files come from git
-//   --steps <file>      a JSON list of step ids, instead of `node scripts/verify.mjs --list` (for the tests)
-//
-// The frontmatter is a strict subset of YAML: one `key: value` per line, where a value is null, a scalar or a
-// one-line list. A scalar that is not a plain word or path is double-quoted, so the block stays valid YAML.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
@@ -23,7 +12,6 @@ const FILE_NAME = /^(\d{4}-\d{2}-\d{2})-([a-z0-9]+(?:-[a-z0-9]+)*)\.md$/;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PLAIN = /^[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 
-/** One scalar: null, a double-quoted string, or a plain word or path. Anything else is not in the subset. */
 function scalar(raw) {
   if (raw === 'null') return null;
   if (raw.startsWith('"')) {
@@ -34,7 +22,6 @@ function scalar(raw) {
   return raw;
 }
 
-/** A one-line list, `[a, "b c"]`: items split on the commas outside double quotes. */
 function list(raw) {
   const inner = raw.slice(1, -1);
   if (inner.trim() === '') return [];
@@ -61,7 +48,6 @@ function list(raw) {
   });
 }
 
-/** The frontmatter as an object, and the body after it. Throws on anything outside the subset. */
 export function parseFrontmatter(text) {
   const lines = text.split('\n');
   if (lines[0] !== '---') throw new Error('the file does not start with a frontmatter block (---)');
@@ -82,7 +68,6 @@ export function parseFrontmatter(text) {
   return { data, body: lines.slice(end + 1).join('\n') };
 }
 
-/** A glob with its first `{a,b}` group expanded into one glob per alternative, recursively. */
 export function expandBraces(glob) {
   const open = glob.indexOf('{');
   const close = glob.indexOf('}', open);
@@ -91,31 +76,26 @@ export function expandBraces(glob) {
   return glob.slice(open + 1, close).split(',').flatMap((choice) => expandBraces(`${head}${choice}${tail}`));
 }
 
-/** One path segment against one pattern segment, where `*` is any run of characters and `?` is one. */
 function segmentMatches(pattern, text) {
   if (pattern === '') return text === '';
   if (pattern[0] === '*') return segmentMatches(pattern.slice(1), text) || (text !== '' && segmentMatches(pattern, text.slice(1)));
   return text !== '' && (pattern[0] === '?' || pattern[0] === text[0]) && segmentMatches(pattern.slice(1), text.slice(1));
 }
 
-/** Path segments against pattern segments, where a `**` segment is any number of segments, none included. */
 function segmentsMatch(patterns, parts) {
   if (patterns.length === 0) return parts.length === 0;
   if (patterns[0] === '**') return segmentsMatch(patterns.slice(1), parts) || (parts.length > 0 && segmentsMatch(patterns, parts.slice(1)));
   return parts.length > 0 && segmentMatches(patterns[0], parts[0]) && segmentsMatch(patterns.slice(1), parts.slice(1));
 }
 
-/** Whether a path matches a glob: `**` crosses folders, `*` and `?` do not, and `{a,b}` is either. Built without RegExp. */
 export const matchesGlob = (glob, path) => expandBraces(glob).some((one) => segmentsMatch(one.split('/'), path.split('/')));
 
-/** A decision governs a path when a scope glob matches it, or, for a folder, matches a tracked file inside it. */
 export function governs(decision, path, files) {
   const folder = path.endsWith('/') ? path : `${path}/`;
   const inside = files.filter((file) => file.startsWith(folder));
   return (decision.data.scope ?? []).some((glob) => matchesGlob(glob, path) || inside.some((file) => matchesGlob(glob, file)));
 }
 
-/** The decisions under docs/decisions/ of a repository, each with its file, frontmatter and body, or its parse error. */
 export function readDecisions(root) {
   const dir = join(root, 'docs/decisions');
   return readdirSync(dir).filter((name) => name.endsWith('.md')).sort().map((name) => {
@@ -169,7 +149,6 @@ function checkFields(decision, { steps, files, modules }) {
   return errors;
 }
 
-/** Every problem in a set of decisions, as "file: message" lines. Empty when they are all valid. */
 export function checkDecisions(decisions, context) {
   const errors = [];
   const valid = [];
@@ -199,7 +178,6 @@ export function checkDecisions(decisions, context) {
   return errors;
 }
 
-/** The files git tracks in a repository, with paths relative to its root. */
 export function trackedFiles(root) {
   const result = spawnSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' });
   if (result.status !== 0) throw new Error(`git ls-files failed in ${root}: ${result.stderr}`);
@@ -244,7 +222,23 @@ function main(argv) {
   return errors.length ? 1 : 0;
 }
 
+const HELP = `The decisions in docs/decisions/ carry YAML frontmatter, so an agent can find the ones that govern
+a path without reading them all. This script checks that frontmatter, and answers that question.
+
+  node scripts/check-decisions.mjs                 check every decision; exit 1 on the first list of errors
+  node scripts/check-decisions.mjs --for <path>    the decisions whose scope matches a file or folder:
+                                                   id, status, title and file, one per line
+  --root <dir>        the repository to read (default: this one); its tracked files come from git
+  --steps <file>      a JSON list of step ids, instead of \`node scripts/verify.mjs --list\` (for the tests)
+
+The frontmatter is a strict subset of YAML: one \`key: value\` per line, where a value is null, a scalar
+or a one-line list (docs/decisions/2026-12-05-decisions-with-frontmatter.md).`;
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

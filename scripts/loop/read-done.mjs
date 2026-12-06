@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-// The deterministic step after each agent: reads the stage's done record, checks it against the
-// schema, and prints one JSON object the flow routes on. A record is read once: it moves to
-// .loop/<issue>/history/, so a later pass of the same stage cannot reuse an earlier answer.
-//   node scripts/loop/read-done.mjs <stage> <issue>
 import { existsSync, mkdirSync, readFileSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { DONE_SCHEMA, doneFile, issueDir, parseIssue, validate } from './lib.mjs';
@@ -22,7 +18,17 @@ export function readDone(stage, issue, root = process.cwd()) {
   return { outcome: done.outcome, reason: done.reason ?? '', problems: done.problems ?? [], proposals: done.proposals ?? [], record: kept };
 }
 
+const HELP = `The deterministic step after each agent: reads the stage's done record, checks it against the schema,
+and prints one JSON object the flow routes on. A record is read once: it moves to .loop/<issue>/history/,
+so a later pass of the same stage cannot reuse an earlier answer.
+
+  node scripts/loop/read-done.mjs <stage> <issue>`;
+
 if (import.meta.main) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const [stage, issue] = process.argv.slice(2);
   console.log(JSON.stringify(readDone(stage, parseIssue(issue))));
 }

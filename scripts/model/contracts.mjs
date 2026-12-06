@@ -1,6 +1,3 @@
-// The contracts of the app, from the code: the AsyncAPI 3.0 document of the integration events, written here from the
-// model, and the OpenAPI document that ASP.NET Core writes on a Release build of src/Bootstrap.Server. Both are
-// validated against their specification's JSON Schema, offline.
 import { createRequire } from 'node:module';
 import SwaggerParser from '@apidevtools/swagger-parser';
 import Ajv from 'ajv';
@@ -8,7 +5,6 @@ import addFormats from 'ajv-formats';
 
 export const OPENAPI = 'docs/contracts/openapi.json';
 export const ASYNCAPI = 'docs/contracts/asyncapi.json';
-/** Where `dotnet build -c Release` of the API writes its OpenAPI document (src/Bootstrap.Server/Bootstrap.Server.csproj). */
 export const BUILT_OPENAPI = 'src/Bootstrap.Server/obj/openapi/Bootstrap.Server.json';
 
 const VERSION = '1.0.0';
@@ -42,7 +38,6 @@ function receiveOperation(event, module, handlers) {
   };
 }
 
-/** The AsyncAPI 3.0 document of a model's integration events: a channel per event, one send and a receive per handling module. */
 export function asyncApi(model) {
   const moduleOf = (name) => model.modules.find((m) => m.name === name);
   const channels = {};
@@ -93,11 +88,9 @@ export function asyncApi(model) {
   };
 }
 
-/** The built OpenAPI document, as the committed file holds it: the same JSON, two-space indented. */
 export const openApiText = (built) => json(JSON.parse(built));
 export const asyncApiText = (model) => json(asyncApi(model));
 
-/** Problems of an AsyncAPI 3.0 document against the specification's JSON Schema (@asyncapi/specs); [] when valid. */
 export function asyncApiProblems(document) {
   const ajv = new Ajv({ strict: false, validateFormats: true });
   addFormats(ajv);
@@ -105,7 +98,6 @@ export function asyncApiProblems(document) {
   return valid ? [] : ajv.errors.map((e) => `${e.instancePath || '/'} ${e.message}`);
 }
 
-/** Problems of an OpenAPI document (swagger-parser: the specification's schema and its references); [] when valid. */
 export async function openApiProblems(document) {
   try {
     await SwaggerParser.validate(structuredClone(document));

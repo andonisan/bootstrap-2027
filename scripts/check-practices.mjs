@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-// A practice sheet in docs/practices/ says why the repository does something, for a person or an agent who
-// arrives new, and what makes it hold. This script checks the sheets against the decisions, the rules and the
-// steps they cite, and answers which sheets explain a rule, a step, a decision or a path.
-//
-//   node scripts/check-practices.mjs                 check every sheet; exit 1 with the list of problems
-//   node scripts/check-practices.mjs --find <text>   the sheets that cite a rule, step or decision, whose id or
-//                                                    title has the text, or whose decisions govern a path
-//   --root <dir>        the repository to read (default: this one)
-//   --steps <file>      a JSON list of step ids, instead of `node scripts/verify.mjs --list` (for the tests)
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, normalize, resolve } from 'node:path';
@@ -22,12 +13,10 @@ const FIELDS = ['id', 'title', 'decisions', 'rules', 'steps', 'unenforced-reason
 const OPTIONAL = new Set(['unenforced-reason']);
 const LISTS = new Set(['decisions', 'rules', 'steps']);
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-// The files whose messages a person reads when a rule fails; a link to a sheet there has to resolve.
 export const RULE_MESSAGES = ['src/Bootstrap.Analyzers/Rules.cs', 'apps/web/biome.json', 'BannedSymbols.txt'];
 
 const read = (root, file) => (existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : '');
 
-/** Every rule id the repository defines or configures: its own analyzers, the curated diagnostics, Biome's rules. */
 export function ruleIds(root) {
   const ids = new Set();
   for (const [, id] of read(root, 'src/Bootstrap.Analyzers/Rules.cs').matchAll(/new\(\s*"([A-Z]+\d{3})"/g)) ids.add(id);
@@ -39,7 +28,6 @@ export function ruleIds(root) {
   return ids;
 }
 
-/** The sheets under docs/practices/ (README.md aside), each with its file, frontmatter and body, or its parse error. */
 export function readPractices(root) {
   const dir = join(root, 'docs/practices');
   if (!existsSync(dir)) return [];
@@ -53,7 +41,6 @@ export function readPractices(root) {
   });
 }
 
-/** The H2 sections of a body, in order, each with its text. */
 export function sectionsOf(body) {
   const sections = [];
   for (const line of body.split('\n')) {
@@ -117,7 +104,6 @@ function checkSheet(practice, { steps, rules, decisions, root }) {
   return errors;
 }
 
-/** Every problem in a repository's sheets, as "file: message" lines; empty when they hold. */
 export function checkPractices(root, steps) {
   const decisionList = readDecisions(root).filter((d) => d.data);
   const decisions = new Map(decisionList.map((d) => [d.data.id, d]));
@@ -136,7 +122,6 @@ export function checkPractices(root, steps) {
   return errors;
 }
 
-/** The sheets that answer "why <text>?": by rule, step or decision id, by words of the id or title, or by a path. */
 export function findPractices(root, text) {
   const practices = readPractices(root).filter((p) => p.data);
   const needle = text.toLowerCase();
@@ -179,7 +164,21 @@ function main(argv) {
   return errors.length ? 1 : 0;
 }
 
+const HELP = `A practice sheet in docs/practices/ says why the repository does something, and what makes it hold.
+This script checks the sheets against the decisions, the rules and the steps they cite, and answers which
+sheets explain a rule, a step, a decision or a path.
+
+  node scripts/check-practices.mjs                 check every sheet; exit 1 with the list of problems
+  node scripts/check-practices.mjs --find <text>   the sheets that cite a rule, step or decision, whose id or
+                                                   title has the text, or whose decisions govern a path
+  --root <dir>        the repository to read (default: this one)
+  --steps <file>      a JSON list of step ids, instead of \`node scripts/verify.mjs --list\` (for the tests)`;
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (error) {

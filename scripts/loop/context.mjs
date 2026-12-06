@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// The loop's context step: the one read of the tracker, with the person's credential, before any agent runs.
-//   node scripts/loop/context.mjs <issue> [--from <issue.json>]
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -15,7 +13,15 @@ export function readIssue(issue, from) {
   return JSON.parse(gh.stdout);
 }
 
+const HELP = `The loop's context step: the one read of the tracker, with the person's credential, before any agent runs.
+
+  node scripts/loop/context.mjs <issue> [--from <issue.json>]`;
+
 if (import.meta.main) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   try {
     const [issueText, flag, from] = process.argv.slice(2);
     const issue = parseIssue(issueText);

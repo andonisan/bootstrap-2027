@@ -1,9 +1,16 @@
 #!/usr/bin/env node
-// Measures the contrast of the colour pairs listed in DESIGN.md's "Contrast" table, in light and dark,
-// from the tokens in apps/web/src/app/styles/tokens.css. Fails if a pair is under its minimum or if the
-// ratio written in DESIGN.md is not the measured one.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
+const HELP = `Measures the contrast of the colour pairs listed in DESIGN.md's "Contrast" table, in light and dark,
+from the tokens in apps/web/src/app/styles/tokens.css. Fails if a pair is under its minimum or if the
+ratio written in DESIGN.md is not the measured one.
+
+  node scripts/check-contrast.mjs`;
+if (process.argv.includes('--help')) {
+  console.log(HELP);
+  process.exit(0);
+}
 
 const ROOT = join(import.meta.dirname, '..');
 const css = readFileSync(join(ROOT, 'apps/web/src/app/styles/tokens.css'), 'utf8');

@@ -1,5 +1,3 @@
-// Shared by the loop's scripts. The scripts come from the checkout that holds the flow (the policy);
-// the issue's files come from the working directory they run in (the subject).
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 
@@ -26,7 +24,6 @@ const TRACKER = /^(GH_|GITHUB_|GIT_ASKPASS$|SSH_AUTH_SOCK$|.*_PAT$)/;
 const MODEL = /^(ANTHROPIC_|OPENAI_|CLAUDE_CODE_OAUTH_TOKEN$|AZURE_OPENAI_|COPILOT_)/;
 const SECRET = /(TOKEN|SECRET|PASSWORD|API_KEY|APIKEY)/i;
 
-// The agent step keeps the model's credential and loses the tracker's; the verify step loses both.
 export function withoutCredentials(env, { keepModel }) {
   const kept = Object.entries(env).filter(([name]) => {
     if (TRACKER.test(name)) return false;

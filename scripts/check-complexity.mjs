@@ -1,10 +1,4 @@
 #!/usr/bin/env node
-// Complexity gate for the API, from the merged Cobertura report: every method has a cyclomatic
-// complexity of at most 15 and a CRAP score of at most 30. CRAP = CC^2 * (1 - coverage)^3 + CC, so a
-// complex method passes only if its tests cover it. The web holds the same line with Biome's
-// noExcessiveCognitiveComplexity.
-//
-//   node scripts/check-complexity.mjs <merged Cobertura.xml>
 import { readFileSync } from 'node:fs';
 
 export const CC_MAX = 15;
@@ -25,7 +19,17 @@ export function methods(xml) {
   return found;
 }
 
+const HELP = `Complexity gate for the API, from the merged Cobertura report: every method has a cyclomatic
+complexity of at most ${CC_MAX} and a CRAP score of at most ${CRAP_MAX}. CRAP = CC^2 * (1 - coverage)^3 + CC,
+so a complex method passes only if its tests cover it.
+
+  node scripts/check-complexity.mjs <merged Cobertura.xml>`;
+
 if (import.meta.filename === process.argv[1]) {
+  if (process.argv.includes('--help')) {
+    console.log(HELP);
+    process.exit(0);
+  }
   const file = process.argv[2];
   if (!file) {
     console.error('usage: node scripts/check-complexity.mjs <Cobertura.xml>');

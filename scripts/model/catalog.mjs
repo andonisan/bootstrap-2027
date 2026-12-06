@@ -1,7 +1,3 @@
-// The EventCatalog files of the model, written with @eventcatalog/sdk: a domain per module (bounded context), the
-// module's service with what it sends and receives, each integration event with its JSON Schema, and each module's
-// SQL Server schema as a data store, and the contracts of docs/contracts as the specifications of the services they
-// describe. Only the files: the EventCatalog site (@eventcatalog/core) is not a dependency.
 import { mkdirSync } from 'node:fs';
 import utils from '@eventcatalog/sdk';
 
@@ -12,7 +8,6 @@ const code = (text) => `\`${text}\``;
 const pointer = (ids) => [...new Set(ids)].sort().map((id) => ({ id, version: VERSION }));
 const serviceOf = (module) => `Bootstrap.Modules.${module}`;
 const storeOf = (module) => `${module.schema}-schema`;
-// A link from docs/catalog/<kind>/<id>/index.mdx to docs/decisions/<file>.
 const decisionsOf = (model, ids) => ids.map((id) => model.decisions.find((d) => d.id === id))
   .map((d) => `- [${d.title}](../../../${d.file.replace(/^docs\//, '')}) (${code(d.id)})`);
 
@@ -31,7 +26,6 @@ function serviceMarkdown(model, module) {
 const OPENAPI_FILE = 'openapi.json';
 const ASYNCAPI_FILE = 'asyncapi.json';
 
-/** The contracts that describe a module: the OpenAPI document when it maps endpoints, the AsyncAPI one when it sends or handles events. */
 function specificationsOf(model, module, contracts) {
   const endpoints = model.endpoints.some((e) => e.module === module.name);
   const events = model.integrationEvents.some((e) => e.owner === module.name) || model.handlers.some((h) => h.module === module.name);
@@ -41,10 +35,6 @@ function specificationsOf(model, module, contracts) {
   ];
 }
 
-/**
- * Writes the catalog of a model into an empty directory. `contracts` holds the text of the OpenAPI and AsyncAPI
- * documents (docs/contracts), each copied next to the services it describes.
- */
 export async function writeCatalog(model, dir, contracts = {}) {
   mkdirSync(dir, { recursive: true });
   const sdk = utils(dir);

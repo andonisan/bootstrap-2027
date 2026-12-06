@@ -1,5 +1,3 @@
-// The stylesheet and the inline script of the dashboard. The script only toggles `hidden` and attributes on
-// what the generator already rendered: it writes no markup.
 export const STYLE = `
     :where(*) { box-sizing: border-box; }
     [hidden] { display: none !important; }
