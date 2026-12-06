@@ -50,9 +50,9 @@ public sealed class SessionTests(ApiFixture api)
     [Fact]
     public async Task An_admin_reads_the_flag_catalog_with_each_flag_and_its_state()
     {
-        var flags = await Client().SignedInAs(Roles.Admin).GetFromJsonAsync<JsonElement[]>("/api/admin/flags", Ct);
+        var catalog = await Client().SignedInAs(Roles.Admin).GetFromJsonAsync<JsonElement>("/api/admin/flags", Ct);
 
-        var dueDates = Assert.Single(flags!, flag => flag.GetProperty("key").GetString() == "due-dates");
+        var dueDates = Assert.Single(catalog.GetProperty("flags").EnumerateArray(), flag => flag.GetProperty("key").GetString() == "due-dates");
         Assert.True(dueDates.GetProperty("on").GetBoolean());
         Assert.Equal("Todos", dueDates.GetProperty("owner").GetString());
     }

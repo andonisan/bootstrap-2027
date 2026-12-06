@@ -8,7 +8,7 @@ namespace Bootstrap.Modules.Todos.FunctionalTests;
 /// </summary>
 public sealed class ModuleUsers(string deploy)
 {
-    public static readonly string[] Schemas = ["todos", "notifications"];
+    public static readonly string[] Schemas = ["todos", "notifications", "flags"];
 
     private readonly string _password = $"Aa1!{Guid.NewGuid():N}";
 

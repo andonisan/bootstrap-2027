@@ -15,9 +15,11 @@ foreach (var mount in sql.Annotations.OfType<ContainerMountAnnotation>().ToList(
 builder.CreateResourceBuilder(sql).WithLifetime(ContainerLifetime.Session);
 
 // Every test signs in as the same member, from parallel workers: one caller to the rate limiter, at many times a person's pace.
+// The admin of the flags tests reads and saves the flags more than ten times a minute, the limit of the administration endpoints.
 builder.CreateResourceBuilder<Aspire.Hosting.Dotnet.DotnetProjectResource>("api")
     .WithEnvironment("RateLimiting__TokenLimit", "1000")
-    .WithEnvironment("RateLimiting__TokensPerPeriod", "200");
+    .WithEnvironment("RateLimiting__TokensPerPeriod", "200")
+    .WithEnvironment("RateLimiting__SensitivePermitLimit", "100");
 await using var app = await builder.BuildAsync();
 await app.StartAsync();
 

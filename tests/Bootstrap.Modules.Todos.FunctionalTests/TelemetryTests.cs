@@ -2,11 +2,13 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Bootstrap.BuildingBlocks.Authorization;
 using Bootstrap.Modules.Todos.Domain;
 using Bootstrap.Modules.Todos.Features.Items;
 using Bootstrap.Modules.Todos.Features.Lists;
 using Bootstrap.Modules.Todos.Features.Lists.UseCases;
 using Bootstrap.Modules.Todos.Telemetry;
+using Bootstrap.Testing;
 using OpenTelemetry.Metrics;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
@@ -155,6 +157,7 @@ public sealed class TelemetryTests(ApiFixture api)
         await BreakTheFullListRuleAsync();
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(new Uri("/api/lists", UriKind.Relative), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(new Uri($"/api/lists/{listId}", UriKind.Relative), Ct)).StatusCode);
+        await ReadAndKeepAFlagAsync();
         api.FlushMetrics();
 
         var catalog = Catalog.Load();
@@ -173,6 +176,20 @@ public sealed class TelemetryTests(ApiFixture api)
             var labels = LabelsOf(snapshot);
             Assert.True(labels.IsSubsetOf(metric.Labels), $"{metric.Name} has labels the catalog does not declare: {string.Join(", ", labels.Except(metric.Labels))}");
         }
+    }
+
+    /// <summary>An admin reads the flags and saves live-refresh as it is, so both admin use cases leave their spans.</summary>
+    private async Task ReadAndKeepAFlagAsync()
+    {
+        var admin = api.CreateClient().SignedInAs(Roles.Admin);
+        var catalog = await admin.GetFromJsonAsync<JsonElement>("/api/admin/flags", Ct);
+        var flag = catalog.GetProperty("flags").EnumerateArray().Single(flag => flag.GetProperty("key").GetString() == "live-refresh");
+        using var keep = new HttpRequestMessage(HttpMethod.Put, new Uri("/api/admin/flags/live-refresh", UriKind.Relative))
+        {
+            Content = JsonContent.Create(new { state = flag.GetProperty("state").GetString() }),
+        };
+        keep.Headers.TryAddWithoutValidation("If-Match", $"\"{flag.GetProperty("version").GetString()}\"");
+        Assert.Equal(HttpStatusCode.OK, (await admin.SendAsync(keep, Ct)).StatusCode);
     }
 
     private async Task<(Guid ListId, Guid ItemId)> NewItemAsync(string name)
