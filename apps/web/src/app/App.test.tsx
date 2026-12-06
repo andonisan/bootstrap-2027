@@ -3,6 +3,7 @@ import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { LIVE_REFRESH_MS } from '@/shared/api';
 import { fakeApi } from '@/shared/testing';
 import { createAppRouter } from './router';
 
@@ -89,6 +90,46 @@ describe('the todo app', () => {
 
     expect(await screen.findByLabelText('Assignee of Order coffee')).toBeTruthy();
     expect(screen.queryByLabelText('Due date of Order coffee')).toBeNull();
+  });
+
+  it('hides the done items when asked, while the hide-completed flag is on', async () => {
+    const list = seeded();
+    list.items.push({ ...list.items[0], id: 'milk', title: 'Buy milk', isDone: true, isOverdue: false } as never);
+    api = fakeApi([list], ['hide-completed']);
+    vi.stubGlobal('fetch', vi.fn(api.fetch));
+    const user = userEvent.setup();
+    renderApp('/lists/office');
+
+    expect(await screen.findByText('Buy milk')).toBeTruthy();
+    await user.click(screen.getByLabelText('Hide done items'));
+    expect(screen.queryByText('Buy milk')).toBeNull();
+    expect(screen.getByText('Order coffee')).toBeTruthy();
+  });
+
+  it('offers no way to hide done items while the hide-completed flag is off', async () => {
+    renderApp('/lists/office');
+
+    expect(await screen.findByText('Order coffee')).toBeTruthy();
+    expect(screen.queryByLabelText('Hide done items')).toBeNull();
+  });
+
+  it('reads the lists again every few seconds while the live-refresh flag is on', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      api = fakeApi([seeded()], ['live-refresh']);
+      const fetch = vi.fn(api.fetch);
+      vi.stubGlobal('fetch', fetch);
+      renderApp();
+      expect(await screen.findByText('Office')).toBeTruthy();
+      const reads = () => fetch.mock.calls.filter(([url]) => String(url).endsWith('/api/lists')).length;
+      const before = reads();
+
+      await vi.advanceTimersByTimeAsync(LIVE_REFRESH_MS + 100);
+
+      await waitFor(() => expect(reads()).toBeGreaterThan(before));
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('shows overdue items', async () => {

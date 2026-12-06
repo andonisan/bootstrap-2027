@@ -2,10 +2,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { listsQuery } from '@/entities/list';
 import { CreateListForm } from '@/features/create-list';
+import { LIVE_REFRESH_MS, useFlag } from '@/shared/api';
 import { Card } from '@/shared/ui';
 
 export function ListsPage() {
-  const lists = useQuery(listsQuery());
+  const live = useFlag('live-refresh');
+  const lists = useQuery({ ...listsQuery(), refetchInterval: live ? LIVE_REFRESH_MS : false });
 
   return (
     <div className="flex flex-col gap-4">

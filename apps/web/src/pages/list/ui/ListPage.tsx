@@ -1,12 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { useState } from 'react';
 import { ItemRow, listQuery } from '@/entities/list';
 import { AddItemForm } from '@/features/add-item';
 import { DoneToggle, ItemFields } from '@/features/update-item';
-import { Card } from '@/shared/ui';
+import { LIVE_REFRESH_MS, useFlag } from '@/shared/api';
+import { Card, Checkbox } from '@/shared/ui';
 
 export function ListPage({ listId }: { listId: string }) {
-  const list = useQuery(listQuery(listId));
+  const live = useFlag('live-refresh');
+  const list = useQuery({ ...listQuery(listId), refetchInterval: live ? LIVE_REFRESH_MS : false });
+  const canHideCompleted = useFlag('hide-completed');
+  const [hideCompleted, setHideCompleted] = useState(false);
 
   if (list.isPending) return <p className="text-sm text-muted-foreground">Loading…</p>;
   if (list.isError) return <p className="text-sm text-danger">The list could not be loaded.</p>;
@@ -20,19 +25,31 @@ export function ListPage({ listId }: { listId: string }) {
       <Card>
         <AddItemForm listId={listId} />
       </Card>
+      {canHideCompleted && (
+        <span className="flex items-center gap-2 text-sm">
+          <Checkbox
+            id="hide-completed"
+            checked={hideCompleted}
+            onChange={(event) => setHideCompleted(event.target.checked)}
+          />
+          <label htmlFor="hide-completed">Hide done items</label>
+        </span>
+      )}
       {list.data.items.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nothing to do yet.</p>
       ) : (
         <Card>
           <ul>
-            {list.data.items.map((item) => (
-              <ItemRow
-                key={item.id}
-                item={item}
-                toggle={<DoneToggle listId={listId} item={item} />}
-                details={<ItemFields listId={listId} item={item} />}
-              />
-            ))}
+            {list.data.items
+              .filter((item) => !(canHideCompleted && hideCompleted && item.isDone))
+              .map((item) => (
+                <ItemRow
+                  key={item.id}
+                  item={item}
+                  toggle={<DoneToggle listId={listId} item={item} />}
+                  details={<ItemFields listId={listId} item={item} />}
+                />
+              ))}
           </ul>
         </Card>
       )}

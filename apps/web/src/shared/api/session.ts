@@ -16,6 +16,12 @@ async function readSession(): Promise<Session | null> {
   }
 }
 
+/** The permission of whoever manages the feature flags from the admin screen. The API checks it again on every request. */
+export const MANAGE_FLAGS = 'flags.manage';
+
+/** Whether the session's roles allow managing the flags: the web shows the screen and its link only then. */
+export const canManageFlags = (session: Session | null) => session?.permissions.includes(MANAGE_FLAGS) ?? false;
+
 /** The session, or null without one. The router reads it before any route loads; the API is the only judge. */
 export const sessionQuery = () =>
   queryOptions({ queryKey: ['session'] as const, queryFn: readSession, staleTime: 5 * 60_000 });

@@ -3,13 +3,15 @@ import {
   createRootRouteWithContext,
   createRoute,
   createRouter,
+  Link,
   Outlet,
   type RouterHistory,
   redirect,
 } from '@tanstack/react-router';
+import { FlagsPage } from '@/pages/flags';
 import { ListPage } from '@/pages/list';
 import { ListsPage } from '@/pages/lists';
-import { type Session, SIGN_OUT_URL, sessionQuery, signInUrl } from '@/shared/api';
+import { canManageFlags, type Session, SIGN_OUT_URL, sessionQuery, signInUrl } from '@/shared/api';
 import { Button, ThemeToggle } from '@/shared/ui';
 
 export interface RouterContext {
@@ -21,7 +23,16 @@ function Layout() {
   return (
     <div className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 px-4 py-6">
       <header className="flex items-center justify-between gap-4">
-        <span className="font-semibold">Bootstrap</span>
+        <nav aria-label="Main" className="flex items-center gap-4">
+          <Link to="/" className="font-semibold">
+            Bootstrap
+          </Link>
+          {canManageFlags(session) && (
+            <Link to="/admin/flags" className="text-sm text-muted-foreground hover:text-foreground">
+              Flags
+            </Link>
+          )}
+        </nav>
         <div className="flex items-center gap-2">
           {session && <SignedIn session={session} />}
           <ThemeToggle />
@@ -78,7 +89,17 @@ const listRoute = createRoute({
   },
 });
 
-export const routeTree = rootRoute.addChildren([signedInRoute.addChildren([listsRoute, listRoute])]);
+// Only for whoever may manage the flags; anyone else goes back to the lists. The API refuses them all the same.
+const flagsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: '/admin/flags',
+  beforeLoad: ({ context }) => {
+    if (!canManageFlags(context.session)) throw redirect({ to: '/' });
+  },
+  component: FlagsPage,
+});
+
+export const routeTree = rootRoute.addChildren([signedInRoute.addChildren([listsRoute, listRoute, flagsRoute])]);
 
 export const createAppRouter = (queryClient: QueryClient, history?: RouterHistory) =>
   createRouter({ routeTree, context: { queryClient }, ...(history ? { history } : {}) });
