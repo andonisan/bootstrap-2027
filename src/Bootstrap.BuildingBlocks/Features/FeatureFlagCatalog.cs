@@ -19,14 +19,16 @@ public sealed partial class FeatureFlagCatalog
         }
     }
 
-    private static string? Refusal(FeatureFlag flag)
-    {
-        if (!KebabCase().IsMatch(flag.Key))
-            return $"The flag key '{flag.Key}' is not kebab-case.";
-        if (string.IsNullOrWhiteSpace(flag.Description) || string.IsNullOrWhiteSpace(flag.Owner))
-            return $"The flag '{flag.Key}' needs a description and an owner.";
-        return flag is { Kind: FlagKind.Release, RemoveBy: null } ? $"The release flag '{flag.Key}' needs a remove-by day." : null;
-    }
+    private static string? Refusal(FeatureFlag flag) => KeyRefusal(flag) ?? OwnerRefusal(flag) ?? RemoveByRefusal(flag);
+
+    private static string? KeyRefusal(FeatureFlag flag) =>
+        KebabCase().IsMatch(flag.Key) ? null : $"The flag key '{flag.Key}' is not kebab-case.";
+
+    private static string? OwnerRefusal(FeatureFlag flag) =>
+        string.IsNullOrWhiteSpace(flag.Description) || string.IsNullOrWhiteSpace(flag.Owner) ? $"The flag '{flag.Key}' needs a description and an owner." : null;
+
+    private static string? RemoveByRefusal(FeatureFlag flag) =>
+        flag is { Kind: FlagKind.Release, RemoveBy: null } ? $"The release flag '{flag.Key}' needs a remove-by day." : null;
 
     public IReadOnlyCollection<FeatureFlag> Flags => _flags.Values;
 

@@ -52,15 +52,22 @@ public sealed class OutboxMessage
         var type = integrationEvent.GetType();
         var message = new OutboxMessage(
             integrationEvent.Id, IntegrationEventName.Of(type), JsonSerializer.Serialize(integrationEvent, type, IntegrationEventName.Json), integrationEvent.OccurredAt,
-            integrationEvent.OrderingKey is { Length: > OrderingKeyMaxLength } key
-                ? throw new ArgumentException($"The ordering key of {type.Name} is longer than {OrderingKeyMaxLength} characters.", nameof(integrationEvent))
-                : integrationEvent.OrderingKey);
-        if (Activity.Current is { IdFormat: ActivityIdFormat.W3C } creation)
-        {
-            message.TraceParent = creation.Id;
-            message.TraceState = creation.TraceStateString is { Length: <= TraceStateMaxLength } state ? state : null;
-        }
+            OrderingKeyOf(integrationEvent, type));
+        message.TraceFrom(Activity.Current);
         return message;
+    }
+
+    private static string? OrderingKeyOf(IIntegrationEvent integrationEvent, Type type) =>
+        integrationEvent.OrderingKey is { Length: > OrderingKeyMaxLength }
+            ? throw new ArgumentException($"The ordering key of {type.Name} is longer than {OrderingKeyMaxLength} characters.", nameof(integrationEvent))
+            : integrationEvent.OrderingKey;
+
+    private void TraceFrom(Activity? creation)
+    {
+        if (creation is not { IdFormat: ActivityIdFormat.W3C })
+            return;
+        TraceParent = creation.Id;
+        TraceState = creation.TraceStateString is { Length: <= TraceStateMaxLength } state ? state : null;
     }
 
     public void MarkProcessed(DateTimeOffset now)

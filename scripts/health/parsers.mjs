@@ -1,4 +1,4 @@
-import { methods, CC_MAX, CRAP_MAX } from '../check-complexity.mjs';
+import { methods, CC_MAX, CC_TARGET, CRAP_MAX } from '../check-complexity.mjs';
 import { SKIP_PATTERNS, language } from '../change/inventory.mjs';
 
 export const round = (n, digits = 2) => Math.round(n * 10 ** digits) / 10 ** digits;
@@ -47,7 +47,7 @@ export function complexityOffenders(xml) {
   const offenders = all.filter((m) => m.cc > CC_MAX || m.crap > CRAP_MAX);
   const worst = [...all].sort((a, b) => b.crap - a.crap).slice(0, 3)
     .map((m) => `${m.method.split('.').slice(-2).join('.')} CC ${m.cc} CRAP ${round(m.crap, 1)}`);
-  return { offenders: offenders.length, methods: all.length, worst };
+  return { offenders: offenders.length, methods: all.length, worst, overTarget: all.filter((m) => m.cc > CC_TARGET).length };
 }
 
 export function duplication(json) {

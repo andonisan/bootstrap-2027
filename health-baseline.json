@@ -4,6 +4,9 @@
     "complexity.offenders": {
       "max": 0
     },
+    "complexity.over-target": {
+      "max": 21
+    },
     "coverage.api.Bootstrap.BuildingBlocks": {
       "min": 98.44
     },

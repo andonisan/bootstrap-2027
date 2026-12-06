@@ -60,14 +60,16 @@ public sealed partial class UseCaseTelemetry
         span?.SetStatus(ActivityStatusCode.Error, error.Code);
         span?.SetTag("error.type", error.Code);
         LogFailed(_logger, name, error.Code);
-        return error switch
-        {
-            Error.NotFound => "not_found",
-            Error.Conflict => "conflict",
-            Error.Validation => "validation",
-            Error.Rule => "rule",
-        };
+        return Label(error);
     }
+
+    private static string Label(Error error) => error switch
+    {
+        Error.NotFound => "not_found",
+        Error.Conflict => "conflict",
+        Error.Validation => "validation",
+        Error.Rule => "rule",
+    };
 
     public static string NameOf(Type request) =>
         request.DeclaringType?.GetCustomAttribute<UseCaseAttribute>()?.Name

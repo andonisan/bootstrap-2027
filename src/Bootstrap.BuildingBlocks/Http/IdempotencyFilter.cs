@@ -8,6 +8,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Primitives;
+using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace Bootstrap.BuildingBlocks.Http;
 
@@ -20,11 +22,8 @@ public sealed class IdempotencyFilter<TContext, TRequest>(TContext db, ICaller c
         var http = context.HttpContext;
         if (!http.Request.Headers.TryGetValue(IdempotencyExtensions.Header, out var values))
             return await next(context);
-        if (values is not [{ Length: > 0 and <= IdempotentRequest.KeyMaxLength } key])
-            return TypedResults.ValidationProblem(new Dictionary<string, string[]>(StringComparer.Ordinal)
-            {
-                [IdempotencyExtensions.Header] = [$"Send one {IdempotencyExtensions.Header} of 1 to {IdempotentRequest.KeyMaxLength} characters."],
-            });
+        if (IdempotentResponses.SingleKey(values) is not { } key)
+            return IdempotentResponses.InvalidKey();
 
         var serializer = json.Value.SerializerOptions;
         var who = caller.UserId ?? "";
@@ -32,7 +31,16 @@ public sealed class IdempotencyFilter<TContext, TRequest>(TContext db, ICaller c
         if (await FindAsync(who, key, http.RequestAborted) is { } stored)
             return IdempotentResponses.Replay(http, stored, fingerprint);
 
-        return await db.Database.CreateExecutionStrategy().ExecuteAsync(async cancellationToken =>
+        return await ClaimAndRunAsync(context, next, new Claim(who, key, fingerprint), serializer);
+    }
+
+    private sealed record Claim(string Who, string Key, string Fingerprint);
+
+    private Task<object?> ClaimAndRunAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next, Claim claim, JsonSerializerOptions serializer)
+    {
+        var http = context.HttpContext;
+        var (who, key, fingerprint) = claim;
+        return db.Database.CreateExecutionStrategy().ExecuteAsync(async cancellationToken =>
         {
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
             var claimed = new IdempotentRequest(who, key, fingerprint, clock.GetUtcNow());
@@ -67,6 +75,15 @@ public sealed class IdempotencyFilter<TContext, TRequest>(TContext db, ICaller c
 
 internal static class IdempotentResponses
 {
+    public static string? SingleKey(StringValues values) =>
+        values is [{ Length: > 0 and <= IdempotentRequest.KeyMaxLength } key] ? key : null;
+
+    public static ValidationProblem InvalidKey() =>
+        TypedResults.ValidationProblem(new Dictionary<string, string[]>(StringComparer.Ordinal)
+        {
+            [IdempotencyExtensions.Header] = [$"Send one {IdempotencyExtensions.Header} of 1 to {IdempotentRequest.KeyMaxLength} characters."],
+        });
+
     public static object Replay(HttpContext http, IdempotentRequest stored, string fingerprint)
     {
         if (!string.Equals(stored.Fingerprint, fingerprint, StringComparison.Ordinal))

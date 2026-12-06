@@ -1,7 +1,7 @@
 ---
 id: fix-instead-of-baseline
 title: "A gate is fixed, never baselined"
-decisions: [gates-without-baselines]
+decisions: [gates-without-baselines, complexity-towards-seven]
 rules: [S3776, noExcessiveCognitiveComplexity]
 steps: [complexity, duplication, api-coverage, web-test]
 ---
@@ -19,7 +19,7 @@ The earlier app's complexity and duplication gates carried baseline files: the m
 ## Sketch
 
 ```text
-complexity: CC <= 15 and CRAP <= 30 per API method      duplication: no clone of 10 lines and 70 tokens
+complexity: CC <= 10 and CRAP <= 30 per API method      duplication: no clone of 10 lines and 70 tokens
 coverage: floors per assembly, just under the measured value
 ```
 
@@ -45,8 +45,8 @@ On a legacy codebase, a baseline is the way to start: fail on new offenders and 
 
 ## Where it comes from
 
-This repository's earlier bootstrap, whose baselines are what it left behind. Martin Fowler, ["Technical Debt Quadrant"](https://martinfowler.com/bliki/TechnicalDebtQuadrant.html), on debt taken on deliberately and recorded.
+This repository's earlier bootstrap, whose baselines are what it left behind. Martin Fowler, ["Technical Debt Quadrant"](https://martinfowler.com/bliki/TechnicalDebtQuadrant.html), on debt taken on deliberately and recorded. Mark Seemann, *Code That Fits in Your Head* (2021), for seven as the limit of a method's cyclomatic complexity.
 
 ## Decision
 
-[Quality gates without baselines](../decisions/2026-12-05-gates-without-baselines.md).
+[Quality gates without baselines](../decisions/2026-12-05-gates-without-baselines.md), and [complexity: the gate drops from 15 to 10, and the methods over 7 only go down](../decisions/2026-12-06-complexity-towards-seven.md).

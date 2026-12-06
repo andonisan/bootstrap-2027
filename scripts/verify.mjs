@@ -386,7 +386,7 @@ const STEPS = [
     )),
   },
   {
-    id: 'complexity', name: 'api: complexity gate (CC <= 15, CRAP <= 30)', dependsOn: ['api-coverage'],
+    id: 'complexity', name: 'api: complexity gate (CC <= 10, CRAP <= 30)', dependsOn: ['api-coverage'],
     run: () => functionalWasSkipped() ?? verdict(run('node', ['scripts/check-complexity.mjs', MERGED])),
   },
 

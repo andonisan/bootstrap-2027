@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 
-export const CC_MAX = 15;
+export const CC_MAX = 10;
+export const CC_TARGET = 7;
 export const CRAP_MAX = 30;
 
 export const crap = (cc, coverage) => cc ** 2 * (1 - coverage) ** 3 + cc;

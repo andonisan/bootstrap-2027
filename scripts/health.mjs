@@ -11,7 +11,7 @@ import { branches, commitStage, flakiness } from './health/pipeline.mjs';
 import * as parse from './health/parsers.mjs';
 import { evaluate, exitCode, raise } from './health/ratchet.mjs';
 import { isTest, testsIn } from './change/inventory.mjs';
-import { CC_MAX, CRAP_MAX } from './check-complexity.mjs';
+import { CC_MAX, CC_TARGET, CRAP_MAX } from './check-complexity.mjs';
 
 const HELP = `The project's health, measured from real commands and reports, against the floors in health-baseline.json.
 
@@ -103,9 +103,10 @@ const mutation = (opts) => MUTATION.map(([key, label, file, step]) => {
 function complexity(opts) {
   const s = make('code', 'complexity.offenders', `Methods over CC ${CC_MAX} or CRAP ${CRAP_MAX}`, '', 'max', 'check-complexity.mjs over the merged Cobertura');
   const merged = join(opts.artifacts, '.verify/coverage/merged/Cobertura.xml');
-  if (!existsSync(merged)) return [s.skipped('no merged coverage: run the api-coverage step')];
+  const target = make('code', 'complexity.over-target', `Methods over CC ${CC_TARGET}, the target the gate moves towards`, '', 'max', 'check-complexity.mjs over the merged Cobertura');
+  if (!existsSync(merged)) return [s, target].map((signal) => signal.skipped('no merged coverage: run the api-coverage step'));
   const r = parse.complexityOffenders(readFileSync(merged, 'utf8'));
-  return [s.measured(r.offenders, `${r.methods} methods; worst: ${r.worst.join(', ')}`)];
+  return [s.measured(r.offenders, `${r.methods} methods; worst: ${r.worst.join(', ')}`), target.measured(r.overTarget, `${r.methods} methods`)];
 }
 
 const duplicationSignal = make('code', 'duplication.percentage', 'Duplicated lines', '%', 'max', 'jscpd (.jscpd.json) over src and apps/web/src');

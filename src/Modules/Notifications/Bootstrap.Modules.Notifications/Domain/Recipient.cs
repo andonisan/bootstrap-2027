@@ -18,10 +18,11 @@ internal readonly record struct Recipient : IValueObject<Recipient, string>
             return null;
 
         var address = trimmed.Contains('@', StringComparison.Ordinal) ? trimmed : $"{trimmed}@{domain}";
-        return address.Length <= MaxLength && MailAddress.TryCreate(address, out var parsed) && parsed.Address == address
-            ? new Recipient(address)
-            : null;
+        return IsMailbox(address) ? new Recipient(address) : null;
     }
+
+    private static bool IsMailbox(string address) =>
+        address.Length <= MaxLength && MailAddress.TryCreate(address, out var parsed) && parsed.Address == address;
 
     static Recipient IValueObject<Recipient, string>.FromStore(string value) => new(value);
 
