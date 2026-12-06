@@ -82,13 +82,21 @@ internal sealed class Item : Entity
         if (State == ItemState.Done || DueDate is not { } due)
             return null;
         if (due.Value < today)
-        {
-            if (OverdueNoticeFor == due)
-                return null;
-            OverdueNoticeFor = due;
-            return new ItemOverdue(ListId, Id, Title, Assignee, due, at);
-        }
-        if (due.Value > today.AddDays(1) || DueSoonNoticeFor == due)
+            return NoticeOverdue(due, at);
+        return due.Value > today.AddDays(1) ? null : NoticeDueSoon(due, at);
+    }
+
+    private ItemOverdue? NoticeOverdue(DueDate due, OccurredAt at)
+    {
+        if (OverdueNoticeFor == due)
+            return null;
+        OverdueNoticeFor = due;
+        return new ItemOverdue(ListId, Id, Title, Assignee, due, at);
+    }
+
+    private ItemDueSoon? NoticeDueSoon(DueDate due, OccurredAt at)
+    {
+        if (DueSoonNoticeFor == due)
             return null;
         DueSoonNoticeFor = due;
         return new ItemDueSoon(ListId, Id, Title, Assignee, due, at);

@@ -95,10 +95,15 @@ internal static class IdempotentResponses
     public static (int Status, string? Location, string? Body)? Succeeded(object? result, JsonSerializerOptions json)
     {
         var inner = result is INestedHttpResult { Result: var wrapped } ? wrapped : result;
-        if (inner is not IStatusCodeHttpResult { StatusCode: >= 200 and < 300 and int status })
-            return null;
-        var location = inner.GetType().GetProperty("Location")?.GetValue(inner) as string; // Created<T> and Accepted<T> keep it on a property of their own.
-        var body = (inner as IValueHttpResult)?.Value is { } value ? JsonSerializer.Serialize(value, value.GetType(), json) : null;
-        return (status, location, body);
+        return inner is IStatusCodeHttpResult { StatusCode: >= 200 and < 300 and int status } success
+            ? (status, LocationOf(success), BodyOf(success, json))
+            : null;
     }
+
+    // Created<T> and Accepted<T> keep the location on a property of their own.
+    private static string? LocationOf(IStatusCodeHttpResult result) =>
+        result.GetType().GetProperty("Location")?.GetValue(result) as string;
+
+    private static string? BodyOf(IStatusCodeHttpResult result, JsonSerializerOptions json) =>
+        (result as IValueHttpResult)?.Value is { } value ? JsonSerializer.Serialize(value, value.GetType(), json) : null;
 }

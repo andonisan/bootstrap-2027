@@ -1,6 +1,7 @@
 using System.Net.Mail;
 using Bootstrap.Modules.Notifications.Mail;
-using Microsoft.Extensions.Logging.Abstractions;
+using Bootstrap.UnitTests.Messaging;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Polly.CircuitBreaker;
@@ -11,13 +12,14 @@ public sealed class CircuitBreakingMailSenderTests
 {
     private readonly FakeTimeProvider _clock = new(new DateTimeOffset(2026, 12, 6, 9, 0, 0, TimeSpan.Zero));
     private readonly Server _server = new();
+    private readonly RecordingLoggerProvider _logs = new();
     private readonly CircuitBreakingMailSender _sender;
 
     public CircuitBreakingMailSenderTests() => _sender = new(
         _server,
         Options.Create(new NotificationsOptions { BreakAfterFailures = 3, BreakDuration = TimeSpan.FromSeconds(30) }),
         _clock,
-        NullLogger<CircuitBreakingMailSender>.Instance);
+        new Logger<CircuitBreakingMailSender>(new LoggerFactory([_logs])));
 
     private Task SendAsync() => _sender.SendAsync("ana@bootstrap.test", "Hi", "Hello", TestContext.Current.CancellationToken);
 
@@ -32,6 +34,8 @@ public sealed class CircuitBreakingMailSenderTests
 
         await Assert.ThrowsAsync<BrokenCircuitException>(SendAsync);
         Assert.Equal(3, _server.Calls);
+        var opened = Assert.Single(_logs.Entries);
+        Assert.Equal((LogLevel.Warning, "The SMTP circuit opened: sends fail at once for 00:00:30"), (opened.Level, opened.Message));
     }
 
     [Fact]
@@ -51,6 +55,9 @@ public sealed class CircuitBreakingMailSenderTests
         await SendAsync();
         await SendAsync();
         Assert.Equal(5, _server.Calls);
+        Assert.Equal(
+            [(LogLevel.Warning, "The SMTP circuit opened: sends fail at once for 00:00:30"), (LogLevel.Information, "The SMTP circuit closed: sends go to the server again")],
+            _logs.Entries.Select(entry => (entry.Level, entry.Message)));
     }
 
     [Fact]

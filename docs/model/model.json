@@ -448,12 +448,9 @@
         "ItemAdded",
         "ItemAssigned"
       ],
-      "integrationEvents": [
-        "Assignment"
-      ],
+      "integrationEvents": [],
       "writes": [
-        "todos.Items",
-        "todos.OutboxMessages"
+        "todos.Items"
       ],
       "flags": []
     },
@@ -508,12 +505,8 @@
       "domainEvents": [
         "ItemAssigned"
       ],
-      "integrationEvents": [
-        "Assignment"
-      ],
-      "writes": [
-        "todos.OutboxMessages"
-      ],
+      "integrationEvents": [],
+      "writes": [],
       "flags": []
     },
     {
@@ -559,12 +552,8 @@
       "domainEvents": [
         "ItemCompleted"
       ],
-      "integrationEvents": [
-        "Completion"
-      ],
-      "writes": [
-        "todos.OutboxMessages"
-      ],
+      "integrationEvents": [],
+      "writes": [],
       "flags": []
     },
     {
@@ -692,11 +681,7 @@
           "name": "TodoList.AddItem",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:38"
         }
-      ],
-      "mapsTo": {
-        "name": "Assignment",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:13"
-      }
+      ]
     },
     {
       "name": "ItemCompleted",
@@ -708,11 +693,7 @@
           "name": "Item.Complete",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:48"
         }
-      ],
-      "mapsTo": {
-        "name": "Completion",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:15"
-      }
+      ]
     },
     {
       "name": "ItemDueSoon",
@@ -721,14 +702,10 @@
       "summary": "An open item is due today or tomorrow. Raised once per due date, by the due-date job.",
       "raisedBy": [
         {
-          "name": "Item.NoticeDueDate",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:79"
+          "name": "Item.NoticeDueSoon",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:97"
         }
-      ],
-      "mapsTo": {
-        "name": "DueSoonNotice",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:17"
-      }
+      ]
     },
     {
       "name": "ItemOverdue",
@@ -737,14 +714,10 @@
       "summary": "An open item's due date has passed. Raised once per due date, by the due-date job.",
       "raisedBy": [
         {
-          "name": "Item.NoticeDueDate",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:79"
+          "name": "Item.NoticeOverdue",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:89"
         }
-      ],
-      "mapsTo": {
-        "name": "OverdueNotice",
-        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:19"
-      }
+      ]
     },
     {
       "name": "ItemReopened",
@@ -779,9 +752,7 @@
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Assignment.cs:6",
       "summary": "An item got an assignee, either when it is added with one or when the assignee changes to someone else.",
-      "mappedFrom": [
-        "ItemAssigned"
-      ],
+      "mappedFrom": [],
       "schema": {
         "type": "object",
         "properties": {
@@ -839,9 +810,7 @@
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs:6",
       "summary": "An open item was completed. Completing a done item again is not a new completion.",
-      "mappedFrom": [
-        "ItemCompleted"
-      ],
+      "mappedFrom": [],
       "schema": {
         "type": "object",
         "properties": {
@@ -894,9 +863,7 @@
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/DueSoonNotice.cs:6",
       "summary": "An open item is due today or tomorrow: sent once per due date.",
-      "mappedFrom": [
-        "ItemDueSoon"
-      ],
+      "mappedFrom": [],
       "schema": {
         "type": "object",
         "properties": {
@@ -955,9 +922,7 @@
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/OverdueNotice.cs:6",
       "summary": "An open item's due date has passed: sent once per due date.",
-      "mappedFrom": [
-        "ItemOverdue"
-      ],
+      "mappedFrom": [],
       "schema": {
         "type": "object",
         "properties": {
