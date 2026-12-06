@@ -4,7 +4,7 @@
 // Also: every analyzer suppression in the repository carries its reason on the same line.
 // The diff is against BASE_REF, else the merge base with origin/main, else HEAD (the uncommitted change).
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -36,7 +36,7 @@ const code = counted.length - comments.length;
 const budget = ALLOWANCE + Math.floor(code * RATIO);
 
 const unexplained = [];
-for (const name of (git('ls-files', '-co', '--exclude-standard') ?? '').split('\n').filter((f) => f.endsWith('.cs') && !GENERATED.test(f))) {
+for (const name of (git('ls-files', '-co', '--exclude-standard') ?? '').split('\n').filter((f) => f.endsWith('.cs') && !GENERATED.test(f) && existsSync(join(ROOT, f)))) {
   readFileSync(join(ROOT, name), 'utf8').split('\n').forEach((line, i) => {
     const pragma = /#pragma warning disable/.test(line) && !/\/\/\s*\S/.test(line);
     const attribute = /SuppressMessage\(/.test(line) && !/Justification\s*=/.test(line);

@@ -3,7 +3,9 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Bootstrap.Modules.Todos.Domain;
-using Bootstrap.Modules.Todos.Endpoints;
+using Bootstrap.Modules.Todos.Features.Items;
+using Bootstrap.Modules.Todos.Features.Lists;
+using Bootstrap.Modules.Todos.Features.Lists.UseCases;
 using Bootstrap.Modules.Todos.Telemetry;
 using OpenTelemetry.Metrics;
 

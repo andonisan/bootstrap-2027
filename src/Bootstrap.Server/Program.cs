@@ -6,6 +6,7 @@ using Bootstrap.BuildingBlocks.Modules;
 using Bootstrap.Modules.Notifications;
 using Bootstrap.Modules.Todos;
 using Bootstrap.ServiceDefaults;
+using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,10 +40,20 @@ builder.AddFeatureFlags();
 builder.Services.AddOpenApi(options =>
 {
     options.OpenApiVersion = OpenApiSpecVersion.OpenApi3_1;
+    // Every use case nests a type named Request; its schema is named after the use case (CreateListRequest), as before
+    // the slices, so the published contract keeps its names.
+    options.CreateSchemaReferenceId = type => type.Type is { IsNested: true, Name: "Request", DeclaringType: { } useCase }
+        ? useCase.Name + "Request"
+        : OpenApiOptions.CreateDefaultSchemaReferenceId(type);
     options.AddDocumentTransformer((document, _, _) =>
     {
         document.Info.Title = "Bootstrap API";
         document.Info.Description = "The HTTP API of Bootstrap's modules, described by ASP.NET Core from the endpoints.";
+        // Paths in route order, not in the order the use cases are mapped, so renaming a use case leaves the contract as it is.
+        var paths = new OpenApiPaths();
+        foreach (var (route, item) in document.Paths.OrderBy(path => path.Key, StringComparer.Ordinal))
+            paths.Add(route, item);
+        document.Paths = paths;
         return Task.CompletedTask;
     });
 });
@@ -78,5 +89,3 @@ foreach (var module in modules)
     module.MapEndpoints(app);
 
 await app.RunAsync();
-
-public partial class Program;

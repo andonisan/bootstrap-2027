@@ -1,11 +1,8 @@
 using Bootstrap.Modules.Todos.Domain;
 
-namespace Bootstrap.Modules.Todos.Endpoints;
+namespace Bootstrap.Modules.Todos.Features.Items;
 
-internal sealed record ListSummary(Guid Id, string Name, int ItemCount, int DoneCount);
-
-internal sealed record ListDetails(Guid Id, string Name, IReadOnlyList<ItemView> Items);
-
+/// <summary>An item as the API answers it, with whether it is overdue today.</summary>
 internal sealed record ItemView(
     Guid Id,
     string Title,

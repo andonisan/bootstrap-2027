@@ -6,7 +6,7 @@ date: 2026-12-05
 supersedes: []
 superseded-by: null
 enforced-by: [model, api-build, loop-test]
-scope: ["docs/contracts/**", scripts/model.mjs, "scripts/model/**", "src/Bootstrap.Server/**", "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/**", "scripts/site/**", scripts/site.mjs]
+scope: ["docs/contracts/**", scripts/model.mjs, "scripts/model/**", "src/Bootstrap.Server/**", "src/Modules/Todos/Bootstrap.Modules.Todos/Features/**", "scripts/site/**", scripts/site.mjs]
 modules: [Todos, Notifications]
 tags: [architecture, docs, messaging, api]
 ---

@@ -17,7 +17,7 @@ public sealed class LayerTests
     {
         var rule = Types().That().ResideInNamespaceOrBelow($"{module}.Domain")
             .Should().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow($"{module}.Persistence")
-            .AndShould().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow($"{module}.Endpoints")
+            .AndShould().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow($"{module}.Features")
             .AndShould().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow("Microsoft.EntityFrameworkCore")
             .AndShould().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow("Microsoft.AspNetCore");
 
@@ -29,7 +29,7 @@ public sealed class LayerTests
     public void Persistence_does_not_know_the_endpoints(string module)
     {
         var rule = Types().That().ResideInNamespaceOrBelow($"{module}.Persistence")
-            .Should().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow($"{module}.Endpoints");
+            .Should().NotDependOnAnyTypesThat().ResideInNamespaceOrBelow($"{module}.Features");
 
         Assert.True(rule.HasNoViolations(Architecture), Describe(rule));
     }

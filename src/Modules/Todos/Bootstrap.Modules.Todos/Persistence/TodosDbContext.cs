@@ -13,6 +13,10 @@ internal sealed class TodosDbContext(DbContextOptions<TodosDbContext> options) :
 
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
+    /// <summary>The list with its items, tracked, or null.</summary>
+    public Task<TodoList?> FindListAsync(ListId listId, CancellationToken cancellationToken) =>
+        Lists.Include(list => list.Items).FirstOrDefaultAsync(list => list.Id == listId, cancellationToken);
+
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
         this.TouchChangedAggregates();

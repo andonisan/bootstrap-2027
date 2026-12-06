@@ -109,7 +109,7 @@
       "name": "Todos",
       "project": "src/Modules/Todos/Bootstrap.Modules.Todos",
       "moduleClass": "TodosModule",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:15",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:16",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "schema": "todos",
       "tables": [
@@ -153,8 +153,8 @@
       "module": "Todos",
       "method": "GET",
       "route": "/api/lists",
-      "handler": "ListEndpoints.GetListsAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:19",
+      "handler": "GetLists.AddRoutes (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetLists.cs:9",
       "domainMethods": [],
       "domainEvents": [],
       "integrationEvents": [],
@@ -165,8 +165,8 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists",
-      "handler": "ListEndpoints.CreateListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21",
+      "handler": "CreateList.AddRoutes (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs:12",
       "domainMethods": [
         {
           "name": "CreatedAt.Now",
@@ -200,8 +200,8 @@
       "module": "Todos",
       "method": "GET",
       "route": "/api/lists/{listId:guid}",
-      "handler": "ListEndpoints.GetListAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:24",
+      "handler": "GetList.AddRoutes (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetList.cs:10",
       "domainMethods": [
         {
           "name": "DueDate.HasPassed",
@@ -221,8 +221,8 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items",
-      "handler": "ItemEndpoints.AddItemAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:27",
+      "handler": "AddItem.AddRoutes (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AddItem.cs:12",
       "domainMethods": [
         {
           "name": "Assignee.Create",
@@ -293,8 +293,8 @@
       "module": "Todos",
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/assignee",
-      "handler": "ItemEndpoints.AssignItemAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:39",
+      "handler": "AssignItem.AddRoutes (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AssignItem.cs:9",
       "domainMethods": [
         {
           "name": "Assignee.Create",
@@ -356,8 +356,8 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/complete",
-      "handler": "ItemEndpoints.CompleteItemAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:33",
+      "handler": "CompleteItem.AddRoutes (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/CompleteItem.cs:8",
       "domainMethods": [
         {
           "name": "CompletedAt.Now",
@@ -411,8 +411,8 @@
       "module": "Todos",
       "method": "PUT",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/due-date",
-      "handler": "ItemEndpoints.SetItemDueDateAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:44",
+      "handler": "SetDueDate.AddRoutes (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/SetDueDate.cs:9",
       "domainMethods": [
         {
           "name": "CreatedAt.Until",
@@ -458,8 +458,8 @@
       "module": "Todos",
       "method": "POST",
       "route": "/api/lists/{listId:guid}/items/{itemId:guid}/reopen",
-      "handler": "ItemEndpoints.ReopenItemAsync",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:36",
+      "handler": "ReopenItem.AddRoutes (lambda)",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/ReopenItem.cs:8",
       "domainMethods": [
         {
           "name": "CreatedAt.Until",

@@ -3,7 +3,9 @@ using System.Net.Http.Json;
 using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Todos.Domain;
-using Bootstrap.Modules.Todos.Endpoints;
+using Bootstrap.Modules.Todos.Features.Items;
+using Bootstrap.Modules.Todos.Features.Lists;
+using Bootstrap.Modules.Todos.Features.Lists.UseCases;
 using Bootstrap.Modules.Todos.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -47,7 +49,7 @@ public sealed class TodosApiTests(ApiFixture api)
         var item = await AddItemAsync(list.Id, new { title = "Book the van", dueDate = "2027-03-01", assignee = "user-1" });
 
         var completed = await _client.PostAsync($"/api/lists/{list.Id}/items/{item.Id}/complete", null, Ct);
-        var details = await _client.GetFromJsonAsync<ListDetails>($"/api/lists/{list.Id}", Ct);
+        var details = await _client.GetFromJsonAsync<GetList.ListDetails>($"/api/lists/{list.Id}", Ct);
         var lists = await _client.GetFromJsonAsync<ListSummary[]>("/api/lists", Ct);
 
         Assert.Equal(HttpStatusCode.OK, completed.StatusCode);
@@ -85,7 +87,7 @@ public sealed class TodosApiTests(ApiFixture api)
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
-        Assert.Contains(nameof(CreateListRequest.Name), problem!.Errors.Keys);
+        Assert.Contains(nameof(CreateList.Request.Name), problem!.Errors.Keys);
     }
 
     [Fact]
@@ -141,7 +143,7 @@ public sealed class TodosApiTests(ApiFixture api)
         var codes = responses.Select(response => response.StatusCode).ToArray();
         Assert.Single(codes, HttpStatusCode.Created);
         Assert.All(codes, code => Assert.Contains(code, new[] { HttpStatusCode.Created, HttpStatusCode.Conflict, HttpStatusCode.UnprocessableEntity }));
-        var details = await _client.GetFromJsonAsync<ListDetails>($"/api/lists/{list.Id}", Ct);
+        var details = await _client.GetFromJsonAsync<GetList.ListDetails>($"/api/lists/{list.Id}", Ct);
         Assert.Equal(TodoList.MaxItems, details!.Items.Count);
     }
 
@@ -163,7 +165,7 @@ public sealed class TodosApiTests(ApiFixture api)
 
         Assert.Equal("Mine", saved.OrThrow().Title.Value);
         Assert.True(refused is Error error && error == TodosErrors.ListChanged);
-        var details = await _client.GetFromJsonAsync<ListDetails>($"/api/lists/{list.Id}", Ct);
+        var details = await _client.GetFromJsonAsync<GetList.ListDetails>($"/api/lists/{list.Id}", Ct);
         Assert.Equal(["Mine"], details!.Items.Select(item => item.Title));
     }
 }

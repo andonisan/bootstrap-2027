@@ -24,18 +24,18 @@ specifications:
     path: asyncapi.json
     name: Integration events (AsyncAPI)
 ---
-Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:15`. The module's tables: `todos.Items`, `todos.Lists`, `todos.OutboxMessages`.
+Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:16`. The module's tables: `todos.Items`, `todos.Lists`, `todos.OutboxMessages`.
 
 ## Endpoints
 
-- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:19`)
-- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:21`)
-- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:24`)
-- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:27`): sends Assignment through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:39`): sends Assignment through `todos.OutboxMessages`
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:33`): sends Completion through `todos.OutboxMessages`
-- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:44`), behind the flag `due-dates`
-- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Endpoints/TodosEndpoints.cs:36`)
+- `GET /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetLists.cs:9`)
+- `POST /api/lists` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs:12`)
+- `GET /api/lists/{listId:guid}` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/GetList.cs:10`)
+- `POST /api/lists/{listId:guid}/items` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AddItem.cs:12`): sends Assignment through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AssignItem.cs:9`): sends Assignment through `todos.OutboxMessages`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/CompleteItem.cs:8`): sends Completion through `todos.OutboxMessages`
+- `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/SetDueDate.cs:9`), behind the flag `due-dates`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/ReopenItem.cs:8`)
 
 ## Decisions
 

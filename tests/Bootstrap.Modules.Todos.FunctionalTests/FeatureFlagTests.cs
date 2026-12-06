@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using Bootstrap.Modules.Todos.Endpoints;
+using Bootstrap.Modules.Todos.Features.Items;
+using Bootstrap.Modules.Todos.Features.Lists;
+using Bootstrap.Modules.Todos.Features.Lists.UseCases;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -54,7 +56,7 @@ public sealed class FeatureFlagTests(ApiFixture api)
         {
             var features = await _client.GetFromJsonAsync<string[]>("/api/features", Ct);
             var hidden = await _client.PutAsJsonAsync($"{item}/due-date", new { dueDate = "2027-04-01" }, Ct);
-            var details = await _client.GetFromJsonAsync<ListDetails>(list, Ct);
+            var details = await _client.GetFromJsonAsync<GetList.ListDetails>(list, Ct);
 
             Assert.DoesNotContain("due-dates", features!);
             Assert.Equal(HttpStatusCode.NotFound, hidden.StatusCode);

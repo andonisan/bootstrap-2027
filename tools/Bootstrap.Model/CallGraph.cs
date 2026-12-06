@@ -132,7 +132,7 @@ internal sealed class CallGraph
             var info = model.GetSymbolInfo(invocation);
             if ((info.Symbol ?? info.CandidateSymbols.FirstOrDefault()) is not IMethodSymbol target)
                 continue;
-            var called = (target.ReducedFrom ?? target).OriginalDefinition;
+            var called = Called(target);
             if (called.Locations.Any(location => location.IsInSource))
                 facts.Calls.Add(called);
             if (SinkOf(model, invocation, target) is { } sink)
@@ -146,6 +146,16 @@ internal sealed class CallGraph
                 facts.Sinks.Add(new Sink("write", table, at));
         }
         return facts;
+    }
+
+    /// <summary>
+    /// The method a call names. A member of a generic interface keeps its type arguments, so a call through
+    /// <c>ICommandHandler&lt;CompleteItem.Command, ItemView&gt;</c> reaches that command's handler and no other.
+    /// </summary>
+    private static IMethodSymbol Called(IMethodSymbol target)
+    {
+        var method = target.ReducedFrom ?? target;
+        return method.ContainingType is { TypeKind: TypeKind.Interface, IsGenericType: true } ? method : method.OriginalDefinition;
     }
 
     private Sink? SinkOf(SemanticModel model, InvocationExpressionSyntax invocation, IMethodSymbol target)
