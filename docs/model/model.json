@@ -132,6 +132,7 @@
         "feature-flags-in-code",
         "flags-managed-from-a-screen",
         "module-diagram-from-code",
+        "nuget-locked-and-mapped",
         "postgresql-instead-of-sql-server",
         "results-and-a-domain-without-primitives",
         "sign-in-through-a-bff",
@@ -161,6 +162,7 @@
         "mail-through-mailpit",
         "module-diagram-from-code",
         "notifications-under-chaos",
+        "nuget-locked-and-mapped",
         "one-model-from-the-code",
         "outbox-in-process",
         "outbox-traces",
@@ -195,6 +197,7 @@
         "flags-managed-from-a-screen",
         "idempotency-key-on-creating-posts",
         "module-diagram-from-code",
+        "nuget-locked-and-mapped",
         "observability-ideas-from-estimations",
         "one-model-from-the-code",
         "outbox-in-process",
@@ -1342,6 +1345,12 @@
       "title": "An Idempotency-Key on the POSTs that create, stored in the command's transaction",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-idempotency-key-on-creating-posts.md"
+    },
+    {
+      "id": "nuget-locked-and-mapped",
+      "title": "NuGet packages: lock files, one mapped source, and the assets each package needs",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-nuget-locked-and-mapped.md"
     },
     {
       "id": "postgresql-instead-of-sql-server",
