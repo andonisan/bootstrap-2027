@@ -1,0 +1,16 @@
+<Project>
+
+  <!-- Libraries the code calls and nothing more: NuGet gives them compile and runtime assets only, so a later version
+       cannot bring build targets or analyzers that run in the build. Packages whose build, analyzer or source-generator
+       assets the build uses are listed apart. scripts/check-nuget.mjs fails on a package in neither list;
+       docs/decisions/2026-12-06-nuget-locked-and-mapped.md says why. -->
+  <ItemGroup>
+    <BootstrapLibraryPackage Include="Aspire.Keycloak.Authentication;FluentValidation;Microsoft.EntityFrameworkCore.Relational;Microsoft.Extensions.Caching.Hybrid;Microsoft.Extensions.ServiceDiscovery;Microsoft.Extensions.TimeProvider.Testing;Microsoft.AspNetCore.TestHost;Microsoft.FeatureManagement;Npgsql;Npgsql.EntityFrameworkCore.PostgreSQL;OpenTelemetry;OpenTelemetry.Exporter.InMemory;OpenTelemetry.Exporter.OpenTelemetryProtocol;OpenTelemetry.Extensions.Hosting;OpenTelemetry.Instrumentation.Http;OpenTelemetry.Instrumentation.Runtime;Polly.Core;Respawn;TngTech.ArchUnitNET;Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <BootstrapBuildPackage Include="Aspire.Hosting.AppHost;Aspire.Hosting.Dotnet;Aspire.Hosting.JavaScript;Aspire.Hosting.Keycloak;Aspire.Hosting.PostgreSQL;Aspire.Hosting.Testing;Aspire.Npgsql.EntityFrameworkCore.PostgreSQL;CommunityToolkit.Aspire.Hosting.MailPit;Microsoft.AspNetCore.Mvc.Testing;Microsoft.AspNetCore.OpenApi;Microsoft.CodeAnalysis.Analyzers;Microsoft.CodeAnalysis.CSharp;Microsoft.CodeAnalysis.Workspaces.MSBuild;Microsoft.EntityFrameworkCore.Design;Microsoft.Extensions.ApiDescription.Server;Microsoft.Extensions.Http.Resilience;Reqnroll.xunit.v3;coverlet.MTP;xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Update="@(BootstrapLibraryPackage)" IncludeAssets="compile;runtime" />
+  </ItemGroup>
+
+</Project>

@@ -13,7 +13,7 @@ export const STEP_GROUPS = [
   ['Architecture and analyzers', ['web-lint', 'web-fsd', 'test-architecture', 'test-analyzers', 'sonar-rules', 'complexity',
     'duplication', 'modules-diagram', 'module-coupling', 'contrast']],
   ['Anti-slop and prose', ['slopwatch', 'aislop', 'prose', 'slopcheck', 'ai-guard', 'comments', 'markdown', 'pr-template']],
-  ['Security', ['semgrep', 'gitleaks', 'trivy', 'sbom', 'loop-lint']],
+  ['Security', ['semgrep', 'gitleaks', 'trivy', 'sbom', 'nuget', 'loop-lint']],
   ['Model, catalog and decisions', ['model', 'decisions', 'practices', 'flags']],
   ['Health and public-ready', ['health', 'public-ready']],
 ];

@@ -281,7 +281,7 @@ async function sbom() {
   rmSync(SBOM, { recursive: true, force: true });
   mkdirSync(SBOM, { recursive: true });
   const restored = await all(
-    () => run('dotnet', ['restore', 'Bootstrap.slnx', '--use-lock-file'], { cwd: tree }),
+    () => run('dotnet', ['restore', 'Bootstrap.slnx', '--locked-mode'], { cwd: tree }),
     () => run('pnpm', ['install', '--frozen-lockfile', '--prefer-offline', '--ignore-scripts'], { cwd: tree }),
   );
   if (!restored) return FAIL;
@@ -322,9 +322,10 @@ const STEPS = [
   { id: 'contrast', name: 'design: token contrast matches DESIGN.md', run: () => verdict(run('node', ['scripts/check-contrast.mjs'])) },
 
   {
-    id: 'api-restore', name: 'api: tool restore and restore',
-    run: () => verdict(all(() => dotnet('tool', 'restore'), () => dotnet('restore', 'Bootstrap.slnx'))),
+    id: 'api-restore', name: 'api: tool restore and restore against the committed lock files (--locked-mode)',
+    run: () => verdict(all(() => dotnet('tool', 'restore'), () => dotnet('restore', 'Bootstrap.slnx', '--locked-mode'))),
   },
+  { id: 'nuget', name: 'nuget: feeds cleared and mapped, a lock file per project, every package a library or a build package', run: () => verdict(run('node', ['scripts/check-nuget.mjs'])) },
   { id: 'sonar-rules', name: 'api: Sonar rule list is current', dependsOn: ['api-restore'], run: () => verdict(run('node', ['scripts/sonar-rules.mjs', '--check'])) },
   {
     id: 'api-build', name: 'api: build (Release, warnings as errors, code style)', dependsOn: ['api-restore'],
