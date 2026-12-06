@@ -30,6 +30,12 @@ internal sealed class Item : Entity
 
     public CompletedAt? CompletedAt { get; private set; }
 
+    /// <summary>The due date the item was last said to be due soon for: once per due date.</summary>
+    public DueDate? DueSoonNoticeFor { get; private set; }
+
+    /// <summary>The due date the item was last said to be overdue for: once per due date.</summary>
+    public DueDate? OverdueNoticeFor { get; private set; }
+
     public ItemState State => CompletedAt is null ? ItemState.Open : ItemState.Done;
 
     public DueStatus DueStatusAt(TimeProvider clock) =>
@@ -65,4 +71,26 @@ internal sealed class Item : Entity
     }
 
     internal void SetDueDate(DueDate? dueDate) => DueDate = dueDate;
+
+    /// <summary>
+    /// The notice an open item is owed on the day of <paramref name="at"/>: overdue once its due date has passed, due soon on
+    /// the day before and on the day itself. Each notice is given once per due date, so a new due date gets its own.
+    /// </summary>
+    internal IDomainEvent? NoticeDueDate(OccurredAt at)
+    {
+        var today = DateOnly.FromDateTime(at.Value.UtcDateTime);
+        if (State == ItemState.Done || DueDate is not { } due)
+            return null;
+        if (due.Value < today)
+        {
+            if (OverdueNoticeFor == due)
+                return null;
+            OverdueNoticeFor = due;
+            return new ItemOverdue(ListId, Id, Title, Assignee, due, at);
+        }
+        if (due.Value > today.AddDays(1) || DueSoonNoticeFor == due)
+            return null;
+        DueSoonNoticeFor = due;
+        return new ItemDueSoon(ListId, Id, Title, Assignee, due, at);
+    }
 }

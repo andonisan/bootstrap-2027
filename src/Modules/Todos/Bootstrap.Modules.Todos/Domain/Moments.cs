@@ -62,4 +62,9 @@ internal readonly record struct DueDate : IValueObject<DueDate, DateOnly>
     static DueDate IValueObject<DueDate, DateOnly>.FromStore(DateOnly value) => new(value);
 
     public bool HasPassed(TimeProvider clock) => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime) > Value;
+
+    /// <summary>Earlier than <paramref name="right"/>; EF translates it to a comparison of the stored dates.</summary>
+    public static bool operator <(DueDate left, DueDate right) => left.Value < right.Value;
+
+    public static bool operator >(DueDate left, DueDate right) => left.Value > right.Value;
 }

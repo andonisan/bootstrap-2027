@@ -33,6 +33,20 @@ public sealed class NotificationTests
     }
 
     [Fact]
+    public void A_due_date_notice_says_when_the_item_is_due()
+    {
+        var item = new DueMention("Pay the rent", new DateOnly(2027, 3, 2));
+
+        var soon = Notification.ItemDueSoon(Message, Ana, item, Sent);
+        var overdue = Notification.ItemOverdue(Message, Ana, item, Sent);
+
+        Assert.Equal(("Due soon: Pay the rent", "The item \"Pay the rent\", assigned to you, is due on March 2, 2027."), (soon.Subject.Value, soon.Body.Value));
+        Assert.Equal(("Overdue: Pay the rent", "The item \"Pay the rent\", assigned to you, was due on March 2, 2027 and is not done."), (overdue.Subject.Value, overdue.Body.Value));
+        Assert.Equal((Message, Ana, Now), (overdue.MessageId, overdue.Recipient, overdue.SentAt.Value));
+        Assert.Equal((Message, Ana, Now), (soon.MessageId, soon.Recipient, soon.SentAt.Value));
+    }
+
+    [Fact]
     public void A_completion_says_the_item_is_done()
     {
         var notification = Notification.ItemCompleted(Message, Ana, new ItemMention("Book the van", null), Sent);

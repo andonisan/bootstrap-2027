@@ -62,6 +62,13 @@ internal sealed class TodoList : AggregateRoot
         return null;
     });
 
+    /// <summary>Raises the due-soon and overdue notices its open items are owed on the day of <paramref name="at"/>.</summary>
+    public void NoticeDueDates(OccurredAt at)
+    {
+        foreach (var notice in _items.Select(item => item.NoticeDueDate(at)).OfType<IDomainEvent>())
+            Raise(notice);
+    }
+
     private Result<Item> Change(ItemId itemId, Func<Item, IDomainEvent?> change)
     {
         if (FindItem(itemId) is not { } item)

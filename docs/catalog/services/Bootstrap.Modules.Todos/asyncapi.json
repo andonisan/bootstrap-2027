@@ -31,6 +31,26 @@
           "$ref": "#/components/messages/Completion"
         }
       }
+    },
+    "DueSoonNotice": {
+      "address": "Bootstrap.Modules.Todos.Contracts.DueSoonNotice",
+      "title": "DueSoonNotice",
+      "description": "Rows of todos.OutboxMessages whose type is Bootstrap.Modules.Todos.Contracts.DueSoonNotice. The dispatcher of the same process reads them and calls the handlers of Notifications.",
+      "messages": {
+        "DueSoonNotice": {
+          "$ref": "#/components/messages/DueSoonNotice"
+        }
+      }
+    },
+    "OverdueNotice": {
+      "address": "Bootstrap.Modules.Todos.Contracts.OverdueNotice",
+      "title": "OverdueNotice",
+      "description": "Rows of todos.OutboxMessages whose type is Bootstrap.Modules.Todos.Contracts.OverdueNotice. The dispatcher of the same process reads them and calls the handlers of Notifications.",
+      "messages": {
+        "OverdueNotice": {
+          "$ref": "#/components/messages/OverdueNotice"
+        }
+      }
     }
   },
   "operations": {
@@ -105,6 +125,78 @@
           "name": "Notifications"
         }
       ]
+    },
+    "Todos.send.DueSoonNotice": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/DueSoonNotice"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/DueSoonNotice/messages/DueSoonNotice"
+        }
+      ],
+      "summary": "Todos sends DueSoonNotice.",
+      "description": "Mapped from ItemDueSoon when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
+      "tags": [
+        {
+          "name": "Todos"
+        }
+      ]
+    },
+    "Notifications.receive.DueSoonNotice": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/DueSoonNotice"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/DueSoonNotice/messages/DueSoonNotice"
+        }
+      ],
+      "summary": "Notifications handles DueSoonNotice with NotifyAssignee.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:31), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:33. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "tags": [
+        {
+          "name": "Notifications"
+        }
+      ]
+    },
+    "Todos.send.OverdueNotice": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/OverdueNotice"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/OverdueNotice/messages/OverdueNotice"
+        }
+      ],
+      "summary": "Todos sends OverdueNotice.",
+      "description": "Mapped from ItemOverdue when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
+      "tags": [
+        {
+          "name": "Todos"
+        }
+      ]
+    },
+    "Notifications.receive.OverdueNotice": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/OverdueNotice"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/OverdueNotice/messages/OverdueNotice"
+        }
+      ],
+      "summary": "Notifications handles OverdueNotice with NotifyAssignee.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:36), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:34. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "tags": [
+        {
+          "name": "Notifications"
+        }
+      ]
     }
   },
   "components": {
@@ -127,6 +219,26 @@
         "contentType": "application/json",
         "payload": {
           "$ref": "#/components/schemas/Completion"
+        }
+      },
+      "DueSoonNotice": {
+        "name": "DueSoonNotice",
+        "title": "DueSoonNotice",
+        "summary": "An open item is due today or tomorrow: sent once per due date.",
+        "description": "Bootstrap.Modules.Todos.Contracts.DueSoonNotice (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/DueSoonNotice.cs:6), serialized with the outbox's JSON options.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/DueSoonNotice"
+        }
+      },
+      "OverdueNotice": {
+        "name": "OverdueNotice",
+        "title": "OverdueNotice",
+        "summary": "An open item's due date has passed: sent once per due date.",
+        "description": "Bootstrap.Modules.Todos.Contracts.OverdueNotice (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/OverdueNotice.cs:6), serialized with the outbox's JSON options.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/OverdueNotice"
         }
       }
     },
@@ -213,6 +325,94 @@
           "assignee"
         ],
         "title": "Completion"
+      },
+      "DueSoonNotice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "listId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "listId",
+          "itemId",
+          "title",
+          "assignee",
+          "dueDate"
+        ],
+        "title": "DueSoonNotice"
+      },
+      "OverdueNotice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "listId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "listId",
+          "itemId",
+          "title",
+          "assignee",
+          "dueDate"
+        ],
+        "title": "OverdueNotice"
       }
     }
   }

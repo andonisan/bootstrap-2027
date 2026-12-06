@@ -69,11 +69,21 @@ internal readonly record struct Body : IValueObject<Body, string>
         return new($"The item \"{item.Title}\" is now assigned to you.{due}");
     }
 
+    public static Body DueSoonFor(DueMention item) => new($"The item \"{item.Title}\", assigned to you, is due on {item.Day}.");
+
+    public static Body OverdueFor(DueMention item) => new($"The item \"{item.Title}\", assigned to you, was due on {item.Day} and is not done.");
+
     public static Body CompletedFor(ItemMention item) => new($"The item \"{item.Title}\", assigned to you, is done.");
 
     static Body IValueObject<Body, string>.FromStore(string value) => new(value);
 
     public override string ToString() => Value;
+}
+
+/// <summary>The item a due-date mail is about, with the day it is due.</summary>
+internal readonly record struct DueMention(string Title, DateOnly DueDate) : IValueObject
+{
+    public string Day => DueDate.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture);
 }
 
 /// <summary>The item a mail is about, as the integration event describes it.</summary>

@@ -14,6 +14,10 @@ internal static class TodosIntegrationEvents
             Guid.CreateVersion7(e.OccurredAt.Value), e.OccurredAt.Value, e.ListId.Value, e.ItemId.Value, e.Title.Value, e.Assignee.Value, e.DueDate?.Value),
         ItemCompleted e => new Completion(
             Guid.CreateVersion7(e.OccurredAt.Value), e.OccurredAt.Value, e.ListId.Value, e.ItemId.Value, e.Title.Value, e.Assignee?.Value),
+        ItemDueSoon e => new DueSoonNotice(
+            Guid.CreateVersion7(e.OccurredAt.Value), e.OccurredAt.Value, e.ListId.Value, e.ItemId.Value, e.Title.Value, e.Assignee?.Value, e.DueDate.Value),
+        ItemOverdue e => new OverdueNotice(
+            Guid.CreateVersion7(e.OccurredAt.Value), e.OccurredAt.Value, e.ListId.Value, e.ItemId.Value, e.Title.Value, e.Assignee?.Value, e.DueDate.Value),
         _ => null,
     };
 }

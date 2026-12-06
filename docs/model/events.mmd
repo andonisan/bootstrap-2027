@@ -16,11 +16,15 @@ flowchart LR
     de_ItemAdded(["ItemAdded"])
     de_ItemAssigned(["ItemAssigned"])
     de_ItemCompleted(["ItemCompleted"])
+    de_ItemDueSoon(["ItemDueSoon"])
+    de_ItemOverdue(["ItemOverdue"])
     de_ItemReopened(["ItemReopened"])
     de_ListCreated(["ListCreated"])
   end
   ie_Assignment{{"Assignment"}}
   ie_Completion{{"Completion"}}
+  ie_DueSoonNotice{{"DueSoonNotice"}}
+  ie_OverdueNotice{{"OverdueNotice"}}
   fx_mail_SMTP[/"mail: SMTP"/]
   fx_write_notifications_InboxMessages[("notifications.InboxMessages")]
   fx_write_notifications_Notifications[("notifications.Notifications")]
@@ -33,8 +37,12 @@ flowchart LR
   ep_POST__api_lists__listId_guid__items__itemId_guid__reopen --> de_ItemReopened
   de_ItemAssigned -- "outbox todos.OutboxMessages" --> ie_Assignment
   de_ItemCompleted -- "outbox todos.OutboxMessages" --> ie_Completion
+  de_ItemDueSoon -- "outbox todos.OutboxMessages" --> ie_DueSoonNotice
+  de_ItemOverdue -- "outbox todos.OutboxMessages" --> ie_OverdueNotice
   ie_Assignment --> h_Notifications_NotifyAssignee
   h_Notifications_NotifyAssignee -. mail .-> fx_mail_SMTP
   h_Notifications_NotifyAssignee -. write .-> fx_write_notifications_InboxMessages
   h_Notifications_NotifyAssignee -. write .-> fx_write_notifications_Notifications
   ie_Completion --> h_Notifications_NotifyAssignee
+  ie_DueSoonNotice --> h_Notifications_NotifyAssignee
+  ie_OverdueNotice --> h_Notifications_NotifyAssignee

@@ -154,6 +154,7 @@
         "context-map-declared-in-code",
         "contracts-from-the-code",
         "domain-glossaries",
+        "due-date-notices-from-a-job",
         "executable-specifications-in-gherkin",
         "mail-through-mailpit",
         "module-boundaries",
@@ -185,6 +186,7 @@
         "context-map-declared-in-code",
         "contracts-from-the-code",
         "domain-glossaries",
+        "due-date-notices-from-a-job",
         "executable-specifications-in-gherkin",
         "feature-flags-in-code",
         "flags-managed-from-a-screen",
@@ -210,7 +212,9 @@
       "publishedLanguage": "Bootstrap.Modules.Todos.Contracts",
       "events": [
         "Assignment",
-        "Completion"
+        "Completion",
+        "DueSoonNotice",
+        "OverdueNotice"
       ],
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/ContextMap.cs:4"
     }
@@ -369,7 +373,7 @@
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
         }
       ],
       "domainEvents": [],
@@ -406,11 +410,11 @@
         },
         {
           "name": "Item.Create",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:38"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:44"
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
         },
         {
           "name": "ItemDraft.Create",
@@ -471,11 +475,11 @@
         },
         {
           "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:60"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:66"
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
         },
         {
           "name": "OccurredAt.Now",
@@ -491,7 +495,7 @@
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:65"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:72"
         },
         {
           "name": "TodoList.FindItem",
@@ -526,11 +530,11 @@
         },
         {
           "name": "Item.Complete",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:42"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:48"
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
         },
         {
           "name": "OccurredAt.From",
@@ -538,7 +542,7 @@
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:65"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:72"
         },
         {
           "name": "TodoList.CompleteItem",
@@ -577,15 +581,15 @@
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
         },
         {
           "name": "Item.SetDueDate",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:67"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:73"
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:65"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:72"
         },
         {
           "name": "TodoList.FindItem",
@@ -616,11 +620,11 @@
         },
         {
           "name": "Item.DueStatusAt",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:35"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:41"
         },
         {
           "name": "Item.Reopen",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:51"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:57"
         },
         {
           "name": "OccurredAt.Now",
@@ -628,7 +632,7 @@
         },
         {
           "name": "TodoList.Change",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:65"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:72"
         },
         {
           "name": "TodoList.FindItem",
@@ -663,7 +667,7 @@
     {
       "name": "ItemAdded",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:14",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:20",
       "summary": "Raised before ItemAssigned when the new item has an assignee. Only the module counts it.",
       "raisedBy": [
         {
@@ -679,7 +683,7 @@
       "raisedBy": [
         {
           "name": "Item.AssignTo",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:60"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:66"
         },
         {
           "name": "TodoList.AddItem",
@@ -699,12 +703,44 @@
       "raisedBy": [
         {
           "name": "Item.Complete",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:42"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:48"
         }
       ],
       "mapsTo": {
         "name": "Completion",
         "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:15"
+      }
+    },
+    {
+      "name": "ItemDueSoon",
+      "module": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:14",
+      "summary": "An open item is due today or tomorrow. Raised once per due date, by the due-date job.",
+      "raisedBy": [
+        {
+          "name": "Item.NoticeDueDate",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:79"
+        }
+      ],
+      "mapsTo": {
+        "name": "DueSoonNotice",
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:17"
+      }
+    },
+    {
+      "name": "ItemOverdue",
+      "module": "Todos",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:17",
+      "summary": "An open item's due date has passed. Raised once per due date, by the due-date job.",
+      "raisedBy": [
+        {
+          "name": "Item.NoticeDueDate",
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:79"
+        }
+      ],
+      "mapsTo": {
+        "name": "OverdueNotice",
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:19"
       }
     },
     {
@@ -715,14 +751,14 @@
       "raisedBy": [
         {
           "name": "Item.Reopen",
-          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:51"
+          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:57"
         }
       ]
     },
     {
       "name": "ListCreated",
       "module": "Todos",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:17",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/ItemEvents.cs:23",
       "summary": "Raised by TodoList.Create. No integration event follows it: only the module counts it.",
       "raisedBy": [
         {
@@ -847,6 +883,128 @@
         "outbox-in-process",
         "results-and-a-domain-without-primitives"
       ]
+    },
+    {
+      "name": "DueSoonNotice",
+      "fullName": "Bootstrap.Modules.Todos.Contracts.DueSoonNotice",
+      "owner": "Todos",
+      "contracts": "Bootstrap.Modules.Todos.Contracts",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/DueSoonNotice.cs:6",
+      "summary": "An open item is due today or tomorrow: sent once per due date.",
+      "mappedFrom": [
+        "ItemDueSoon"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "listId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "listId",
+          "itemId",
+          "title",
+          "assignee",
+          "dueDate"
+        ],
+        "title": "DueSoonNotice"
+      },
+      "decisions": [
+        "boot003-integration-event-ownership",
+        "due-date-notices-from-a-job",
+        "outbox-in-process",
+        "results-and-a-domain-without-primitives"
+      ]
+    },
+    {
+      "name": "OverdueNotice",
+      "fullName": "Bootstrap.Modules.Todos.Contracts.OverdueNotice",
+      "owner": "Todos",
+      "contracts": "Bootstrap.Modules.Todos.Contracts",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/OverdueNotice.cs:6",
+      "summary": "An open item's due date has passed: sent once per due date.",
+      "mappedFrom": [
+        "ItemOverdue"
+      ],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "listId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "listId",
+          "itemId",
+          "title",
+          "assignee",
+          "dueDate"
+        ],
+        "title": "OverdueNotice"
+      },
+      "decisions": [
+        "boot003-integration-event-ownership",
+        "due-date-notices-from-a-job",
+        "outbox-in-process",
+        "results-and-a-domain-without-primitives"
+      ]
     }
   ],
   "handlers": [
@@ -855,7 +1013,7 @@
       "module": "Notifications",
       "event": "Assignment",
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:21",
-      "summary": "Mails an item's assignee when the item is assigned to them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
+      "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
         "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:31"
       ],
@@ -874,7 +1032,7 @@
         {
           "kind": "write",
           "target": "notifications.InboxMessages",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:45",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:55",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync"
@@ -891,6 +1049,7 @@
         }
       ],
       "decisions": [
+        "due-date-notices-from-a-job",
         "outbox-in-process",
         "results-and-a-domain-without-primitives"
       ]
@@ -900,7 +1059,7 @@
       "module": "Notifications",
       "event": "Completion",
       "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:26",
-      "summary": "Mails an item's assignee when the item is assigned to them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
+      "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
       "registeredAt": [
         "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:32"
       ],
@@ -919,7 +1078,53 @@
         {
           "kind": "write",
           "target": "notifications.InboxMessages",
-          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:45",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:55",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync"
+          ]
+        },
+        {
+          "kind": "write",
+          "target": "notifications.Notifications",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:40",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "Notification.ItemCompleted"
+          ]
+        }
+      ],
+      "decisions": [
+        "due-date-notices-from-a-job",
+        "outbox-in-process",
+        "results-and-a-domain-without-primitives"
+      ]
+    },
+    {
+      "name": "NotifyAssignee",
+      "module": "Notifications",
+      "event": "DueSoonNotice",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:31",
+      "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
+      "registeredAt": [
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:33"
+      ],
+      "effects": [
+        {
+          "kind": "mail",
+          "target": "SMTP",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:27",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync",
+            "IMailSender.SendAsync",
+            "SmtpMailSender.SendAsync"
+          ]
+        },
+        {
+          "kind": "write",
+          "target": "notifications.InboxMessages",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:55",
           "path": [
             "NotifyAssignee.HandleAsync",
             "NotifyAssignee.NotifyAsync"
@@ -931,11 +1136,58 @@
           "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:34",
           "path": [
             "NotifyAssignee.HandleAsync",
-            "Notification.ItemCompleted"
+            "Notification.ItemDueSoon"
           ]
         }
       ],
       "decisions": [
+        "due-date-notices-from-a-job",
+        "outbox-in-process",
+        "results-and-a-domain-without-primitives"
+      ]
+    },
+    {
+      "name": "NotifyAssignee",
+      "module": "Notifications",
+      "event": "OverdueNotice",
+      "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:36",
+      "summary": "Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.",
+      "registeredAt": [
+        "src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:34"
+      ],
+      "effects": [
+        {
+          "kind": "mail",
+          "target": "SMTP",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Mail/SmtpMailSender.cs:27",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync",
+            "IMailSender.SendAsync",
+            "SmtpMailSender.SendAsync"
+          ]
+        },
+        {
+          "kind": "write",
+          "target": "notifications.InboxMessages",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:55",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "NotifyAssignee.NotifyAsync"
+          ]
+        },
+        {
+          "kind": "write",
+          "target": "notifications.Notifications",
+          "at": "src/Modules/Notifications/Bootstrap.Modules.Notifications/Domain/Notification.cs:37",
+          "path": [
+            "NotifyAssignee.HandleAsync",
+            "Notification.ItemOverdue"
+          ]
+        }
+      ],
+      "decisions": [
+        "due-date-notices-from-a-job",
         "outbox-in-process",
         "results-and-a-domain-without-primitives"
       ]
@@ -1057,6 +1309,12 @@
       "title": "Telemetry is tested against a catalog",
       "status": "accepted",
       "file": "docs/decisions/2026-12-05-telemetry-tested-against-a-catalog.md"
+    },
+    {
+      "id": "due-date-notices-from-a-job",
+      "title": "Due-soon and overdue notices come from a job on a TimeProvider, once per due date",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-due-date-notices-from-a-job.md"
     },
     {
       "id": "feature-flags-in-code",

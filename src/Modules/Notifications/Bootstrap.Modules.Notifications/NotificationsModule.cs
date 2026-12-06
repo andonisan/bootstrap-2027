@@ -30,6 +30,8 @@ public sealed class NotificationsModule : IModule
         builder.Services
             .AddIntegrationEventHandler<Assignment, NotifyAssignee>()
             .AddIntegrationEventHandler<Completion, NotifyAssignee>()
+            .AddIntegrationEventHandler<DueSoonNotice, NotifyAssignee>()
+            .AddIntegrationEventHandler<OverdueNotice, NotifyAssignee>()
             .AddMessageRetention<NotificationsDbContext>();
     }
 

@@ -25,6 +25,15 @@ The day by which an **Item** is meant to be **Done**.
 **Overdue**:
 An **Open** **Item** whose **Due date** has passed. A **Done** item is never overdue.
 
+**Due soon**:
+An **Open** **Item** whose **Due date** is today or tomorrow.
+
+**Due-soon notice**:
+The fact, told once per **Due date**, that an **Item** is **Due soon**.
+
+**Overdue notice**:
+The fact, told once per **Due date**, that an **Item** is **Overdue**.
+
 ### Open and done
 
 **Open**:

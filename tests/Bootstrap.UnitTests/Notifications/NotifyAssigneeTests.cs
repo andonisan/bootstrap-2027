@@ -89,6 +89,24 @@ public sealed class NotifyAssigneeTests : IClassFixture<TestDatabase>, IAsyncLif
     }
 
     [Fact]
+    public async Task Due_soon_and_overdue_notices_mail_the_assignee_once_each()
+    {
+        var item = Guid.NewGuid();
+        var soon = new DueSoonNotice(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), item, "Pay the rent", "ana", new DateOnly(2027, 3, 2));
+        var overdue = new OverdueNotice(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), item, "Pay the rent", "ana", new DateOnly(2027, 3, 2));
+
+        await _handler.HandleAsync(soon, Ct);
+        await _handler.HandleAsync(overdue, Ct);
+        await _handler.HandleAsync(overdue, Ct);
+
+        Assert.Equal([("ana@bootstrap.test", "Due soon: Pay the rent"), ("ana@bootstrap.test", "Overdue: Pay the rent")], _mail.Sent);
+        await using var db = NewContext();
+        var bodies = await db.Notifications.OrderBy(notification => notification.Subject).Select(notification => notification.Body).ToListAsync(Ct);
+        Assert.Equal(["The item \"Pay the rent\", assigned to you, is due on March 2, 2027.", "The item \"Pay the rent\", assigned to you, was due on March 2, 2027 and is not done."], bodies.Select(body => body.Value));
+        Assert.Equal(new[] { soon.Id, overdue.Id }.Order(), (await db.Notifications.Select(notification => notification.MessageId).ToListAsync(Ct)).Select(id => id.Value).Order());
+    }
+
+    [Fact]
     public async Task A_completion_without_an_assignee_is_recorded_without_mail()
     {
         var completed = new Completion(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), Guid.NewGuid(), "Book the van", null);

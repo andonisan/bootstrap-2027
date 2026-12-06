@@ -16,7 +16,7 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261206164008_AddIdempotentRequests";
+    public override string LastMigrationId => "20261206165145_AddDueDateNotices";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -139,8 +139,14 @@ partial class TodosDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("DueDate")
                     .HasColumnType("date");
 
+                b.Property<DateOnly?>("DueSoonNoticeFor")
+                    .HasColumnType("date");
+
                 b.Property<Guid>("ListId")
                     .HasColumnType("uniqueidentifier");
+
+                b.Property<DateOnly?>("OverdueNoticeFor")
+                    .HasColumnType("date");
 
                 b.Property<string>("Title")
                     .IsRequired()

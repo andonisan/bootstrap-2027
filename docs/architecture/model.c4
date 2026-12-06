@@ -88,7 +88,7 @@ model {
   bootstrap.api -> bootstrap.mailpit 'WaitFor, WithReference'
   bootstrap.keycloak -> bootstrap.bff_client_secret 'WithEnvironment'
   bootstrap.web -> bootstrap.api 'WaitFor, WithEnvironment'
-  bootstrap.api.Todos -[async]-> bootstrap.api.Notifications 'Assignment, Completion through the outbox (AntiCorruptionLayer)'
+  bootstrap.api.Todos -[async]-> bootstrap.api.Notifications 'Assignment, Completion, DueSoonNotice, OverdueNotice through the outbox (AntiCorruptionLayer)'
   bootstrap.api.Flags -> bootstrap.sql.bootstrap 'schema flags'
   bootstrap.api.Notifications -> bootstrap.sql.bootstrap 'schema notifications'
   bootstrap.api.Todos -> bootstrap.sql.bootstrap 'schema todos'

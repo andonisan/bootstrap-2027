@@ -1,11 +1,11 @@
 # Notifications
 
-Notifications tells the assignee of an item from Todos, by mail, that the item is now theirs and that it is done.
+Notifications tells the assignee of an item from Todos, by mail, that the item is now theirs, that it is due soon or overdue, and that it is done.
 
 ## Language
 
 **Notification**:
-A **Mail** sent to a **Recipient** because of an **Assignment** or a **Completion** in Todos.
+A **Mail** sent to a **Recipient** because of an **Assignment**, a **Due-soon notice**, an **Overdue notice** or a **Completion** in Todos.
 
 **Mail**:
 A message with a subject and a body, sent to one **Recipient**.
@@ -21,6 +21,18 @@ The **Notification** an **Assignee** gets when an item becomes theirs, with the 
 
 **Done mail**:
 The **Notification** an **Assignee** gets when their item is done, with the subject "Done:" and the item's title.
+
+**Due-soon mail**:
+The **Notification** an **Assignee** gets the day before their item is due and on the day, with the subject "Due soon:" and the item's title.
+
+**Overdue mail**:
+The **Notification** an **Assignee** gets once their item's due date has passed, with the subject "Overdue:" and the item's title.
+
+**Due-soon notice**:
+An item in Todos being due today or tomorrow, as Todos defines it.
+
+**Overdue notice**:
+An item in Todos whose due date has passed, as Todos defines it.
 
 **Assignment**:
 An item in Todos getting a new **Assignee**, as Todos defines it.

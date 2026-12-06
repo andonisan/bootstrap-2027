@@ -23,6 +23,7 @@ public sealed class TodosModule : IModule
     {
         builder.AddTodosPersistence();
         builder.Services.AddOutbox<TodosDbContext>();
+        builder.Services.AddHostedService<DueDateNotices>();
         builder.Services.AddSingleton<TodosTelemetry>();
         builder.Services.AddFeatureFlag(TodosFlags.DueDates).AddFeatureFlag(TodosFlags.LiveRefresh).AddFeatureFlag(TodosFlags.HideCompleted);
         builder.Services.AddPermission(TodosPermissions.ListsRead).AddPermission(TodosPermissions.ListsWrite);
