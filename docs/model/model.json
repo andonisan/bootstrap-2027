@@ -448,9 +448,12 @@
         "ItemAdded",
         "ItemAssigned"
       ],
-      "integrationEvents": [],
+      "integrationEvents": [
+        "Assignment"
+      ],
       "writes": [
-        "todos.Items"
+        "todos.Items",
+        "todos.OutboxMessages"
       ],
       "flags": []
     },
@@ -505,8 +508,12 @@
       "domainEvents": [
         "ItemAssigned"
       ],
-      "integrationEvents": [],
-      "writes": [],
+      "integrationEvents": [
+        "Assignment"
+      ],
+      "writes": [
+        "todos.OutboxMessages"
+      ],
       "flags": []
     },
     {
@@ -552,8 +559,12 @@
       "domainEvents": [
         "ItemCompleted"
       ],
-      "integrationEvents": [],
-      "writes": [],
+      "integrationEvents": [
+        "Completion"
+      ],
+      "writes": [
+        "todos.OutboxMessages"
+      ],
       "flags": []
     },
     {
@@ -681,7 +692,11 @@
           "name": "TodoList.AddItem",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs:38"
         }
-      ]
+      ],
+      "mapsTo": {
+        "name": "Assignment",
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:14"
+      }
     },
     {
       "name": "ItemCompleted",
@@ -693,7 +708,11 @@
           "name": "Item.Complete",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:48"
         }
-      ]
+      ],
+      "mapsTo": {
+        "name": "Completion",
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:16"
+      }
     },
     {
       "name": "ItemDueSoon",
@@ -705,7 +724,11 @@
           "name": "Item.NoticeDueSoon",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:97"
         }
-      ]
+      ],
+      "mapsTo": {
+        "name": "DueSoonNotice",
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:18"
+      }
     },
     {
       "name": "ItemOverdue",
@@ -717,7 +740,11 @@
           "name": "Item.NoticeOverdue",
           "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Item.cs:89"
         }
-      ]
+      ],
+      "mapsTo": {
+        "name": "OverdueNotice",
+        "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs:20"
+      }
     },
     {
       "name": "ItemReopened",
@@ -752,7 +779,9 @@
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Assignment.cs:6",
       "summary": "An item got an assignee, either when it is added with one or when the assignee changes to someone else.",
-      "mappedFrom": [],
+      "mappedFrom": [
+        "ItemAssigned"
+      ],
       "schema": {
         "type": "object",
         "properties": {
@@ -810,7 +839,9 @@
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Completion.cs:6",
       "summary": "An open item was completed. Completing a done item again is not a new completion.",
-      "mappedFrom": [],
+      "mappedFrom": [
+        "ItemCompleted"
+      ],
       "schema": {
         "type": "object",
         "properties": {
@@ -863,7 +894,9 @@
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/DueSoonNotice.cs:6",
       "summary": "An open item is due today or tomorrow: sent once per due date.",
-      "mappedFrom": [],
+      "mappedFrom": [
+        "ItemDueSoon"
+      ],
       "schema": {
         "type": "object",
         "properties": {
@@ -922,7 +955,9 @@
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "at": "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/OverdueNotice.cs:6",
       "summary": "An open item's due date has passed: sent once per due date.",
-      "mappedFrom": [],
+      "mappedFrom": [
+        "ItemOverdue"
+      ],
       "schema": {
         "type": "object",
         "properties": {

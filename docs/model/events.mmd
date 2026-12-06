@@ -35,6 +35,10 @@ flowchart LR
   ep_PUT__api_lists__listId_guid__items__itemId_guid__assignee --> de_ItemAssigned
   ep_POST__api_lists__listId_guid__items__itemId_guid__complete --> de_ItemCompleted
   ep_POST__api_lists__listId_guid__items__itemId_guid__reopen --> de_ItemReopened
+  de_ItemAssigned -- "outbox todos.OutboxMessages" --> ie_Assignment
+  de_ItemCompleted -- "outbox todos.OutboxMessages" --> ie_Completion
+  de_ItemDueSoon -- "outbox todos.OutboxMessages" --> ie_DueSoonNotice
+  de_ItemOverdue -- "outbox todos.OutboxMessages" --> ie_OverdueNotice
   ie_Assignment --> h_Notifications_NotifyAssignee
   h_Notifications_NotifyAssignee -. mail .-> fx_mail_SMTP
   h_Notifications_NotifyAssignee -. write .-> fx_write_notifications_InboxMessages

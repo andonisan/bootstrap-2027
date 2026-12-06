@@ -65,7 +65,7 @@
         }
       ],
       "summary": "Todos sends Assignment.",
-      "description": "Mapped from no domain event when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
+      "description": "Mapped from ItemAssigned when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
       "tags": [
         {
           "name": "Todos"
@@ -101,7 +101,7 @@
         }
       ],
       "summary": "Todos sends Completion.",
-      "description": "Mapped from no domain event when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
+      "description": "Mapped from ItemCompleted when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
       "tags": [
         {
           "name": "Todos"
@@ -137,7 +137,7 @@
         }
       ],
       "summary": "Todos sends DueSoonNotice.",
-      "description": "Mapped from no domain event when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
+      "description": "Mapped from ItemDueSoon when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
       "tags": [
         {
           "name": "Todos"
@@ -173,7 +173,7 @@
         }
       ],
       "summary": "Todos sends OverdueNotice.",
-      "description": "Mapped from no domain event when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
+      "description": "Mapped from ItemOverdue when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
       "tags": [
         {
           "name": "Todos"
