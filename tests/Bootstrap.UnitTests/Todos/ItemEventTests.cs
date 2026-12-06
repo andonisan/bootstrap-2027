@@ -4,7 +4,6 @@ using Bootstrap.Modules.Todos.Domain;
 
 namespace Bootstrap.UnitTests.Todos;
 
-/// <summary>The list raises the events of its items: every change goes through it.</summary>
 public sealed class ItemEventTests
 {
     private static readonly DateOnly Due = new(2027, 3, 4);

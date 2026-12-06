@@ -7,11 +7,6 @@ using Bootstrap.Testing;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>
-/// The rate limits, per caller. Each test is a user of its own, so it has buckets and windows of its own: no test
-/// spends another's, whatever runs at the same time. The administration endpoints allow 10 requests a minute. The
-/// fixture raises the bucket to <see cref="ApiFixture.TokenLimit"/> so a test can fill a list; the bucket's own test spends it.
-/// </summary>
 public sealed class RateLimitTests(ApiFixture api)
 {
     private const int SensitivePermitLimit = 10;

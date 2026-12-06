@@ -14,7 +14,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.Modules.Notifications.FunctionalTests;
 
-/// <summary>The whole server against a real SQL Server, with its mail going to a real Mailpit, whose HTTP API the tests read.</summary>
 public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public string ConnectionString { get; } = Required("BOOTSTRAP_TEST_CONNECTION");
@@ -23,7 +22,6 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public DeliveryProbe Deliveries { get; } = new();
 
-    /// <summary>Each module runs on a login of its own, with rights on its schema only.</summary>
     public ModuleUsers ModuleUsers { get; }
 
     public ApiFixture()
@@ -54,7 +52,6 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
             .AddIntegrationEventHandler<Completion, DeliveryProbe>());
     }
 
-    /// <summary>Every client is signed in as a member of its own, over https so the session cookie's Secure flag holds.</summary>
     protected override void ConfigureClient(HttpClient client)
     {
         base.ConfigureClient(client);

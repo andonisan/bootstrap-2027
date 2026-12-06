@@ -221,7 +221,6 @@ public sealed class FlagGateTests
         Assert.Equal([Roles.Admin], context?.Groups);
     }
 
-    /// <summary>A problem body without its traceId, which differs on every request.</summary>
     private static string Problem(string json)
     {
         using var document = System.Text.Json.JsonDocument.Parse(json);

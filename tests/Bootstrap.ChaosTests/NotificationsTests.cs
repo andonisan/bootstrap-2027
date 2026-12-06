@@ -4,7 +4,6 @@ using Bootstrap.AppHost;
 
 namespace Bootstrap.ChaosTests;
 
-/// <summary>The Notifications cases of docs/chaos.md: Mailpit down or frozen, SQL Server down under the dispatcher, a poison message.</summary>
 public sealed class NotificationsTests(ChaosApp chaos)
 {
     private static readonly TimeSpan Answered = TimeSpan.FromSeconds(2);
@@ -25,7 +24,6 @@ public sealed class NotificationsTests(ChaosApp chaos)
             var pending = await chaos.CompletedRowAsync(item, row => row.Attempts > 0);
             Assert.Null(pending.ProcessedAt);
             Assert.Null(pending.FailedAt);
-            // Aspire's proxy in front of the stopped container still takes the connection, so the send times out.
             Assert.StartsWith("TimeoutException: The SMTP server", pending.LastError, StringComparison.Ordinal);
         }
         finally

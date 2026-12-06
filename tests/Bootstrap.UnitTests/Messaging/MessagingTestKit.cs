@@ -32,10 +32,6 @@ internal sealed class MessagingDbContext(DbContextOptions<MessagingDbContext> op
     }
 }
 
-/// <summary>
-/// A FakeTimeProvider that tells when the code under test starts waiting: <see cref="Sleeping"/> completes when the first
-/// timer is created, with its due time. Time moves only when a test moves it, so the timer never fires on its own.
-/// </summary>
 internal sealed class Clock(DateTimeOffset now) : FakeTimeProvider(now)
 {
     private readonly TaskCompletionSource<TimeSpan> _sleeping = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -49,7 +45,6 @@ internal sealed class Clock(DateTimeOffset now) : FakeTimeProvider(now)
     }
 }
 
-/// <summary>Records what it handles, and throws while <see cref="Failures"/> is above zero or the text is in <see cref="FailingTexts"/>.</summary>
 internal sealed class PingHandler : IIntegrationEventHandler<Ping>
 {
     private readonly Lock _lock = new();
@@ -60,7 +55,6 @@ internal sealed class PingHandler : IIntegrationEventHandler<Ping>
 
     public HashSet<string> FailingTexts { get; } = new(StringComparer.Ordinal);
 
-    /// <summary>Yields before handling, so two dispatchers interleave.</summary>
     public bool Yield { get; set; }
 
     public async Task HandleAsync(Ping integrationEvent, CancellationToken cancellationToken)
@@ -87,10 +81,7 @@ internal sealed class RecordingLoggerProvider : ILoggerProvider
 
     public ILogger CreateLogger(string categoryName) => new Recorder(Entries);
 
-    public void Dispose()
-    {
-        // Nothing to release: the entries stay for the test to read.
-    }
+    public void Dispose() => GC.SuppressFinalize(this);
 
     private sealed class Recorder(List<LogEntry> entries) : ILogger
     {
@@ -107,7 +98,6 @@ internal sealed class RecordingLoggerProvider : ILoggerProvider
     }
 }
 
-/// <summary>A scope factory that throws the given exception, as a database cut off by the host stopping does.</summary>
 internal sealed class ThrowingScopes(Exception error) : IServiceScopeFactory
 {
     public IServiceScope CreateScope() => throw error;

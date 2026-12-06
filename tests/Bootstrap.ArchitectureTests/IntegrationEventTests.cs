@@ -7,7 +7,6 @@ using Assembly = System.Reflection.Assembly;
 
 namespace Bootstrap.ArchitectureTests;
 
-/// <summary>Modules talk through events: a consumer sees the publisher's Contracts and nothing else of it.</summary>
 public sealed class IntegrationEventTests
 {
     private static readonly Assembly Todos = Assembly.Load("Bootstrap.Modules.Todos");

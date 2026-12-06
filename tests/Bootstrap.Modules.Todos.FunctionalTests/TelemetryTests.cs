@@ -16,10 +16,6 @@ namespace Bootstrap.Modules.Todos.FunctionalTests;
 [CollectionDefinition(nameof(TelemetryTests), DisableParallelization = true)]
 public sealed class TelemetryCollection;
 
-/// <summary>
-/// The telemetry the API promises, read from the exporters the service defaults feed. The collection
-/// runs alone, so a metric's change between two flushes is this test's own.
-/// </summary>
 [Collection(nameof(TelemetryTests))]
 public sealed class TelemetryTests(ApiFixture api)
 {
@@ -29,7 +25,6 @@ public sealed class TelemetryTests(ApiFixture api)
     private const string RulesBroken = "bootstrap.domain_rules.broken";
     private const string MailSend = "notifications.mail.send";
 
-    // The outbox dispatches after the request has returned; its spans come within a poll or two.
     private static readonly TimeSpan OutboxWait = TimeSpan.FromSeconds(30);
 
     private readonly HttpClient _client = api.CreateClient();
@@ -117,8 +112,6 @@ public sealed class TelemetryTests(ApiFixture api)
     {
         var before = api.Telemetry.Spans.Count;
 
-        // Before the polls were suppressed, each one was a root span. A request from a test running
-        // alongside starts a root span too, so HTTP spans are left out: a poll is never one.
         await api.OutboxPolls.NextAsync(3, OutboxWait, Ct);
 
         Assert.DoesNotContain(api.Telemetry.Spans.Skip(before), span => span.ParentSpanId == default && span.GetTagItem("http.request.method") is null);
@@ -178,7 +171,6 @@ public sealed class TelemetryTests(ApiFixture api)
         }
     }
 
-    /// <summary>An admin reads the flags and saves live-refresh as it is, so both admin use cases leave their spans.</summary>
     private async Task ReadAndKeepAFlagAsync()
     {
         var admin = api.CreateClient().SignedInAs(Roles.Admin);

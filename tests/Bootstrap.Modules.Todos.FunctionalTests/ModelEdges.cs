@@ -4,17 +4,11 @@ using System.Text.RegularExpressions;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>
-/// The edges of the flow, as both the model (docs/model/model.json) and a trace can tell them: an endpoint inserts into a
-/// table or sends an event, and an event, once dispatched, sends a mail or inserts into a table. Inserts only, since the
-/// model lists the tables a flow adds rows to.
-/// </summary>
 internal static partial class ModelEdges
 {
     private const string SqlClient = "OpenTelemetry.Instrumentation.SqlClient";
     private const string MailSend = "notifications.mail.send";
 
-    /// <summary>The model's edges from the endpoints and events given, as <c>from -> to</c> lines.</summary>
     public static IReadOnlySet<string> FromModel(JsonElement model, IReadOnlySet<string> endpoints, IReadOnlySet<string> events)
     {
         var edges = new SortedSet<string>(StringComparer.Ordinal);
@@ -42,10 +36,6 @@ internal static partial class ModelEdges
         return edges;
     }
 
-    /// <summary>
-    /// The edges one request's trace shows: what the request inserts and which events it sends, and what each
-    /// <c>process {Event}</c> span inserts and mails. A span belongs to its nearest request or process ancestor.
-    /// </summary>
     public static IReadOnlySet<string> FromTrace(IReadOnlyList<Activity> trace)
     {
         var bySpan = trace.ToDictionary(span => span.SpanId);
@@ -64,7 +54,6 @@ internal static partial class ModelEdges
         return edges;
     }
 
-    /// <summary>The endpoint (<c>POST /api/lists</c>) or event (<c>event Completion</c>) a span works for.</summary>
     private static string? Owner(Activity span, IReadOnlyDictionary<ActivitySpanId, Activity> bySpan)
     {
         for (var current = bySpan.GetValueOrDefault(span.ParentSpanId); current is not null; current = bySpan.GetValueOrDefault(current.ParentSpanId))
@@ -80,7 +69,6 @@ internal static partial class ModelEdges
     public static string? EventOf(Activity span) =>
         span.GetTagItem("messaging.destination.name") is string type ? type.Split('.')[^1] : null;
 
-    /// <summary><c>/api/lists/</c> is <c>/api/lists</c>, as the model writes it.</summary>
     public static string Route(string route) => route.Length > 1 ? route.TrimEnd('/') : route;
 
     private static IEnumerable<string> InsertedTables(Activity span) =>
@@ -88,7 +76,6 @@ internal static partial class ModelEdges
             ? Insert().Matches(sql).Select(match => $"{match.Groups["schema"].Value}.{match.Groups["table"].Value}").Distinct(StringComparer.Ordinal)
             : [];
 
-    // EF Core inserts one row with INSERT INTO, and several with MERGE.
     [GeneratedRegex(@"\b(?:INSERT\s+INTO|MERGE)\s+\[(?<schema>\w+)\]\.\[(?<table>\w+)\]", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 1000)]
     private static partial Regex Insert();
 }

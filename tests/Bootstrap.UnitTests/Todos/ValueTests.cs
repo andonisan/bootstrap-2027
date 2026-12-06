@@ -94,12 +94,12 @@ public sealed class ValueTests
     {
         var due = DueDate.From(new DateOnly(2027, 3, 1));
         var nextDay = new DateTimeOffset(2027, 3, 2, 0, 0, 0, TimeSpan.Zero);
+        var halfPastElevenOnTheDueDayInMadrid = new DateTimeOffset(2027, 3, 1, 23, 30, 0, TimeSpan.FromHours(1));
 
         Assert.False(due.HasPassed(new FakeTimeProvider(nextDay.AddTicks(-1))));
         Assert.True(due.HasPassed(new FakeTimeProvider(nextDay)));
         Assert.True(due.HasPassed(new FakeTimeProvider(nextDay.AddTicks(1))));
-        // 1 March at 23:30 in Madrid is still 1 March... but 22:30 UTC: the day is UTC's.
-        Assert.False(due.HasPassed(new FakeTimeProvider(new DateTimeOffset(2027, 3, 1, 23, 30, 0, TimeSpan.FromHours(1)))));
+        Assert.False(due.HasPassed(new FakeTimeProvider(halfPastElevenOnTheDueDayInMadrid)));
     }
 
     [Fact]

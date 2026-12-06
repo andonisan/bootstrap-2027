@@ -7,11 +7,6 @@ using Assembly = System.Reflection.Assembly;
 
 namespace Bootstrap.ArchitectureTests;
 
-/// <summary>
-/// The context map that <see cref="ContextRelationshipAttribute"/> declares agrees with the code: every reference to
-/// another module's Contracts is declared, every declaration has its reference, and a module that declares a translating
-/// pattern uses the upstream's events only at its edge.
-/// </summary>
 public sealed class ContextMapTests
 {
     private static readonly Architecture Architecture =
@@ -108,7 +103,6 @@ public sealed class ContextMapTests
             .Select(ContextMap.ModuleOfContracts)
             .Where(upstream => upstream != Modules.NameOf(module)[Modules.Prefix.Length..])];
 
-    /// <summary>The module's types that depend on a type of another module's Contracts, with the upstream it belongs to.</summary>
     private static ContractUser[] ContractUsers(Assembly module)
     {
         var name = Modules.NameOf(module);
@@ -123,13 +117,10 @@ public sealed class ContextMapTests
     }
 }
 
-/// <summary>A type of a module that uses another module's Contracts: the upstream, the type and its namespace.</summary>
 public sealed record ContractUser(string Upstream, string Type, string Namespace, bool IsModuleClass);
 
-/// <summary>The rules of the context map, apart from how the facts are read, so their tests can feed them made-up facts.</summary>
 public static class ContextMap
 {
-    /// <summary><c>Bootstrap.Modules.Todos.Contracts</c> belongs to <c>Todos</c>.</summary>
     public static string ModuleOfContracts(string contractsAssembly) =>
         contractsAssembly[Modules.Prefix.Length..^".Contracts".Length];
 

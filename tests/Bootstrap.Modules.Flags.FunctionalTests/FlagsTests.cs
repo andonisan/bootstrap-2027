@@ -8,10 +8,6 @@ using Microsoft.Data.SqlClient;
 
 namespace Bootstrap.Modules.Flags.FunctionalTests;
 
-/// <summary>
-/// The admin API of the flags against SQL Server. A flag's state is global, so every test that changes one is in this
-/// class, whose tests run one after another, and each sets the state it starts from.
-/// </summary>
 public sealed class FlagsTests(ApiFixture api)
 {
     private const string LiveRefresh = "live-refresh";
@@ -38,7 +34,6 @@ public sealed class FlagsTests(ApiFixture api)
         return await admin.SendAsync(request, Ct);
     }
 
-    /// <summary>Reads the flag's version and sets it, as the admin screen does.</summary>
     private static async Task<JsonElement> SetAsync(HttpClient admin, string key, Change change)
     {
         var version = (await FlagAsync(admin, key)).GetProperty("version").GetString();

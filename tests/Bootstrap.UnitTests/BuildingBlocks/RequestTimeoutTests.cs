@@ -81,9 +81,6 @@ public sealed class RequestTimeoutTests
     {
         public CancellationToken RequestTimeoutToken => token;
 
-        public void DisableTimeout()
-        {
-            // Nothing to disable: the token is the test's.
-        }
+        public void DisableTimeout() => throw new NotSupportedException();
     }
 }

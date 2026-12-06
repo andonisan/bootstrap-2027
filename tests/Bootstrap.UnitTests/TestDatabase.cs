@@ -5,11 +5,6 @@ using Respawn;
 
 namespace Bootstrap.UnitTests;
 
-/// <summary>
-/// A database of its own for one test class, on the SQL Server that <c>node scripts/verify.mjs --step test-unit</c> starts.
-/// The first test creates the tables from the context's model; every test after empties them with Respawn first, so each
-/// starts from an empty database without paying for a new one (Bogard, «Avoid In-Memory Databases for Tests»).
-/// </summary>
 public sealed class TestDatabase : IAsyncDisposable
 {
     private Respawner? _respawner;
@@ -24,7 +19,6 @@ public sealed class TestDatabase : IAsyncDisposable
         where TContext : DbContext =>
         new DbContextOptionsBuilder<TContext>().UseSqlServer(ConnectionString).AddInterceptors(interceptors).Options;
 
-    /// <summary>Creates the tables of the context the first time, and empties them every time after.</summary>
     internal async Task ResetAsync(DbContext db)
     {
         await using (db)

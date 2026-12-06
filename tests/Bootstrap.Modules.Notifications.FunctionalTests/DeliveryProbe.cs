@@ -3,11 +3,6 @@ using Bootstrap.Modules.Todos.Contracts;
 
 namespace Bootstrap.Modules.Notifications.FunctionalTests;
 
-/// <summary>
-/// A handler the tests add after the module's own, so it runs once NotifyAssignee has sent its mail and saved
-/// its inbox row. The tests wait on it instead of polling: <see cref="DeliveredAsync"/> completes on the nth
-/// delivery of an item's event.
-/// </summary>
 public sealed class DeliveryProbe : IIntegrationEventHandler<Assignment>, IIntegrationEventHandler<Completion>
 {
     private readonly Lock _gate = new();

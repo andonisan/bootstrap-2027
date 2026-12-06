@@ -7,7 +7,6 @@ namespace Bootstrap.UnitTests.Notifications;
 
 public sealed class SmtpMailSenderTests : IDisposable
 {
-    // A server that takes the connection and never answers, like a paused Mailpit.
     private readonly TcpListener _silent = new(IPAddress.Loopback, 0);
 
     public SmtpMailSenderTests() => _silent.Start();

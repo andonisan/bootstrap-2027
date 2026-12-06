@@ -6,10 +6,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>
-/// The rules of authorization, on the server's own endpoints: each one says who may call it, and the one that says
-/// nothing lets nobody in. A rule written in a decision and not here would be a wish.
-/// </summary>
 public sealed class EndpointAuthorizationTests(ApiFixture api)
 {
     private IEnumerable<RouteEndpoint> Endpoints => api.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();

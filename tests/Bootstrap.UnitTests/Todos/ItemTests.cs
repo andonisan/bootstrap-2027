@@ -8,7 +8,6 @@ public sealed class ItemTests
 {
     private static readonly DateOnly Due = new(2027, 3, 1);
 
-    // An item due on 1 March is overdue from the first instant of 2 March, UTC.
     private static readonly DateTimeOffset DuePassed = new(2027, 3, 2, 0, 0, 0, TimeSpan.Zero);
 
     private readonly TodoList _list = A.List();

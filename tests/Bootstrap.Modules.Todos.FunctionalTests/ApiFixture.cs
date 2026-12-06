@@ -28,7 +28,6 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public TelemetryCapture Telemetry { get; } = new();
 
-    /// <summary>Each module runs on a login of its own, with rights on its schema only.</summary>
     public ModuleUsers ModuleUsers { get; }
 
     public ApiFixture()
@@ -39,12 +38,10 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
 
     public OutboxPolls OutboxPolls { get; } = new();
 
-    /// <summary>A caller's bucket here: filling a list of 200 items at once is a test, not a caller.</summary>
     public const int TokenLimit = 500;
 
-    /// <summary>Exports every metric the API has recorded so far into <see cref="Telemetry"/>.</summary>
     public void FlushMetrics() =>
-        _ = Services.GetRequiredService<MeterProvider>().ForceFlush(); // Its bool is false here even when every metric arrives; the tests assert on what arrived.
+        _ = Services.GetRequiredService<MeterProvider>().ForceFlush();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -68,7 +65,6 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         builder.ConfigureTestServices(services => services.AddTestSessions());
     }
 
-    /// <summary>Every client is signed in as a member of its own, over https so the session cookie's Secure flag holds.</summary>
     protected override void ConfigureClient(HttpClient client)
     {
         base.ConfigureClient(client);

@@ -5,17 +5,11 @@ using OpenTelemetry.Metrics;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>One log record, copied out of the exporter: OpenTelemetry reuses the LogRecord after export.</summary>
 public sealed record CapturedLog(string? Category, string? EventName, ActivityTraceId TraceId, IReadOnlyDictionary<string, object?> Attributes)
 {
-    /// <summary>The values of the log scopes the record was written in, by key; the last scope wins.</summary>
     public IReadOnlyDictionary<string, object?> Scopes { get; init; } = new Dictionary<string, object?>(StringComparer.Ordinal);
 }
 
-/// <summary>
-/// What the API exports, kept in memory. The exporters hang off the same OpenTelemetry pipeline the
-/// service defaults build, so a source or meter the pipeline does not listen to shows up here as missing.
-/// </summary>
 public sealed class TelemetryCapture
 {
     private readonly SynchronizedList<Activity> _spans = new();
@@ -36,10 +30,6 @@ public sealed class TelemetryCapture
 
     public IReadOnlyList<CapturedLog> Logs => _logs.Snapshot();
 
-    /// <summary>
-    /// The first exported span that matches, already exported or yet to come: the outbox dispatches after the
-    /// request returns, so its spans arrive later. Fails after <paramref name="timeout"/>.
-    /// </summary>
     public Task<Activity> SpanAsync(Func<Activity, bool> match, TimeSpan timeout, CancellationToken cancellationToken)
     {
         var found = new TaskCompletionSource<Activity>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -64,7 +54,6 @@ public sealed class TelemetryCapture
         }
     }
 
-    /// <summary>The latest cumulative snapshot of a metric, or null if it was never exported.</summary>
     public MetricSnapshot? Latest(string metric) => _metrics.Snapshot().LastOrDefault(snapshot => snapshot.Name == metric);
 
     public IReadOnlySet<string> MetricNames => _metrics.Snapshot().Select(snapshot => snapshot.Name).ToHashSet(StringComparer.Ordinal);
@@ -89,7 +78,6 @@ public sealed class TelemetryCapture
         }
     }
 
-    /// <summary>A list the exporters write from request threads while a test reads it.</summary>
     private sealed class SynchronizedList<T> : ICollection<T>
     {
         private readonly List<T> _items = [];
@@ -106,7 +94,6 @@ public sealed class TelemetryCapture
 
         public bool IsReadOnly => false;
 
-        /// <summary>Called after each item is added, outside the list's lock.</summary>
         public Action<T>? Added { get; set; }
 
         public void Add(T item)

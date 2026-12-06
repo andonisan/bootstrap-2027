@@ -6,7 +6,6 @@ namespace Bootstrap.UnitTests.Messaging;
 
 public sealed class MessagingModelTests
 {
-    // A model is cached per context type for the process; without the cache each test builds the model the code describes now.
     private sealed class SqlContext() : DbContext(new DbContextOptionsBuilder<SqlContext>()
         .UseSqlServer("Server=localhost;Database=model-only")
         .EnableServiceProviderCaching(false)

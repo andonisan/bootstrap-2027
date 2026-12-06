@@ -6,7 +6,6 @@ using Reqnroll;
 
 namespace Bootstrap.Specs.Steps;
 
-/// <summary>The steps of Features/Session.feature: who the caller is, and what the API answers them.</summary>
 [Binding]
 public sealed class SessionSteps(ScenarioState state)
 {

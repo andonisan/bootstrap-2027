@@ -2,7 +2,6 @@ using Reqnroll;
 
 namespace Bootstrap.Specs.Support;
 
-/// <summary>One server for the whole run, started before the first scenario and stopped after the last.</summary>
 [Binding]
 public static class Hooks
 {

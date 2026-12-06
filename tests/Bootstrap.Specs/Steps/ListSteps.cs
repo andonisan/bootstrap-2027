@@ -5,7 +5,6 @@ using Reqnroll;
 
 namespace Bootstrap.Specs.Steps;
 
-/// <summary>The steps of Features/Lists.feature, and the list and item steps the notification scenarios share.</summary>
 [Binding]
 public sealed class ListSteps(ScenarioState state)
 {

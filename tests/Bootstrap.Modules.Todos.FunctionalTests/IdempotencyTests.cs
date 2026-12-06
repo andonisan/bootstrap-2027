@@ -13,7 +13,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>The Idempotency-Key header on the creating POSTs: a retry gets the first response, and the command runs once.</summary>
 public sealed class IdempotencyTests(ApiFixture api)
 {
     private readonly HttpClient _client = api.CreateClient();

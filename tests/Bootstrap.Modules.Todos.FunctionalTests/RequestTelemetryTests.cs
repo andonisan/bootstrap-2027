@@ -5,7 +5,6 @@ using Bootstrap.Testing;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>What a signed-in request leaves in the telemetry: the user's opaque id, and no credential in the HTTP log.</summary>
 public sealed class RequestTelemetryTests(ApiFixture api)
 {
     private static readonly TimeSpan Wait = TimeSpan.FromSeconds(10);
@@ -35,7 +34,6 @@ public sealed class RequestTelemetryTests(ApiFixture api)
 
         await api.CreateClient().SignedInAs(Roles.Member).SendAsync(request, Ct);
 
-        // The HTTP log is written inside the request span, so it is there once the span has been exported.
         await api.Telemetry.SpanAsync(span => span.Kind == ActivityKind.Server && Equals(span.GetTagItem("url.path"), path), Wait, Ct);
         var log = Assert.Single(api.Telemetry.Logs, log => log.Attributes.GetValueOrDefault("Path")?.ToString() == path);
         Assert.Equal("[Redacted]", log.Attributes["Cookie"]);

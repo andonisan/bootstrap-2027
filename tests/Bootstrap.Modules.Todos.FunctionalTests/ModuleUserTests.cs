@@ -5,10 +5,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>
-/// Each module reaches SQL Server with a login of its own, which may read and write its schema and nothing else: raw
-/// SQL from one module into another's tables is refused by SQL Server, whatever the C# allows.
-/// </summary>
 public sealed class ModuleUserTests(ApiFixture api)
 {
     private const int PermissionDenied = 229;

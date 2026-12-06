@@ -12,10 +12,6 @@ using Microsoft.Extensions.Hosting;
 
 namespace Bootstrap.Specs.Support;
 
-/// <summary>
-/// The whole server for every scenario, as the Notifications functional tests run it: a real SQL Server with each module
-/// on its own login, mail to a real Mailpit, and a probe that says when an event's handlers are done.
-/// </summary>
 public sealed class SpecsApp : WebApplicationFactory<Program>
 {
     public SpecsApp()
@@ -34,10 +30,6 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
 
     private WebApplicationFactory<Program>? _dueDatesOff;
 
-    /// <summary>
-    /// A second server on the same database with the due-dates kill switch on, started the first time a scenario asks for
-    /// it. Without the outbox's background services: the server of the run delivers every event.
-    /// </summary>
     public WebApplicationFactory<Program> DueDatesOff => _dueDatesOff ??= WithWebHostBuilder(builder =>
     {
         builder.UseSetting("FeatureFlags:ForceOff:due-dates", "true");
@@ -64,7 +56,7 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
             builder.UseSetting($"ConnectionStrings:bootstrap-{schema}", ModuleUsers.For(schema));
         builder.UseSetting("Outbox:PollInterval", "00:00:00.100");
         builder.UseSetting("Authentication:Oidc:ClientSecret", "test-secret");
-        builder.UseSetting("RateLimiting:TokenLimit", "1000"); // The full-list scenario adds 200 items at once; the functional tests check the bucket.
+        builder.UseSetting("RateLimiting:TokenLimit", "1000");
         builder.ConfigureTestServices(services => services
             .AddTestSessions()
             .AddSingleton(Deliveries)
@@ -72,21 +64,18 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
             .AddIntegrationEventHandler<Completion, DeliveryProbe>());
     }
 
-    /// <summary>Every client is signed in as a member of its own, over https so the session cookie's Secure flag holds.</summary>
     protected override void ConfigureClient(HttpClient client)
     {
         base.ConfigureClient(client);
         client.SignedInAs(Roles.Member);
     }
 
-    /// <summary>Waits until every event the outbox holds for the item has gone through the handlers, its mail included.</summary>
     public async Task HandledAsync(Guid itemId, CancellationToken cancellationToken)
     {
         await HandledAsync<Assignment>(itemId, cancellationToken);
         await HandledAsync<Completion>(itemId, cancellationToken);
     }
 
-    /// <summary>Publishes the item's event again, as a second delivery of the same outbox message, once the first is handled.</summary>
     public async Task RedeliverAsync<TEvent>(Guid itemId, CancellationToken cancellationToken)
         where TEvent : IIntegrationEvent
     {
@@ -105,7 +94,6 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
             await Deliveries.DeliveredAsync<TEvent>(itemId, stored.Count, cancellationToken);
     }
 
-    /// <summary>The outbox rows of an item's events of one type. Todos writes them in the transaction of the change itself.</summary>
     private async Task<List<(string Type, string Payload)>> OutboxAsync<TEvent>(Guid itemId, CancellationToken cancellationToken)
     {
         await using var sql = new SqlConnection(ConnectionString);

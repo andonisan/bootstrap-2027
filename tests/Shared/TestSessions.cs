@@ -14,7 +14,6 @@ using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace Bootstrap.Testing;
 
-/// <summary>Test sessions: a request with <see cref="Header"/> (<c>member 42</c>) is that user; without it, the real cookie decides.</summary>
 public static class TestSessions
 {
     public const string Header = "X-Test-User";
@@ -40,7 +39,6 @@ public static class TestSessions
         return services;
     }
 
-    /// <summary>Every request of this client is signed in with the role, as a user of its own unless one is given.</summary>
     public static HttpClient SignedInAs(this HttpClient client, string role, string? userId = null)
     {
         client.DefaultRequestHeaders.Remove(Header);

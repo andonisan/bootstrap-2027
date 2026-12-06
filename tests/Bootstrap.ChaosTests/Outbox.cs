@@ -7,10 +7,8 @@ using Polly.Retry;
 
 namespace Bootstrap.ChaosTests;
 
-/// <summary>An outbox row as the dispatcher left it.</summary>
 public sealed record OutboxRow(Guid Id, int Attempts, DateTimeOffset? ProcessedAt, DateTimeOffset? FailedAt, string? LastError);
 
-/// <summary>Drives Todos through its API and reads what Notifications did: the Todos outbox in SQL Server and the mail in Mailpit.</summary>
 internal static class Outbox
 {
     private const string Completed = "Bootstrap.Modules.Todos.Contracts.Completion";
@@ -23,7 +21,6 @@ internal static class Outbox
 
     public static string NewAddress(string name) => $"{name}-{Guid.NewGuid():N}"[..20] + "@example.test";
 
-    /// <summary>A new list with one item assigned to the address; waits for the assignment mail, so the dispatcher is idle after.</summary>
     public static async Task<(Guid List, Guid Item)> AssignedItemAsync(this ChaosApp chaos, string title, string address)
     {
         var list = await chaos.Api.PostAsJsonAsync("/api/lists", new { name = $"Chaos {Guid.NewGuid():N}"[..30] }, Ct);
@@ -42,7 +39,6 @@ internal static class Outbox
         return (response, TimeProvider.System.GetElapsedTime(started));
     }
 
-    /// <summary>The Completion row of the item, once it matches; fails after a minute.</summary>
     public static Task<OutboxRow> CompletedRowAsync(this ChaosApp chaos, Guid item, Func<OutboxRow, bool> until) =>
         chaos.RowAsync("Type = @type AND Payload LIKE @item", [new("@type", Completed), new("@item", $"%{item}%")], until);
 
@@ -71,7 +67,6 @@ internal static class Outbox
         return found ? row! : throw new TimeoutException($"The outbox row ({where}) did not get there within {Patience}; last seen: {row}");
     }
 
-    /// <summary>Writes a row straight into the Todos outbox, as a bug or a bad deploy could, and returns its id.</summary>
     public static async Task<Guid> WriteRowAsync(this ChaosApp chaos, string type, string payload)
     {
         var id = Guid.NewGuid();
@@ -87,7 +82,6 @@ internal static class Outbox
         return id;
     }
 
-    /// <summary>The mail with the subject that Mailpit has for the address, once the count matches; fails after a minute.</summary>
     public static async Task<int> MailsAsync(this ChaosApp chaos, string address, string subject, Func<int, bool> until)
     {
         var count = -1;
@@ -101,7 +95,6 @@ internal static class Outbox
         return found ? count : throw new TimeoutException($"Mailpit did not get to the expected count of \"{subject}\" for {address} within {Patience}; last count: {count}");
     }
 
-    // Asks again every 250 ms, for up to a minute, until the check is true; an exception (SQL Server restarting) counts as false.
     private static async Task<bool> Eventually(Func<CancellationToken, ValueTask<bool>> check)
     {
         var pipeline = new ResiliencePipelineBuilder<bool>()

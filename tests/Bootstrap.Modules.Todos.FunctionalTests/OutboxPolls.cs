@@ -3,14 +3,12 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>Counts the outbox dispatcher's reads of the Todos outbox, so a test can wait for some polls without a timer.</summary>
 public sealed class OutboxPolls : DbCommandInterceptor
 {
     private readonly Lock _gate = new();
     private readonly List<(int Count, TaskCompletionSource Done)> _waiters = [];
     private int _count;
 
-    /// <summary>Completes once <paramref name="polls"/> more reads have finished after this call.</summary>
     public Task NextAsync(int polls, TimeSpan timeout, CancellationToken cancellationToken)
     {
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

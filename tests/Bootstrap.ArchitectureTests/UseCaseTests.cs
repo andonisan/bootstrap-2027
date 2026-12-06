@@ -6,10 +6,6 @@ using ArchType = ArchUnitNET.Domain.IType;
 
 namespace Bootstrap.ArchitectureTests;
 
-/// <summary>
-/// The shape of the slices that the analyzers cannot see from one compilation: the names, the catalog and the dependencies
-/// between use cases. Each class implementing IUseCase is one slice, with everything nested in it.
-/// </summary>
 public sealed class UseCaseTests
 {
     private static readonly ArchUnitNET.Domain.Architecture Architecture =

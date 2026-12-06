@@ -8,14 +8,10 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.UnitTests.BuildingBlocks;
 
-/// <summary>A use case of the tests' own: its handler answers what the test sets in <see cref="Answer"/>.</summary>
 [UseCase("tests.ping.send")]
 public sealed class SendPing : IUseCase
 {
-    public static void AddRoutes(IEndpointRouteBuilder endpoints)
-    {
-        // No route: the tests call the handler through the container.
-    }
+    public static void AddRoutes(IEndpointRouteBuilder endpoints) => ArgumentNullException.ThrowIfNull(endpoints);
 
     public sealed record Command([property: SpanTag("tests.ping.id")] Guid Id, string Text) : ICommand<string>;
 
@@ -48,10 +44,7 @@ public sealed class SendPing : IUseCase
 [UseCase("tests.ping.read")]
 public sealed class ReadPing : IUseCase
 {
-    public static void AddRoutes(IEndpointRouteBuilder endpoints)
-    {
-        // No route: the tests call the handler through the container.
-    }
+    public static void AddRoutes(IEndpointRouteBuilder endpoints) => ArgumentNullException.ThrowIfNull(endpoints);
 
     public sealed record Query : IQuery<string>;
 
@@ -64,7 +57,6 @@ public sealed class ReadPing : IUseCase
 [CollectionDefinition(nameof(UseCaseTests), DisableParallelization = true)]
 public sealed class UseCaseCollection;
 
-/// <summary>The decorators every handler gets, read through the listeners the OpenTelemetry pipeline would use.</summary>
 [Collection(nameof(UseCaseTests))]
 public sealed class UseCaseTests : IDisposable
 {

@@ -43,7 +43,6 @@ public sealed class AggregateSavesTests(TestDatabase database) : IClassFixture<T
         Assert.Empty(db.ChangeTracker.Entries());
     }
 
-    /// <summary>Fails every save the way SQL Server does when the rowversion moved on.</summary>
     private sealed class ConcurrentWriter : SaveChangesInterceptor
     {
         public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default) =>

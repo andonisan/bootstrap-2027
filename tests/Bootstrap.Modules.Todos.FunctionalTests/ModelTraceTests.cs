@@ -8,11 +8,6 @@ using Bootstrap.Modules.Todos.Features.Lists.UseCases;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>
-/// The model extracted from the code (docs/model/model.json) against what the running API does. A path the trace takes
-/// and the model lacks fails the test: the extractor missed it. A path the model has and this run never took is a
-/// warning, since one run doesn't exercise every branch.
-/// </summary>
 [Collection(nameof(TelemetryTests))]
 public sealed class ModelTraceTests(ApiFixture api)
 {
@@ -55,7 +50,6 @@ public sealed class ModelTraceTests(ApiFixture api)
         return document.RootElement.Clone();
     }
 
-    /// <summary>Sends a request and finds its trace: the server span the request ended in.</summary>
     private async Task<(HttpResponseMessage Response, ActivityTraceId TraceId)> SendAsync(Func<Task<HttpResponseMessage>> send, HttpStatusCode expected)
     {
         var before = api.Telemetry.Spans.Count;
@@ -67,7 +61,6 @@ public sealed class ModelTraceTests(ApiFixture api)
         return (response, server.TraceId);
     }
 
-    /// <summary>Waits for the dispatch of the trace's event to end: its process span is exported after the mail and the inbox row.</summary>
     private Task MailedAsync(ActivityTraceId trace) =>
         api.Telemetry.SpanAsync(span => span.TraceId == trace && span.Kind == ActivityKind.Consumer && ModelEdges.EventOf(span) is not null, OutboxWait, Ct);
 }

@@ -10,11 +10,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.ChaosTests;
 
-/// <summary>
-/// The AppHost as `aspire start` runs it, with its chaos commands and Mailpit, without the web, with a 3 s request timeout,
-/// a 3 s SMTP send timeout and a throwaway SQL Server whose data lives in a volume of its own (stopping and starting the
-/// container keeps the database), removed at the end.
-/// </summary>
 public sealed class ChaosApp : IAsyncLifetime
 {
     public const int RequestTimeoutSeconds = 3;
@@ -29,16 +24,12 @@ public sealed class ChaosApp : IAsyncLifetime
 
     public DistributedApplication App => _app ?? throw new InvalidOperationException("The app has not started.");
 
-    /// <summary>The API, signed in as the development realm's member: every request carries that session's cookie.</summary>
     public HttpClient Api { get; private set; } = null!;
 
-    /// <summary>The API without a session, for signing in.</summary>
     public HttpClient Anonymous { get; private set; } = null!;
 
-    /// <summary>Mailpit's HTTP API, which answers only while the container runs.</summary>
     public HttpClient Mailpit { get; private set; } = null!;
 
-    /// <summary>The application database, opened outside the pool so a restarted SQL Server leaves no broken connection behind.</summary>
     public string Database { get; private set; } = null!;
 
     public async ValueTask InitializeAsync()
@@ -77,10 +68,8 @@ public sealed class ChaosApp : IAsyncLifetime
         Assert.True(result.Success, $"{resource} {command}: {result.Message}");
     }
 
-    /// <summary>How many API log lines have arrived so far: pass it to <see cref="WaitForApiLogAsync"/> to look only at later lines.</summary>
     public int ApiLogMark => _apiLogs.Count;
 
-    /// <summary>Waits until the API logs a line with the text, after the mark; throws a TimeoutException when it does not.</summary>
     public async Task WaitForApiLogAsync(string text, TimeSpan within, int since = 0)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);

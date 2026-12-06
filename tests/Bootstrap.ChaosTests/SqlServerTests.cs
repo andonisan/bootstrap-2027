@@ -21,8 +21,6 @@ public sealed class SqlServerTests(ChaosApp chaos)
 
             Assert.Equal(HttpStatusCode.ServiceUnavailable, health.StatusCode);
             Assert.True(healthElapsed < TimeSpan.FromSeconds(ChaosApp.RequestTimeoutSeconds + 5), $"health took {healthElapsed}");
-            // The known limit (docs/chaos.md): SqlClient ignores the cancellation of a read on an open connection to a frozen server.
-            // If the query finishes while SQL Server is paused, SqlClient honours the timeout now: update docs/chaos.md.
             await Assert.ThrowsAsync<TimeoutException>(() => query.WaitAsync(TimeSpan.FromSeconds(ChaosApp.RequestTimeoutSeconds + 5), TestContext.Current.CancellationToken));
         }
         finally

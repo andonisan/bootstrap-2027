@@ -8,7 +8,6 @@ using OpenTelemetry;
 
 namespace Bootstrap.UnitTests.Messaging;
 
-/// <summary>Records whether instrumentation was suppressed when the outbox read a row.</summary>
 internal sealed class SuppressionProbe : IMaterializationInterceptor
 {
     public List<bool> Reads { get; } = [];
@@ -21,7 +20,6 @@ internal sealed class SuppressionProbe : IMaterializationInterceptor
     }
 }
 
-/// <summary>Records the span it runs under and whether instrumentation was suppressed, and throws when told to.</summary>
 internal sealed class TracedHandler : IIntegrationEventHandler<Ping>
 {
     public List<(ActivitySpanId? Span, bool Suppressed)> Calls { get; } = [];

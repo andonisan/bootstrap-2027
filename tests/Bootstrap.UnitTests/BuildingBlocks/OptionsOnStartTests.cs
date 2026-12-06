@@ -10,7 +10,6 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.UnitTests.BuildingBlocks;
 
-/// <summary>A wrong setting stops the app when it starts (OPT001), not at the first use of the option.</summary>
 public sealed class OptionsOnStartTests
 {
     private static ServiceProvider Outbox(params KeyValuePair<string, string?>[] settings)

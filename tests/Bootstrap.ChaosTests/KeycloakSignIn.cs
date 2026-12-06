@@ -3,11 +3,6 @@ using System.Text.RegularExpressions;
 
 namespace Bootstrap.ChaosTests;
 
-/// <summary>
-/// Signs in the way a browser does: the API's <c>/auth/login</c>, Keycloak's form with a test user of the development
-/// realm (src/Bootstrap.AppHost/Realms/bootstrap.json), and the callback. Cookies are carried by hand, per host, since
-/// the session cookie is Secure and these calls are plain http to localhost. Returns the session cookie's value.
-/// </summary>
 internal static partial class KeycloakSignIn
 {
     public const string SessionCookie = "__Host-bootstrap";
@@ -24,7 +19,7 @@ internal static partial class KeycloakSignIn
         using var credentials = new FormUrlEncodedContent(new Dictionary<string, string>(StringComparer.Ordinal)
         {
             ["username"] = user,
-            ["password"] = user, // The development realm's test users have their name as their password.
+            ["password"] = user,
             ["credentialId"] = string.Empty,
         });
         var post = new HttpRequestMessage(HttpMethod.Post, new Uri(WebUtility.HtmlDecode(action.Groups[1].Value))) { Content = credentials };

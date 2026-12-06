@@ -9,17 +9,11 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>
-/// The due-dates flag on the whole API, in both states. The fixture runs with it on, as the AppHost does. The test with
-/// it off turns the kill switch on for the running server and back off at the end, so it runs in the collection that
-/// runs alone: no other test sees the flag off.
-/// </summary>
 [Collection(nameof(TelemetryTests))]
 public sealed class FeatureFlagTests(ApiFixture api)
 {
     private const string KillSwitch = "FeatureFlags:ForceOff:due-dates";
 
-    // What the status-code pages write for a route that does not exist; FlagGateTests compares the two directly.
     private const string NoSuchRoute = "type=https://tools.ietf.org/html/rfc9110#section-15.5.5;title=Not Found;status=404";
 
     private readonly HttpClient _client = api.CreateClient();

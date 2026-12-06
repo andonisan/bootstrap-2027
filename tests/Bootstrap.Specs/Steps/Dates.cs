@@ -3,7 +3,6 @@ using Reqnroll;
 
 namespace Bootstrap.Specs.Steps;
 
-/// <summary>The {date} of a step: a calendar date written as 2027-03-01.</summary>
 [Binding]
 public static class Dates
 {

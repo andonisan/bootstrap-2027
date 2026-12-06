@@ -3,10 +3,6 @@ using Respawn;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>
-/// Empties the modules' tables with Respawn before the run, instead of dropping the database: the schemas, the logins and
-/// the migration history stay, so the server starts without creating them again. A new SQL Server has nothing to empty.
-/// </summary>
 internal static class ModuleDatabase
 {
     public static async Task EmptyAsync(string connectionString, string[] schemas, CancellationToken cancellationToken)

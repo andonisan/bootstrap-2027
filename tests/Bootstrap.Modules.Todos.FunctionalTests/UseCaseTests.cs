@@ -9,7 +9,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>The use cases as the server's own container builds them, every one of them found by reflection.</summary>
 public sealed class UseCaseTests(ApiFixture api)
 {
     private static readonly Assembly Todos = typeof(TodosModule).Assembly;
@@ -54,7 +53,6 @@ public sealed class UseCaseTests(ApiFixture api)
         }
     }
 
-    /// <summary>A query on the given list: its constructor gets the list's id, and nothing else.</summary>
     private static object QueryFor(Type query, ListId listId)
     {
         var constructor = query.GetConstructors().Single(c => c.GetParameters().All(p => p.ParameterType == typeof(ListId)));

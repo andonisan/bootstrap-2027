@@ -8,10 +8,6 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace Bootstrap.Modules.Todos.FunctionalTests;
 
-/// <summary>
-/// The session the server keeps for the web (docs/decisions/2026-12-06-sign-in-through-a-bff.md): who gets in, what a
-/// refusal looks like, the cookie, signing out, and the guards every request goes through.
-/// </summary>
 public sealed class SessionTests(ApiFixture api)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

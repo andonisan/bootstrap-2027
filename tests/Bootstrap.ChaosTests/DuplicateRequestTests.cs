@@ -5,7 +5,6 @@ using Bootstrap.AppHost;
 
 namespace Bootstrap.ChaosTests;
 
-/// <summary>The duplicated request of docs/chaos.md: a client that retries a slow POST with the same Idempotency-Key.</summary>
 public sealed class DuplicateRequestTests(ChaosApp chaos) : IAsyncLifetime
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

@@ -1,11 +1,9 @@
-// Starts the AppHost for apps/web/e2e without the aspire CLI: docs/decisions/2026-12-05-e2e-with-playwright-test.md.
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Testing;
 
 var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Bootstrap_AppHost>(args);
 
-// A throwaway SQL Server: without the data volume and the persistent lifetime, the tests never write to the dev database.
 var sql = builder.Resources.OfType<SqlServerServerResource>().Single();
 foreach (var mount in sql.Annotations.OfType<ContainerMountAnnotation>().ToList())
 {
@@ -14,8 +12,6 @@ foreach (var mount in sql.Annotations.OfType<ContainerMountAnnotation>().ToList(
 
 builder.CreateResourceBuilder(sql).WithLifetime(ContainerLifetime.Session);
 
-// Every test signs in as the same member, from parallel workers: one caller to the rate limiter, at many times a person's pace.
-// The admin of the flags tests reads and saves the flags more than ten times a minute, the limit of the administration endpoints.
 builder.CreateResourceBuilder<Aspire.Hosting.Dotnet.DotnetProjectResource>("api")
     .WithEnvironment("RateLimiting__TokenLimit", "1000")
     .WithEnvironment("RateLimiting__TokensPerPeriod", "200")

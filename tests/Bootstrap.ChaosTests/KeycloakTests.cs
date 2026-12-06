@@ -4,7 +4,6 @@ using Bootstrap.AppHost;
 
 namespace Bootstrap.ChaosTests;
 
-/// <summary>Keycloak down: the sessions the server keeps go on working, and signing in says it cannot.</summary>
 public sealed class KeycloakTests(ChaosApp chaos)
 {
     [Fact]

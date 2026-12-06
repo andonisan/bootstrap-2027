@@ -7,7 +7,6 @@ namespace Bootstrap.ChaosTests;
 
 internal static class Problems
 {
-    // Asks again every second, for up to a minute, until the answer is 200.
     private static readonly ResiliencePipeline<HttpResponseMessage> UntilOk = new ResiliencePipelineBuilder<HttpResponseMessage>()
         .AddRetry(new RetryStrategyOptions<HttpResponseMessage>
         {

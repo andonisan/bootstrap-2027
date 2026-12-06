@@ -4,10 +4,6 @@ using Reqnroll;
 
 namespace Bootstrap.Specs.Steps;
 
-/// <summary>
-/// The steps of Features/Notifications.feature. Each one waits until the handlers are done with every event the
-/// scenario's items raised, then reads what Mailpit received.
-/// </summary>
 [Binding]
 public sealed class MailSteps(ScenarioState state)
 {
