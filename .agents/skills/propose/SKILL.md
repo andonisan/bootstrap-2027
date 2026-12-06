@@ -14,7 +14,7 @@ Turn issue `<n>` into a plan that `implement` can follow and `review-diff` can c
 - The domain and the area the issue touches, read in this order before the code. The order and the rules come from the `domain-modeling` convention of [mattpocock/skills](https://github.com/mattpocock/skills) (`setup-matt-pocock-skills/domain.md`).
   1. `GLOSSARY-MAP.md`: the contexts, one per module, and how they relate.
   2. The `GLOSSARY.md` of each context the issue touches, next to its module (`src/Modules/<Name>/GLOSSARY.md`).
-  3. The files in `docs/decisions/` whose `modules` name the module or whose `scope` covers the paths (`node scripts/check-decisions.mjs --for <path>`).
+  3. The files in `docs/decisions/` whose `modules` name the module or whose `scope` covers the paths (`node scripts/check-decisions.mjs --for <path>`). With each decision, its practice sheets in `docs/practices/` (`node scripts/check-practices.mjs --find <decision id>`): why the practice holds, what enforces it, and when it does not apply. When the issue goes against a practice, give the path of its sheet.
   4. The generated facts for that area: the module's endpoints, events, handlers, tables, relationships and decisions in `docs/model/model.json` (`node scripts/ask.mjs events <module>` prints them), and its contracts in `docs/contracts/`.
   5. Then the code the issue touches, enough to name the files, and `ARCHITECTURE.md` for the layers and how a module is added.
 - The plan names domain concepts with the glossary's terms, never with a word it lists under `_Avoid_`. A term the plan needs and no glossary has goes under **Not in this change** as a gap for `/domain-modeling`.

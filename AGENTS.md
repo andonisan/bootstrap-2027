@@ -36,6 +36,8 @@ node scripts/site.mjs                   # the public site in _site/: the dashboa
 node scripts/check-public-ready.mjs     # license, names that must not be public, and gitleaks over the whole history
 node scripts/check-decisions.mjs        # the decisions' frontmatter: fields, enforcing steps, scopes, supersession
 node scripts/check-decisions.mjs --for <path>   # the decisions that govern a file or folder: id, status, title, file
+node scripts/check-practices.mjs        # a practice sheet per accepted decision, with its parts and the rules, steps and decisions it cites
+node scripts/check-practices.mjs --find <text>  # the sheets that explain a rule, a step, a decision or a path: why it is done this way
 node scripts/check-flags.mjs            # every feature flag has a remove-by day, and none is past it
 node scripts/check-change.mjs --base <ref> [--seam <file>]   # tests touched, lost or skipped, and paths outside the declared ones
 node scripts/lint-loop.mjs              # yamllint, conductor validate, schemas, shellcheck, actionlint for the loop's files
@@ -63,6 +65,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | For | Look at |
 | --- | --- |
 | The decisions behind the repository | `docs/decisions/`, each with frontmatter (status, the steps that enforce it, the paths it governs). Before changing a path, run `node scripts/check-decisions.mjs --for <path>` and read the decisions it lists |
+| The reason behind each practice, what enforces it, where it comes from, and how to take it to another repository | `docs/practices/`, one sheet per practice, each linking its decision. `docs/practices/README.md` explains the sheet. `/why <rule, step or path>` (`.agents/skills/why/`) answers from them |
 | The tools and their versions | `mise.toml`, `global.json`, `Directory.Packages.props`, `package.json` files |
 | Modules, layers, how a module is added, the pipeline | `ARCHITECTURE.md` |
 | Design tokens, their contrast and the components | `DESIGN.md`, `apps/web/src/app/styles/tokens.css`, `apps/web/src/shared/ui/` |
@@ -105,7 +108,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The telemetry the API promises (metrics with type, unit and labels; spans) | `observability/telemetry-catalog.json`, proved by `tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs` |
 | Traces, logs and metrics while the app runs | The Aspire dashboard that `aspire start` opens; there is no other observability stack |
 | A module's spans and metrics | `src/Modules/<Module>/Bootstrap.Modules.<Module>/Telemetry/` |
-| The agent skills (`refine`, `propose`, `implement`, `review-diff`, `retro`) and their rules | `.agents/README.md`, `.agents/skills/<name>/SKILL.md` (open skill format, any agent reads them); Claude Code's slash commands in `.claude/commands/`; Conductor loads the folder through `runtime.skills` |
+| The agent skills (`refine`, `propose`, `implement`, `review-diff`, `retro`, and `add-a-slice` and `why` outside the loop) and their rules | `.agents/README.md`, `.agents/skills/<name>/SKILL.md` (open skill format, any agent reads them); Claude Code's slash commands in `.claude/commands/`; Conductor loads the folder through `runtime.skills` |
 | The issue loop | `.conductor/workflows/issue-loop.yaml`, `scripts/loop/` |
 | Change checks (tests touched, lost or skipped, outside the declared paths) | `scripts/check-change.mjs`, `scripts/change/` |
 | Feature flags: the catalog, the gate, the kill switch and the remove-by check | `src/Bootstrap.BuildingBlocks/Features/` (`IFlagGate`, `RequireFlag`, `GET /api/features`), each module's `Features/` folder, `useFlag` in `apps/web/src/shared/api/features.ts`, `scripts/check-flags.mjs`; why, in `docs/decisions/2026-12-06-feature-flags-in-code.md` |
