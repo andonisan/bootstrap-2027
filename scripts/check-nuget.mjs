@@ -4,8 +4,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const items = (xml, element) => [...xml.matchAll(new RegExp(`<${element}\\s+Include="([^"]+)"`, 'g'))]
-  .flatMap((m) => m[1].split(';')).map((name) => name.trim()).filter(Boolean);
+const INCLUDE = /<([\w.]+)\s+Include="([^"]+)"/g;
+
+const items = (xml, element) => [...xml.matchAll(INCLUDE)]
+  .filter((m) => m[1] === element)
+  .flatMap((m) => m[2].split(';')).map((name) => name.trim()).filter(Boolean);
 
 export function configProblems(nugetConfig) {
   const problems = [];
