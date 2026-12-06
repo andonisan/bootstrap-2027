@@ -28,7 +28,7 @@ The outbox is [`OutboxProcessor.cs`](../../src/Bootstrap.BuildingBlocks/Messagin
 
 ## The cost
 
-The outbox table grows, and processed rows are deleted after a week. Keeping the order of one item's events costs a correlated query per message, and the later messages of an item wait while one of its messages is in a backoff. Delivery is at least once, so each consumer is idempotent (see [idempotent consumers](idempotent-consumers.md)). With more than one replica, two dispatchers could pick the same message, and a lock or a lease is the fix then.
+The outbox table grows, and processed rows are deleted after a week. Keeping the order of one item's events costs a correlated query per message, and the later messages of an item wait while one of its messages is in a backoff. Delivery is at least once, so each consumer is idempotent (see [idempotent consumers](idempotent-consumers.md)). Each message is claimed under a row lock that another dispatcher skips. Its transaction is open for as long as the publish takes.
 
 ## The signal that it is missing
 
@@ -36,7 +36,7 @@ A module calling another module's service in the same request. A message publish
 
 ## When not to apply it
 
-When a consumer runs in another process, when one module's load has to be absorbed apart from the API, or when several replicas dispatch the same outbox. Then the outbox is unchanged, and a broker takes the place of the in-process publisher.
+When a consumer runs in another process, when one module's load has to be absorbed apart from the API, or when the polls of several replicas on one table cost too much. Then the outbox is unchanged, and a broker takes the place of the in-process publisher.
 
 ## What enforces it
 
@@ -46,7 +46,7 @@ When a consumer runs in another process, when one module's load has to be absorb
 
 ## Where it comes from
 
-Chris Richardson, ["Pattern: Transactional outbox"](https://microservices.io/patterns/data/transactional-outbox.html), which asks the relay to publish in the order the events occurred. Martin Kleppmann, *Designing Data-Intensive Applications*, on ordering by key. Oskar Dudycz, ["Outbox, inbox patterns and delivery guarantees explained"](https://event-driven.io/en/outbox_inbox_patterns_and_delivery_guarantees_explained/).
+Chris Richardson, ["Pattern: Transactional outbox"](https://microservices.io/patterns/data/transactional-outbox.html), which asks the relay to publish in the order the events occurred. Martin Kleppmann, *Designing Data-Intensive Applications*, on ordering by key. Anton Martyniuk, ["Distributed locking in .NET"](https://antondevtips.com/blog/distributed-locking-in-dotnet), and Oskar Dudycz, ["Distributed locking: a practical guide"](https://event-driven.io/en/distributed-locking-a-practical-guide/), for the lock on the claim. Oskar Dudycz, ["Outbox, inbox patterns and delivery guarantees explained"](https://event-driven.io/en/outbox_inbox_patterns_and_delivery_guarantees_explained/).
 
 ## Decision
 

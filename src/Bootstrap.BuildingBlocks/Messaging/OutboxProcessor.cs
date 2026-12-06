@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
@@ -8,8 +10,10 @@ namespace Bootstrap.BuildingBlocks.Messaging;
 /// <summary>
 /// Publishes one batch of a module's due outbox messages, one message at a time, and records each attempt. A message
 /// waits while an earlier one with the same <see cref="OutboxMessage.OrderingKey"/> is pending, in a backoff included, so
-/// the events of one item reach the consumers in the order they occurred. The poll emits no span; each message's publish
-/// and the save of its attempt run under its own <c>process</c> span (<see cref="MessagingTelemetry"/>).
+/// the events of one item reach the consumers in the order they occurred. Each message is claimed, published and recorded
+/// in one transaction, under an update lock that another dispatcher skips (READPAST), so two dispatchers never publish the
+/// same message. The poll emits no span; each message's publish and the save of its attempt run under its own
+/// <c>process</c> span (<see cref="MessagingTelemetry"/>).
 /// </summary>
 public sealed partial class OutboxProcessor<TContext>(
     TContext db, IntegrationEventPublisher publisher, TimeProvider clock, IOptions<OutboxOptions> options, ILogger<OutboxProcessor<TContext>> logger)
@@ -18,32 +22,44 @@ public sealed partial class OutboxProcessor<TContext>(
     public async Task<int> ProcessBatchAsync(CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        var claim = ClaimSql(db);
+        var claim = SqlServerClaimNext(db);
+        var strategy = db.Database.CreateExecutionStrategy();
         var processed = 0;
-        while (processed < settings.BatchSize && await NextAsync(claim, cancellationToken) is { } message)
-        {
-            using var activity = MessagingTelemetry.StartProcess(message);
-            await DispatchAsync(message, settings, activity, cancellationToken);
-            await db.SaveChangesAsync(cancellationToken);
+        while (processed < settings.BatchSize && await strategy.ExecuteAsync(token => ProcessNextAsync(claim, settings, token), cancellationToken))
             processed++;
-        }
         return processed;
     }
 
-    private async Task<OutboxMessage?> NextAsync(string claim, CancellationToken cancellationToken)
+    private async Task<bool> ProcessNextAsync(string claim, OutboxOptions settings, CancellationToken cancellationToken)
     {
-        var now = clock.GetUtcNow();
-        var next = await MessagingTelemetry.UnobservedAsync(() => db.Set<OutboxMessage>().FromSqlRaw(claim, now).ToListAsync(cancellationToken));
-        return next.SingleOrDefault();
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        if (await ClaimNextAsync(claim, cancellationToken) is not { } message)
+            return false;
+        using var activity = MessagingTelemetry.StartProcess(message);
+        await DispatchAsync(message, settings, activity, cancellationToken);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return true;
     }
 
-    /// <summary>The oldest due message with no earlier pending one of its key; a message given up waits for a person, not its key.</summary>
-    private static string ClaimSql(DbContext db)
+    private async Task<OutboxMessage?> ClaimNextAsync(string claim, CancellationToken cancellationToken)
     {
-        var entity = db.Model.FindEntityType(typeof(OutboxMessage)) ?? throw new InvalidOperationException($"{db.GetType().Name} has no outbox: call AddOutbox on its model.");
-        var table = $"[{entity.GetSchema() ?? "dbo"}].[{entity.GetTableName()}]";
+        var now = clock.GetUtcNow();
+        var claimed = await MessagingTelemetry.UnobservedAsync(() => db.Set<OutboxMessage>().FromSqlRaw(claim, now).ToListAsync(cancellationToken));
+        return claimed is [var message] ? message : null;
+    }
+
+    /// <summary>
+    /// The one T-SQL of the outbox: the oldest due message with no earlier pending one of its key, under UPDLOCK and READPAST.
+    /// A message given up waits for a person, not its key.
+    /// </summary>
+    private static string SqlServerClaimNext(DbContext db)
+    {
+        if (db.Model.FindEntityType(typeof(OutboxMessage)) is not { } entity || entity.GetTableName() is not { } name)
+            throw new InvalidOperationException($"{db.GetType().Name} has no outbox: call AddOutbox on its model.");
+        var table = db.GetService<ISqlGenerationHelper>().DelimitIdentifier(name, entity.GetSchema());
         return $$"""
-            SELECT TOP (1) * FROM {{table}} AS m
+            SELECT TOP (1) * FROM {{table}} AS m WITH (UPDLOCK, READPAST, ROWLOCK)
             WHERE m.ProcessedAt IS NULL AND m.FailedAt IS NULL AND m.NextAttemptAt <= {0}
               AND (m.OrderingKey IS NULL OR NOT EXISTS (
                 SELECT 1 FROM {{table}} AS earlier

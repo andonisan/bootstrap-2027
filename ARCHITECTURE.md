@@ -241,7 +241,7 @@ sequenceDiagram
 
 The API migrates each module's schema at start and seeds in Development. Each module can run on a SQL Server login of its own. `ConnectionStrings:bootstrap` is the deploy connection, which migrates and creates the module logins. `ConnectionStrings:bootstrap-<schema>`, when set, is the module's login, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on its schema and nothing else. `aspire start` sets both: `bootstrap-todos` logs in as `bootstrap_todos`, `bootstrap-notifications` as `bootstrap_notifications` and `bootstrap-flags` as `bootstrap_flags`, each with its password parameter. The functional and chaos tests run the same way (`docs/decisions/2026-12-05-module-boundaries.md`).
 
-There is no production deployment yet. The documentation site on GitHub Pages is the one thing published (section 8). Migrations at startup suit one instance, and the outbox dispatcher assumes one replica (section 11).
+There is no production deployment yet. The documentation site on GitHub Pages is the one thing published (section 8). Migrations at startup suit one instance (section 11). The outbox dispatchers of several replicas share the table under a row lock.
 
 ## 8. Crosscutting concepts
 
@@ -390,7 +390,7 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 | Risk or debt | Effect | Where it is recorded | What would fix it |
 | --- | --- | --- | --- |
 | A frozen SQL Server | Microsoft.Data.SqlClient 7.1.1 doesn't end a read on an open connection when the server stops answering without closing it. A request waits until the resume, then gets its 503. The web's 15 s timeout is what spares the person | `docs/chaos.md`, `request-timeout-and-sql-limits` | A SqlClient that fixes it, which the paused case shows as a failing test |
-| More than one replica | The dispatchers of two replicas could pick the same message. The inbox stops the second mail but not every double delivery. Migrations at startup suit one instance | `outbox-in-process`, `modules-and-validation` | A lock (`UPDLOCK, READPAST`) or a lease column, and a migration job |
+| More than one replica | Migrations at startup suit one instance. The outbox dispatchers already claim under `UPDLOCK, READPAST`, so they don't publish a message twice | `outbox-in-process`, `modules-and-validation` | A migration job |
 | Deploy credentials in the API | Each module runs on its own login, but the API's configuration also has the deploy credentials, since it migrates and creates the logins on start | `module-boundaries` | The migrations and the logins in a deploy step |
 | The model knows the conventions | An event raised outside `Raise(new ...)`, a mapping outside a switch arm, or a side effect through an unknown sink is missing from the model. An endpoint's writes leave out updates and deletes | `one-model-from-the-code` | `ModelTraceTests` catches the runtime edges it misses |
 | Telemetry checked by hand | In `docs/chaos.md`, only the latency and the error log lines are asserted. The rest of the telemetry column was read in the test runs' logs | `docs/chaos.md` | Assertions on the spans in the chaos tests |

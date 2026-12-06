@@ -312,6 +312,40 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
     }
 
     [Fact]
+    public async Task Two_dispatchers_at_once_publish_every_message_once_and_the_messages_of_an_item_in_order()
+    {
+        _handler.Yield = true;
+        var enqueued = new List<Ping>();
+        for (var i = 0; i < 40; i++)
+            enqueued.Add(await EnqueueAsync($"message {i}", Now.AddSeconds(i - 40), key: $"item-{i % 4}"));
+        async Task<int> DrainAsync()
+        {
+            var total = 0;
+            for (var batch = await ProcessAsync(); batch > 0; batch = await ProcessAsync())
+                total += batch;
+            return total;
+        }
+
+        var processed = await Task.WhenAll(Task.Run(DrainAsync, Ct), Task.Run(DrainAsync, Ct));
+
+        Assert.Equal(40, processed.Sum());
+        Assert.Equal(enqueued.Select(ping => ping.Id).Order(), _handler.Handled.Select(ping => ping.Id).Order());
+        foreach (var item in _handler.Handled.GroupBy(ping => ping.Key))
+            Assert.Equal(item.OrderBy(ping => ping.OccurredAt), item);
+    }
+
+    [Fact]
+    public async Task A_context_without_an_outbox_is_refused_by_name()
+    {
+        await using var db = new DbContext(new DbContextOptionsBuilder().UseSqlServer(_database.ConnectionString).Options);
+        var processor = ActivatorUtilities.CreateInstance<OutboxProcessor<DbContext>>(_services, db);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() => processor.ProcessBatchAsync(Ct));
+
+        Assert.Equal("DbContext has no outbox: call AddOutbox on its model.", error.Message);
+    }
+
+    [Fact]
     public async Task A_key_longer_than_its_column_is_refused_when_the_message_is_made()
     {
         var error = Assert.Throws<ArgumentException>(() => OutboxMessage.From(new Ping(Guid.NewGuid(), Now, "long", new string('k', OutboxMessage.OrderingKeyMaxLength + 1))));

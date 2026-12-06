@@ -60,8 +60,13 @@ internal sealed class PingHandler : IIntegrationEventHandler<Ping>
 
     public HashSet<string> FailingTexts { get; } = new(StringComparer.Ordinal);
 
-    public Task HandleAsync(Ping integrationEvent, CancellationToken cancellationToken)
+    /// <summary>Yields before handling, so two dispatchers interleave.</summary>
+    public bool Yield { get; set; }
+
+    public async Task HandleAsync(Ping integrationEvent, CancellationToken cancellationToken)
     {
+        if (Yield)
+            await Task.Yield();
         lock (_lock)
         {
             if (Failures > 0 || FailingTexts.Contains(integrationEvent.Text))
@@ -71,7 +76,6 @@ internal sealed class PingHandler : IIntegrationEventHandler<Ping>
             }
             Handled.Add(integrationEvent);
         }
-        return Task.CompletedTask;
     }
 }
 
