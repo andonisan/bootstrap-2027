@@ -38,11 +38,12 @@ A working app to start a new repository from: a task list whose changes notify p
 
 The bounded contexts and how they relate, generated: `docs/model/context-map.mmd`. Todos is upstream and publishes its events as a published language in `Bootstrap.Modules.Todos.Contracts`. Notifications is downstream behind an anti-corruption layer, declared in code with `[assembly: ContextRelationship("Todos", RelationshipPattern.AntiCorruptionLayer)]` and checked by `ContextMapTests` (`docs/decisions/2026-12-05-context-map-declared-in-code.md`).
 
-The system context, its containers and the modules inside the API, generated as a LikeC4 model: `docs/architecture/model.c4` (`npx likec4 start docs/architecture` draws it). The person uses the web, the web calls the API, the API stores in SQL Server and sends mail through Mailpit.
+The system context, its containers and the modules inside the API, generated as a LikeC4 model: `docs/architecture/model.c4` (`npx likec4 start docs/architecture` draws it). The person signs in through Keycloak and uses the web, the web calls the API, the API stores in SQL Server and sends mail through Mailpit.
 
 | Neighbour | Interface |
 | --- | --- |
-| A person | The web (`apps/web`), which calls the API's `/api` endpoints |
+| A person | The web (`apps/web`), which calls the API's `/api` endpoints with a session cookie |
+| Keycloak | OpenID Connect, from the API as a confidential client: the person signs in on Keycloak's page, and the API keeps the session (section 8) |
 | SQL Server | The `bootstrap` database, one schema per module (`todos`, `notifications`) |
 | Mailpit | SMTP, from Notifications' `SmtpMailSender` |
 | The Aspire dashboard | OpenTelemetry from the API (section 8) |
@@ -63,11 +64,11 @@ The system context, its containers and the modules inside the API, generated as 
 
 | Project | What it holds |
 | --- | --- |
-| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, the API and the web for `aspire start`, with a SQL Server login per module, and the `aspire do ci` steps (`CiPipeline.cs`) |
+| `src/Bootstrap.AppHost` | The Aspire AppHost: SQL Server, Mailpit, Keycloak with the development realm of `Realms/`, the API and the web for `aspire start`, with a SQL Server login per module, and the `aspire do ci` steps (`CiPipeline.cs`) |
 | `src/Bootstrap.Analyzers` | The repository's own Roslyn analyzers, attached to every project by `Directory.Build.props` |
 | `src/Bootstrap.ServiceDefaults` | OpenTelemetry (listening to every `Bootstrap.*` source and meter), health checks, service discovery and resilience, shared by every service |
-| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `Result<T>` and its closed `Error` (`Results/`), entities, aggregate roots with their domain events and value objects (`Domain/`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their SQL logins, the value-object conventions and the per-aggregate concurrency check (`Persistence/`), the validation filter, `ToHttp` and the traced ProblemDetails (`Http/`), the request timeout, the chaos switch (`Chaos/`) and the `ContextRelationship` attribute (`Modules/`) |
-| `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints |
+| `src/Bootstrap.BuildingBlocks` | Shared by every module: `IModule`, `Result<T>` and its closed `Error` (`Results/`), entities, aggregate roots with their domain events and value objects (`Domain/`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their SQL logins, the value-object conventions and the per-aggregate concurrency check (`Persistence/`), the validation filter, `ToHttp` and the traced ProblemDetails (`Http/`), the request timeout, the chaos switch (`Chaos/`), the permissions and their policies (`Authorization/`), the rate limits (`RateLimiting/`) and the `ContextRelationship` attribute (`Modules/`) |
+| `src/Bootstrap.Server` | The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints; and the BFF (`Auth/`): sign-in with Keycloak, the sessions on the server, the cross-site check and the request guards |
 | `src/Modules/Todos/Bootstrap.Modules.Todos` | The Todos module: lists and items, and its outbox |
 | `src/Modules/Todos/Bootstrap.Modules.Todos.Contracts` | The integration events Todos publishes: `Assignment`, `Completion` |
 | `src/Modules/Notifications/Bootstrap.Modules.Notifications` | The Notifications module: mails an item's assignee when it is assigned or done, with an inbox against redelivery |
@@ -118,6 +119,8 @@ flowchart LR
     res_todos_sql_password["todos-sql-password"]
     res_notifications_sql_password["notifications-sql-password"]
     res_mailpit["mailpit"]
+    res_bff_client_secret["bff-client-secret"]
+    res_keycloak["keycloak"]
     res_api["api"]
     res_web["web"]
   end
@@ -126,6 +129,8 @@ flowchart LR
   res_api -. WaitFor .-> res_bootstrap
   res_api -. WithReference .-> res_mailpit
   res_api -. WaitFor .-> res_mailpit
+  res_api -. WithReference .-> res_keycloak
+  res_api -. WaitFor .-> res_keycloak
   res_web -. WaitFor .-> res_api
   res_web -. endpoint .-> res_api
   res_api -. runs .-> Bootstrap_Server
@@ -176,7 +181,7 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 
 ### Web
 
-`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`list`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api` to the API URL that Aspire passes in `API_URL`. `DESIGN.md` has the tokens and the components.
+`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`list`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api`, `/auth` and `/signin-oidc` to the API URL that Aspire passes in `API_URL` with the browser's host. The web and the API share one origin and its session cookie. The root route reads the session (`/auth/user`) into the router's context, and the pages under the `signed-in` route send the page to sign in without one. A 401 does the same from any query or mutation, and the forms keep what was typed (`useDraft`). `DESIGN.md` has the tokens and the components.
 
 ## 6. Runtime view
 
@@ -220,8 +225,10 @@ sequenceDiagram
 | --- | --- |
 | `sql` | A SQL Server container with a persistent lifetime and a data volume, and the `bootstrap` database. Its image tag is fixed in `src/Bootstrap.AppHost/SqlServerImage.cs`, the one the functional tests' container uses too, so no run pulls `latest` |
 | `mailpit` | Mailpit, for SMTP and its web inbox |
+| `keycloak` | Keycloak 26.8 in development mode, on http, importing `src/Bootstrap.AppHost/Realms/bootstrap.json` on every start: the roles, the `bootstrap-bff` client and two test users. The integration is a preview |
+| `bff-client-secret` | Parameter: the `bootstrap-bff` client's secret, generated on the first start, kept in user secrets and given to both Keycloak and the API |
 | `todos-sql-password`, `notifications-sql-password` | Parameters: each module login's password, generated on the first start and kept in the AppHost's user secrets |
-| `api` | `Bootstrap.Server`, with references to `bootstrap` and `mailpit`, a connection string per module and a health check on `/health` |
+| `api` | `Bootstrap.Server`, with references to `bootstrap`, `mailpit` and `keycloak` (which it waits for), a connection string per module and a health check on `/health` |
 | `web` | The Vite dev server, with `API_URL` pointing at the API |
 
 The API migrates each module's schema at start and seeds in Development. Each module can run on a SQL Server login of its own. `ConnectionStrings:bootstrap` is the deploy connection, which migrates and creates the module logins. `ConnectionStrings:bootstrap-<schema>`, when set, is the module's login, with `SELECT`, `INSERT`, `UPDATE` and `DELETE` on its schema and nothing else. `aspire start` sets both: `bootstrap-todos` logs in as `bootstrap_todos` and `bootstrap-notifications` as `bootstrap_notifications`, each with its password parameter. The functional and chaos tests run the same way (`docs/decisions/2026-12-05-module-boundaries.md`).
@@ -238,7 +245,13 @@ A field that its command's validator refuses gets a 400 ValidationProblem with t
 
 A request has a timeout, whatever its endpoint (`Http:RequestTimeoutSeconds`, 10 s): past it the API answers 503 ProblemDetails `urn:bootstrap:timeout` with `Retry-After`, and an exception thrown after the timeout fired is reported as the timeout. A module's connection string gets a 5 s connect timeout, so a stopped SQL Server cannot hold a request for long. The web gives up after 15 s and shows its error state.
 
-`aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `sql` and `mailpit`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
+`aspire start` adds commands to the dashboard that break things on purpose: on `api`, latency, errors and off (the switch in `Bootstrap.BuildingBlocks.Chaos`, which exists only in Development); on `sql`, `mailpit` and `keycloak`, pause and resume, next to the built-in Stop and Start. `docs/chaos.md` lists each case, what the user sees, what the telemetry shows and the test in `tests/Bootstrap.ChaosTests` that proves it.
+
+### Sign-in, permissions and rate limits
+
+The API is the web's backend for the frontend (`docs/decisions/2026-12-06-sign-in-through-a-bff.md`). It signs the person in with Keycloak (authorization code with PKCE, as a confidential client) and keeps the session on the server. The browser holds only `__Host-bootstrap`, an `HttpOnly`, `Secure`, `SameSite=Strict` cookie with a random key, and never a token. Without a session an endpoint answers 401, and without the permission 403. The API never redirects. A request that changes state from another site is a 403, decided by ASP.NET Core 11's Fetch Metadata check. Every answer is `no-store`.
+
+A module declares its permissions (`TodosPermissions`), and `.RequirePermission()` on an endpoint requires one of them. The server translates Keycloak's roles to permissions. The fallback policy refuses an endpoint that declares neither a permission nor `AllowAnonymous`. A caller has a token bucket, by user or by IP, and signing in and administration also have a sliding window: past either, a 429 with `Retry-After`. The user's opaque id is on the request span and in the log scope, and the HTTP log redacts `Cookie` and `Authorization`. Outside Development the health probes answer only on `HealthChecks:Port`.
 
 ### Observability
 
@@ -286,6 +299,7 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | Views of the code | `one-model-from-the-code`, `module-diagram-from-code`, `contracts-from-the-code`, `domain-glossaries` |
 | Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `executable-specifications-in-gherkin`, `anti-slop-layer`, `scanners-cli-or-container`, `sbom-and-license-policy` |
 | CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `modes-trend-and-ai-share`, `public-ready`, `public-site-on-pages` |
+| Security | `sign-in-through-a-bff` (2026-12-06) |
 | Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
 | Agents | `issue-loop-on-conductor` |
 
@@ -307,6 +321,9 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | Changeable | A module's code sends SQL to another module's schema | SQL Server refuses it with error 229 | `ModuleUserTests` |
 | Changeable | A change adds an event path the model lacks | The trace test fails until `node scripts/model.mjs` runs | `ModelTraceTests` |
 | Observable | A metric in the catalog is not emitted | The test fails | `TelemetryTests` |
+| Secure by default | A request without a session, or without the permission | A 401 or a 403 problem, never a redirect. The fallback policy refuses an endpoint that doesn't declare a permission | `SessionTests`, `EndpointAuthorizationTests` |
+| Secure by default | A form on another site posts to the API with the person's cookie | A 403 `urn:bootstrap:cross-site-request` before authentication | `SessionTests.A_request_from_another_site_cannot_change_anything` |
+| Correct under failure | Keycloak freezes while people are signed in | They keep working; signing in is a 503 `urn:bootstrap:identity-provider-unavailable` | `KeycloakTests.While_Keycloak_is_paused_a_signed_in_user_keeps_working_and_signing_in_is_a_503_problem` |
 | Secure by default | `Chaos:Enabled=true` outside Development | No fault middleware, and `/_chaos` is a 404 | `ChaosRegistrationTests.Chaos_exists_only_in_development_with_the_flag` |
 
 ### The checks
@@ -372,6 +389,8 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 | The purge scans | No index covers `ProcessedAt`. The retention scans the tables once an hour | `notifications-under-chaos` | An index on `ProcessedAt` and `ExecuteDeleteAsync` |
 | Coupling without a threshold | Notifications has 6 commits on `main`, too few to tell a normal share of cross-module commits from a bad one | `module-boundaries` | A threshold once each module has a few dozen commits |
 | DORA without floors | `main` has one week of merges and CI runs, so the DORA signals and the workflow's duration are reported but not gated | `health-and-dora-without-deployment`, `health-baseline.json` | Floors once `main` has a quarter of merges and CI runs |
+| Sessions in memory | The sessions are in the in-memory distributed cache: a restart signs everyone out, and a second instance would not know the first one's sessions | `sign-in-through-a-bff` | A shared `IDistributedCache` and Data Protection key ring |
+| A preview integration | Aspire's Keycloak packages exist only as a preview, and `WithoutHttpsCertificate()` is experimental | `sign-in-through-a-bff`, `Directory.Packages.props` | The stable release, checked by the chaos and end-to-end steps |
 | One catalog version | Every catalog resource is at 1.0.0 and has one owner team. A schema change shows in the diff, not in a version number | `one-model-from-the-code` | Event versioning and CODEOWNERS |
 
 ## 12. Glossary

@@ -6,6 +6,30 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/admin/flags": {
+      "get": {
+        "tags": [
+          "Features"
+        ],
+        "summary": "Every feature flag of the catalog, in order, with its owner, its remove-by day and whether it is on.",
+        "operationId": "GetFlagCatalog",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FlagState"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/features": {
       "get": {
         "tags": [
@@ -510,6 +534,74 @@
           }
         }
       }
+    },
+    "/auth/login": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Starts signing in with Keycloak, and comes back to returnUrl, a path of this site.",
+        "operationId": "SignIn",
+        "parameters": [
+          {
+            "name": "returnUrl",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/auth/logout": {
+      "post": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "Ends the session here and in Keycloak, then goes back to the start page.",
+        "operationId": "SignOut",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/auth/user": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "summary": "The signed-in user's name and permissions; 401 without a session.",
+        "operationId": "GetSessionUser",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionUser"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -570,6 +662,34 @@
             "maxLength": 100,
             "minLength": 0,
             "type": "string"
+          }
+        }
+      },
+      "FlagState": {
+        "required": [
+          "key",
+          "description",
+          "owner",
+          "removeBy",
+          "on"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "removeBy": {
+            "type": "string",
+            "format": "date"
+          },
+          "on": {
+            "type": "boolean"
           }
         }
       },
@@ -762,6 +882,24 @@
           }
         }
       },
+      "SessionUser": {
+        "required": [
+          "name",
+          "permissions"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "SetDueDateRequest": {
         "required": [
           "dueDate"
@@ -782,6 +920,9 @@
   "tags": [
     {
       "name": "Features"
+    },
+    {
+      "name": "Session"
     },
     {
       "name": "Todos"

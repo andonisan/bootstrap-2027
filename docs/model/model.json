@@ -4,13 +4,23 @@
       "name": "api",
       "type": "DotnetProjectResource",
       "path": "src/Bootstrap.Server/Bootstrap.Server.csproj",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:22"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:37"
+    },
+    {
+      "name": "bff-client-secret",
+      "type": "ParameterResource",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:25"
     },
     {
       "name": "bootstrap",
       "type": "SqlServerDatabaseResource",
       "parent": "sql",
       "at": "src/Bootstrap.AppHost/AppHost.cs:10"
+    },
+    {
+      "name": "keycloak",
+      "type": "KeycloakResource",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:30"
     },
     {
       "name": "mailpit",
@@ -36,45 +46,69 @@
       "name": "web",
       "type": "JavaScriptAppResource",
       "path": "apps/web",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:37"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:55"
     }
   ],
   "resourceReferences": [
     {
       "from": "api",
+      "to": "bff-client-secret",
+      "kind": "WithEnvironment",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:48"
+    },
+    {
+      "from": "api",
       "to": "bootstrap",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:28"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:43"
     },
     {
       "from": "api",
       "to": "bootstrap",
       "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:23"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:38"
+    },
+    {
+      "from": "api",
+      "to": "keycloak",
+      "kind": "WaitFor",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:47"
+    },
+    {
+      "from": "api",
+      "to": "keycloak",
+      "kind": "WithReference",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:46"
     },
     {
       "from": "api",
       "to": "mailpit",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:30"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:45"
     },
     {
       "from": "api",
       "to": "mailpit",
       "kind": "WithReference",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:29"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:44"
+    },
+    {
+      "from": "keycloak",
+      "to": "bff-client-secret",
+      "kind": "WithEnvironment",
+      "at": "src/Bootstrap.AppHost/AppHost.cs:33"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WaitFor",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:42"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:60"
     },
     {
       "from": "web",
       "to": "api",
       "kind": "WithEnvironment",
-      "at": "src/Bootstrap.AppHost/AppHost.cs:40"
+      "at": "src/Bootstrap.AppHost/AppHost.cs:58"
     }
   ],
   "modules": [
@@ -110,7 +144,7 @@
       "name": "Todos",
       "project": "src/Modules/Todos/Bootstrap.Modules.Todos",
       "moduleClass": "TodosModule",
-      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:17",
+      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:18",
       "contracts": "Bootstrap.Modules.Todos.Contracts",
       "schema": "todos",
       "tables": [
@@ -132,6 +166,7 @@
         "outbox-in-process",
         "outbox-traces",
         "results-and-a-domain-without-primitives",
+        "sign-in-through-a-bff",
         "telemetry-tested-against-a-catalog",
         "use-cases-behind-decorators"
       ]
@@ -886,6 +921,12 @@
       "title": "Result for expected failures, a domain without primitives, one door per aggregate",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md"
+    },
+    {
+      "id": "sign-in-through-a-bff",
+      "title": "Sign-in through a BFF: Keycloak, sessions on the server, permissions in code",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-sign-in-through-a-bff.md"
     },
     {
       "id": "use-cases-behind-decorators",

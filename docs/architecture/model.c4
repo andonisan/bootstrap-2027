@@ -29,7 +29,7 @@ model {
     description 'The modular monolith and what aspire start runs with it (src/Bootstrap.AppHost/AppHost.cs)'
     api = container 'api' {
       technology 'DotnetProjectResource'
-      description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:22)'
+      description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:37)'
       Notifications = component 'Notifications' {
         technology 'module'
         description 'The Notifications bounded context (src/Modules/Notifications/Bootstrap.Modules.Notifications)'
@@ -38,6 +38,14 @@ model {
         technology 'module'
         description 'The Todos bounded context (src/Modules/Todos/Bootstrap.Modules.Todos)'
       }
+    }
+    bff_client_secret = container 'bff-client-secret' {
+      technology 'ParameterResource'
+      description 'src/Bootstrap.AppHost/AppHost.cs:25'
+    }
+    keycloak = container 'keycloak' {
+      technology 'KeycloakResource'
+      description 'src/Bootstrap.AppHost/AppHost.cs:30'
     }
     mailpit = container 'mailpit' {
       technology 'MailPitContainerResource'
@@ -61,13 +69,16 @@ model {
     }
     web = container 'web' {
       technology 'JavaScriptAppResource'
-      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:37)'
+      description 'apps/web (src/Bootstrap.AppHost/AppHost.cs:55)'
     }
   }
 
   user -> bootstrap.web 'uses'
+  bootstrap.api -> bootstrap.bff_client_secret 'WithEnvironment'
   bootstrap.api -> bootstrap.sql.bootstrap 'WaitFor, WithReference'
+  bootstrap.api -> bootstrap.keycloak 'WaitFor, WithReference'
   bootstrap.api -> bootstrap.mailpit 'WaitFor, WithReference'
+  bootstrap.keycloak -> bootstrap.bff_client_secret 'WithEnvironment'
   bootstrap.web -> bootstrap.api 'WaitFor, WithEnvironment'
   bootstrap.api.Todos -[async]-> bootstrap.api.Notifications 'Assignment, Completion through the outbox (AntiCorruptionLayer)'
   bootstrap.api.Notifications -> bootstrap.sql.bootstrap 'schema notifications'

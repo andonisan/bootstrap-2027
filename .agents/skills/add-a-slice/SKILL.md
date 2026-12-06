@@ -23,7 +23,8 @@ internal sealed class <UseCase> : IUseCase
     public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
         endpoints.MapPost("/api/...", async (Request request, ICommandHandler<Command, TValue> handler, CancellationToken ct) =>
                 (await handler.HandleAsync(new Command(...), ct)).ToHttp(value => TypedResults.Ok(value)))
-            .WithTags("<Module>").WithName("<UseCase>").WithSummary("...");
+            .WithTags("<Module>").WithName("<UseCase>").WithSummary("...")
+            .RequirePermission(<Module>Permissions.<Permission>);
 
     internal sealed record Request([property: MaxText(<ValueObject>.MaxLength)] string Field);
 
@@ -42,6 +43,7 @@ internal sealed class <UseCase> : IUseCase
 ```
 
 - **The endpoint** takes route values, its `Request`, a `CancellationToken` and its own handler, nothing else (CQS004). It translates the Result with `ToHttp` (CQS011). It maps its route here and nowhere else (CQS005).
+- **The permission** is one of the module's (`TodosPermissions`): read for a query, write for a command, unless the plan names another. A new permission is a field there, registered in the module, with the roles that grant it. An endpoint without a permission or `AllowAnonymous` refuses every caller, and `EndpointAuthorizationTests` fails (`docs/decisions/2026-12-06-sign-in-through-a-bff.md`). The handler never sees the user.
 - **The validator** calls the value object's factory: `.Creates(Title.Create)`. The rule is written in the factory, never in the validator. A command whose fields cannot be wrong (typed ids from the route) has `[WithoutValidator("why")]` instead (CQS009).
 - **The handler** is named `Handler` and nested in the use case (CQS003, `UseCaseTests`). It loads the aggregate, calls a method of its root, saves with `SaveAsync`, and returns an `Error` for a failure the business expects. It never throws (CQS008). It doesn't open a span or count anything (CQS007): the decorator does the span and the duration, and a business metric is a handler of the domain event the change raises (`TodosProbe`).
 - **A query handler** reads with `AsNoTracking` or a projection and doesn't write (CQS006, `UseCaseTests.Every_query_reads_without_tracking_what_it_reads`).

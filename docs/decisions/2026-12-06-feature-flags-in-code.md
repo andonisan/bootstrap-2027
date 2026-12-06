@@ -39,7 +39,7 @@ The next phase brings sign-in (Keycloak behind a BFF) and an admin role that man
 - keeps the configuration kill switch above the stored state, so an operator can turn a flag off without the admin screen, the database or a sign-in;
 - makes "on for the caller" mean something: by role or by user, through the targeting of Microsoft.FeatureManagement, behind the same gate.
 
-There is no table and no screen yet, because there is no user to grant the right to change a flag.
+Sign-in is in place (`docs/decisions/2026-12-06-sign-in-through-a-bff.md`). The permission `flags.manage`, granted to the `admin` role, guards `GET /api/admin/flags`, which reads the catalog and the state of each flag for the screen to come. There is no table and no screen yet. `GET /api/features` is still anonymous. Which flags are on is public, and the web reads it before it knows the user.
 
 ## Consequences
 
