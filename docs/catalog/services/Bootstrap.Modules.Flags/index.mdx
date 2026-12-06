@@ -5,8 +5,8 @@ version: 1.0.0
 owners:
   - bootstrap-maintainers
 summary: >-
-  Flags keeps the state of the ops and permission flags of the catalog in SQL
-  Server, for the admin screen to change, with an audit of every change. It
+  Flags keeps the state of the ops and permission flags of the catalog in
+  PostgreSQL, for the admin screen to change, with an audit of every change. It
   replaces the IFeatureDefinitionProvider behind the gate: the gate, the
   catalog, the kill switch and every endpoint that requires a flag stay as they
   are.
@@ -30,12 +30,12 @@ Generated from `src/Modules/Flags/Bootstrap.Modules.Flags/FlagsModule.cs:16`. Th
 ## Decisions
 
 - [Feature flags: a catalog in code, one gate, state from configuration](../../../decisions/2026-12-06-feature-flags-in-code.md) (`feature-flags-in-code`)
-- [Feature flags: kinds, ops and permission state in SQL Server, managed from a screen](../../../decisions/2026-12-06-flags-managed-from-a-screen.md) (`flags-managed-from-a-screen`)
-- [Module boundaries are measured in the history, checked in the types and enforced by SQL Server](../../../decisions/2026-12-05-module-boundaries.md) (`module-boundaries`)
+- [Feature flags: kinds, ops and permission state in the database, managed from a screen](../../../decisions/2026-12-06-flags-managed-from-a-screen.md) (`flags-managed-from-a-screen`)
 - [The module diagram is generated from the code](../../../decisions/2026-12-05-module-diagram-from-code.md) (`module-diagram-from-code`)
+- [PostgreSQL as the database, and what it brings that was made by hand](../../../decisions/2026-12-06-postgresql-instead-of-sql-server.md) (`postgresql-instead-of-sql-server`)
 - [Result for expected failures, a domain without primitives, one door per aggregate](../../../decisions/2026-12-06-results-and-a-domain-without-primitives.md) (`results-and-a-domain-without-primitives`)
 - [Sign-in through a BFF: Keycloak, sessions on the server, permissions in code](../../../decisions/2026-12-06-sign-in-through-a-bff.md) (`sign-in-through-a-bff`)
 - [Telemetry is tested against a catalog](../../../decisions/2026-12-05-telemetry-tested-against-a-catalog.md) (`telemetry-tested-against-a-catalog`)
-- [One file per use case, its handler behind a telemetry and a validation decorator, tested against SQL Server](../../../decisions/2026-12-06-use-cases-behind-decorators.md) (`use-cases-behind-decorators`)
+- [One file per use case, its handler behind a telemetry and a validation decorator, tested against a real database](../../../decisions/2026-12-06-use-cases-behind-decorators.md) (`use-cases-behind-decorators`)
 
 <NodeGraph />

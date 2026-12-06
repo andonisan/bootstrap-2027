@@ -28,7 +28,7 @@ flowchart LR
   Bootstrap_Modules_Todos --> Bootstrap_BuildingBlocks
   Bootstrap_Modules_Todos --> Bootstrap_Modules_Todos_Contracts
   subgraph AppHost_resources["AppHost resources"]
-    res_sql[("sql")]
+    res_postgres[("postgres")]
     res_bootstrap[("bootstrap")]
     res_todos_sql_password["todos-sql-password"]
     res_notifications_sql_password["notifications-sql-password"]
@@ -39,7 +39,7 @@ flowchart LR
     res_api["api"]
     res_web["web"]
   end
-  res_sql --- res_bootstrap
+  res_postgres --- res_bootstrap
   res_api -. WithReference .-> res_bootstrap
   res_api -. WaitFor .-> res_bootstrap
   res_api -. WithReference .-> res_mailpit

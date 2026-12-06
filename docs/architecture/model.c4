@@ -32,7 +32,7 @@ model {
       description 'src/Bootstrap.Server/Bootstrap.Server.csproj (src/Bootstrap.AppHost/AppHost.cs:30)'
       Flags = component 'Flags' {
         technology 'module'
-        description 'Flags keeps the state of the ops and permission flags of the catalog in SQL Server, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are. (src/Modules/Flags/Bootstrap.Modules.Flags)'
+        description 'Flags keeps the state of the ops and permission flags of the catalog in PostgreSQL, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are. (src/Modules/Flags/Bootstrap.Modules.Flags)'
       }
       Notifications = component 'Notifications' {
         technology 'module'
@@ -63,11 +63,11 @@ model {
       technology 'ParameterResource'
       description 'src/Bootstrap.AppHost/AppHost.cs:14'
     }
-    sql = database 'sql' {
-      technology 'SqlServerServerResource'
+    postgres = database 'postgres' {
+      technology 'PostgresServerResource'
       description 'src/Bootstrap.AppHost/AppHost.cs:5'
       bootstrap = database 'bootstrap' {
-        technology 'SqlServerDatabaseResource'
+        technology 'PostgresDatabaseResource'
         description 'Schemas flags, notifications, todos (src/Bootstrap.AppHost/AppHost.cs:10)'
       }
     }
@@ -83,15 +83,15 @@ model {
 
   user -> bootstrap.web 'uses'
   bootstrap.api -> bootstrap.bff_client_secret 'WithEnvironment'
-  bootstrap.api -> bootstrap.sql.bootstrap 'WaitFor, WithReference'
+  bootstrap.api -> bootstrap.postgres.bootstrap 'WaitFor, WithReference'
   bootstrap.api -> bootstrap.keycloak 'WaitFor, WithReference'
   bootstrap.api -> bootstrap.mailpit 'WaitFor, WithReference'
   bootstrap.keycloak -> bootstrap.bff_client_secret 'WithEnvironment'
   bootstrap.web -> bootstrap.api 'WaitFor, WithEnvironment'
   bootstrap.api.Todos -[async]-> bootstrap.api.Notifications 'Assignment, Completion, DueSoonNotice, OverdueNotice through the outbox (AntiCorruptionLayer)'
-  bootstrap.api.Flags -> bootstrap.sql.bootstrap 'schema flags'
-  bootstrap.api.Notifications -> bootstrap.sql.bootstrap 'schema notifications'
-  bootstrap.api.Todos -> bootstrap.sql.bootstrap 'schema todos'
+  bootstrap.api.Flags -> bootstrap.postgres.bootstrap 'schema flags'
+  bootstrap.api.Notifications -> bootstrap.postgres.bootstrap 'schema notifications'
+  bootstrap.api.Todos -> bootstrap.postgres.bootstrap 'schema todos'
   bootstrap.api.Notifications -> bootstrap.mailpit 'mail over SMTP'
   bootstrap.mailpit -> assignee 'mail'
 }

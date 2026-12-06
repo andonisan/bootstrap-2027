@@ -53,8 +53,8 @@ export async function writeCatalog(model, dir, contracts = {}) {
   }
   for (const module of model.modules.filter((m) => m.schema)) {
     await sdk.writeDataStore({
-      id: storeOf(module), name: `${module.schema} schema`, version: VERSION, container_type: 'database', technology: 'SQL Server', owners: [TEAM],
-      summary: `The ${module.schema} schema of SQL Server, which only ${module.name} reads and writes.`,
+      id: storeOf(module), name: `${module.schema} schema`, version: VERSION, container_type: 'database', technology: 'PostgreSQL', owners: [TEAM],
+      summary: `The ${module.schema} schema of PostgreSQL, which only ${module.name} reads and writes.`,
       markdown: `Tables: ${module.tables.map(code).join(', ')}.\n`,
     });
   }

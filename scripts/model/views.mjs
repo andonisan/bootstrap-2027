@@ -66,7 +66,7 @@ export function contextMapMermaid(model) {
   return `${lines.join('\n')}\n`;
 }
 
-const isDatabase = (resource) => /Database|SqlServer|Postgres|MySql/.test(resource.type);
+const isDatabase = (resource) => /Database|Postgres|MySql/.test(resource.type);
 
 export function likeC4(model) {
   const host = model.resources.find((r) => r.path === SERVER);

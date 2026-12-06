@@ -67,7 +67,7 @@ function appHostGraph() {
     const added = [...statement.matchAll(/\.Add(\w+?)(?:Project|App)?\("([^"]+)"/g)];
     let previous = null;
     for (const [, kind, name] of added) {
-      const shape = /SqlServer|Database/.test(kind) ? `[("${name}")]` : `["${name}"]`;
+      const shape = /Postgres|Database/.test(kind) ? `[("${name}")]` : `["${name}"]`;
       lines.push(`    res_${id(name)}${shape}`);
       if (previous) edges.push(`  res_${id(previous)} --- res_${id(name)}`);
       previous = name;

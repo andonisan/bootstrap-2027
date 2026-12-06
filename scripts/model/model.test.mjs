@@ -81,10 +81,10 @@ test('the context map shows the upstream, the downstream, the pattern and the Pu
 test('the LikeC4 model nests the modules in the host and the database in its server', () => {
   const c4 = likeC4(model);
   assert.match(c4, /api = container 'api' \{[\s\S]*Orders = component 'Orders'/);
-  assert.match(c4, /sql = database 'sql' \{[\s\S]*db = database 'db'/);
+  assert.match(c4, /postgres = database 'postgres' \{[\s\S]*db = database 'db'/);
   assert.match(c4, /bootstrap\.api\.Orders -\[async\]-> bootstrap\.api\.Billing 'OrderPlaced through the outbox \(AntiCorruptionLayer\)'/);
   assert.match(c4, /bootstrap\.api\.Billing -> bootstrap\.smtp 'mail over SMTP'/);
-  assert.match(c4, /bootstrap\.api\.Orders -> bootstrap\.sql\.db 'schema orders'/);
+  assert.match(c4, /bootstrap\.api\.Orders -> bootstrap\.postgres\.db 'schema orders'/);
 });
 
 test('a decision governs a module through its modules list or a scope glob, and superseded ones do not count', () => {

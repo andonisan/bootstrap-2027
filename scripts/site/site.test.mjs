@@ -155,8 +155,8 @@ test('the architecture, events and decisions views list what the model and the f
   const html = page({
     commit: 'abc1234',
     model: {
-      resources: [{ name: 'api', type: 'ProjectResource', at: 'src/AppHost.cs:22' }, { name: 'sql', type: 'SqlServer' }],
-      resourceReferences: [{ from: 'api', to: 'sql', kind: 'WaitFor' }, { from: 'api', to: 'sql', kind: 'WithReference' }],
+      resources: [{ name: 'api', type: 'ProjectResource', at: 'src/AppHost.cs:22' }, { name: 'postgres', type: 'PostgresServerResource' }],
+      resourceReferences: [{ from: 'api', to: 'postgres', kind: 'WaitFor' }, { from: 'api', to: 'postgres', kind: 'WithReference' }],
       modules: [{ name: 'Todos', project: 'src/Modules/Todos/Bootstrap.Modules.Todos', schema: 'todos', tables: ['todos.Items'], outbox: 'todos.OutboxMessages' }],
       relationships: [{ upstream: 'Todos', downstream: 'Notifications', pattern: 'AntiCorruptionLayer', events: ['Assignment'] }],
       endpoints: [{ module: 'Todos', method: 'GET', route: '/api/lists', writes: [] }],
@@ -171,7 +171,7 @@ test('the architecture, events and decisions views list what the model and the f
   assert.match(html, /<a href="[^"]+\/blob\/main\/src\/Modules\/Todos\/GLOSSARY\.md" title="The module's GLOSSARY\.md">Todos<\/a><small>schema todos<\/small><small>9 terms<\/small>/);
   assert.ok(html.includes('<p>2 events, 1 handler</p>'));
   assert.ok(html.includes('<p>1 decision</p>'));
-  assert.ok(html.includes('<code>sql</code> <span class="muted">WaitFor, WithReference</span>'));
+  assert.ok(html.includes('<code>postgres</code> <span class="muted">WaitFor, WithReference</span>'));
   assert.ok(html.includes('href="https://github.com/andonisan/bootstrap-2027/blob/abc1234/src/AppHost.cs#L22"'));
   assert.ok(html.includes('<code>NotifyAssignee</code> <span class="muted">Notifications</span>'));
   assert.ok(html.includes('mail <code>SMTP</code>'));
@@ -312,6 +312,6 @@ test('the flags view says the kind of each flag and where its state is, and that
   ];
   const html = page({ model: { featureFlags }, builtOn: '2027-03-01T10:00:00Z' });
   assert.ok(html.includes('Release<small>configuration of each deploy</small>'));
-  assert.ok(html.includes('Ops<small>SQL Server, set on the admin screen: off or on</small>'));
+  assert.ok(html.includes('Ops<small>PostgreSQL, set on the admin screen: off or on</small>'));
   assert.ok(html.includes('<span class="muted">none</span><small>kept while its feature is</small>'));
 });

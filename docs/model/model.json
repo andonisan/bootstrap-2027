@@ -13,8 +13,8 @@
     },
     {
       "name": "bootstrap",
-      "type": "SqlServerDatabaseResource",
-      "parent": "sql",
+      "type": "PostgresDatabaseResource",
+      "parent": "postgres",
       "at": "src/Bootstrap.AppHost/AppHost.cs:10"
     },
     {
@@ -38,8 +38,8 @@
       "at": "src/Bootstrap.AppHost/AppHost.cs:14"
     },
     {
-      "name": "sql",
-      "type": "SqlServerServerResource",
+      "name": "postgres",
+      "type": "PostgresServerResource",
       "at": "src/Bootstrap.AppHost/AppHost.cs:5"
     },
     {
@@ -122,7 +122,7 @@
       "project": "src/Modules/Flags/Bootstrap.Modules.Flags",
       "moduleClass": "FlagsModule",
       "at": "src/Modules/Flags/Bootstrap.Modules.Flags/FlagsModule.cs:16",
-      "summary": "Flags keeps the state of the ops and permission flags of the catalog in SQL Server, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are.",
+      "summary": "Flags keeps the state of the ops and permission flags of the catalog in PostgreSQL, for the admin screen to change, with an audit of every change. It replaces the IFeatureDefinitionProvider behind the gate: the gate, the catalog, the kill switch and every endpoint that requires a flag stay as they are.",
       "schema": "flags",
       "tables": [
         "flags.Changes",
@@ -131,8 +131,8 @@
       "decisions": [
         "feature-flags-in-code",
         "flags-managed-from-a-screen",
-        "module-boundaries",
         "module-diagram-from-code",
+        "postgresql-instead-of-sql-server",
         "results-and-a-domain-without-primitives",
         "sign-in-through-a-bff",
         "telemetry-tested-against-a-catalog",
@@ -159,12 +159,12 @@
         "event-contracts-change-compatibly",
         "executable-specifications-in-gherkin",
         "mail-through-mailpit",
-        "module-boundaries",
         "module-diagram-from-code",
         "notifications-under-chaos",
         "one-model-from-the-code",
         "outbox-in-process",
         "outbox-traces",
+        "postgresql-instead-of-sql-server",
         "results-and-a-domain-without-primitives",
         "telemetry-tested-against-a-catalog",
         "use-cases-behind-decorators"
@@ -194,12 +194,12 @@
         "feature-flags-in-code",
         "flags-managed-from-a-screen",
         "idempotency-key-on-creating-posts",
-        "module-boundaries",
         "module-diagram-from-code",
         "observability-ideas-from-estimations",
         "one-model-from-the-code",
         "outbox-in-process",
         "outbox-traces",
+        "postgresql-instead-of-sql-server",
         "results-and-a-domain-without-primitives",
         "sign-in-through-a-bff",
         "telemetry-tested-against-a-catalog",
@@ -1266,12 +1266,6 @@
       "file": "docs/decisions/2026-12-05-mail-through-mailpit.md"
     },
     {
-      "id": "module-boundaries",
-      "title": "Module boundaries are measured in the history, checked in the types and enforced by SQL Server",
-      "status": "accepted",
-      "file": "docs/decisions/2026-12-05-module-boundaries.md"
-    },
-    {
       "id": "module-diagram-from-code",
       "title": "The module diagram is generated from the code",
       "status": "accepted",
@@ -1339,7 +1333,7 @@
     },
     {
       "id": "flags-managed-from-a-screen",
-      "title": "Feature flags: kinds, ops and permission state in SQL Server, managed from a screen",
+      "title": "Feature flags: kinds, ops and permission state in the database, managed from a screen",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-flags-managed-from-a-screen.md"
     },
@@ -1348,6 +1342,12 @@
       "title": "An Idempotency-Key on the POSTs that create, stored in the command's transaction",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-idempotency-key-on-creating-posts.md"
+    },
+    {
+      "id": "postgresql-instead-of-sql-server",
+      "title": "PostgreSQL as the database, and what it brings that was made by hand",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-postgresql-instead-of-sql-server.md"
     },
     {
       "id": "results-and-a-domain-without-primitives",
@@ -1363,7 +1363,7 @@
     },
     {
       "id": "use-cases-behind-decorators",
-      "title": "One file per use case, its handler behind a telemetry and a validation decorator, tested against SQL Server",
+      "title": "One file per use case, its handler behind a telemetry and a validation decorator, tested against a real database",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-use-cases-behind-decorators.md"
     }

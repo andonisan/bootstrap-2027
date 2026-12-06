@@ -1,9 +1,9 @@
 {
   "resources": [
     { "name": "api", "type": "DotnetProjectResource", "path": "src/Bootstrap.Server/Bootstrap.Server.csproj", "at": "src/Bootstrap.AppHost/AppHost.cs:8" },
-    { "name": "db", "type": "SqlServerDatabaseResource", "parent": "sql", "at": "src/Bootstrap.AppHost/AppHost.cs:4" },
-    { "name": "smtp", "type": "MailPitContainerResource", "at": "src/Bootstrap.AppHost/AppHost.cs:6" },
-    { "name": "sql", "type": "SqlServerServerResource", "at": "src/Bootstrap.AppHost/AppHost.cs:3" }
+    { "name": "db", "type": "PostgresDatabaseResource", "parent": "postgres", "at": "src/Bootstrap.AppHost/AppHost.cs:4" },
+    { "name": "postgres", "type": "PostgresServerResource", "at": "src/Bootstrap.AppHost/AppHost.cs:3" },
+    { "name": "smtp", "type": "MailPitContainerResource", "at": "src/Bootstrap.AppHost/AppHost.cs:6" }
   ],
   "resourceReferences": [
     { "from": "api", "to": "db", "kind": "WithReference", "at": "src/Bootstrap.AppHost/AppHost.cs:9" },

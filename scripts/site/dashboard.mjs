@@ -422,8 +422,8 @@ const daysLeft = (removeBy, today) => Math.round((Date.parse(removeBy) - Date.pa
 const FLAG_STATE = {
   Release: 'configuration of each deploy',
   Experiment: 'configuration of each deploy',
-  Ops: 'SQL Server, set on the admin screen: off or on',
-  Permission: 'SQL Server, set on the admin screen: off, on, or on for roles, users and a share',
+  Ops: 'PostgreSQL, set on the admin screen: off or on',
+  Permission: 'PostgreSQL, set on the admin screen: off, on, or on for roles, users and a share',
 };
 
 function removeByCell(f, today) {
@@ -442,7 +442,7 @@ function flagsView(c) {
       + `<td class="wrap">${tags(f.endpoints ?? [], code) || '<span class="muted">none</span>'}</td><td>${source(f.at, commit)}</td></tr>`;
   });
   return view('flags', 'Feature flags', `
-        <p class="intro">A flag lets a piece of the app be merged and deployed turned off. Each one is declared in its module with an owner and a kind (Pete Hodgson's four: release, ops, experiment and permission), read from the code into the model. A release flag has a day to be removed by, and the <code>flags</code> step fails the day after; the other kinds live as long as what they switch. A release or experiment flag takes its state from the configuration of each deploy; an ops or permission flag, from SQL Server, where an admin sets it on the <code>/admin/flags</code> screen, with a version against lost updates and an audit of who changed what. While a flag is off, the endpoints it guards answer 404, as if they did not exist, and the web hides what they serve. The kill switch <code>FeatureFlags:ForceOff:&lt;key&gt;</code> in configuration turns a flag off whatever its state says and wherever it is kept.</p>${model.featureFlags.length ? `
+        <p class="intro">A flag lets a piece of the app be merged and deployed turned off. Each one is declared in its module with an owner and a kind (Pete Hodgson's four: release, ops, experiment and permission), read from the code into the model. A release flag has a day to be removed by, and the <code>flags</code> step fails the day after; the other kinds live as long as what they switch. A release or experiment flag takes its state from the configuration of each deploy; an ops or permission flag, from PostgreSQL, where an admin sets it on the <code>/admin/flags</code> screen, with a version against lost updates and an audit of who changed what. While a flag is off, the endpoints it guards answer 404, as if they did not exist, and the web hides what they serve. The kill switch <code>FeatureFlags:ForceOff:&lt;key&gt;</code> in configuration turns a flag off whatever its state says and wherever it is kept.</p>${model.featureFlags.length ? `
         ${table(['Flag', 'Owner', 'Kind, and where its state is', 'Remove by#', 'Endpoints it hides while off', 'Declared at'], rows)}` : `
         <p>This build has no feature flag.</p>`}`);
 }
