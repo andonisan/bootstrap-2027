@@ -4,6 +4,7 @@ using Bootstrap.BuildingBlocks.Chaos;
 using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.BuildingBlocks.Modules;
+using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.BuildingBlocks.RateLimiting;
 using Bootstrap.Modules.Flags;
 using Bootstrap.Modules.Notifications;
@@ -42,7 +43,7 @@ builder.Services.AddPermissions();
 builder.AddRateLimits();
 builder.Services.AddHttpLogs();
 builder.Services.AddApiContract();
-builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<TimeProvider>(MicrosecondClock.OfTheSystem);
 
 IModule[] modules = [new TodosModule(), new NotificationsModule(), new FlagsModule()];
 foreach (var module in modules)
