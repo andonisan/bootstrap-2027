@@ -14,6 +14,8 @@ public static class AuthorizationExtensions
         services.TryAddSingleton(provider => new PermissionCatalog(provider.GetServices<Permission>()));
         services.AddSingleton<IAuthorizationHandler, PermissionHandler>();
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicies>();
+        services.AddHttpContextAccessor();
+        services.TryAddSingleton<ICaller, SessionCaller>();
         return services;
     }
 

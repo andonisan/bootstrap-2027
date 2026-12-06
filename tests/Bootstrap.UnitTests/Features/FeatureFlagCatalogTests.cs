@@ -62,4 +62,43 @@ public sealed class FeatureFlagCatalogTests
         Assert.Equal("Todos", flag.Owner);
         Assert.True(flag.RemoveBy > new DateOnly(2026, 12, 6));
     }
+
+    [Fact]
+    public void A_release_flag_needs_a_day_to_be_removed_by_and_the_other_kinds_do_not()
+    {
+        var refused = Assert.Throws<ArgumentException>(() => new FeatureFlagCatalog([new FeatureFlag("bulk-edit", "Something new.", "Todos", null)]));
+        Assert.Contains("remove-by", refused.Message, StringComparison.Ordinal);
+
+        var catalog = new FeatureFlagCatalog([
+            new FeatureFlag("live", "An ops toggle.", "Todos", null, FlagKind.Ops),
+            new FeatureFlag("beta", "A permission toggle.", "Todos", null, FlagKind.Permission),
+            new FeatureFlag("pricing", "An experiment.", "Todos", null, FlagKind.Experiment),
+        ]);
+        Assert.Equal(3, catalog.Flags.Count);
+    }
+
+    [Theory]
+    [InlineData(FlagKind.Release, false)]
+    [InlineData(FlagKind.Experiment, false)]
+    [InlineData(FlagKind.Ops, true)]
+    [InlineData(FlagKind.Permission, true)]
+    public void Only_ops_and_permission_flags_keep_their_state_in_the_database(FlagKind kind, bool stored) =>
+        Assert.Equal(stored, new FeatureFlag("a", "A.", "Todos", new DateOnly(2027, 1, 1), kind).HasStoredState);
+
+    [Fact]
+    public void A_flag_is_found_by_its_key()
+    {
+        var catalog = new FeatureFlagCatalog([Flag("due-dates")]);
+
+        Assert.Equal(Flag("due-dates"), catalog.Find("due-dates"));
+        Assert.Null(catalog.Find("other"));
+    }
+
+    [Fact]
+    public void Live_refresh_is_an_ops_flag_and_hide_completed_a_permission_flag_of_Todos()
+    {
+        Assert.Equal(FlagKind.Ops, TodosFlags.LiveRefresh.Kind);
+        Assert.Equal(FlagKind.Permission, TodosFlags.HideCompleted.Kind);
+        Assert.All([TodosFlags.LiveRefresh, TodosFlags.HideCompleted], flag => Assert.Null(flag.RemoveBy));
+    }
 }

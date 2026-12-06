@@ -7,15 +7,16 @@ namespace Bootstrap.BuildingBlocks.Features;
 /// <summary>
 /// The gate: off for a flag outside the catalog, off when the kill switch <c>FeatureFlags:ForceOff:&lt;key&gt;</c> is
 /// true, and otherwise the state Microsoft.FeatureManagement reads through its <see cref="IFeatureDefinitionProvider"/>
-/// (today the <c>FeatureManagement</c> section of configuration). A state that cannot be read is off.
+/// (the <c>FeatureManagement</c> section of configuration, or the Flags module's settings in SQL Server for the ops and
+/// permission flags). A state that cannot be read is off.
 /// </summary>
 internal sealed partial class FlagGate(FeatureFlagCatalog catalog, IFeatureManager features, IConfiguration configuration, ILogger<FlagGate> logger) : IFlagGate
 {
-    public const string ForceOffSection = "FeatureFlags:ForceOff";
+    public const string ForceOffSection = KillSwitch.Section;
 
     public async ValueTask<bool> IsOnAsync(FeatureFlag flag, CancellationToken cancellationToken)
     {
-        if (!catalog.Contains(flag) || configuration.GetValue($"{ForceOffSection}:{flag.Key}", defaultValue: false))
+        if (!catalog.Contains(flag) || KillSwitch.IsOn(configuration, flag))
             return false;
         try
         {

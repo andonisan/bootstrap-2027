@@ -97,4 +97,16 @@ public sealed class ResultTests
         var details = Assert.IsType<HttpValidationProblemDetails>(problem.ProblemDetails);
         Assert.Equal(["The title is required."], details.Errors["Title"]);
     }
+
+    [Fact]
+    public void A_conflict_that_knows_the_current_value_sends_it_and_one_that_does_not_sends_nothing()
+    {
+        var current = new { State = "On" };
+
+        var known = new Error.Conflict("flag.changed", "Changed.") { Current = current }.ToProblem();
+        var unknown = new Error.Conflict("flag.changed", "Changed.").ToProblem();
+
+        Assert.Same(current, known.ProblemDetails.Extensions[ResultHttp.CurrentExtension]);
+        Assert.False(unknown.ProblemDetails.Extensions.ContainsKey(ResultHttp.CurrentExtension));
+    }
 }

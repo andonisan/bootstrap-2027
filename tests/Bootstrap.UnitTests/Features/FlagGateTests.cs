@@ -1,10 +1,13 @@
 using System.Net;
+using System.Security.Claims;
+using Bootstrap.BuildingBlocks.Authorization;
 using System.Text;
 using Bootstrap.BuildingBlocks.Features;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Bootstrap.UnitTests.Features;
@@ -28,6 +31,12 @@ public sealed class FlagGateTests
         builder.Services.AddFeatureFlag(Reports).AddFeatureFlag(Export);
         var app = builder.Build();
         app.UseStatusCodePages();
+        app.Use((context, next) =>
+        {
+            if (context.Request.Headers["X-User"] is [{ } id, ..])
+                context.User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(UserClaims.Id, id), .. context.Request.Headers["X-Role"].Select(role => new Claim(UserClaims.Role, role!))], "test"));
+            return next(context);
+        });
         app.MapFeatureFlags();
         app.MapPost("/reports", (Report report) => TypedResults.Ok(report.Name)).RequireFlag(Reports);
         await app.StartAsync(Ct);
@@ -124,6 +133,92 @@ public sealed class FlagGateTests
         var response = await PostAsync(app, "not json");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    private static (string, string)[] Targeted(params (string Key, string Value)[] audience) =>
+        [("FeatureManagement:reports:EnabledFor:0:Name", "Microsoft.Targeting"), .. audience.Select(a => ($"FeatureManagement:reports:EnabledFor:0:Parameters:Audience:{a.Key}", a.Value))];
+
+    private static async Task<string> FeaturesAsync(WebApplication app, string? user = null, params string[] roles)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri("/api/features", UriKind.Relative));
+        if (user is not null)
+            request.Headers.Add("X-User", user);
+        foreach (var role in roles)
+            request.Headers.Add("X-Role", role);
+        var response = await app.GetTestClient().SendAsync(request, Ct);
+        return await response.Content.ReadAsStringAsync(Ct);
+    }
+
+    [Fact]
+    public async Task A_flag_on_for_some_users_is_on_for_them_by_the_id_of_their_session_and_off_for_the_rest()
+    {
+        await using var app = await StartAsync(Targeted(("Users:0", "user-1")));
+
+        Assert.Equal("""["reports"]""", await FeaturesAsync(app, "user-1"));
+        Assert.Equal("[]", await FeaturesAsync(app, "user-2"));
+        Assert.Equal("[]", await FeaturesAsync(app));
+    }
+
+    [Fact]
+    public async Task A_flag_on_for_a_role_is_on_for_everyone_with_it()
+    {
+        await using var app = await StartAsync(Targeted(("Groups:0:Name", Roles.Admin), ("Groups:0:RolloutPercentage", "100")));
+
+        Assert.Equal("""["reports"]""", await FeaturesAsync(app, "user-2", Roles.Member, Roles.Admin));
+        Assert.Equal("[]", await FeaturesAsync(app, "user-2", Roles.Member));
+    }
+
+    [Fact]
+    public async Task A_flag_on_for_a_share_of_everyone_gives_each_user_the_same_answer_every_time()
+    {
+        await using var app = await StartAsync(Targeted(("DefaultRolloutPercentage", "50")));
+
+        var users = Enumerable.Range(0, 40).Select(i => $"user-{i}").ToArray();
+        var first = new List<string>();
+        foreach (var user in users)
+            first.Add(await FeaturesAsync(app, user));
+        var again = new List<string>();
+        foreach (var user in users)
+            again.Add(await FeaturesAsync(app, user));
+
+        Assert.Equal(first, again);
+        Assert.Contains("""["reports"]""", first);
+        Assert.Contains("[]", first);
+    }
+
+    [Fact]
+    public void The_kill_switch_reads_true_for_its_flag_only()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            [$"{KillSwitch.Section}:reports"] = "true",
+            [$"{KillSwitch.Section}:export"] = "false",
+        }).Build();
+
+        Assert.True(KillSwitch.IsOn(configuration, Reports));
+        Assert.False(KillSwitch.IsOn(configuration, Export));
+        Assert.False(KillSwitch.IsOn(configuration, Unknown));
+    }
+
+    [Fact]
+    public async Task The_caller_is_the_opaque_id_of_the_session_or_nobody()
+    {
+        var accessor = new HttpContextAccessor();
+        var caller = new SessionCaller(accessor);
+        var targeting = new SessionTargeting(accessor);
+
+        Assert.Null(caller.UserId);
+        Assert.Null(await targeting.GetContextAsync());
+
+        accessor.HttpContext = new DefaultHttpContext
+        {
+            User = new ClaimsPrincipal(new ClaimsIdentity([new Claim(UserClaims.Id, "user-1"), new Claim(UserClaims.Role, Roles.Admin)], "test")),
+        };
+
+        Assert.Equal("user-1", caller.UserId);
+        var context = await targeting.GetContextAsync();
+        Assert.Equal("user-1", context?.UserId);
+        Assert.Equal([Roles.Admin], context?.Groups);
     }
 
     /// <summary>A problem body without its traceId, which differs on every request.</summary>
