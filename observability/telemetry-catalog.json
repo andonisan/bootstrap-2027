@@ -67,6 +67,8 @@
     "todos.item.set_due_date",
     "process Assignment",
     "process Completion",
-    "notifications.mail.send"
+    "notifications.mail.send",
+    "flags.flags.get",
+    "flags.flag.change"
   ]
 }

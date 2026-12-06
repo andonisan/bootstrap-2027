@@ -10,6 +10,7 @@
     <ProjectReference Include="../../src/Bootstrap.BuildingBlocks/Bootstrap.BuildingBlocks.csproj" />
     <ProjectReference Include="../../src/Modules/Todos/Bootstrap.Modules.Todos/Bootstrap.Modules.Todos.csproj" />
     <ProjectReference Include="../../src/Modules/Notifications/Bootstrap.Modules.Notifications/Bootstrap.Modules.Notifications.csproj" />
+    <ProjectReference Include="../../src/Modules/Flags/Bootstrap.Modules.Flags/Bootstrap.Modules.Flags.csproj" />
   </ItemGroup>
 
 </Project>

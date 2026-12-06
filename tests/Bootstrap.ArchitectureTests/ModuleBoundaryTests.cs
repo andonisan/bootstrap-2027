@@ -9,7 +9,7 @@ public sealed class ModuleBoundaryTests
     [Fact]
     public void The_server_hosts_the_expected_modules()
     {
-        Assert.Equal(["Bootstrap.Modules.Notifications", "Bootstrap.Modules.Todos"], Modules.Assemblies.Select(Modules.NameOf).Order(StringComparer.Ordinal));
+        Assert.Equal(["Bootstrap.Modules.Flags", "Bootstrap.Modules.Notifications", "Bootstrap.Modules.Todos"], Modules.Assemblies.Select(Modules.NameOf).Order(StringComparer.Ordinal));
     }
 
     [Fact]

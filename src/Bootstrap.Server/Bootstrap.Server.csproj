@@ -27,6 +27,7 @@
     <ProjectReference Include="../Bootstrap.BuildingBlocks/Bootstrap.BuildingBlocks.csproj" />
     <ProjectReference Include="../Modules/Todos/Bootstrap.Modules.Todos/Bootstrap.Modules.Todos.csproj" />
     <ProjectReference Include="../Modules/Notifications/Bootstrap.Modules.Notifications/Bootstrap.Modules.Notifications.csproj" />
+    <ProjectReference Include="../Modules/Flags/Bootstrap.Modules.Flags/Bootstrap.Modules.Flags.csproj" />
   </ItemGroup>
 
 </Project>

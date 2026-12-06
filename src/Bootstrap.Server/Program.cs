@@ -5,6 +5,7 @@ using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.BuildingBlocks.Modules;
 using Bootstrap.BuildingBlocks.RateLimiting;
+using Bootstrap.Modules.Flags;
 using Bootstrap.Modules.Notifications;
 using Bootstrap.Modules.Todos;
 using Bootstrap.Server;
@@ -47,7 +48,7 @@ builder.Services.AddHttpLogs();
 builder.Services.AddApiContract();
 builder.Services.AddSingleton(TimeProvider.System);
 
-IModule[] modules = [new TodosModule(), new NotificationsModule()];
+IModule[] modules = [new TodosModule(), new NotificationsModule(), new FlagsModule()];
 foreach (var module in modules)
     module.Add(builder);
 

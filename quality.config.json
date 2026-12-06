@@ -4,6 +4,7 @@
       "Bootstrap.Modules.Todos": 0.99,
       "Bootstrap.Modules.Todos.Contracts": 1.0,
       "Bootstrap.Modules.Notifications": 0.98,
+      "Bootstrap.Modules.Flags": 0.98,
       "Bootstrap.BuildingBlocks": 0.97
     },
     "web": 0.98

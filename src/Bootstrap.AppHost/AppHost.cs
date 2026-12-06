@@ -15,6 +15,8 @@ var todosSqlPassword = builder.AddParameter("todos-sql-password",
     new GenerateParameterDefault { MinLength = 24, Special = false }, secret: true, persist: true);
 var notificationsSqlPassword = builder.AddParameter("notifications-sql-password",
     new GenerateParameterDefault { MinLength = 24, Special = false }, secret: true, persist: true);
+var flagsSqlPassword = builder.AddParameter("flags-sql-password",
+    new GenerateParameterDefault { MinLength = 24, Special = false }, secret: true, persist: true);
 
 var mailpit = builder.AddMailPit("mailpit")
     .WithChaosPauseCommands();
@@ -40,14 +42,17 @@ var api = builder.AddDotnetProject("api", "../Bootstrap.Server/Bootstrap.Server.
         ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};User ID=bootstrap_todos;Password={todosSqlPassword}"))
     .WithEnvironment("ConnectionStrings__bootstrap-notifications",
         ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};User ID=bootstrap_notifications;Password={notificationsSqlPassword}"))
+    .WithEnvironment("ConnectionStrings__bootstrap-flags",
+        ReferenceExpression.Create($"{database.Resource.ConnectionStringExpression};User ID=bootstrap_flags;Password={flagsSqlPassword}"))
     .WaitFor(database)
     .WithReference(mailpit)
     .WaitFor(mailpit)
     .WithReference(keycloak)
     .WaitFor(keycloak)
     .WithEnvironment("Authentication__Oidc__ClientSecret", bffClientSecret)
-    // Feature flags (docs/decisions/2026-12-06-feature-flags-in-code.md): off unless configured, on where the app runs
+    // Release flags (docs/decisions/2026-12-06-feature-flags-in-code.md): off unless configured, on where the app runs
     // for development, the end-to-end tests and the chaos tests, so every flagged piece is exercised before it reaches production.
+    // The ops and permission flags are set from the admin screen, in SQL Server (docs/decisions/2026-12-06-flags-managed-from-a-screen.md).
     .WithEnvironment("FeatureManagement__due-dates", "true")
     .WithHttpHealthCheck("/health")
     .WithChaosFaultCommands();

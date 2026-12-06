@@ -13,6 +13,9 @@
   <Folder Name="/src/Modules/Notifications/">
     <Project Path="src/Modules/Notifications/Bootstrap.Modules.Notifications/Bootstrap.Modules.Notifications.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Flags/">
+    <Project Path="src/Modules/Flags/Bootstrap.Modules.Flags/Bootstrap.Modules.Flags.csproj" />
+  </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Bootstrap.Model/Bootstrap.Model.csproj" />
   </Folder>
@@ -21,6 +24,7 @@
     <Project Path="tests/Bootstrap.EndToEnd.Host/Bootstrap.EndToEnd.Host.csproj" />
     <Project Path="tests/Bootstrap.ArchitectureTests/Bootstrap.ArchitectureTests.csproj" />
     <Project Path="tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj" />
+    <Project Path="tests/Bootstrap.Modules.Flags.FunctionalTests/Bootstrap.Modules.Flags.FunctionalTests.csproj" />
     <Project Path="tests/Bootstrap.Modules.Notifications.FunctionalTests/Bootstrap.Modules.Notifications.FunctionalTests.csproj" />
     <Project Path="tests/Bootstrap.Modules.Todos.FunctionalTests/Bootstrap.Modules.Todos.FunctionalTests.csproj" />
     <Project Path="tests/Bootstrap.Specs/Bootstrap.Specs.csproj" />
