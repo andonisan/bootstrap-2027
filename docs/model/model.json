@@ -155,6 +155,7 @@
         "contracts-from-the-code",
         "domain-glossaries",
         "due-date-notices-from-a-job",
+        "event-contracts-change-compatibly",
         "executable-specifications-in-gherkin",
         "mail-through-mailpit",
         "module-boundaries",
@@ -187,6 +188,7 @@
         "contracts-from-the-code",
         "domain-glossaries",
         "due-date-notices-from-a-job",
+        "event-contracts-change-compatibly",
         "executable-specifications-in-gherkin",
         "feature-flags-in-code",
         "flags-managed-from-a-screen",
@@ -1315,6 +1317,12 @@
       "title": "Due-soon and overdue notices come from a job on a TimeProvider, once per due date",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-due-date-notices-from-a-job.md"
+    },
+    {
+      "id": "event-contracts-change-compatibly",
+      "title": "An integration event changes only in ways its consumers can read, or gets a new versioned name",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-06-event-contracts-change-compatibly.md"
     },
     {
       "id": "feature-flags-in-code",

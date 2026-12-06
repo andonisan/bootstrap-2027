@@ -4,7 +4,8 @@
 // docs/catalog/ and docs/contracts/ (the OpenAPI document the Release build of the API wrote, and the AsyncAPI document
 // of the integration events), and GLOSSARY-MAP.md, the map of the GLOSSARY.md written by hand next to each module. --views:
 // only the views, from the committed model and OpenAPI document. --check: generate into a temporary folder, validate with likec4, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI,
-// and fail on any difference. --no-build: run the extractor, and read the OpenAPI document, as api-build left them.
+// and fail on any difference, or on an integration event changed in a way its consumers can't read (scripts/model/compat.mjs) against the
+// base commit (BASE_REF, else the merge base with origin/main, else HEAD). --no-build: run the extractor, and read the OpenAPI document, as api-build left them.
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +13,8 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readDecisions, trackedFiles } from './check-decisions.mjs';
 import { writeCatalog } from './model/catalog.mjs';
-import { ASYNCAPI, BUILT_OPENAPI, OPENAPI, asyncApiProblems, asyncApiText, openApiProblems, openApiText } from './model/contracts.mjs';
+import { describeChange, eventChanges } from './model/compat.mjs';
+import { ASYNCAPI, BUILT_OPENAPI, OPENAPI, asyncApi, asyncApiProblems, asyncApiText, openApiProblems, openApiText } from './model/contracts.mjs';
 import { GLOSSARY_MAP, glossaryMap, glossaryPath } from './model/glossary.mjs';
 import { contextMapMermaid, eventsMermaid, likeC4, withDecisions } from './model/views.mjs';
 
@@ -94,6 +96,22 @@ async function validate(root) {
   return tools && !contracts.length;
 }
 
+/** The AsyncAPI document of the base commit, or null when that commit has none. */
+function baseAsyncApi() {
+  const git = (...args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+  const base = process.env.BASE_REF
+    ?? (git('rev-parse', '--verify', '-q', 'origin/main').status === 0 ? git('merge-base', 'HEAD', 'origin/main').stdout.trim() : 'HEAD');
+  const shown = git('show', `${base}:${ASYNCAPI}`);
+  return shown.status === 0 ? JSON.parse(shown.stdout) : null;
+}
+
+/** Prints how the integration events changed against the base commit; false when a change breaks a consumer. */
+function eventsCompatible(asyncApiDocument) {
+  const changes = eventChanges(baseAsyncApi(), asyncApiDocument);
+  for (const change of changes) (change.breaking ? console.error : console.log)(describeChange(change));
+  return !changes.some((change) => change.breaking);
+}
+
 async function main() {
   const decisions = readDecisions(ROOT);
   const files = trackedFiles(ROOT);
@@ -108,15 +126,17 @@ async function main() {
     if (!argv.includes('--check')) {
       await generate(model, ROOT, builtOpenApi());
       console.log(`wrote ${OUTPUTS.join(', ')}`);
+      eventsCompatible(asyncApi(model));
       return 0;
     }
     const generated = join(temp, 'out');
     await generate(model, generated, builtOpenApi());
     const valid = await validate(generated);
+    const compatible = eventsCompatible(asyncApi(model));
     const found = differences(generated);
     for (const problem of found) console.error(`FAIL ${problem}: run node scripts/model.mjs`);
     if (valid && !found.length) console.log(`the model and its views match the code (${relative(ROOT, join(ROOT, MODEL))})`);
-    return valid && !found.length ? 0 : 1;
+    return valid && compatible && !found.length ? 0 : 1;
   } finally {
     rmSync(temp, { recursive: true, force: true });
   }
