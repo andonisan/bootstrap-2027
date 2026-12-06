@@ -16,7 +16,7 @@
             "paths": {
               "react": {
                 "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect", "*", "default"],
-                "message": "Effects are banned in the web (docs/decisions/2026-12-06-no-effects-in-the-web.md). Derive the value while rendering, load it with TanStack Query or a route loader, do it in the event handler, or read an outside source with useSyncExternalStore. Import hooks by name, not through the React namespace."
+                "message": "Effects are banned in the web (why: docs/practices/no-effects-in-the-web.md, docs/decisions/2026-12-06-no-effects-in-the-web.md). Derive the value while rendering, load it with TanStack Query or a route loader, do it in the event handler, or read an outside source with useSyncExternalStore. Import hooks by name, not through the React namespace."
               }
             }
           }
