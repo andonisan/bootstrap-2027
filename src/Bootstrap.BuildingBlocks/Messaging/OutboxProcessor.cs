@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
-using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -47,11 +46,8 @@ public sealed partial class OutboxProcessor<TContext>(
         if (db.Model.FindEntityType(typeof(OutboxMessage)) is not { } entity || entity.GetTableName() is not { } name)
             throw new InvalidOperationException($"{db.GetType().Name} has no outbox: call AddOutbox on its model.");
         var sql = db.GetService<ISqlGenerationHelper>();
-        var stored = StoreObjectIdentifier.Table(name, entity.GetSchema());
         var table = sql.DelimitIdentifier(name, entity.GetSchema());
-        string Column(string property) => entity.FindProperty(property)?.GetColumnName(stored) is { } column
-            ? sql.DelimitIdentifier(column)
-            : throw new InvalidOperationException($"The outbox of {db.GetType().Name} has no column for {property}.");
+        string Column(string property) => sql.DelimitIdentifier(entity.GetProperty(property).GetColumnName());
         var (id, occurredAt, orderingKey) = (Column(nameof(OutboxMessage.Id)), Column(nameof(OutboxMessage.OccurredAt)), Column(nameof(OutboxMessage.OrderingKey)));
         var (processedAt, failedAt) = (Column(nameof(OutboxMessage.ProcessedAt)), Column(nameof(OutboxMessage.FailedAt)));
         return $$"""
