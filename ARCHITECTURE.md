@@ -206,7 +206,7 @@ sequenceDiagram
   participant M as Mailpit
   API->>DB: SaveChanges: the item and its OutboxMessages row with the request's traceparent, one transaction
   loop every second
-    D->>DB: the oldest due messages, with no span
+    D->>DB: the oldest due message no earlier one of its item holds back, with no span
     D->>N: publish in process, under a process span in the request's trace
     N->>DB: already in InboxMessages? then stop
     N->>M: SMTP
@@ -217,7 +217,7 @@ sequenceDiagram
 
 1. A domain method raises a domain event (`Item.Complete` raises `ItemCompleted`).
 2. The module's `DbContext` maps it in `SaveChanges` (`TodosIntegrationEvents.From`) to an integration event from its Contracts project and adds it to the outbox table in its own schema (`todos.OutboxMessages`), in the same transaction as the change.
-3. `OutboxDispatcher<TContext>`, registered with `services.AddOutbox<TContext>()`, publishes due messages in process to every handler registered with `AddIntegrationEventHandler<TEvent, THandler>()`. A failure is retried with a doubling wait, and after the last attempt the message is marked failed. A payload that doesn't read as its event type is a poison message, marked failed on its first attempt. `Outbox` in the configuration sets the numbers. `MessageRetention<TContext>` deletes processed outbox and inbox rows after `MessageRetention:Retention` (7 days).
+3. `OutboxDispatcher<TContext>`, registered with `services.AddOutbox<TContext>()`, publishes due messages in process to every handler registered with `AddIntegrationEventHandler<TEvent, THandler>()`. It claims one message at a time, the oldest due one that no earlier pending message with the same ordering key (an item's id) holds back, in a backoff included. The handlers get the events of one item in the order they occurred. A failure is retried with a doubling wait, and after the last attempt the message is marked failed. A payload that doesn't read as its event type is a poison message, marked failed on its first attempt. `Outbox` in the configuration sets the numbers. `MessageRetention<TContext>` deletes processed outbox and inbox rows after `MessageRetention:Retention` (7 days).
 4. A handler checks and writes its module's inbox (`modelBuilder.AddInbox()`), so a redelivered message does nothing.
 5. The trace follows the message. The outbox row keeps the `traceparent` and `tracestate` of the span that raised the event. A poll doesn't emit a span, so an idle outbox is silent. Each message it publishes gets a `process {EventType}` span (`Bootstrap.BuildingBlocks`, OpenTelemetry messaging conventions) whose parent is the stored context: the request, the dispatch, the handler's SQL and `notifications.mail.send` form one trace. `docs/decisions/2026-12-05-outbox-traces.md` says why it is a parent and not a link.
 

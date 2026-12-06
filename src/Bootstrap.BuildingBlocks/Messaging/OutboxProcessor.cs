@@ -6,8 +6,10 @@ using Microsoft.Extensions.Options;
 namespace Bootstrap.BuildingBlocks.Messaging;
 
 /// <summary>
-/// Publishes one batch of a module's due outbox messages and records each attempt. The poll emits no span; each
-/// message's publish and the save of its attempt run under its own <c>process</c> span (<see cref="MessagingTelemetry"/>).
+/// Publishes one batch of a module's due outbox messages, one message at a time, and records each attempt. A message
+/// waits while an earlier one with the same <see cref="OutboxMessage.OrderingKey"/> is pending, in a backoff included, so
+/// the events of one item reach the consumers in the order they occurred. The poll emits no span; each message's publish
+/// and the save of its attempt run under its own <c>process</c> span (<see cref="MessagingTelemetry"/>).
 /// </summary>
 public sealed partial class OutboxProcessor<TContext>(
     TContext db, IntegrationEventPublisher publisher, TimeProvider clock, IOptions<OutboxOptions> options, ILogger<OutboxProcessor<TContext>> logger)
@@ -16,20 +18,39 @@ public sealed partial class OutboxProcessor<TContext>(
     public async Task<int> ProcessBatchAsync(CancellationToken cancellationToken)
     {
         var settings = options.Value;
-        var now = clock.GetUtcNow();
-        var due = await MessagingTelemetry.UnobservedAsync(() => db.Set<OutboxMessage>()
-            .Where(message => message.ProcessedAt == null && message.FailedAt == null && message.NextAttemptAt <= now)
-            .OrderBy(message => message.OccurredAt).ThenBy(message => message.Id)
-            .Take(settings.BatchSize)
-            .ToListAsync(cancellationToken));
-
-        foreach (var message in due)
+        var claim = ClaimSql(db);
+        var processed = 0;
+        while (processed < settings.BatchSize && await NextAsync(claim, cancellationToken) is { } message)
         {
             using var activity = MessagingTelemetry.StartProcess(message);
             await DispatchAsync(message, settings, activity, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
+            processed++;
         }
-        return due.Count;
+        return processed;
+    }
+
+    private async Task<OutboxMessage?> NextAsync(string claim, CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var next = await MessagingTelemetry.UnobservedAsync(() => db.Set<OutboxMessage>().FromSqlRaw(claim, now).ToListAsync(cancellationToken));
+        return next.SingleOrDefault();
+    }
+
+    /// <summary>The oldest due message with no earlier pending one of its key; a message given up waits for a person, not its key.</summary>
+    private static string ClaimSql(DbContext db)
+    {
+        var entity = db.Model.FindEntityType(typeof(OutboxMessage)) ?? throw new InvalidOperationException($"{db.GetType().Name} has no outbox: call AddOutbox on its model.");
+        var table = $"[{entity.GetSchema() ?? "dbo"}].[{entity.GetTableName()}]";
+        return $$"""
+            SELECT TOP (1) * FROM {{table}} AS m
+            WHERE m.ProcessedAt IS NULL AND m.FailedAt IS NULL AND m.NextAttemptAt <= {0}
+              AND (m.OrderingKey IS NULL OR NOT EXISTS (
+                SELECT 1 FROM {{table}} AS earlier
+                WHERE earlier.OrderingKey = m.OrderingKey AND earlier.ProcessedAt IS NULL AND earlier.FailedAt IS NULL
+                  AND (earlier.OccurredAt < m.OccurredAt OR (earlier.OccurredAt = m.OccurredAt AND earlier.Id < m.Id))))
+            ORDER BY m.OccurredAt, m.Id
+            """;
     }
 
     private async Task DispatchAsync(OutboxMessage message, OutboxOptions settings, Activity? activity, CancellationToken cancellationToken)

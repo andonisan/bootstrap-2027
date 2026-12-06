@@ -38,9 +38,19 @@ public sealed class MessagingModelTests
             Assert.False(trace.IsUnicode());
             Assert.True(trace.IsNullable);
         }
-        var index = Assert.Single(outbox.GetIndexes());
-        Assert.Equal([nameof(OutboxMessage.NextAttemptAt), nameof(OutboxMessage.OccurredAt)], index.Properties.Select(p => p.Name));
-        Assert.Equal("[ProcessedAt] IS NULL AND [FailedAt] IS NULL", index.GetFilter());
+        Assert.Equal(OutboxMessage.OrderingKeyMaxLength, outbox.FindProperty(nameof(OutboxMessage.OrderingKey))!.GetMaxLength());
+        Assert.True(outbox.FindProperty(nameof(OutboxMessage.OrderingKey))!.IsNullable);
+        Assert.Collection(outbox.GetIndexes().OrderBy(index => index.Properties[0].Name, StringComparer.Ordinal),
+            due =>
+            {
+                Assert.Equal([nameof(OutboxMessage.NextAttemptAt), nameof(OutboxMessage.OccurredAt)], due.Properties.Select(p => p.Name));
+                Assert.Equal("[ProcessedAt] IS NULL AND [FailedAt] IS NULL", due.GetFilter());
+            },
+            ordered =>
+            {
+                Assert.Equal([nameof(OutboxMessage.OrderingKey), nameof(OutboxMessage.OccurredAt)], ordered.Properties.Select(p => p.Name));
+                Assert.Equal("[ProcessedAt] IS NULL AND [FailedAt] IS NULL AND [OrderingKey] IS NOT NULL", ordered.GetFilter());
+            });
     }
 
     [Fact]

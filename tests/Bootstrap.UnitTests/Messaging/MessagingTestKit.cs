@@ -7,7 +7,10 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace Bootstrap.UnitTests.Messaging;
 
-internal sealed record Ping(Guid Id, DateTimeOffset OccurredAt, string Text) : IIntegrationEvent;
+internal sealed record Ping(Guid Id, DateTimeOffset OccurredAt, string Text, string? Key = null) : IIntegrationEvent
+{
+    string? IIntegrationEvent.OrderingKey => Key;
+}
 
 internal sealed record Pinged(string Text) : IDomainEvent;
 
@@ -46,21 +49,28 @@ internal sealed class Clock(DateTimeOffset now) : FakeTimeProvider(now)
     }
 }
 
-/// <summary>Records what it handles, and throws while <see cref="Failures"/> is above zero.</summary>
+/// <summary>Records what it handles, and throws while <see cref="Failures"/> is above zero or the text is in <see cref="FailingTexts"/>.</summary>
 internal sealed class PingHandler : IIntegrationEventHandler<Ping>
 {
+    private readonly Lock _lock = new();
+
     public List<Ping> Handled { get; } = [];
 
     public int Failures { get; set; }
 
+    public HashSet<string> FailingTexts { get; } = new(StringComparer.Ordinal);
+
     public Task HandleAsync(Ping integrationEvent, CancellationToken cancellationToken)
     {
-        if (Failures > 0)
+        lock (_lock)
         {
-            Failures--;
-            throw new InvalidOperationException("The mail server is down.");
+            if (Failures > 0 || FailingTexts.Contains(integrationEvent.Text))
+            {
+                Failures = Math.Max(Failures - 1, 0);
+                throw new InvalidOperationException("The mail server is down.");
+            }
+            Handled.Add(integrationEvent);
         }
-        Handled.Add(integrationEvent);
         return Task.CompletedTask;
     }
 }

@@ -8,6 +8,7 @@ public sealed class OutboxMessage
 {
     public const int TypeMaxLength = 256;
     public const int ErrorMaxLength = 2000;
+    public const int OrderingKeyMaxLength = 100;
 
     /// <summary>A W3C traceparent: version, trace id, span id and flags.</summary>
     public const int TraceParentMaxLength = 55;
@@ -15,13 +16,14 @@ public sealed class OutboxMessage
     /// <summary>The length W3C Trace Context asks every vendor to keep; a longer tracestate is not stored.</summary>
     public const int TraceStateMaxLength = 512;
 
-    private OutboxMessage(Guid id, string type, string payload, DateTimeOffset occurredAt)
+    private OutboxMessage(Guid id, string type, string payload, DateTimeOffset occurredAt, string? orderingKey)
     {
         Id = id;
         Type = type;
         Payload = payload;
         OccurredAt = occurredAt;
         NextAttemptAt = occurredAt;
+        OrderingKey = orderingKey;
     }
 
     public Guid Id { get; private set; }
@@ -31,6 +33,8 @@ public sealed class OutboxMessage
     public string Payload { get; private set; }
 
     public DateTimeOffset OccurredAt { get; private set; }
+
+    public string? OrderingKey { get; private set; }
 
     public int Attempts { get; private set; }
 
@@ -52,7 +56,10 @@ public sealed class OutboxMessage
     {
         var type = integrationEvent.GetType();
         var message = new OutboxMessage(
-            integrationEvent.Id, IntegrationEventName.Of(type), JsonSerializer.Serialize(integrationEvent, type, IntegrationEventName.Json), integrationEvent.OccurredAt);
+            integrationEvent.Id, IntegrationEventName.Of(type), JsonSerializer.Serialize(integrationEvent, type, IntegrationEventName.Json), integrationEvent.OccurredAt,
+            integrationEvent.OrderingKey is { Length: > OrderingKeyMaxLength } key
+                ? throw new ArgumentException($"The ordering key of {type.Name} is longer than {OrderingKeyMaxLength} characters.", nameof(integrationEvent))
+                : integrationEvent.OrderingKey);
         if (Activity.Current is { IdFormat: ActivityIdFormat.W3C } creation)
         {
             message.TraceParent = creation.Id;

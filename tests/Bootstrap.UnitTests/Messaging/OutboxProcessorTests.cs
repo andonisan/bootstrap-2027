@@ -46,9 +46,9 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private async Task<Ping> EnqueueAsync(string text, DateTimeOffset? at = null)
+    private async Task<Ping> EnqueueAsync(string text, DateTimeOffset? at = null, string? key = null)
     {
-        var ping = new Ping(Guid.NewGuid(), at ?? Now, text);
+        var ping = new Ping(Guid.NewGuid(), at ?? Now, text, key);
         await using var scope = _services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<MessagingDbContext>();
         db.Set<OutboxMessage>().Add(OutboxMessage.From(ping));
@@ -272,6 +272,53 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
 
         Assert.Equal(["one", "three", "two"], handledBeforeThePause);
         Assert.Equal(TimeSpan.FromHours(1), pause);
+    }
+
+    [Fact]
+    public async Task A_message_waits_while_an_earlier_one_of_its_key_is_in_a_backoff_and_other_keys_go_out()
+    {
+        _handler.FailingTexts.Add("assigned");
+        var assigned = await EnqueueAsync("assigned", Now.AddSeconds(-3), key: "item-1");
+        var completed = await EnqueueAsync("completed", Now.AddSeconds(-2), key: "item-1");
+        var other = await EnqueueAsync("other", Now.AddSeconds(-1), key: "item-2");
+        var unkeyed = await EnqueueAsync("unkeyed");
+
+        Assert.Equal(2, await ProcessAsync());
+        Assert.Equal(1, await ProcessAsync());
+        Assert.Equal([other, unkeyed], _handler.Handled);
+        Assert.Null((await StoredAsync(completed.Id)).ProcessedAt);
+        Assert.Equal(0, (await StoredAsync(completed.Id)).Attempts);
+
+        _handler.FailingTexts.Clear();
+        Assert.Equal(0, await ProcessAsync());
+        _clock.SetUtcNow(Now.AddSeconds(2));
+        Assert.Equal(2, await ProcessAsync());
+
+        Assert.Equal([other, unkeyed, assigned, completed], _handler.Handled);
+    }
+
+    [Fact]
+    public async Task A_message_given_up_holds_its_key_back_no_longer()
+    {
+        _handler.FailingTexts.Add("assigned");
+        await EnqueueAsync("assigned", Now.AddSeconds(-2), key: "item-1");
+        var completed = await EnqueueAsync("completed", Now.AddSeconds(-1), key: "item-1");
+
+        Assert.Equal(1, await ProcessAsync());
+        _clock.SetUtcNow(Now.AddMinutes(10));
+        Assert.Equal(2, await ProcessAsync());
+
+        Assert.Equal([completed], _handler.Handled);
+    }
+
+    [Fact]
+    public async Task A_key_longer_than_its_column_is_refused_when_the_message_is_made()
+    {
+        var error = Assert.Throws<ArgumentException>(() => OutboxMessage.From(new Ping(Guid.NewGuid(), Now, "long", new string('k', OutboxMessage.OrderingKeyMaxLength + 1))));
+
+        Assert.StartsWith("The ordering key of Ping is longer than 100 characters.", error.Message, StringComparison.Ordinal);
+        Assert.Equal("item-1", OutboxMessage.From(new Ping(Guid.NewGuid(), Now, "short", "item-1")).OrderingKey);
+        Assert.Null(OutboxMessage.From(new Ping(Guid.NewGuid(), Now, "none")).OrderingKey);
     }
 
     public ValueTask DisposeAsync() => _services.DisposeAsync();

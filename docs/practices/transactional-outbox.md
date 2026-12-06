@@ -20,14 +20,15 @@ Notifications mails a person when an item changes in Todos. An event written aft
 
 ```text
 SaveChanges: todos.Lists + todos.OutboxMessages   (one transaction)
-OutboxDispatcher: poll -> publish in process -> retry with a doubling wait -> mark failed after 8 attempts
+OutboxDispatcher: claim the oldest due message no earlier one of its item holds back
+                  -> publish in process -> retry with a doubling wait -> mark failed after 8 attempts
 ```
 
 The outbox is [`OutboxProcessor.cs`](../../src/Bootstrap.BuildingBlocks/Messaging/OutboxProcessor.cs) and [`OutboxDispatcher.cs`](../../src/Bootstrap.BuildingBlocks/Messaging/OutboxDispatcher.cs), about 350 lines with the inbox.
 
 ## The cost
 
-The outbox table grows, and processed rows are deleted after a week. Delivery is at least once, so each consumer is idempotent (see [idempotent consumers](idempotent-consumers.md)). With more than one replica, two dispatchers could pick the same message, and a lock or a lease is the fix then.
+The outbox table grows, and processed rows are deleted after a week. Keeping the order of one item's events costs a correlated query per message, and the later messages of an item wait while one of its messages is in a backoff. Delivery is at least once, so each consumer is idempotent (see [idempotent consumers](idempotent-consumers.md)). With more than one replica, two dispatchers could pick the same message, and a lock or a lease is the fix then.
 
 ## The signal that it is missing
 
@@ -45,7 +46,7 @@ When a consumer runs in another process, when one module's load has to be absorb
 
 ## Where it comes from
 
-Chris Richardson, ["Pattern: Transactional outbox"](https://microservices.io/patterns/data/transactional-outbox.html). Oskar Dudycz, ["Outbox, inbox patterns and delivery guarantees explained"](https://event-driven.io/en/outbox_inbox_patterns_and_delivery_guarantees_explained/).
+Chris Richardson, ["Pattern: Transactional outbox"](https://microservices.io/patterns/data/transactional-outbox.html), which asks the relay to publish in the order the events occurred. Martin Kleppmann, *Designing Data-Intensive Applications*, on ordering by key. Oskar Dudycz, ["Outbox, inbox patterns and delivery guarantees explained"](https://event-driven.io/en/outbox_inbox_patterns_and_delivery_guarantees_explained/).
 
 ## Decision
 

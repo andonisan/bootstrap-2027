@@ -1,4 +1,5 @@
 using Bootstrap.BuildingBlocks.Domain;
+using Bootstrap.BuildingBlocks.Messaging;
 using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Todos.Contracts;
 using Bootstrap.Modules.Todos.Domain;
@@ -48,6 +49,17 @@ public sealed class TodosIntegrationEventsTests
         var second = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, CreatedAt.From(At.Value), At));
 
         Assert.NotEqual(first!.Id, second!.Id);
+    }
+
+    [Fact]
+    public void The_events_of_an_item_are_ordered_by_the_item_and_the_key_stays_out_of_the_payload()
+    {
+        IIntegrationEvent assigned = TodosIntegrationEvents.From(new ItemAssigned(ListId, ItemId, Door, Ana, null, At))!;
+        IIntegrationEvent completed = TodosIntegrationEvents.From(new ItemCompleted(ListId, ItemId, Door, null, CreatedAt.From(At.Value), At))!;
+
+        Assert.Equal(ItemId.Value.ToString(), assigned.OrderingKey);
+        Assert.Equal(ItemId.Value.ToString(), completed.OrderingKey);
+        Assert.DoesNotContain("OrderingKey", OutboxMessage.From(assigned).Payload, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
