@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using OpenTelemetry;
 using OpenTelemetry.Logs;
@@ -62,7 +63,17 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
             services.AddLogging(logging => logging.AddOpenTelemetry(options =>
                 options.AddProcessor(new SimpleLogRecordExportProcessor(Telemetry.LogExporter))));
         });
-        builder.ConfigureTestServices(services => services.AddTestSessions());
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddTestSessions();
+            WithoutTheDueDateJob(services);
+        });
+    }
+
+    private static void WithoutTheDueDateJob(IServiceCollection services)
+    {
+        foreach (var job in services.Where(descriptor => descriptor.ServiceType == typeof(IHostedService) && descriptor.ImplementationType == typeof(DueDateNotices)).ToList())
+            services.Remove(job);
     }
 
     protected override void ConfigureClient(HttpClient client)
