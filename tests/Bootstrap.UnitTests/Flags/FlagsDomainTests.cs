@@ -72,7 +72,7 @@ public sealed class FlagsDomainTests
     [Fact]
     public void Users_are_ids_of_letters_digits_and_a_few_signs()
     {
-        Assert.Equal(["a.b@c:d", "user_1"], UserList.Create(["user_1", "a.b@c:d", "user_1"]).OrThrow().Ids);
+        Assert.Equal(["a.b@c:d", "user-2", "user_1"], UserList.Create(["user_1", "a.b@c:d", "user-2", "user_1"]).OrThrow().Ids);
         Assert.Empty(UserList.None.Ids);
         Assert.Equal(FlagsErrors.Codes.User, CodeOf(UserList.Create(["user 1"])));
         Assert.Equal(FlagsErrors.Codes.User, CodeOf(UserList.Create(["user/1"])));

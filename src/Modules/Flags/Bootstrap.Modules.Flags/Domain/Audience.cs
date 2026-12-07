@@ -48,6 +48,8 @@ internal readonly record struct UserList : IValueObject<UserList, string>
     public const int MaxCount = 50;
     public const int MaxLength = 64;
 
+    private const string IdSigns = "-_.@:";
+
     private UserList(string value) => Value = value;
 
     public static UserList None { get; } = new(string.Empty);
@@ -68,7 +70,7 @@ internal readonly record struct UserList : IValueObject<UserList, string>
 
     static UserList IValueObject<UserList, string>.FromStore(string value) => new(value);
 
-    private static bool IsIdCharacter(char c) => char.IsAsciiLetterOrDigit(c) || "-_.@:".Contains(c, StringComparison.Ordinal);
+    private static bool IsIdCharacter(char c) => char.IsAsciiLetterOrDigit(c) || IdSigns.Contains(c, StringComparison.Ordinal);
 }
 
 internal readonly record struct Rollout : IValueObject<Rollout, int>
