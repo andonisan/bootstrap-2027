@@ -353,6 +353,8 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
 
         Assert.StartsWith("The ordering key of Ping is longer than 100 characters.", error.Message, StringComparison.Ordinal);
         Assert.Equal("item-1", OutboxMessage.From(new Ping(Guid.NewGuid(), Now, "short", "item-1")).OrderingKey);
+        var longest = new string('k', OutboxMessage.OrderingKeyMaxLength);
+        Assert.Equal(longest, OutboxMessage.From(new Ping(Guid.NewGuid(), Now, "longest", longest)).OrderingKey);
         Assert.Null(OutboxMessage.From(new Ping(Guid.NewGuid(), Now, "none")).OrderingKey);
     }
 
