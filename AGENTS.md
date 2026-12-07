@@ -106,7 +106,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 | The other gates | `scripts/check-complexity.mjs`, `.jscpd.json`, `scripts/check-comments.mjs` (`--help`), `scripts/check-contrast.mjs`, `.markdownlint-cli2.jsonc` |
 | Anti-slop tools and their settings | `.slopwatch/baseline.json`, `.aislop/config.yml`, `.vale.ini`, the `NPX` pins in `scripts/verify.mjs` |
 | End-to-end tests | `apps/web/e2e/`, `apps/web/playwright.config.ts`, and `tests/Bootstrap.EndToEnd.Host`, which starts the app for them |
-| Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json` (Todos), `stryker-messaging.json` (the outbox), `stryker-notifications.json`, `apps/web/stryker.config.json` |
+| Mutation testing | `tests/Bootstrap.UnitTests/stryker-config.json` (Todos), `stryker-messaging.json` (the outbox), `stryker-notifications.json`, `stryker-flags.json`, `apps/web/stryker.config.json` |
 | Tests | `tests/` (unit, architecture, one functional project per module, the specifications), `apps/web/src/**/*.test.ts(x)` and `apps/web/e2e/` |
 | The behaviour of the app in plain language | `tests/Bootstrap.Specs/Features/*.feature`, run by Reqnroll; the steps in `tests/Bootstrap.Specs/Steps/` |
 | The SBOM and the licences allowed, with each exception and its reason | `.verify/sbom/` after `node scripts/verify.mjs --step sbom`; `license-policy.json`, checked by `scripts/check-licenses.mjs` |

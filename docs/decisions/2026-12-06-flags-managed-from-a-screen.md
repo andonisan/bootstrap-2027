@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-06
 supersedes: []
 superseded-by: null
-enforced-by: [flags, test-unit, test-functional, test-architecture, model, web-test, e2e]
+enforced-by: [flags, test-unit, mutation-api, test-functional, test-architecture, model, web-test, e2e]
 scope: ["src/Modules/Flags/**", "src/Bootstrap.BuildingBlocks/Features/**", src/Bootstrap.BuildingBlocks/Authorization/Caller.cs, src/Modules/Todos/Bootstrap.Modules.Todos/Features/TodosFlags.cs, "apps/web/src/pages/flags/**", scripts/check-flags.mjs, tools/Bootstrap.Model/Flags.cs, "tests/Bootstrap.Modules.Flags.FunctionalTests/**"]
 modules: [Flags, Todos]
 tags: [architecture, api, web, accessibility]

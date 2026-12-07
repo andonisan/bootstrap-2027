@@ -14,16 +14,16 @@ Stryker changes the code, one small mutation at a time, and checks that a test f
 
 ## The problem it solves here
 
-Coverage says a line ran. It does not say a test would fail if the line were wrong. The web's score, 65 at first, showed UI components whose mutants no test noticed, at a coverage above 98%. The API's domain, the outbox and Notifications are at 100.
+Coverage says a line ran. It does not say a test would fail if the line were wrong. The web's score, 65 at first, showed UI components whose mutants no test noticed, at a coverage above 98%. The API's domain, the outbox, Notifications and Flags are at 100.
 
 ## Sketch
 
 ```text
-mutation-api: Stryker.NET on Todos, the outbox and Notifications (break at 95)
+mutation-api: Stryker.NET on Todos, the outbox, Notifications and Flags (break at 95)
 mutation-web: StrykerJS on apps/web (break just under the measured score)
 ```
 
-The configurations are [`stryker-config.json`](../../tests/Bootstrap.UnitTests/stryker-config.json), [`stryker-messaging.json`](../../tests/Bootstrap.UnitTests/stryker-messaging.json), [`stryker-notifications.json`](../../tests/Bootstrap.UnitTests/stryker-notifications.json) and [`stryker.config.json`](../../apps/web/stryker.config.json).
+The configurations are [`stryker-config.json`](../../tests/Bootstrap.UnitTests/stryker-config.json), [`stryker-messaging.json`](../../tests/Bootstrap.UnitTests/stryker-messaging.json), [`stryker-notifications.json`](../../tests/Bootstrap.UnitTests/stryker-notifications.json), [`stryker-flags.json`](../../tests/Bootstrap.UnitTests/stryker-flags.json) and [`stryker.config.json`](../../apps/web/stryker.config.json).
 
 ## The cost
 
