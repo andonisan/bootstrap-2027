@@ -3,7 +3,7 @@ id: optimistic-concurrency-per-aggregate
 title: "Optimistic concurrency per aggregate"
 decisions: [results-and-a-domain-without-primitives]
 rules: []
-steps: [test-unit, test-functional, specs]
+steps: [test-architecture, test-unit, test-functional, specs]
 ---
 
 # Optimistic concurrency per aggregate
@@ -34,10 +34,11 @@ A limit or a uniqueness rule checked in code that a burst of requests breaks. Lo
 
 ## When not to apply it
 
-For data with no invariant across rows, the last write can overwrite the earlier one. For contention that is the normal case and not the exception, a lock or a queue fits better than 409s in a loop.
+For data with no invariant across rows, the last write can overwrite the earlier one. For contention that is the normal case and not the exception, a lock or a queue fits better than 409s in a loop. An aggregate written once and never changed, as a notification sent or a row of the flags' audit, has no update to lose.
 
 ## What enforces it
 
+- `AggregateConcurrencyTests` in `test-architecture` reads each module's model snapshot: every aggregate root with a non-private method or setter has a concurrency token, and the roots without one (`FlagChange`, `Notification`) are the ones written once.
 - `AggregateSavesTests` in `test-unit`, against PostgreSQL.
 - The functional tests in `test-functional` and the scenarios in `specs` send two concurrent additions and expect one 409 or 422.
 
