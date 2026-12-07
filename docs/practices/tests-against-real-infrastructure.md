@@ -3,7 +3,7 @@ id: tests-against-real-infrastructure
 title: "Tests run against the real database and mail server"
 decisions: [use-cases-behind-decorators, mail-through-mailpit]
 rules: []
-steps: [test-unit, test-functional, specs]
+steps: [test-unit, test-functional, specs, nuget, loop-test]
 ---
 
 # Tests run against the real database and mail server
@@ -35,7 +35,7 @@ For pure domain logic, a plain unit test is faster and says more. The database i
 ## What enforces it
 
 - `test-unit` starts one PostgreSQL container for the database tests. `test-functional` and `specs` start PostgreSQL and Mailpit.
-- EF Core InMemory is no longer referenced, so a test cannot fall back to it.
+- `nuget` fails when `Directory.Packages.props` names a stand-in database, EF Core InMemory or Sqlite, so a test cannot fall back to one (`scripts/check-nuget.mjs`, with its cases in `loop-test`).
 
 ## Where it comes from
 

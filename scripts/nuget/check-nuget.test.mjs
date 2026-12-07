@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { assetProblems, configProblems, lockProblems, propsProblems } from '../check-nuget.mjs';
+import { assetProblems, configProblems, lockProblems, propsProblems, standInProblems } from '../check-nuget.mjs';
 
 const mapped = '<packageSources>\n    <clear />\n  </packageSources>\n  <packageSourceMapping><packageSource key="nuget.org"><package pattern="*" /></packageSource></packageSourceMapping>';
 
@@ -29,4 +29,11 @@ test('every package is a library or a build package, never both, never neither',
 test('a project without a committed lock file fails', () => {
   assert.deepEqual(lockProblems(['src/A/A.csproj'], new Set(['src/A/packages.lock.json'])), []);
   assert.equal(lockProblems(['src/B/B.csproj'], new Set()).length, 1);
+});
+
+test('a stand-in database fails, and PostgreSQL passes', () => {
+  assert.deepEqual(standInProblems('<PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="1" />'), []);
+  const problems = standInProblems('<PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="1" /><PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="1" />');
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /tests-against-real-infrastructure/);
 });

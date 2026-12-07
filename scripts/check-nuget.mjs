@@ -34,6 +34,14 @@ export function assetProblems(packagesProps, buildTargets) {
   return problems;
 }
 
+export const STAND_IN_DATABASES = ['Microsoft.EntityFrameworkCore.InMemory', 'Microsoft.EntityFrameworkCore.Sqlite'];
+
+export function standInProblems(packagesProps) {
+  return items(packagesProps, 'PackageVersion')
+    .filter((name) => STAND_IN_DATABASES.includes(name))
+    .map((name) => `${name}: tests run against PostgreSQL, never a stand-in database (why: docs/practices/tests-against-real-infrastructure.md)`);
+}
+
 export function lockProblems(projects, tracked) {
   return projects.map((project) => join(dirname(project), 'packages.lock.json'))
     .filter((lock) => !tracked.has(lock))
@@ -44,7 +52,8 @@ const HELP = `What NuGet packages may do here, and where they come from: nuget.c
 maps every package to nuget.org; every project commits a packages.lock.json, which the api-restore step
 restores with --locked-mode; and every package of Directory.Packages.props is either a library, given
 compile and runtime assets only, or a build package whose build or analyzer assets the build uses, in
-Directory.Build.targets.
+Directory.Build.targets. No package is a stand-in database (EF Core InMemory or Sqlite): tests run against
+PostgreSQL.
 
   node scripts/check-nuget.mjs`;
 
@@ -62,6 +71,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     ...configProblems(read('nuget.config')),
     ...propsProblems(read('Directory.Build.props')),
     ...assetProblems(read('Directory.Packages.props'), read('Directory.Build.targets')),
+    ...standInProblems(read('Directory.Packages.props')),
     ...lockProblems(projects, tracked),
   ];
   for (const problem of problems) console.error(`FAIL ${problem}`);
