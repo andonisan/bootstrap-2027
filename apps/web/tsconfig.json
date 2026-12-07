@@ -16,5 +16,5 @@
     "types": ["vite/client", "node"],
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "e2e", "vite.config.ts", "steiger.config.ts", "playwright.config.ts"]
+  "include": ["src", "e2e", "lint", "vite.config.ts", "steiger.config.ts", "playwright.config.ts"]
 }

@@ -18,7 +18,7 @@ export default defineConfig({
   },
   preview: { port, strictPort: true },
   test: {
-    include: ['src/**/*.test.{ts,tsx}'],
+    include: ['src/**/*.test.{ts,tsx}', 'lint/**/*.test.ts'],
     environment: 'jsdom',
     setupFiles: ['./src/shared/testing/setup.ts'],
     restoreMocks: true,

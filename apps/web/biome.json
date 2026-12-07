@@ -9,7 +9,19 @@
         "noExcessiveCognitiveComplexity": { "level": "error", "options": { "maxAllowedComplexity": 15 } }
       },
       "suspicious": { "noExplicitAny": "error" },
+      "correctness": { "noNodejsModules": "error" },
       "style": {
+        "noRestrictedGlobals": {
+          "level": "error",
+          "options": {
+            "deniedGlobals": {
+              "fetch": "The web talks to its one server through http() in src/shared/api, which keeps the requests on the API's origin, gives each a deadline and turns a failure into an ApiError (why: docs/practices/the-web-is-a-client-of-the-api.md). Add a function next to the others in an api segment that calls http().",
+              "XMLHttpRequest": "The web talks to its one server through http() in src/shared/api, which keeps the requests on the API's origin, gives each a deadline and turns a failure into an ApiError (why: docs/practices/the-web-is-a-client-of-the-api.md). Add a function next to the others in an api segment that calls http().",
+              "EventSource": "The web talks to its one server through http() in src/shared/api, which keeps the requests on the API's origin, gives each a deadline and turns a failure into an ApiError (why: docs/practices/the-web-is-a-client-of-the-api.md). Add a function next to the others in an api segment that calls http().",
+              "WebSocket": "The web talks to its one server through http() in src/shared/api, which keeps the requests on the API's origin, gives each a deadline and turns a failure into an ApiError (why: docs/practices/the-web-is-a-client-of-the-api.md). Add a function next to the others in an api segment that calls http()."
+            }
+          }
+        },
         "noRestrictedImports": {
           "level": "error",
           "options": {
@@ -24,6 +36,16 @@
       }
     }
   },
+  "overrides": [
+    {
+      "includes": ["**", "!src/**"],
+      "linter": { "rules": { "correctness": { "noNodejsModules": "off" }, "style": { "noRestrictedGlobals": "off" } } }
+    },
+    {
+      "includes": ["src/shared/api/http.ts", "src/**/*.test.ts", "src/**/*.test.tsx", "src/shared/testing/**"],
+      "linter": { "rules": { "style": { "noRestrictedGlobals": "off" } } }
+    }
+  ],
   "formatter": { "enabled": true, "indentStyle": "space", "indentWidth": 2, "lineWidth": 120 },
   "javascript": { "formatter": { "quoteStyle": "single", "trailingCommas": "all", "semicolons": "always" } },
   "css": { "parser": { "tailwindDirectives": true } },

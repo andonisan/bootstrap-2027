@@ -5,9 +5,8 @@ status: accepted
 date: 2026-12-05
 supersedes: []
 superseded-by: null
-enforced-by: []
-unenforced-reason: "A choice of framework. The web steps build and test whatever the web is, so none of them fails if it moves off Vite."
-scope: [apps/web/vite.config.ts, apps/web/src/app/router.tsx, apps/web/package.json]
+enforced-by: [web-lint, web-test]
+scope: [apps/web/vite.config.ts, apps/web/src/app/router.tsx, apps/web/package.json, apps/web/biome.json, "apps/web/lint/**", apps/web/src/shared/api/http.ts]
 modules: []
 tags: [web]
 ---
@@ -21,6 +20,8 @@ The web is a client of the API: every page needs a signed-in user and live data,
 ## Decision
 
 `apps/web` is a single-page app built with Vite, with TanStack Router for routing and TanStack Query for server state. Routes are declared in code (`src/app/router.tsx`), so there is no generated route tree to keep in sync. In development Vite proxies `/api` to the API, whose URL Aspire passes as `API_URL`. The browser only ever talks to one origin.
+
+Biome keeps it a client, in `apps/web/biome.json`: `noRestrictedGlobals` lets only `src/shared/api/http.ts` make a request, and `noNodejsModules` keeps Node modules out of `src`. `apps/web/lint/rules.test.ts` tests both, in `web-test`. The choice of Vite itself is not checked.
 
 ## Consequences
 

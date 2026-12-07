@@ -2,9 +2,8 @@
 id: the-web-is-a-client-of-the-api
 title: "The web is a client of the API"
 decisions: [vite-spa-instead-of-nextjs]
-rules: []
-steps: []
-unenforced-reason: "It is a choice of framework. The web's steps would pass after a move off Vite, and nothing checks that the web has no server of its own."
+rules: [noRestrictedGlobals, noNodejsModules]
+steps: [web-lint, web-test]
 ---
 
 # The web is a client of the API
@@ -40,7 +39,11 @@ Public pages that need indexing or a fast first paint without JavaScript need se
 
 ## What enforces it
 
-No step enforces it. The web's steps (`web-build`, `web-test`, `e2e`) would pass on another framework. The BFF's same-origin cookie depends on the proxy, and the end-to-end tests go through it, which is the nearest thing to a check.
+- Biome's `noRestrictedGlobals` in `apps/web/biome.json` fails `web-lint` on `fetch`, `XMLHttpRequest`, `EventSource` or `WebSocket` anywhere in `src` but `src/shared/api/http.ts` and the tests. Every request goes through `http()`, which sends it to a path on the page's origin, with its deadline, and turns a failure into an `ApiError`. The message links this sheet.
+- Biome's `noNodejsModules` fails `web-lint` on a Node module imported in `src`: the code in `src` runs in the browser, and a server of the web's own would need one. The configuration files and `e2e` run in Node and may.
+- `lint/rules.test.ts` in `web-test` lints a request outside `http()`, a Node module in `src`, and the files that may do either, so a change to `biome.json` that loosens a rule fails.
+
+The choice of Vite itself is not checked: `web-build` and `e2e` would pass on another framework. The BFF's same-origin cookie depends on the proxy, and the end-to-end tests go through it.
 
 ## Where it comes from
 

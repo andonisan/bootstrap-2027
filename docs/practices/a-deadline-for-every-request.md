@@ -2,8 +2,8 @@
 id: a-deadline-for-every-request
 title: "Each request has a deadline"
 decisions: [postgresql-instead-of-sql-server]
-rules: []
-steps: [test-unit, test-chaos, web-test]
+rules: [noRestrictedGlobals]
+steps: [test-unit, test-chaos, web-lint, web-test]
 ---
 
 # Each request has a deadline
@@ -41,6 +41,7 @@ For a long-running job, a request is the wrong vehicle. Start it, answer 202, an
 - `test-unit` checks the timeout, its 503 and the exception turned into the timeout.
 - `test-chaos` stops and freezes PostgreSQL and measures the answer.
 - `web-test` checks that the web's client gives up and shows its error state.
+- Biome's `noRestrictedGlobals` fails `web-lint` on a `fetch` outside `src/shared/api/http.ts`, so no request of the web skips its deadline.
 
 ## Where it comes from
 
