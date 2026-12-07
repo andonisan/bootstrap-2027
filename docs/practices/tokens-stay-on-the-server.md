@@ -2,8 +2,8 @@
 id: tokens-stay-on-the-server
 title: "The tokens stay on the server"
 decisions: [sign-in-through-a-bff]
-rules: []
-steps: [test-functional, test-chaos, e2e]
+rules: [noDocumentCookie]
+steps: [test-functional, test-chaos, e2e, web-lint, web-test]
 ---
 
 # The tokens stay on the server
@@ -41,6 +41,7 @@ For a client that is not a browser, such as another service or a CLI, a bearer t
 - `SessionTests` in `test-functional`: 401 without a session, the cross-site 403, and no credential in the HTTP log.
 - `KeycloakTests` in `test-chaos`: with Keycloak down, sessions keep working and signing in answers 503.
 - `session.spec.ts` in `e2e`: the sign-in, the cookie's flags and the sign-out in a real browser.
+- Biome's `noDocumentCookie` fails `web-lint` on a script in `apps/web/src` that writes a cookie, where a token would end up within reach of any script on the page. `lint/rules.test.ts` in `web-test` proves it.
 
 ## Where it comes from
 

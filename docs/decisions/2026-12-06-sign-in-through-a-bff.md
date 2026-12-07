@@ -107,6 +107,7 @@ Reading and writing lists are two permissions, although both realm roles grant b
 | Keycloak down: sessions keep working, signing in is a 503 | `KeycloakTests` | `test-chaos` |
 | The sign-in, the return, the cookie's flags, the sign-out and the roles in a real browser | `apps/web/e2e/session.spec.ts` | `e2e` |
 | No effects in the web | Biome's `noRestrictedImports` | `web-lint` |
+| No script of the web writes a cookie | Biome's `noDocumentCookie`, with its cases in `apps/web/lint/rules.test.ts` | `web-lint`; `web-test` |
 
 ## Consequences
 

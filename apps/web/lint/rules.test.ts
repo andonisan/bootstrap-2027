@@ -57,3 +57,16 @@ describe('the web is a client of the API', () => {
     expect(rulesBroken(path, "import { join } from 'node:path';\nexport const where = join('a', 'b');")).toEqual([]);
   });
 });
+
+describe('the tokens stay on the server', () => {
+  it('refuses a script that writes a cookie', () => {
+    const source = 'export const keep = (token: string) => {\n  document.cookie = token;\n};';
+    expect(rulesBroken('src/shared/api/session.ts', source)).toEqual(['noDocumentCookie']);
+  });
+
+  it('lets an end-to-end test set a cookie of its own', () => {
+    expect(rulesBroken('e2e/session.spec.ts', "export const set = () => {\n  document.cookie = 'a=b';\n};")).toEqual(
+      [],
+    );
+  });
+});
