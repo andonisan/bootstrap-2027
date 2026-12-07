@@ -173,6 +173,7 @@ public sealed class FlagsPersistenceTests : IClassFixture<TestDatabase>, IAsyncL
 
         var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => services.GetRequiredService<StoredFlagDefinitions>().GetFeatureDefinitionAsync("live"));
 
+        Assert.Equal("The setting of the flag 'live' could not be read.", refused.Message);
         Assert.IsAssignableFrom<System.Data.Common.DbException>(refused.InnerException);
     }
 

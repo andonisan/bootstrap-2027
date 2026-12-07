@@ -1,4 +1,5 @@
 using Bootstrap.BuildingBlocks.Authorization;
+using Bootstrap.BuildingBlocks.Features;
 using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Flags.Domain;
 using Bootstrap.Modules.Flags.Features.Flags;
@@ -51,6 +52,7 @@ public sealed class FlagsDomainTests
     public void Who_is_at_most_128_characters_and_kept_as_given()
     {
         Assert.Equal("user-1", By.ToString());
+        Assert.Equal(new string('u', 128), ChangedBy.Create(new string('u', 128)).OrThrow().ToString());
         Assert.Equal(FlagsErrors.Codes.Caller, CodeOf(ChangedBy.Create(new string('u', 129))));
     }
 
@@ -226,5 +228,41 @@ public sealed class FlagsDomainTests
         var group = Assert.Single(audience.Groups);
         Assert.Equal(("admin", 100.0), (group.Name, group.RolloutPercentage));
         Assert.Equal(10, audience.DefaultRolloutPercentage);
+    }
+
+    [Fact]
+    public void A_view_shows_the_state_and_audience_of_the_setting_and_none_for_a_flag_without_one()
+    {
+        var beta = new FeatureFlag("beta", "A permission toggle.", "Todos", null, FlagKind.Permission);
+        var setting = FlagSetting.Register(Key, StoredKind.Permission).Change(Choice(FlagState.Selected, Admins), By, At).OrThrow();
+        var release = new FeatureFlag("release", "A release toggle.", "Todos", new DateOnly(2027, 1, 1));
+
+        var selected = FlagView.Of(beta, setting, 7, forcedOff: false, on: true);
+        var unstored = FlagView.Of(release, null, null, forcedOff: false, on: true);
+
+        Assert.Equal(("Selected", "7"), (selected.State, selected.Version));
+        Assert.Equal(["admin"], selected.Audience.Roles);
+        Assert.Equal((0, 0), (selected.Audience.Users.Length, selected.Audience.Percentage));
+        Assert.Equal(("release", "Release", (string?)null, (string?)null), (unstored.Key, unstored.Kind, unstored.State, unstored.Version));
+        Assert.Empty(unstored.States);
+        Assert.Equal((0, 0, 0), (unstored.Audience.Roles.Length, unstored.Audience.Users.Length, unstored.Audience.Percentage));
+    }
+
+    [Fact]
+    public void Each_error_says_what_to_change_and_names_the_field_it_is_about()
+    {
+        Assert.Equal(new Error.Validation("flag.key", "A flag key is kebab-case, at most 64 characters.", "Key"), FlagsErrors.InvalidKey);
+        Assert.Equal(new Error.NotFound("flag.not_found", "The flag is not in the catalog."), FlagsErrors.NotFound);
+        Assert.Equal(new Error.Rule("flag.in_configuration", "The state of a release or experiment flag is in the configuration of each deploy, not here."), FlagsErrors.InConfiguration);
+        Assert.Equal(new Error.Rule("flag.not_selectable", "An ops flag is off or on for everyone; only a permission flag can be on for a selected audience."), FlagsErrors.NotSelectable);
+        Assert.Equal(new Error.Conflict("flag.changed", "Someone changed the flag since you read it. Its current state is in the answer: look at it and choose again."), FlagsErrors.Changed);
+        Assert.Equal(new Error.Validation("flag.version", "Send the version you read in If-Match, so a change made since then is not overwritten.", "IfMatch"), FlagsErrors.MissingVersion);
+        Assert.Equal(new Error.Validation("flag.state", "The state is Off, On or Selected.", "State"), FlagsErrors.InvalidState);
+        Assert.Equal(new Error.Validation("flag.audience", "Choose who the flag is on for: a role, a user or a percentage above 0.", "Audience"), FlagsErrors.EmptyAudience);
+        Assert.Equal(new Error.Validation("flag.role", "'owner' is not a role. The roles are admin, member.", "Roles"), FlagsErrors.UnknownRole("owner", Roles.All));
+        Assert.Equal(new Error.Validation("flag.user", "A flag is on for at most 50 users by id; use a role or a percentage for more.", "Users"), FlagsErrors.TooManyUsers);
+        Assert.Equal(new Error.Validation("flag.user", "A user id is at most 64 letters, digits and - _ . @ :, one per line.", "Users"), FlagsErrors.InvalidUser);
+        Assert.Equal(new Error.Validation("flag.rollout", "The percentage is a whole number from 0 to 100.", "Percentage"), FlagsErrors.InvalidRollout);
+        Assert.Equal(new Error.Validation("flag.caller", "A flag is changed by a signed-in user.", "User"), FlagsErrors.NoCaller);
     }
 }

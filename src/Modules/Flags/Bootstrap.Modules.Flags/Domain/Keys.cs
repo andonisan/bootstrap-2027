@@ -13,7 +13,7 @@ internal readonly partial record struct FlagKey : IValueObject<FlagKey, string>
     public string Value { get; }
 
     public static Result<FlagKey> Create(string? value) =>
-        value is { Length: > 0 and <= MaxLength } && KebabCase().IsMatch(value)
+        value is { Length: <= MaxLength } && KebabCase().IsMatch(value)
             ? new FlagKey(value)
             : FlagsErrors.InvalidKey;
 
