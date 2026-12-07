@@ -21,7 +21,7 @@ internal readonly record struct RoleList : IValueObject<RoleList, string>
 {
     private RoleList(string value) => Value = value;
 
-    public static RoleList None { get; } = new(string.Empty);
+    public static RoleList None => new(string.Empty);
 
     public string Value { get; }
 
@@ -48,11 +48,9 @@ internal readonly record struct UserList : IValueObject<UserList, string>
     public const int MaxCount = 50;
     public const int MaxLength = 64;
 
-    private const string IdSigns = "-_.@:";
-
     private UserList(string value) => Value = value;
 
-    public static UserList None { get; } = new(string.Empty);
+    public static UserList None => new(string.Empty);
 
     public string Value { get; }
 
@@ -70,14 +68,14 @@ internal readonly record struct UserList : IValueObject<UserList, string>
 
     static UserList IValueObject<UserList, string>.FromStore(string value) => new(value);
 
-    private static bool IsIdCharacter(char c) => char.IsAsciiLetterOrDigit(c) || IdSigns.Contains(c, StringComparison.Ordinal);
+    private static bool IsIdCharacter(char c) => char.IsAsciiLetterOrDigit(c) || "-_.@:".Contains(c, StringComparison.Ordinal);
 }
 
 internal readonly record struct Rollout : IValueObject<Rollout, int>
 {
     private Rollout(int value) => Value = value;
 
-    public static Rollout None { get; } = new(0);
+    public static Rollout None => new(0);
 
     public int Value { get; }
 
@@ -93,7 +91,7 @@ internal readonly record struct Rollout : IValueObject<Rollout, int>
 
 internal readonly record struct Audience(RoleList Roles, UserList Users, Rollout Rollout) : IValueObject
 {
-    public static Audience Nobody { get; } = new(RoleList.None, UserList.None, Rollout.None);
+    public static Audience Nobody => new(RoleList.None, UserList.None, Rollout.None);
 
     public bool IsEmpty => Roles.Names.Count == 0 && Users.Ids.Count == 0 && Rollout.Value == 0;
 }
