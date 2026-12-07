@@ -364,7 +364,7 @@ const STEPS = [
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
   {
-    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS011)', dependsOn: ['api-build'],
+    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS013)', dependsOn: ['api-build'],
     run: () => verdict(all(...testProjects('.Analyzers.Tests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },

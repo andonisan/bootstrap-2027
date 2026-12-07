@@ -2,8 +2,8 @@
 id: idempotency-key
 title: "An Idempotency-Key makes a retried POST safe"
 decisions: [idempotency-key-on-creating-posts]
-rules: []
-steps: [test-functional, test-chaos, model]
+rules: [CQS013]
+steps: [api-build, test-analyzers, test-functional, test-chaos, model]
 ---
 
 # An Idempotency-Key makes a retried POST safe
@@ -43,6 +43,7 @@ On a PUT or an action that leaves the same state when it runs twice, the key doe
 
 ## What enforces it
 
+- CQS013 fails `api-build` on a route mapped in a use case that answers `201 Created` without `WithIdempotencyKey` in its chain. Its tests are in `UseCaseRulesTests`, in `test-analyzers`.
 - `test-functional` runs `IdempotencyTests`: a retry, another body, a failed command, two people with one key and five duplicates at once.
 - `test-chaos` sends the same request twice, at once, against the app that Aspire starts with PostgreSQL and Mailpit.
 - `model` fails when `docs/contracts/openapi.json` lacks the header on the two endpoints.

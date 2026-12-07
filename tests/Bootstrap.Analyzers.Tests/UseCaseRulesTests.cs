@@ -24,10 +24,27 @@ public sealed class UseCaseRulesTests
         namespace Microsoft.AspNetCore.Routing { public interface IEndpointRouteBuilder { } }
         namespace Microsoft.AspNetCore.Builder
         {
+            public sealed class RouteHandlerBuilder { public RouteHandlerBuilder WithName(string name) => this; }
+            public sealed class RouteGroupBuilder : Microsoft.AspNetCore.Routing.IEndpointRouteBuilder { }
             public static class EndpointRouteBuilderExtensions
             {
-                public static void MapGet(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) { }
-                public static void MapPost(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) { }
+                public static RouteHandlerBuilder MapGet(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) => new();
+                public static RouteHandlerBuilder MapPost(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints, string pattern, System.Delegate handler) => new();
+                public static RouteGroupBuilder MapGroup(this Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints, string prefix) => new();
+            }
+            public static class AuthorizationEndpointConventionBuilderExtensions { public static TBuilder AllowAnonymous<TBuilder>(this TBuilder builder) => builder; }
+        }
+        namespace Microsoft.AspNetCore.Http { public static class TypedResults { public static object Created(string uri, object value) => value; public static object Ok(object value) => value; } }
+        namespace Bootstrap.BuildingBlocks.Authorization
+        {
+            public sealed record Permission(string Name);
+            public static class AuthorizationExtensions { public static TBuilder RequirePermission<TBuilder>(this TBuilder builder, Permission permission) => builder; }
+        }
+        namespace Bootstrap.BuildingBlocks.Http
+        {
+            public static class IdempotencyExtensions
+            {
+                public static Microsoft.AspNetCore.Builder.RouteHandlerBuilder WithIdempotencyKey<TContext, TRequest>(this Microsoft.AspNetCore.Builder.RouteHandlerBuilder endpoint) => endpoint;
             }
         }
         """;
@@ -35,8 +52,11 @@ public sealed class UseCaseRulesTests
     private const string Usings = """
         using System.Threading;
         using System.Threading.Tasks;
+        using Bootstrap.BuildingBlocks.Authorization;
+        using Bootstrap.BuildingBlocks.Http;
         using Bootstrap.BuildingBlocks.Results;
         using Bootstrap.BuildingBlocks.UseCases;
+        using Microsoft.AspNetCore.Http;
         using Microsoft.AspNetCore.Builder;
         using Microsoft.AspNetCore.Routing;
         """;
@@ -51,12 +71,15 @@ public sealed class UseCaseRulesTests
     }
 
     private static string UseCase(string endpoint = "(Request request, ICommandHandler<Command, int> handler, CancellationToken ct) => 1",
-        string body = "return Task.FromResult(default(Result<int>));", string extra = "", string space = "Bootstrap.Modules.Todos.Features.Items.UseCases") => $$"""
+        string body = "return Task.FromResult(default(Result<int>));", string extra = "", string space = "Bootstrap.Modules.Todos.Features.Items.UseCases",
+        string route = "endpoints.MapPost(\"/items\", {0}).RequirePermission(Write)") => $$"""
         namespace {{space}}
         {
             internal sealed class AddItem : IUseCase
             {
-                public static void AddRoutes(IEndpointRouteBuilder endpoints) => endpoints.MapPost("/items", {{endpoint}});
+                private static readonly Permission Write = new("lists.write");
+
+                public static void AddRoutes(IEndpointRouteBuilder endpoints) => {{route.Replace("{0}", endpoint, StringComparison.Ordinal)}};
 
                 internal sealed record Request(string Title);
 
@@ -172,6 +195,46 @@ public sealed class UseCaseRulesTests
             """;
 
         Assert.Empty(await Run(code));
+    }
+
+    [Theory]
+    [InlineData("endpoints.MapPost(\"/items\", {0})")]
+    [InlineData("endpoints.MapPost(\"/items\", {0}).WithName(\"AddItem\")")]
+    public async Task An_endpoint_without_a_permission_is_reported(string route)
+    {
+        Assert.Equal(["CQS012"], await Run(UseCase(route: route)));
+    }
+
+    [Theory]
+    [InlineData("endpoints.MapPost(\"/items\", {0}).WithName(\"AddItem\").RequirePermission(Write)")]
+    [InlineData("endpoints.MapPost(\"/items\", {0}).AllowAnonymous()")]
+    [InlineData("endpoints.MapGroup(\"/items\").RequirePermission(Write).MapPost(\"/\", {0})")]
+    public async Task An_endpoint_that_declares_a_permission_or_anonymous_callers_is_fine(string route)
+    {
+        Assert.Empty(await Run(UseCase(route: route)));
+    }
+
+    [Fact]
+    public async Task An_endpoint_that_answers_created_without_an_idempotency_key_is_reported()
+    {
+        var endpoint = "(Request request, ICommandHandler<Command, int> handler, CancellationToken ct) => TypedResults.Created(\"/items/1\", request)";
+
+        Assert.Equal(["CQS013"], await Run(UseCase(endpoint: endpoint)));
+    }
+
+    [Fact]
+    public async Task An_endpoint_that_answers_created_with_an_idempotency_key_is_fine()
+    {
+        var endpoint = "(Request request, ICommandHandler<Command, int> handler, CancellationToken ct) => TypedResults.Created(\"/items/1\", request)";
+        var route = "endpoints.MapPost(\"/items\", {0}).RequirePermission(Write).WithIdempotencyKey<object, Request>()";
+
+        Assert.Empty(await Run(UseCase(endpoint: endpoint, route: route)));
+    }
+
+    [Fact]
+    public async Task An_endpoint_that_answers_ok_needs_no_idempotency_key()
+    {
+        Assert.Empty(await Run(UseCase(endpoint: "(Request request, ICommandHandler<Command, int> handler, CancellationToken ct) => TypedResults.Ok(request)")));
     }
 
     [Theory]

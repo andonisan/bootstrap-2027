@@ -23,3 +23,5 @@ CQS008 | Design | Error | UseCaseCodeAnalyzer
 CQS009 | Design | Error | UseCaseShapeAnalyzer
 CQS010 | Design | Error | ResultAnalyzer
 CQS011 | Design | Error | ResultAnalyzer
+CQS012 | Security | Error | UseCaseCodeAnalyzer
+CQS013 | Reliability | Error | UseCaseCodeAnalyzer

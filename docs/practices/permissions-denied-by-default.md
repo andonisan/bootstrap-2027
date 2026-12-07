@@ -2,8 +2,8 @@
 id: permissions-denied-by-default
 title: "Permissions in code, denied by default"
 decisions: [sign-in-through-a-bff]
-rules: []
-steps: [test-functional, test-architecture, specs]
+rules: [CQS012]
+steps: [api-build, test-analyzers, test-functional, test-architecture, specs]
 ---
 
 # Permissions in code, denied by default
@@ -39,6 +39,7 @@ Rules that depend on the data, such as "only the owner of this list", belong in 
 
 ## What enforces it
 
+- CQS012 fails `api-build` on a route mapped in a use case without `RequirePermission` or `AllowAnonymous` in its chain, or in the chain of its group. Its tests are in `UseCaseRulesTests`, in `test-analyzers`.
 - `EndpointAuthorizationTests` in `test-functional`: each endpoint requires a registered permission or allows anonymous callers, and each permission is required by an endpoint.
 - `LayerTests` in `test-architecture`: the domain and the persistence never see the user.
 - `Session.feature` in `specs`: who may do what, in plain language.

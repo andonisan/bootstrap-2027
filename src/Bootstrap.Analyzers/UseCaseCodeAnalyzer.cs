@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Linq;
@@ -14,8 +15,12 @@ public sealed class UseCaseCodeAnalyzer : DiagnosticAnalyzer
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
     [
         Rules.EndpointInjectsItsHandler, Rules.RoutesOnlyInUseCases, Rules.QueriesDoNotWrite, Rules.HandlersLeaveTelemetryToTheDecorator,
-        Rules.HandlersReturnExpectedFailures,
+        Rules.HandlersReturnExpectedFailures, Rules.EndpointsDeclareAPermission, Rules.CreatingEndpointsTakeAnIdempotencyKey,
     ];
+
+    private const string RequirePermission = "Bootstrap.BuildingBlocks.Authorization.AuthorizationExtensions.RequirePermission";
+    private const string AllowAnonymous = "Microsoft.AspNetCore.Builder.AuthorizationEndpointConventionBuilderExtensions.AllowAnonymous";
+    private const string WithIdempotencyKey = "Bootstrap.BuildingBlocks.Http.IdempotencyExtensions.WithIdempotencyKey";
 
     public override void Initialize(AnalysisContext context)
     {
@@ -54,7 +59,11 @@ public sealed class UseCaseCodeAnalyzer : DiagnosticAnalyzer
             return;
         }
 
-        foreach (var argument in invocation.Arguments.Where(a => a.Parameter?.Type.ToDisplayString() == "System.Delegate"))
+        var delegates = invocation.Arguments.Where(a => a.Parameter?.Type.ToDisplayString() == "System.Delegate").ToArray();
+        if (delegates.Length > 0)
+            AnalyzeConventions(context, invocation, useCase, delegates);
+
+        foreach (var argument in delegates)
         {
             foreach (var parameter in ParametersOf(argument.Value).Where(parameter => !Allowed(parameter.Type, useCase)))
                 context.ReportDiagnostic(Diagnostic.Create(Rules.EndpointInjectsItsHandler, parameter.Locations.FirstOrDefault() ?? argument.Syntax.GetLocation(),
@@ -64,6 +73,63 @@ public sealed class UseCaseCodeAnalyzer : DiagnosticAnalyzer
                 context.ReportDiagnostic(Diagnostic.Create(Rules.EndpointInjectsItsHandler, argument.Syntax.GetLocation(), useCase.Name, handlers.ToString(CultureInfo.InvariantCulture) + " handlers"));
         }
     }
+
+    private static void AnalyzeConventions(OperationAnalysisContext context, IInvocationOperation map, INamedTypeSymbol useCase, IArgumentOperation[] delegates)
+    {
+        var conventions = Conventions(map);
+        if (!conventions.Contains(RequirePermission) && !conventions.Contains(AllowAnonymous))
+            context.ReportDiagnostic(Diagnostic.Create(Rules.EndpointsDeclareAPermission, map.Syntax.GetLocation(), useCase.Name));
+        if (!conventions.Contains(WithIdempotencyKey) && delegates.Any(argument => Creates(argument.Value)))
+            context.ReportDiagnostic(Diagnostic.Create(Rules.CreatingEndpointsTakeAnIdempotencyKey, map.Syntax.GetLocation(), useCase.Name));
+    }
+
+    private static HashSet<string> Conventions(IInvocationOperation map)
+    {
+        var names = new HashSet<string>(System.StringComparer.Ordinal);
+        for (var next = ChainedOn(map); next is not null; next = ChainedOn(next))
+            names.Add(NameOf(next.TargetMethod));
+
+        for (var receiver = ReceiverOf(map); receiver is IInvocationOperation call; receiver = ReceiverOf(call))
+            names.Add(NameOf(call.TargetMethod));
+        return names;
+    }
+
+    private static IInvocationOperation? ChainedOn(IOperation current)
+    {
+        var child = current;
+        var parent = current.Parent;
+        while (parent is IConversionOperation)
+        {
+            child = parent;
+            parent = parent.Parent;
+        }
+        return parent switch
+        {
+            IArgumentOperation { Parent: IInvocationOperation next } argument when IsReceiver(argument) => next,
+            IInvocationOperation next when ReferenceEquals(next.Instance, child) => next,
+            _ => null,
+        };
+    }
+
+    private static bool IsReceiver(IArgumentOperation argument) =>
+        argument.Parameter is { Ordinal: 0, ContainingSymbol: IMethodSymbol { IsExtensionMethod: true } };
+
+    private static IOperation? ReceiverOf(IInvocationOperation invocation)
+    {
+        var receiver = invocation.Instance ?? (invocation.TargetMethod.IsExtensionMethod
+            ? invocation.Arguments.FirstOrDefault(argument => argument.Parameter?.Ordinal == 0)?.Value
+            : null);
+        while (receiver is IConversionOperation conversion)
+            receiver = conversion.Operand;
+        return receiver;
+    }
+
+    private static string NameOf(IMethodSymbol method) => $"{(method.ReducedFrom ?? method).ContainingType.ToDisplayString()}.{method.Name}";
+
+    private static bool Creates(IOperation value) =>
+        value.Descendants().OfType<IInvocationOperation>().Any(call =>
+            call.TargetMethod.Name.StartsWith("Created", System.StringComparison.Ordinal)
+            && call.TargetMethod.ContainingType.ToDisplayString() is "Microsoft.AspNetCore.Http.TypedResults" or "Microsoft.AspNetCore.Http.Results");
 
     private static ImmutableArray<IParameterSymbol> ParametersOf(IOperation value)
     {

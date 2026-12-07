@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-06
 supersedes: []
 superseded-by: null
-enforced-by: [api-build, test-functional, test-architecture, specs, test-chaos, e2e, web-lint, web-test]
+enforced-by: [api-build, test-analyzers, test-functional, test-architecture, specs, test-chaos, e2e, web-lint, web-test]
 scope: ["src/Bootstrap.Server/Auth/**", "src/Bootstrap.BuildingBlocks/Authorization/**", "src/Bootstrap.BuildingBlocks/RateLimiting/**", "src/Bootstrap.AppHost/Realms/**", src/Bootstrap.AppHost/AppHost.cs, src/Bootstrap.Server/Program.cs, "src/Modules/*/Bootstrap.Modules.*/Features/**", apps/web/src/shared/api/session.ts, apps/web/src/shared/lib/draft.ts, apps/web/src/app/router.tsx, apps/web/vite.config.ts, "apps/web/e2e/**", tests/Shared/TestSessions.cs]
 modules: [Todos]
 tags: [architecture, security, api, web]
@@ -97,6 +97,7 @@ Reading and writing lists are two permissions, although both realm roles grant b
 
 | Rule | What | Step |
 | --- | --- | --- |
+| A route mapped in a use case chains `RequirePermission` or `AllowAnonymous` | CQS012, with its cases in `UseCaseRulesTests` | `api-build`; `test-analyzers` |
 | An endpoint declares a permission or `AllowAnonymous` | `EndpointAuthorizationTests.Every_endpoint_requires_a_registered_permission_or_says_it_allows_anonymous_callers` reads the endpoint data source; the fallback policy denies at runtime | `test-functional` |
 | Every permission in the catalog is required by an endpoint | `EndpointAuthorizationTests` | `test-functional` |
 | Authorization stays out of the domain and the persistence, and no module reads the user from the request | `LayerTests.Who_may_do_what_is_decided_at_the_endpoint_and_never_in_the_domain_or_the_persistence`, `LayerTests.No_module_reads_the_signed_in_user_from_the_request` | `test-architecture` |

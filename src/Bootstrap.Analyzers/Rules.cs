@@ -154,6 +154,26 @@ internal static class Rules
         helpLinkUri: Practice("one-file-per-use-case"),
         description: "In Bootstrap.Modules.<Name>, every route is mapped in the AddRoutes of an IUseCase, so each endpoint goes through a handler and its decorators.");
 
+    public static readonly DiagnosticDescriptor EndpointsDeclareAPermission = new(
+        "CQS012",
+        "An endpoint declares its permission or that it allows anonymous callers",
+        "The endpoint of '{0}' declares no permission; chain RequirePermission with a permission of its module, or AllowAnonymous, on its route",
+        "Security",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("permissions-denied-by-default"),
+        description: "A route mapped in a use case has RequirePermission or AllowAnonymous in its chain, or in the chain of the group it is mapped on. The fallback policy refuses an endpoint that declares neither, so it would answer 403 to everyone.");
+
+    public static readonly DiagnosticDescriptor CreatingEndpointsTakeAnIdempotencyKey = new(
+        "CQS013",
+        "An endpoint that creates takes an Idempotency-Key",
+        "The endpoint of '{0}' answers 201 Created without WithIdempotencyKey; a retried request would create a second one",
+        "Reliability",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("idempotency-key"),
+        description: "A route mapped in a use case whose handler answers with TypedResults.Created or Results.Created chains WithIdempotencyKey, so a client that retries after a lost answer gets the first answer back instead of a duplicate.");
+
     public static readonly DiagnosticDescriptor QueriesDoNotWrite = new(
         "CQS006",
         "A query handler does not write",
