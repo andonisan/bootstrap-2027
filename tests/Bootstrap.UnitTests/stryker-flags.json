@@ -1,0 +1,10 @@
+{
+  "stryker-config": {
+    "project": "Bootstrap.Modules.Flags.csproj",
+    "configuration": "Mutation",
+    "test-runner": "mtp",
+    "mutate": ["**/Domain/**/*.cs", "**/Persistence/StoredFlagDefinitions.cs", "**/Features/Flags/FlagView.cs"],
+    "reporters": ["progress", "cleartext", "json"],
+    "thresholds": { "high": 100, "low": 95, "break": 95 }
+  }
+}

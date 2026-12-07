@@ -151,7 +151,7 @@ async function e2e() {
   }
 }
 
-const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json' };
+const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json', flags: 'stryker-flags.json' };
 const strykerNet = (config, out) => () => withPostgres((server) => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
   '--concurrency', String(availableParallelism())], { cwd: join(ROOT, 'tests/Bootstrap.UnitTests'), env: { ...process.env, BOOTSTRAP_TEST_CONNECTION: server } }));
 const strykerJs = () => web('stryker', 'run');
@@ -423,7 +423,7 @@ const STEPS = [
     run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(stagedTree(), 'apps/web') }),
   },
   {
-    id: 'mutation-api', name: 'mutation testing (Stryker.NET on Todos, the outbox and Notifications)', dependsOn: ['test-unit'],
+    id: 'mutation-api', name: 'mutation testing (Stryker.NET on Todos, the outbox, Notifications and Flags)', dependsOn: ['test-unit'],
     run: () => containers ? verdict(all(...Object.entries(STRYKER_NET).map(([out, config]) => strykerNet(config, out)))) : noContainers,
   },
   { id: 'mutation-web', name: 'mutation testing (StrykerJS on the web)', dependsOn: ['web-test'], run: () => verdict(strykerJs()) },

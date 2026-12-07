@@ -90,6 +90,7 @@ const MUTATION = [
   ['todos', 'Todos domain', '.verify/stryker/api/reports/mutation-report.json', 'mutation-api'],
   ['messaging', 'Outbox (BuildingBlocks)', '.verify/stryker/messaging/reports/mutation-report.json', 'mutation-api'],
   ['notifications', 'Notifications', '.verify/stryker/notifications/reports/mutation-report.json', 'mutation-api'],
+  ['flags', 'Flags', '.verify/stryker/flags/reports/mutation-report.json', 'mutation-api'],
   ['web', 'Web', '.verify/stryker/web-incremental.json', 'mutation-web'],
 ];
 const mutation = (opts) => MUTATION.map(([key, label, file, step]) => {
