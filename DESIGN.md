@@ -67,7 +67,7 @@ Measured with the WCAG 2 formula, rounded down to one decimal. `scripts/check-co
 
 ## Components
 
-`apps/web/src/shared/ui/` holds the whole set: `Button` (primary, ghost), `TextInput`, `Checkbox`, `Card`, `FieldError` and `ThemeToggle`. Controls are 36px high with an `md` radius, and cards take an `lg` radius with a `border` edge. Every interactive element shows a 2px `ring` outline on keyboard focus.
+`apps/web/src/shared/ui/` holds the whole set: `Button` (primary, ghost), `TextInput`, `Checkbox`, `Card`, `FieldError` and `ThemeToggle`. Buttons and text inputs are 36px high with an `md` radius, and cards take an `lg` radius with a `border` edge. Every interactive element shows a 2px `ring` outline on keyboard focus.
 
 ## Adding a colour
 

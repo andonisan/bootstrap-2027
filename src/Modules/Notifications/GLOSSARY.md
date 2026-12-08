@@ -23,7 +23,7 @@ The **Notification** an **Assignee** gets when an item becomes theirs, with the 
 The **Notification** an **Assignee** gets when their item is done, with the subject "Done:" and the item's title.
 
 **Due-soon mail**:
-The **Notification** an **Assignee** gets the day before their item is due and on the day, with the subject "Due soon:" and the item's title.
+The **Notification** an **Assignee** gets once per due date, the first time the item is due today or tomorrow, with the subject "Due soon:" and the item's title.
 
 **Overdue mail**:
 The **Notification** an **Assignee** gets once their item's due date has passed, with the subject "Overdue:" and the item's title.

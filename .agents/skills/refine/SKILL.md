@@ -31,7 +31,7 @@ The issue is ready when its text gives each of these, so that the next person do
 1. **What changes,** in behaviour a user or a caller can see, before and after.
 2. **Why,** in one or two sentences.
 3. **Acceptance,** as checks someone can run: a test, a request and its response, a screen and what it shows.
-4. **Where the change belongs:** the module (`Todos`, or a new one) or the web slice, with the names `ARCHITECTURE.md` uses. For a new or changed endpoint, the use case it is (`CompleteItem`), and whether it is a command or a query. For a module, list the other contexts it touches from the `## Relationships` of `GLOSSARY-MAP.md`: the ones that consume an event it changes, and the one that emits an event whose handling it changes.
+4. **Where the change belongs:** the module (one under `src/Modules/`, or a new one) or the web slice, with the names `ARCHITECTURE.md` uses. For a new or changed endpoint, the use case it is (`CompleteItem`), and whether it is a command or a query. For a module, list the other contexts it touches from the `## Relationships` of `GLOSSARY-MAP.md`: the ones that consume an event it changes, and the one that emits an event whose handling it changes.
 5. **What it leaves out,** when the nearest thing could be read as part of it.
 
 An issue that mixes unrelated requests is not ready: say how to split it.

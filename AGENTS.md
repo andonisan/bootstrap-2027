@@ -4,13 +4,13 @@ How to work in this repository, for people and for agents alike. This file is an
 
 ## What this is
 
-`bootstrap-2027` is a working app, Bootstrap: task lists (`Todos`) whose changes notify people through an outbox (`Notifications`). It is meant to be copied to start a new repository. The year is in the repository name only. Namespaces are `Bootstrap.*`.
+`bootstrap-2027` is a working app, Bootstrap: task lists (`Todos`) whose changes notify people through an outbox (`Notifications`), and feature flags an admin sets at `/admin/flags` (`Flags`). It is meant to be copied to start a new repository. The year is in the repository name only. Namespaces are `Bootstrap.*`.
 
 ## Commands
 
 ```bash
-mise install                            # every tool, pinned in mise.toml
-aspire start                            # PostgreSQL, Mailpit, the API and the web, with the dashboard
+mise install                            # every tool listed in mise.toml
+aspire start                            # PostgreSQL, Mailpit, Keycloak, the API and the web, with the dashboard
 aspire stop                             # stops it
 aspire do ci                            # every check, in parallel; what must pass before a merge
 aspire do commit-stage                  # the commit stage alone: build, small tests, analyzers, lint (minutes)
@@ -54,7 +54,7 @@ Before calling a change done: `aspire do ci` is green. A step that cannot run he
 
 - **A piece enters with its check.** Every addition to the repository comes with the step in `aspire do ci` that fails when it breaks. A rule written only in prose is a wish.
 - **Agents propose, scripts write.** An agent in the issue loop writes files in `.loop/<n>/` and ends with a done record (`.agents/schemas/done.v1.json`). Only `scripts/loop/publish.mjs`, run by a person, writes to the tracker or pushes.
-- **Warnings are errors**, from the first commit. Analyzer rules are curated in one file. A suppression keeps its reason as data: `[SuppressMessage(..., Justification = "...")]`, or a severity in `.editorconfig` with its reason in a decision. No `#pragma warning disable` (BOOT005).
+- **Warnings are errors**, from the first commit. Analyzer rules are curated in `code-patterns.globalconfig`, `sonar.globalconfig` (written by `scripts/sonar-rules.mjs`), `SonarLint.xml` and `.editorconfig`. A suppression keeps its reason as data: `[SuppressMessage(..., Justification = "...")]`, or a severity in `.editorconfig` with its reason in a decision. No `#pragma warning disable` (BOOT005).
 - **The checks only tighten.** A threshold, a floor or a baseline is never loosened to go green.
 - **Modules talk through events.** A module never references another module's internals; it publishes an integration event through its outbox, and the other module reacts.
 - **The model follows the code.** A change to an endpoint, a domain event, a mapping, a handler, an event's shape or a decision's scope runs `node scripts/model.mjs` before the commit. `aspire do model` fails on a stale model, stale contracts, a stale `GLOSSARY-MAP.md` or a module without a `GLOSSARY.md`.

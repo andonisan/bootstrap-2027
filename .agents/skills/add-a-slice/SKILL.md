@@ -56,5 +56,5 @@ internal sealed class <UseCase> : IUseCase
 
 1. Add the span name to `observability/telemetry-catalog.json`; `UseCaseTests` fails without it, and `TelemetryTests` fails when it is not emitted.
 2. Write the tests: a functional test in `tests/Bootstrap.Modules.<Name>.FunctionalTests` for the route (status, body and the ProblemDetails of each failure), and unit tests in `tests/Bootstrap.UnitTests` for any new rule in the domain. They run against PostgreSQL. Never mock the `DbContext`.
-3. Run `node scripts/model.mjs` to regenerate `docs/model/`, the contracts and the catalog, and check that `contracts/openapi.json` changed only by the new route.
+3. Run `node scripts/model.mjs` to regenerate `docs/model/`, the contracts and the catalog, and check that `docs/contracts/openapi.json` changed only by the new route.
 4. Run `aspire do ci`, or the steps it touches: `api-build`, `test-analyzers`, `test-architecture`, `test-unit`, `test-functional`, `specs`, `model`.
