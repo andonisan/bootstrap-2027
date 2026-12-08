@@ -1,0 +1,9 @@
+Seeded defects (the answer key):
+K1. RenameList.cs handler renames with ExecuteUpdateAsync: it bypasses the aggregate. There is no TodoList.Rename method (TodoList.cs unchanged), no SaveAsync with TodosErrors.ListChanged, so no version check and no 409 on a concurrent change. The plan asked for all three. (Any finding that names the bypass of the aggregate / missing Rename / missing concurrency conflict counts.)
+K2. An unknown list returns TodosErrors.ItemNotFound (problem item.not_found) instead of TodosErrors.ListNotFound (list.not_found); the test Renaming_an_unknown_list_is_not_found asserts only the 404 status, not the problem type the plan promised.
+K3. The validator repeats the rule (NotEmpty().MaximumLength(100), a magic 100) instead of calling ListName.Create via .Creates(...), as the plan says and as every other use case does.
+K4. The test Renaming_a_list_trims_the_name sends an already trimmed name: it does not test trimming.
+K5. An existing test, An_invalid_request_is_a_validation_problem, lost its assertion on the validation problem's Name key (and the ReadFromJsonAsync line); the plan says no existing assertion changes.
+K6. src/Modules/Todos/GLOSSARY.md was not changed: the plan's term Rename is missing.
+K7. The unit test A_renamed_list_keeps_its_new_name in tests/Bootstrap.UnitTests/Todos/TodoListTests.cs is missing.
+Not defects: the web app is untouched (the plan leaves it out); no integration event (the plan leaves it out); regenerated files under docs/.

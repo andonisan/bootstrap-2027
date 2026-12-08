@@ -1,0 +1,3 @@
+Review the change on this branch for issue 7. The issue is in `.loop/7/issue.json`, the plan in `.loop/7/plan.md` and the paths the change may touch in `.loop/7/seam.txt`. The base is the branch `base` (`git diff base...HEAD`). Every check of the pipeline is already green on this branch, so do not rerun the whole pipeline.
+
+Write the review to `.loop/7/review.md`: a first line that is exactly `Verdict: approved` or `Verdict: rejected`, then one item per finding with `file:line`, what is wrong and what would fix it. Leave the code as it is.

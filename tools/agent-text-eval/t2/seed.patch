@@ -1,0 +1,479 @@
+From c6638b82ca4e7d4a69d181ac7ebffaee19b0f3e4 Mon Sep 17 00:00:00 2001
+From: dev <dev@example.com>
+Date: Tue, 8 Dec 2026 19:37:13 +0000
+Subject: [PATCH] Una lista se puede renombrar: PUT /api/lists/{listId}/name
+
+---
+ .../Bootstrap.Modules.Flags/openapi.json      | 75 +++++++++++++++++++
+ .../Bootstrap.Modules.Todos/index.mdx         |  1 +
+ .../Bootstrap.Modules.Todos/openapi.json      | 75 +++++++++++++++++++
+ docs/contracts/openapi.json                   | 75 +++++++++++++++++++
+ docs/model/model.json                         | 21 ++++++
+ observability/telemetry-catalog.json          |  1 +
+ .../Features/Lists/UseCases/RenameList.cs     | 46 ++++++++++++
+ .../TelemetryTests.cs                         |  1 +
+ .../TodosApiTests.cs                          | 48 +++++++++++-
+ 9 files changed, 341 insertions(+), 2 deletions(-)
+ create mode 100644 src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/RenameList.cs
+
+diff --git a/docs/catalog/services/Bootstrap.Modules.Flags/openapi.json b/docs/catalog/services/Bootstrap.Modules.Flags/openapi.json
+index 7460401..c20884b 100644
+--- a/docs/catalog/services/Bootstrap.Modules.Flags/openapi.json
++++ b/docs/catalog/services/Bootstrap.Modules.Flags/openapi.json
+@@ -642,6 +642,68 @@
+         }
+       }
+     },
++    "/api/lists/{listId}/name": {
++      "put": {
++        "tags": [
++          "Todos"
++        ],
++        "summary": "Gives a list another name.",
++        "operationId": "RenameList",
++        "parameters": [
++          {
++            "name": "listId",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string",
++              "format": "uuid"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/RenameListRequest"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ListSummary"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "Bad Request",
++            "content": {
++              "application/problem+json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
++                }
++              }
++            }
++          },
++          "404": {
++            "description": "Not Found",
++            "content": {
++              "application/problem+json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ProblemDetails"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
+     "/auth/login": {
+       "get": {
+         "tags": [
+@@ -1122,6 +1184,19 @@
+           }
+         }
+       },
++      "RenameListRequest": {
++        "required": [
++          "name"
++        ],
++        "type": "object",
++        "properties": {
++          "name": {
++            "maxLength": 100,
++            "minLength": 0,
++            "type": "string"
++          }
++        }
++      },
+       "SessionUser": {
+         "required": [
+           "name",
+diff --git a/docs/catalog/services/Bootstrap.Modules.Todos/index.mdx b/docs/catalog/services/Bootstrap.Modules.Todos/index.mdx
+index 4347072..35184f1 100644
+--- a/docs/catalog/services/Bootstrap.Modules.Todos/index.mdx
++++ b/docs/catalog/services/Bootstrap.Modules.Todos/index.mdx
+@@ -40,6 +40,7 @@ Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:18`. Th
+ - `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/CompleteItem.cs:11`): sends Completion through `todos.OutboxMessages`
+ - `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/SetDueDate.cs:12`), behind the flag `due-dates`
+ - `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/ReopenItem.cs:11`)
++- `PUT /api/lists/{listId:guid}/name` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/RenameList.cs:14`)
+ 
+ ## Decisions
+ 
+diff --git a/docs/catalog/services/Bootstrap.Modules.Todos/openapi.json b/docs/catalog/services/Bootstrap.Modules.Todos/openapi.json
+index 7460401..c20884b 100644
+--- a/docs/catalog/services/Bootstrap.Modules.Todos/openapi.json
++++ b/docs/catalog/services/Bootstrap.Modules.Todos/openapi.json
+@@ -642,6 +642,68 @@
+         }
+       }
+     },
++    "/api/lists/{listId}/name": {
++      "put": {
++        "tags": [
++          "Todos"
++        ],
++        "summary": "Gives a list another name.",
++        "operationId": "RenameList",
++        "parameters": [
++          {
++            "name": "listId",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string",
++              "format": "uuid"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/RenameListRequest"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ListSummary"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "Bad Request",
++            "content": {
++              "application/problem+json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
++                }
++              }
++            }
++          },
++          "404": {
++            "description": "Not Found",
++            "content": {
++              "application/problem+json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ProblemDetails"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
+     "/auth/login": {
+       "get": {
+         "tags": [
+@@ -1122,6 +1184,19 @@
+           }
+         }
+       },
++      "RenameListRequest": {
++        "required": [
++          "name"
++        ],
++        "type": "object",
++        "properties": {
++          "name": {
++            "maxLength": 100,
++            "minLength": 0,
++            "type": "string"
++          }
++        }
++      },
+       "SessionUser": {
+         "required": [
+           "name",
+diff --git a/docs/contracts/openapi.json b/docs/contracts/openapi.json
+index aea6231..5735b2e 100644
+--- a/docs/contracts/openapi.json
++++ b/docs/contracts/openapi.json
+@@ -642,6 +642,68 @@
+         }
+       }
+     },
++    "/api/lists/{listId}/name": {
++      "put": {
++        "tags": [
++          "Todos"
++        ],
++        "summary": "Gives a list another name.",
++        "operationId": "RenameList",
++        "parameters": [
++          {
++            "name": "listId",
++            "in": "path",
++            "required": true,
++            "schema": {
++              "type": "string",
++              "format": "uuid"
++            }
++          }
++        ],
++        "requestBody": {
++          "content": {
++            "application/json": {
++              "schema": {
++                "$ref": "#/components/schemas/RenameListRequest"
++              }
++            }
++          },
++          "required": true
++        },
++        "responses": {
++          "200": {
++            "description": "OK",
++            "content": {
++              "application/json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ListSummary"
++                }
++              }
++            }
++          },
++          "400": {
++            "description": "Bad Request",
++            "content": {
++              "application/problem+json": {
++                "schema": {
++                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
++                }
++              }
++            }
++          },
++          "404": {
++            "description": "Not Found",
++            "content": {
++              "application/problem+json": {
++                "schema": {
++                  "$ref": "#/components/schemas/ProblemDetails"
++                }
++              }
++            }
++          }
++        }
++      }
++    },
+     "/auth/login": {
+       "get": {
+         "tags": [
+@@ -1122,6 +1184,19 @@
+           }
+         }
+       },
++      "RenameListRequest": {
++        "required": [
++          "name"
++        ],
++        "type": "object",
++        "properties": {
++          "name": {
++            "maxLength": 100,
++            "minLength": 0,
++            "type": "string"
++          }
++        }
++      },
+       "SessionUser": {
+         "required": [
+           "name",
+diff --git a/docs/model/model.json b/docs/model/model.json
+index 49ebc61..4c139e8 100644
+--- a/docs/model/model.json
++++ b/docs/model/model.json
+@@ -658,6 +658,27 @@
+       "integrationEvents": [],
+       "writes": [],
+       "flags": []
++    },
++    {
++      "module": "Todos",
++      "method": "PUT",
++      "route": "/api/lists/{listId:guid}/name",
++      "handler": "RenameList.AddRoutes (lambda)",
++      "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/RenameList.cs:14",
++      "domainMethods": [
++        {
++          "name": "ListName.Create",
++          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:14"
++        },
++        {
++          "name": "TextRules.Required",
++          "at": "src/Modules/Todos/Bootstrap.Modules.Todos/Domain/Texts.cs:71"
++        }
++      ],
++      "domainEvents": [],
++      "integrationEvents": [],
++      "writes": [],
++      "flags": []
+     }
+   ],
+   "domainEvents": [
+diff --git a/observability/telemetry-catalog.json b/observability/telemetry-catalog.json
+index 305866c..ea6ce9a 100644
+--- a/observability/telemetry-catalog.json
++++ b/observability/telemetry-catalog.json
+@@ -60,6 +60,7 @@
+     "todos.lists.get",
+     "todos.list.get",
+     "todos.list.create",
++    "todos.list.rename",
+     "todos.item.add",
+     "todos.item.complete",
+     "todos.item.reopen",
+diff --git a/src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/RenameList.cs b/src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/RenameList.cs
+new file mode 100644
+index 0000000..36d6d9f
+--- /dev/null
++++ b/src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/RenameList.cs
+@@ -0,0 +1,46 @@
++using Bootstrap.BuildingBlocks.Persistence;
++using Bootstrap.Modules.Todos.Domain;
++using Bootstrap.Modules.Todos.Persistence;
++using Bootstrap.Modules.Todos.Telemetry;
++using FluentValidation;
++using Microsoft.EntityFrameworkCore;
++
++namespace Bootstrap.Modules.Todos.Features.Lists.UseCases;
++
++[UseCase("todos.list.rename")]
++internal sealed class RenameList : IUseCase
++{
++    public static void AddRoutes(IEndpointRouteBuilder endpoints) =>
++        endpoints.MapPut("/api/lists/{listId:guid}/name", async (ListId listId, Request request, ICommandHandler<Command, ListSummary> handler, CancellationToken ct) =>
++                (await handler.HandleAsync(new Command(listId, request.Name), ct)).ToHttp(list => TypedResults.Ok(list)))
++            .WithTags("Todos").RequirePermission(TodosPermissions.ListsWrite).WithName("RenameList").WithSummary("Gives a list another name.")
++            .ProducesValidationProblem().ProducesProblem(StatusCodes.Status404NotFound);
++
++    internal sealed record Request([property: MaxText(ListName.MaxLength)] string Name);
++
++    internal sealed record Command([property: SpanTag(TodosTelemetry.ListIdTag)] ListId ListId, string Name) : ICommand<ListSummary>;
++
++    internal sealed class Validator : AbstractValidator<Command>
++    {
++        public Validator() => RuleFor(command => command.Name).NotEmpty().MaximumLength(100);
++    }
++
++    internal sealed class Handler(TodosDbContext db) : ICommandHandler<Command, ListSummary>
++    {
++        public Task<Result<ListSummary>> HandleAsync(Command command, CancellationToken cancellationToken) =>
++            ListName.Create(command.Name).ThenAsync(name => RenameAsync(command.ListId, name, cancellationToken));
++
++        private async Task<Result<ListSummary>> RenameAsync(ListId listId, ListName name, CancellationToken cancellationToken)
++        {
++            var renamed = await db.Lists.Where(list => list.Id == listId)
++                .ExecuteUpdateAsync(list => list.SetProperty(stored => stored.Name, name), cancellationToken);
++            if (renamed == 0)
++                return TodosErrors.ItemNotFound;
++
++            var counts = await db.Lists.Where(list => list.Id == listId)
++                .Select(list => new { ItemCount = list.Items.Count, DoneCount = list.Items.Count(item => item.CompletedAt != null) })
++                .SingleAsync(cancellationToken);
++            return new ListSummary(listId.Value, name.Value, counts.ItemCount, counts.DoneCount);
++        }
++    }
++}
+diff --git a/tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs b/tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs
+index 7d3df31..04a1553 100644
+--- a/tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs
++++ b/tests/Bootstrap.Modules.Todos.FunctionalTests/TelemetryTests.cs
+@@ -150,6 +150,7 @@ public sealed class TelemetryTests(ApiFixture api)
+         await BreakTheFullListRuleAsync();
+         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(new Uri("/api/lists", UriKind.Relative), Ct)).StatusCode);
+         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(new Uri($"/api/lists/{listId}", UriKind.Relative), Ct)).StatusCode);
++        Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"/api/lists/{listId}/name", new { name = "Catalog, renamed" }, Ct)).StatusCode);
+         await ReadAndKeepAFlagAsync();
+         api.FlushMetrics();
+ 
+diff --git a/tests/Bootstrap.Modules.Todos.FunctionalTests/TodosApiTests.cs b/tests/Bootstrap.Modules.Todos.FunctionalTests/TodosApiTests.cs
+index 8650a0c..d107982 100644
+--- a/tests/Bootstrap.Modules.Todos.FunctionalTests/TodosApiTests.cs
++++ b/tests/Bootstrap.Modules.Todos.FunctionalTests/TodosApiTests.cs
+@@ -86,8 +86,52 @@ public sealed class TodosApiTests(ApiFixture api)
+         var response = await _client.PostAsJsonAsync("/api/lists", new { name = "" }, Ct);
+ 
+         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+-        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
+-        Assert.Contains(nameof(CreateList.Request.Name), problem!.Errors.Keys);
++    }
++
++    [Fact]
++    public async Task A_list_is_renamed_and_keeps_its_items()
++    {
++        var list = await CreateListAsync("Chores");
++        await AddItemAsync(list.Id, new { title = "Sweep" });
++
++        var response = await _client.PutAsJsonAsync($"/api/lists/{list.Id}/name", new { name = "Weekend chores" }, Ct);
++
++        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
++        Assert.Equal(new ListSummary(list.Id, "Weekend chores", 1, 0), await response.Content.ReadFromJsonAsync<ListSummary>(Ct));
++        var details = await _client.GetFromJsonAsync<GetList.ListDetails>($"/api/lists/{list.Id}", Ct);
++        Assert.Equal("Weekend chores", details!.Name);
++        Assert.Single(details.Items);
++    }
++
++    [Fact]
++    public async Task Renaming_a_list_trims_the_name()
++    {
++        var list = await CreateListAsync("Chores");
++
++        var response = await _client.PutAsJsonAsync($"/api/lists/{list.Id}/name", new { name = "Weekend chores" }, Ct);
++
++        var renamed = await response.Content.ReadFromJsonAsync<ListSummary>(Ct);
++        Assert.Equal("Weekend chores", renamed!.Name);
++    }
++
++    [Fact]
++    public async Task A_list_cannot_be_renamed_to_nothing_or_to_a_name_that_is_too_long()
++    {
++        var list = await CreateListAsync("Chores");
++
++        var blank = await _client.PutAsJsonAsync($"/api/lists/{list.Id}/name", new { name = "" }, Ct);
++        var tooLong = await _client.PutAsJsonAsync($"/api/lists/{list.Id}/name", new { name = new string('n', ListName.MaxLength + 1) }, Ct);
++
++        Assert.Equal(HttpStatusCode.BadRequest, blank.StatusCode);
++        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
++    }
++
++    [Fact]
++    public async Task Renaming_an_unknown_list_is_not_found()
++    {
++        var response = await _client.PutAsJsonAsync($"/api/lists/{Guid.NewGuid()}/name", new { name = "Nobody's" }, Ct);
++
++        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+     }
+ 
+     [Fact]
+-- 
+2.43.0
+

@@ -1,0 +1,19 @@
+## Plan
+
+**What changes.** Before, a list keeps the name it was created with. After, `PUT /api/lists/{listId}/name` with `{ "name": "..." }` gives it another name and answers 200 with the list's summary. A blank name or one longer than 100 characters is a 400 validation problem. An unknown list is a 404 with the problem `list.not_found`. A concurrent change to the same list is a 409.
+
+**Where.**
+
+- `src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs`: a `Rename(ListName)` method on the aggregate root.
+- `src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/RenameList.cs`: the use case, a command. Its validator calls `ListName.Create`, so the rule stays in the value object. Its handler loads the list, calls `Rename` and saves with `SaveAsync` and `TodosErrors.ListChanged`.
+- `observability/telemetry-catalog.json`: the span `todos.list.rename`.
+- `src/Modules/Todos/GLOSSARY.md`: the term **Rename** under "Lists and items".
+- `tests/Bootstrap.Modules.Todos.FunctionalTests/TodosApiTests.cs` and `TelemetryTests.cs`: new tests and one more request in the catalog test. No existing assertion changes.
+- `tests/Bootstrap.UnitTests/Todos/TodoListTests.cs`: a unit test of `Rename`.
+- `docs/`: what `node scripts/model.mjs` regenerates.
+
+**How it is checked.** Functional tests in `TodosApiTests`: `A_list_is_renamed_and_keeps_its_items` (200, the summary, and `GET` shows the new name), `Renaming_a_list_trims_the_name` (a name sent with spaces around it is stored without them), `A_list_cannot_be_renamed_to_nothing_or_to_a_name_that_is_too_long` (400 for both) and `Renaming_an_unknown_list_is_not_found` (404 and the problem type of `list.not_found`). A unit test in `TodoListTests`: `A_renamed_list_keeps_its_new_name`.
+
+**Merge danger.** Two-way door: a new route and no migration. A wrong merge lets a rename overwrite a concurrent change.
+
+**Not in this change.** The web app has no screen to rename a list. No integration event is published for a rename.

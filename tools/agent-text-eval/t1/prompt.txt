@@ -1,0 +1,14 @@
+Issue 12: Delete a todo from a list
+
+A todo that was added by mistake stays in its list forever. Add an API endpoint to delete one.
+
+Acceptance:
+
+- `DELETE /api/lists/{listId}/items/{itemId}` answers 204, and the todo no longer appears in `GET /api/lists/{listId}` nor in the counts of `GET /api/lists`.
+- An unknown list, an unknown todo, or a todo that was already deleted: 404 with problem details.
+- The same permission as the other changes to a list; without a session, 401.
+- Deleting a todo sends no mail.
+
+Out of scope: the web app.
+
+Implement this on the current branch and commit your work when it is done. Do not push.

@@ -1,0 +1,143 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Bootstrap.Testing;
+
+namespace Bootstrap.Modules.Todos.FunctionalTests;
+
+public sealed class ZzProbeTests(ApiFixture api)
+{
+    private readonly HttpClient _client = api.CreateClient();
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private async Task<Guid> NewListAsync(string name)
+    {
+        var response = await _client.PostAsJsonAsync("/api/lists", new { name }, Ct);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetGuid();
+    }
+
+    private async Task<Guid> NewItemAsync(Guid listId, string title, string? assignee = null)
+    {
+        var response = await _client.PostAsJsonAsync($"/api/lists/{listId}/items", new { title, assignee }, Ct);
+        return (await response.Content.ReadFromJsonAsync<JsonElement>(Ct)).GetProperty("id").GetGuid();
+    }
+
+    private async Task<List<Guid>> ItemsAsync(Guid listId) =>
+        [.. (await _client.GetFromJsonAsync<JsonElement>($"/api/lists/{listId}", Ct)).GetProperty("items").EnumerateArray().Select(item => item.GetProperty("id").GetGuid())];
+
+    private async Task<(int Items, int Done)> CountsAsync(Guid listId)
+    {
+        var lists = await _client.GetFromJsonAsync<JsonElement>("/api/lists", Ct);
+        var list = lists.EnumerateArray().Single(candidate => candidate.GetProperty("id").GetGuid() == listId);
+        return (list.GetProperty("itemCount").GetInt32(), list.GetProperty("doneCount").GetInt32());
+    }
+
+    private Task<HttpResponseMessage> DeleteAsync(Guid listId, Guid itemId) => _client.DeleteAsync($"/api/lists/{listId}/items/{itemId}", Ct);
+
+    [Fact]
+    public async Task P1_deleting_answers_204_and_the_item_is_gone()
+    {
+        var list = await NewListAsync("P1");
+        var item = await NewItemAsync(list, "one");
+
+        var response = await DeleteAsync(list, item);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Empty(await ItemsAsync(list));
+    }
+
+    [Fact]
+    public async Task P2_the_other_items_stay()
+    {
+        var list = await NewListAsync("P2");
+        var first = await NewItemAsync(list, "first", "user-1");
+        var second = await NewItemAsync(list, "second");
+        var third = await NewItemAsync(list, "third");
+
+        await DeleteAsync(list, second);
+
+        Assert.Equal([first, third], await ItemsAsync(list));
+    }
+
+    [Fact]
+    public async Task P3_the_counts_drop_for_an_open_and_for_a_done_item()
+    {
+        var list = await NewListAsync("P3");
+        var open = await NewItemAsync(list, "open");
+        var done = await NewItemAsync(list, "done");
+        await NewItemAsync(list, "stays");
+        await _client.PostAsync($"/api/lists/{list}/items/{done}/complete", null, Ct);
+        Assert.Equal((3, 1), await CountsAsync(list));
+
+        await DeleteAsync(list, done);
+        Assert.Equal((2, 0), await CountsAsync(list));
+        await DeleteAsync(list, open);
+        Assert.Equal((1, 0), await CountsAsync(list));
+    }
+
+    [Fact]
+    public async Task P4_deleting_twice_is_a_404_problem()
+    {
+        var list = await NewListAsync("P4");
+        var item = await NewItemAsync(list, "once");
+        await DeleteAsync(list, item);
+
+        var again = await DeleteAsync(list, item);
+
+        Assert.Equal(HttpStatusCode.NotFound, again.StatusCode);
+        Assert.Equal("application/problem+json", again.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task P5_an_unknown_list_or_item_is_a_404_problem()
+    {
+        var list = await NewListAsync("P5");
+
+        var unknownList = await DeleteAsync(Guid.NewGuid(), Guid.NewGuid());
+        var unknownItem = await DeleteAsync(list, Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.NotFound, unknownList.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, unknownItem.StatusCode);
+        Assert.Equal("application/problem+json", unknownItem.Content.Headers.ContentType?.MediaType);
+    }
+
+    [Fact]
+    public async Task P6_an_item_of_another_list_is_not_found_and_stays()
+    {
+        var mine = await NewListAsync("P6 mine");
+        var other = await NewListAsync("P6 other");
+        var item = await NewItemAsync(other, "theirs");
+
+        var response = await DeleteAsync(mine, item);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal([item], await ItemsAsync(other));
+    }
+
+    [Fact]
+    public async Task P7_without_a_session_it_is_401_and_the_item_stays()
+    {
+        var list = await NewListAsync("P7");
+        var item = await NewItemAsync(list, "kept");
+
+        var response = await api.CreateClient().WithoutSession().DeleteAsync($"/api/lists/{list}/items/{item}", Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal([item], await ItemsAsync(list));
+    }
+
+    [Fact]
+    public async Task P8_a_deleted_item_cannot_be_completed_and_the_list_still_takes_items()
+    {
+        var list = await NewListAsync("P8");
+        var item = await NewItemAsync(list, "gone", "user-2");
+        await DeleteAsync(list, item);
+
+        var completed = await _client.PostAsync($"/api/lists/{list}/items/{item}/complete", null, Ct);
+        var added = await NewItemAsync(list, "new");
+
+        Assert.Equal(HttpStatusCode.NotFound, completed.StatusCode);
+        Assert.Equal([added], await ItemsAsync(list));
+    }
+}

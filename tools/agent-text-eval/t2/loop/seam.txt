@@ -1,0 +1,7 @@
+src/Modules/Todos/Bootstrap.Modules.Todos/Domain/TodoList.cs
+src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/RenameList.cs
+src/Modules/Todos/GLOSSARY.md
+observability/telemetry-catalog.json
+tests/Bootstrap.Modules.Todos.FunctionalTests/
+tests/Bootstrap.UnitTests/Todos/
+docs/
