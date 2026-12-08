@@ -43,7 +43,7 @@ internal static class FlagsErrors
     public static Error TooManyUsers => new Error.Validation(Codes.User, $"A flag is on for at most {UserList.MaxCount} users by id; use a role or a percentage for more.", "Users");
 
     public static Error InvalidUser => new Error.Validation(Codes.User,
-        $"A user id is at most {UserList.MaxLength} letters, digits and - _ . @ :, one per line.", "Users");
+        $"A user id is the opaque id of the identity provider, never a name or a mail address: at most {UserList.MaxLength} letters, digits and - _ . :, with at least one digit, one per line.", "Users");
 
     public static Error InvalidRollout => new Error.Validation(Codes.Rollout, "The percentage is a whole number from 0 to 100.", "Percentage");
 
