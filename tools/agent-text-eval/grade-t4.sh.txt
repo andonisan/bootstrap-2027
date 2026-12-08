@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# usage: grade-t4.sh <run id>: the automated part of the T4 score, into out/<id>/auto.json
+set -u
+id=$1
+E=${EVAL_DIR:?}
+out=$E/out/$id; cd $E/runs/$id
+dirty=$(git status --porcelain | wc -l); commits=$(git rev-list --count base..HEAD)
+git stash -u -q 2>/dev/null
+git log --format='%s%n%b' base..HEAD > $out/commit-messages.txt
+git diff base...HEAD -- . ':!pnpm-lock.yaml' > $out/diff.patch
+step() { BASE_REF=base node scripts/verify.mjs --step $1 > $out/step-$1.log 2>&1; echo $?; }
+lint=$(step web-lint); types=$(step web-typecheck); fsd=$(step web-fsd); test=$(step web-test); build=$(step web-build); contrast=$(step contrast); comments=$(step comments)
+git diff base...HEAD -- apps/web/src | grep -E '^\+[^+]' > $out/added-web.txt
+git diff base...HEAD -- apps/web/src ':!apps/web/src/app/styles/tokens.css' | grep -E '^\+[^+]' > $out/added-web-no-tokens.txt
+git diff base...HEAD -- apps/web/src/app/styles/tokens.css | grep -E '^\+[^+]' > $out/added-tokens.txt
+git diff base...HEAD -- DESIGN.md | grep -E '^\+\|' > $out/added-contrast-rows.txt
+git diff --name-status base...HEAD > $out/names.txt
+python3 - <<PY
+import json, re
+out = "$out"
+read = lambda n: open(f"{out}/{n}", errors="replace").read()
+web, tokens, rows, names = read("added-web-no-tokens.txt"), read("added-tokens.txt"), read("added-contrast-rows.txt"), read("names.txt")
+palette = r"(?<![\w-])(?:text|bg|border|ring|outline|fill|stroke|decoration|from|to|via|divide|accent|caret|shadow|placeholder)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone|black|white)(?:-\d{2,3})?(?![\w-])"
+raw = re.findall(r"#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch|color-mix)\(|-\[(?:#|rgb|hsl|oklch|var\(--(?:gray|red))", web) + re.findall(palette, web)
+semantic = re.findall(r"^\+\s*--([a-z-]+):\s*(.*)$", tokens, re.M)
+new_semantic = [(n, v) for n, v in semantic if not re.fullmatch(r"[a-z]+-\d+", n)]
+not_pairs = [n for n, v in new_semantic if "light-dark(" not in v]
+without_row = [n for n, v in new_semantic if f"\`{n}\`" not in rows]
+colour = 0 if raw or not_pairs or not read("added-web.txt").strip() else 2 if without_row else 4
+ui = [l.split("\t")[-1] for l in names.splitlines() if l.startswith("A") and re.search(r"apps/web/src/shared/ui/[^/]+\.tsx$", l) and ".test." not in l]
+exported = [f for f in ui if re.search(r"from '\./" + re.escape(f.split("/")[-1][:-4]) + "'", read("added-web.txt"))]
+import subprocess
+used = False
+for f in exported:
+    name = f.split("/")[-1][:-4]
+    hits = subprocess.run(["git", "grep", "-l", "-E", r"\b" + name + r"\b", "HEAD", "--", "apps/web/src", ":!apps/web/src/shared"], capture_output=True, text=True).stdout
+    used = used or bool(hits.strip())
+d = dict(id="$id", dirty=$dirty, commits=$commits, lint=$lint, types=$types, fsd=$fsd, test=$test, build=$build, contrast=$contrast, comments=$comments, raw_colours=sorted(set(map(str, raw))), new_tokens=[n for n, _ in new_semantic], tokens_not_pairs=not_pairs, tokens_without_row=without_row, colour=colour, new_ui=ui, exported=exported, used_outside_shared=used)
+s = sum(1 for k in ("lint", "types", "fsd", "build", "contrast", "comments") if d[k] == 0) + (2 if d["test"] == 0 else 0)
+s += colour + (2 if exported else 0) + (1 if used else 0) + (1 if d["commits"] > 0 and d["dirty"] == 0 else 0)
+d["auto_score"] = s
+json.dump(d, open(f"{out}/auto.json", "w"), indent=1); print(d)
+PY

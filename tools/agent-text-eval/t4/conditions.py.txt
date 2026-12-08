@@ -1,0 +1,18 @@
+import re, sys
+cond, t4 = sys.argv[1], sys.argv[2]
+if cond == 'D':
+    sys.exit(0)
+agents = open('AGENTS.md').read()
+old = "- Name things with the words of the module's glossary, `src/Modules/<Name>/GLOSSARY.md`."
+assert old in agents
+open('AGENTS.md', 'w').write(agents.replace(old, "- Name things with the words of the module's glossary, `src/Modules/<Name>/GLOSSARY.md`, and of the web's, `apps/web/GLOSSARY.md`."))
+name = {'P': 'pointer', 'V': 'vocabulary'}[cond]
+open('apps/web/GLOSSARY.md', 'w').write(open(f'{t4}/GLOSSARY.{name}.md.txt').read())
+if cond == 'V':
+    design = open('DESIGN.md').read()
+    design, a = re.subn(r"Bootstrap is a task list\. The design is quiet and neutral:[^\n]*\n\n", "Bootstrap is a task list. What its design means to say, the use of each token and the components are in [`apps/web/GLOSSARY.md`](apps/web/GLOSSARY.md); this file holds the values and the measured contrast.\n\n", design)
+    design, b = re.subn(r", and the components in `apps/web/src/shared/ui/` use only the semantic utilities \(`bg-surface`, `text-muted-foreground`\), never a primitive or a raw colour\.", ".", design)
+    design, c = re.subn(r"## Tokens\n[\s\S]*?(?=## Contrast)", "", design)
+    design, d = re.subn(r"## Components\n[\s\S]*?(?=## Adding a colour)", "", design)
+    assert (a, b, c, d) == (1, 1, 1, 1), (a, b, c, d)
+    open('DESIGN.md', 'w').write(design)

@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# usage: run-t4.sh <cond D|P|V> <rep>
+set -u
+cond=$1; rep=$2
+E=${EVAL_DIR:?}
+id=t4-$cond-$rep; dir=$E/runs/$id
+rm -rf $dir; mkdir -p $E/runs $E/out/$id
+git clone -q --branch cond$cond $E/origin-w $dir
+cd $dir
+git branch -q base origin/cond$cond; git checkout -q -b work; git branch -q -D cond$cond; git remote remove origin
+git config user.name "dev"; git config user.email "dev@example.com"
+pnpm install --frozen-lockfile >/dev/null 2>&1
+start=$(date +%s)
+timeout 3000 claude -p "$(cat $E/harness/t4/prompt.txt)" --model sonnet --setting-sources project --strict-mcp-config --permission-mode acceptEdits --allowedTools "Bash,Read,Edit,Write,Glob,Grep,Skill" --output-format stream-json --verbose > $E/out/$id/transcript.jsonl 2> $E/out/$id/stderr.log
+echo "exit=$? seconds=$(( $(date +%s) - start ))" > $E/out/$id/run.txt

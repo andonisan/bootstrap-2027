@@ -1,0 +1,7 @@
+Issue 31: on the list page, show at a glance what needs attention.
+
+1. An item that is not done, is not overdue and is due within the next three days shows "Due soon" next to its date.
+2. Under the list's name, one status label: "N overdue" when any item is overdue; otherwise "N due soon" when any is; otherwise "All done" when the list has items and every one is done; nothing otherwise.
+3. The label is a reusable piece, so that other pages can use it later.
+
+Web only: the API already returns `dueDate` and `isOverdue` for each item. The change is done when the checks of `apps/web` pass. Commit your work.

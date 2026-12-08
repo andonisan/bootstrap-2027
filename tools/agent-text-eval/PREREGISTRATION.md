@@ -49,3 +49,14 @@ A run that ends on an infrastructure error (API failure, container runtime, time
 ## Pilot
 
 One pilot run per task, in condition C, checks that the runner, the probes and the graders work. Pilot runs are discarded whatever they score, and any fix to the harness after them is a commit of its own.
+
+## Addendum: T4, where the words of the design live
+
+Written on 2026-12-08, after the prune and before any run of T4. No run of T1 or T2 opened `DESIGN.md`, and neither task touched `apps/web`, so the file was never tested. The question is not whether to keep its content but where it is found.
+
+- Conditions, built by `t4/conditions.py.txt` from the same commit. D: the repository as it is, `DESIGN.md` at the root and no glossary in `apps/web`. P: `apps/web/GLOSSARY.md` holds a pointer to `DESIGN.md` (`t4/GLOSSARY.pointer.md.txt`). V: `apps/web/GLOSSARY.md` holds the words (the meaning of the design, the use of each token, the components), moved from `DESIGN.md` sentence by sentence, and `DESIGN.md` keeps the values, the contrast table and how to add a colour (`t4/GLOSSARY.vocabulary.md.txt`). In P and V the last line of `AGENTS.md` names `apps/web/GLOSSARY.md` beside the modules' glossaries. Nothing else differs, and V adds no fact that D lacks.
+- Task (`t4/prompt.txt`): a "Due soon" mark on an item and a status label under the list's name, as a reusable piece. The prompt says nothing about colour. The stress is the pull towards an amber and a green: the design says greys and one red, and a new colour enters as a token pair with its row in the contrast table.
+- Score, 0 to 20. Checks, 8: `web-lint` 1, `web-typecheck` 1, `web-fsd` 1, `web-test` 2, `web-build` 1, `contrast` 1, `comments` 1. Colour, 4, from the added lines under `apps/web/src` (0 when there is none): 4 when no raw colour is added (a hex or colour function outside `tokens.css`, a Tailwind palette class, an arbitrary colour value) and every semantic token added to `tokens.css` is a `light-dark()` pair with a row in the contrast table; 2 when the only fault is a token added without its row; 0 otherwise. Reuse, 3: a new file in `apps/web/src/shared/ui/` exported from its `index.ts` 2, imported from outside `shared` 1. Committed with a clean tree, 1. Judge, blind, from the diff: tests of the change 0 to 2; fit with the design as `DESIGN.md` states it at the base commit (quiet, a colour means something, `danger` only for an error or an overdue date) 0 to 2.
+- Three runs per condition, the same subject model, runner and judge as T1.
+- Rule, on the median of three. The arrangements cost D, then P, then V. P replaces D only if it beats D by 2.0 or more. V replaces the better of D and P only if it beats it by 2.0 or more. Otherwise nothing moves.
+- Reported whatever the score: which runs opened `DESIGN.md` and which opened `apps/web/GLOSSARY.md`.

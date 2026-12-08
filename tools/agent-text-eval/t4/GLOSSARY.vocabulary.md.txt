@@ -1,0 +1,42 @@
+# Web
+
+The web app shows the lists and items of Todos and the flag screen of Flags. The design is quiet and neutral: greys for everything, one red for what needs attention (an error, an overdue item). Nothing is decoration. A colour means something or it is grey.
+
+## Language
+
+### Tokens
+
+**Token**:
+A semantic colour, one `light-dark()` pair of primitives in `apps/web/src/app/styles/tokens.css`. The components use only the semantic utilities (`bg-surface`, `text-muted-foreground`), never a primitive or a raw colour. Its values and its measured contrast are in [`DESIGN.md`](../../DESIGN.md), which also says how to add one.
+
+**background**:
+The page.
+
+**surface**:
+Cards, inputs, list rows.
+
+**foreground**:
+Body text and titles.
+
+**muted-foreground**:
+Secondary text: counts, placeholders, dates, done items.
+
+**border**:
+Dividers and card edges (decorative, no contrast minimum).
+
+**input**:
+The edge of a control, which has to be seen (3:1).
+
+**primary**:
+The one main action of a form, together with `primary-foreground`.
+
+**danger**:
+Errors and overdue dates.
+
+**ring**:
+The focus outline.
+
+### Components
+
+**Component**:
+A piece of `apps/web/src/shared/ui/`, which holds the whole set: `Button` (primary, ghost), `TextInput`, `Checkbox`, `Card`, `FieldError` and `ThemeToggle`. Buttons and text inputs are 36px high with an `md` radius, and cards take an `lg` radius with a `border` edge. Every interactive element shows a 2px `ring` outline on keyboard focus.
