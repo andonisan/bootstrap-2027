@@ -24,7 +24,7 @@ Taken:
 - **Telemetry is code and has tests.** Estimations tests its metrics and spans with `MetricCollector` and `ActivityListener`. Here the tests read OpenTelemetry's in-memory exporters instead. They also catch the failure the talk warns about, a meter or source that the pipeline never listens to.
 - **Counters start at zero**, because a rate over a series can't see the increment that created it.
 - **Count once, after the work is done.** Estimations records when the bus acknowledges the message. Here a metric is recorded after the save, and only when the state changed.
-- **Bounded labels.** Estimations maps unknown customers to `other`. Here the only label is a rule id from code, and the catalog test fails on a label the catalog doesn't declare.
+- **Bounded labels.** Estimations maps unknown customers to `other`. Here the repository's own metrics take their label values from code (a rule id, a use case, an outcome), and the catalog test fails on a label the catalog doesn't declare.
 - **Business metrics next to the request metrics.** They count lists created and items added, completed and reopened, and measure the time to complete an item.
 
 Left:

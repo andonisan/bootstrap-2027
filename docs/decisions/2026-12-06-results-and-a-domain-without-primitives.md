@@ -67,7 +67,7 @@ Oskar Dudycz's rule from "Should you throw, return a result, or neither?":
 
 - A unit test per module DbContext fails when the EF Core model has changes without a migration (`HasPendingModelChanges`). A value object or a converter that changes the schema fails it.
 - The service provider validates on build and validates scopes in every environment, not only in Development.
-- The app validates its options types when it starts, with DataAnnotations and `ValidateOnStart`. OPT001, an error, flags an `AddOptions<T>()` chain without `ValidateOnStart`.
+- The app validates its options types when it starts, with a FluentValidation validator per options type (`ValidateWith`, since [use cases behind decorators](2026-12-06-use-cases-behind-decorators.md)) and `ValidateOnStart`. OPT001, an error, flags an `AddOptions<T>()` chain without `ValidateOnStart`.
 - A ProblemDetails includes `traceId`, the trace id the Aspire dashboard searches by, and `instance`, the path.
 - ASP.NET Core 11 emits its own server spans under the source `Microsoft.AspNetCore`, with `http.route` and the other semantic conventions, and its own metrics under `Microsoft.AspNetCore.*`. A local check showed the span and its tags with no instrumentation package. The service defaults add that source and those meters, and drop OpenTelemetry.Instrumentation.AspNetCore; a processor leaves `/health` and `/alive` out of the traces, as the package's filter did.
 

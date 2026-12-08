@@ -367,7 +367,7 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
 | `model` | `docs/model/`, `docs/architecture/model.c4`, `docs/catalog/`, `docs/contracts/` and `GLOSSARY-MAP.md` are what `scripts/model.mjs` generates from the code and the glossaries, every module has a `GLOSSARY.md`, and the generated files pass `likec4 validate`, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI |
 | `glossary` | Report only: the terms of each `GLOSSARY.md` in the code, and the domain types in the glossary |
-| `flags` | Every release flag has a remove-by day, and none is past it (`scripts/check-flags.mjs`) |
+| `flags` | A release flag without a remove-by day, or a flag past its day, fails (`scripts/check-flags.mjs`) |
 | `module-coupling` | Report only: the share of the commits on `main` that touch each module and another one too |
 | `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`) |
 | `practices` | A sheet in `docs/practices/` per accepted decision, with its parts and the rules, steps and decisions it cites (`scripts/check-practices.mjs`) |

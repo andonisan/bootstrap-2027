@@ -34,4 +34,4 @@ The unit and functional tests stop at the API or at a fake `fetch`. Something ha
 - `scripts/verify.mjs` starts the AppHosts of the `e2e` and `test-chaos` steps without the `ASPIRE_BACKCHANNEL_PATH` and `ASPIRE_CLI_*` variables. With `aspire do`, each would inherit the CLI's backchannel socket path and try to bind it. When both start at once, one fails with "Address already in use".
 - Aspire.Hosting.Testing 17.0.1 was two days old when it was added, under the week of `minimumReleaseAge`. It has to match the other Aspire packages, which are on 17.0.1.
 - Starting the database and the app takes most of the step's time, about 40 seconds of the 60.
-- The validation message comes from DataAnnotations ("The Title field is required."), and the web now shows the first field error of a 400 instead of its generic title.
+- The validation message comes from the use case's validator ("The item title is required."), and the web now shows the first field error of a 400 instead of its generic title.

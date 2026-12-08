@@ -27,5 +27,5 @@ The decisions in `docs/decisions/` had their status and date as two bullets unde
 
 ## Consequences
 
-- The `enforced-by` lists were filled from what each decision says. The start from scratch, the Vite SPA and the SKIP rule have an empty `enforced-by`, and their `unenforced-reason` says why. The first is history. The second is a choice of framework, and the web steps would pass after a move off Vite. The third is code in `scripts/verify.mjs`, and no step runs it with `CI` set.
+- The `enforced-by` lists were filled from what each decision says. The start from scratch, the Vite SPA and the SKIP rule had an empty `enforced-by`, and their `unenforced-reason` said why. The first is history. The second was a choice of framework, and the web steps would pass after a move off Vite. It now lists `web-lint` and `web-test`. The third is code in `scripts/verify.mjs`, and no step runs it with `CI` set.
 - A scope glob that stops matching, after a file is moved or deleted, fails the step. The scopes have to follow the code.

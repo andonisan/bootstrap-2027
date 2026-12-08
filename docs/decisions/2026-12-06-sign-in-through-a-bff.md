@@ -27,7 +27,7 @@ A single-page app can hold tokens itself, in memory or in storage, and send them
 - The client's secret is the AppHost parameter `bff-client-secret`, generated on the first start and kept in user secrets like the SQL passwords. The realm file reads it as `${BOOTSTRAP_BFF_CLIENT_SECRET}`, so no secret is in the repository.
 - **The integration is a preview.** `Aspire.Hosting.Keycloak` and `Aspire.Keycloak.Authentication` exist only as `17.0.1-preview.1.26602.2` (MIT). They are pinned in `Directory.Packages.props`, and an upgrade is a commit that runs the chaos and end-to-end steps.
 - Keycloak runs on http, with `WithoutHttpsCertificate()` (experimental, `ASPIRECERTIFICATES001`, suppressed on its line with the reason). The API and the web are on http in development too, and CI has no developer certificate. Outside development the issuer must be https: `BffOptions` refuses to start otherwise.
-- `keycloak` has the chaos pause commands, like `sql` and `mailpit`.
+- `keycloak` has the chaos pause commands, like `postgres` and `mailpit`.
 
 ### The BFF in `Bootstrap.Server`, on the web's origin
 

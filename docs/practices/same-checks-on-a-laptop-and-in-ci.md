@@ -14,7 +14,7 @@ The steps of `aspire do ci` are the one definition of the checks. CI runs them a
 
 ## The problem it solves here
 
-"Green before a merge" was a promise while the checks ran only on laptops. A workflow that adds its own steps drifts from what a developer runs, and a step that skips in CI lets a merge through with a check that never ran. Here the workflow's two jobs run `aspire do commit-stage` and `aspire do acceptance-stage`, which add no step of their own, and `scripts/verify.mjs` turns a SKIP into a FAIL when `CI` is set.
+"Green before a merge" was a promise while the checks ran only on laptops. A workflow that adds its own steps drifts from what a developer runs, and a step that skips in CI lets a merge through with a check that never ran. Here the workflow's two jobs run `aspire do commit-stage` and `aspire do acceptance-stage`, which don't add a step of their own, and `scripts/verify.mjs` turns a SKIP into a FAIL when `CI` is set.
 
 ## Sketch
 
