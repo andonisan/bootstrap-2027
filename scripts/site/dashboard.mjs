@@ -12,7 +12,7 @@ export const STEP_GROUPS = [
   ['Coverage and mutation', ['api-coverage', 'mutation-api', 'mutation-web']],
   ['Architecture and analyzers', ['web-lint', 'web-fsd', 'test-architecture', 'test-analyzers', 'sonar-rules', 'complexity',
     'duplication', 'modules-diagram', 'architecture-tables', 'module-coupling', 'contrast']],
-  ['Anti-slop and prose', ['slopwatch', 'aislop', 'prose', 'slopcheck', 'ai-guard', 'comments', 'markdown', 'pr-template']],
+  ['Anti-slop and prose', ['slopwatch', 'aislop', 'prose', 'slopcheck', 'ai-guard', 'comments', 'markdown', 'pr-template', 'agent-text']],
   ['Security', ['semgrep', 'gitleaks', 'trivy', 'sbom', 'nuget', 'loop-lint']],
   ['Model, catalog and decisions', ['model', 'glossary', 'decisions', 'practices', 'flags']],
   ['Health and public-ready', ['health', 'public-ready']],

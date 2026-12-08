@@ -462,6 +462,7 @@ Every step of `node scripts/verify.mjs --list`, with its description, stage, mod
 | `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill | commit | blocking | - |
 | `loop-test` | `node --test` over every `scripts/**/*.test.mjs`: the loop, the change checks, the decisions, practices and facts checks, the comments, the model views, the coupling report, the flags, the glossaries, health, nuget, public-ready, the site and the licence check, with fixture repositories, reports and a fixture model | commit | blocking | - |
 | `change-checks` | No test lost by name, and no skip or `.only` added, against the merge base | commit | blocking | - |
+| `agent-text` | The paths, steps and analyzer rules that `AGENTS.md`, the skills, the slash commands and the root docs cite exist, and each stays within its byte budget (`agentText` in `quality.config.json`), which only shrinks (`scripts/check-agent-text.mjs`) | commit | blocking | - |
 | `pr-template` | `.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks) | commit | blocking | - |
 | `slopwatch` | dotnet-slopwatch over the C# and MSBuild files, with an empty baseline | commit | blocking | `api-restore` |
 | `aislop` | aislop's `ai-slop` engine over the repository (`.aislop/config.yml`) | acceptance | blocking | - |

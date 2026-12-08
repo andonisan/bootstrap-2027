@@ -8,5 +8,11 @@
       "Bootstrap.BuildingBlocks": 0.97
     },
     "web": 0.98
+  },
+  "agentText": {
+    "AGENTS.md": 17500,
+    ".agents/**/*.md": 29000,
+    ".claude/**/*.md": 2600,
+    "ARCHITECTURE.md": 73500
   }
 }

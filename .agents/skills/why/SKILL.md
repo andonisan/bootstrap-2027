@@ -10,7 +10,7 @@ Answer a question about why the repository does something, with what the reposit
 
 ## Find the sheet
 
-1. Run `node scripts/check-practices.mjs --find <text>` with the most specific thing the question names: a rule id (`CQS008`, `RS0030`, `noRestrictedImports`), a step id (`flags`), a decision id, a path (`src/Modules/Todos/Domain/`), or a word of the practice (`outbox`). It prints the id, title, file and decisions of each sheet that answers.
+1. Run `node scripts/check-practices.mjs --find <text>` with the most specific thing the question names: a rule id (`CQS008`, `RS0030`, `noRestrictedImports`), a step id (`flags`), a decision id, a path (`src/Modules/Todos/Bootstrap.Modules.Todos/Domain/`), or a word of the practice (`outbox`). It prints the id, title, file and decisions of each sheet that answers.
 2. With no answer, try a second term: the rule id in the error message, the file the question is about, or `node scripts/check-decisions.mjs --for <path>` and then `--find` with each decision id it lists.
 3. Read the sheet in `docs/practices/`, then each decision it links in `docs/decisions/`. The decision is the record of what was chosen and against what. The sheet is the reason for someone new.
 

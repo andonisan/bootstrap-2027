@@ -413,6 +413,7 @@ const STEPS = [
     id: 'change-checks', name: 'change: no test lost or skipped against the base', description: 'No test lost by name, and no skip or `.only` added, against the merge base',
     run: () => exitStep('node', ['scripts/check-change.mjs', '--base', changeBase(), '--only', 'tests-lost-or-skipped'], 2, 'check-change could not read the change against its base'),
   },
+  { id: 'agent-text', name: 'agent text: cited paths, steps and rules exist, within its byte budget', description: 'The paths, steps and analyzer rules that `AGENTS.md`, the skills, the slash commands and the root docs cite exist, and each stays within its byte budget (`agentText` in `quality.config.json`), which only shrinks (`scripts/check-agent-text.mjs`)', run: () => verdict(run('node', ['scripts/check-agent-text.mjs'])) },
   { id: 'pr-template', name: 'pull request template sections', description: '`.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks)', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
 
   { id: 'slopwatch', name: 'anti-slop: .NET shortcuts (slopwatch, empty baseline)', description: 'dotnet-slopwatch over the C# and MSBuild files, with an empty baseline', dependsOn: ['api-restore'], run: slopwatch },
@@ -463,7 +464,7 @@ const STEPS = [
 
 const COMMIT_STAGE = new Set(['install', 'web-lint', 'web-typecheck', 'web-fsd', 'web-test', 'web-build', 'contrast', 'api-restore', 'nuget',
   'sonar-rules', 'api-build', 'test-unit-small', 'test-architecture', 'test-analyzers', 'duplication', 'comments', 'markdown',
-  'modules-diagram', 'architecture-tables', 'flags', 'glossary', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template',
+  'modules-diagram', 'architecture-tables', 'flags', 'glossary', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template', 'agent-text',
   'slopwatch', 'prose', 'slopcheck', 'ai-guard', 'gitleaks']);
 
 for (const step of STEPS) {
