@@ -14,7 +14,7 @@ Over AGENTS.md, CLAUDE.md, README.md, ARCHITECTURE.md, DESIGN.md, docs/chaos.md,
   - a rule id (BOOT001, CQS008, DDD001, OPT001) is one src/Bootstrap.Analyzers/Rules.cs declares.
 The budget is agentText in quality.config.json: for each file or glob, the most bytes it may hold. A budget only shrinks.`;
 
-const FILES = ['AGENTS.md', 'CLAUDE.md', 'README.md', 'ARCHITECTURE.md', 'DESIGN.md', 'docs/chaos.md', '.agents/**/*.md', '.claude/**/*.md'];
+const FILES = ['AGENTS.md', 'CLAUDE.md', 'README.md', 'ARCHITECTURE.md', 'DESIGN.md', 'apps/web/GLOSSARY.md', 'docs/chaos.md', '.agents/**/*.md', '.claude/**/*.md'];
 const PIPELINES = new Set(['ci', 'commit-stage', 'acceptance-stage', '<step>']);
 const UNTRACKED = /^(\.loop|\.verify|_site|node_modules|docs\/health)\//;
 const FENCE = /^```[^\n]*\n([\s\S]*?)^```/gm;

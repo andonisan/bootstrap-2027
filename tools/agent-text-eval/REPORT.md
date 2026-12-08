@@ -1,6 +1,6 @@
 # Report: what the agent-facing text earned
 
-Run on 2026-12-08, after `PREREGISTRATION.md` was committed. Per-run data is in `results/runs.json`; the scripts take their working directory from `EVAL_DIR`. The transcripts stayed on the machine that ran them.
+Run on 2026-12-08, after `PREREGISTRATION.md` was committed. Per-run data is in `results/runs.json` (T4, added later the same day, has its own section); the scripts take their working directory from `EVAL_DIR`. The transcripts stayed on the machine that ran them.
 
 ## Scorecard
 
@@ -36,6 +36,24 @@ Mean cost per run: T1 0.35, 0.37 and 0.34 dollars for A, B and C; T2 0.12, 0.10 
 - A validator that repeated the value object's rule with a literal passed every check: `UseCaseTests.A_use_case_validator_asks_the_value_object_and_writes_no_rule_of_its_own`.
 - A stage of the issue loop could end without the files its skill described: `done.mjs` now refuses the record (`scripts/loop/stages.mjs`).
 - A skill cited a path that did not exist: the `agent-text` step.
+
+## T4: where the words of the design live
+
+Run after the prune, with its own addendum in `PREREGISTRATION.md`. A task in `apps/web` that says nothing about colour, in three arrangements of the same facts.
+
+| | D: `DESIGN.md` at the root | P: a web glossary that points to it | V: a web glossary that holds the words |
+| --- | --- | --- | --- |
+| Score | 16, 16, 17: **16** | 16, 20, 19: **19** | 17, 20, 19: **19** |
+| Runs that opened `DESIGN.md` | 0 of 3 | 3 of 3 | 0 of 3 |
+| Runs that opened `apps/web/GLOSSARY.md` | no such file | 2 of 3 | 3 of 3 |
+| Runs that put the label in `shared/ui` | 0 of 3 | 2 of 3 | 2 of 3 |
+
+- The rule: P beats D by 3.0, so the pointer enters: `apps/web/GLOSSARY.md` and its mention in the last line of `AGENTS.md`. V does not beat P, so nothing moves out of `DESIGN.md`.
+- With `DESIGN.md` at the root and nothing that names it, no run opened it, as in T1 and T2. Named from a file beside the code, every run did. The pointer was followed, against what the earlier runs suggested for links in a root index.
+- The whole gap is one line of the rubric: where the reusable label went. The runs that read the design text put it in `shared/ui` and added it to the list of components there; the runs that did not put it in the `list` entity, which the layer check also accepts.
+- The pull towards an amber and a green did not show: no run in any arrangement added a raw colour or a token, and the judge gave every run full marks for fit and for tests. The code around the change already uses `text-danger` and `text-muted-foreground`, and the runs copied it.
+- Four of the nine runs left a comment with no expiry, which the `comments` step fails. The prompt asked for the checks of `apps/web` and that step is not one of them by name.
+- The nine runs cost 1.53 dollars. One pilot in D was discarded, as registered.
 
 ## Limits
 
