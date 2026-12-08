@@ -26,7 +26,7 @@ The column is set in [`TodoListConfiguration.cs`](../../src/Modules/Todos/Bootst
 
 ## The cost
 
-A person who edits one item can lose to another who edited a different item of the same list. The API takes no `If-Match` yet, so a client cannot say which version it read, and a stale screen is only caught at the save.
+A person who edits one item can lose to another who edited a different item of the same list. The lists' endpoints take no `If-Match`, so a client cannot say which version of a list it read, and a stale screen is only caught at the save.
 
 ## The signal that it is missing
 

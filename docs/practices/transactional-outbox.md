@@ -24,7 +24,7 @@ OutboxDispatcher: claim the oldest due message no earlier one of its item holds 
                   -> publish in process -> retry with a doubling wait -> mark failed after 8 attempts
 ```
 
-The outbox is [`OutboxProcessor.cs`](../../src/Bootstrap.BuildingBlocks/Messaging/OutboxProcessor.cs) and [`OutboxDispatcher.cs`](../../src/Bootstrap.BuildingBlocks/Messaging/OutboxDispatcher.cs), about 350 lines with the inbox.
+The outbox is [`OutboxProcessor.cs`](../../src/Bootstrap.BuildingBlocks/Messaging/OutboxProcessor.cs) and [`OutboxDispatcher.cs`](../../src/Bootstrap.BuildingBlocks/Messaging/OutboxDispatcher.cs), with the inbox in [`InboxMessage.cs`](../../src/Bootstrap.BuildingBlocks/Messaging/InboxMessage.cs).
 
 ## The cost
 

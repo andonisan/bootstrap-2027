@@ -1,7 +1,7 @@
 ---
 id: same-checks-on-a-laptop-and-in-ci
 title: "The same checks on a laptop and in CI"
-decisions: [ci-on-github-actions, skip-fails-in-ci, scanners-cli-or-container]
+decisions: [ci-in-two-stages, skip-fails-in-ci, scanners-cli-or-container]
 rules: []
 steps: [loop-lint, semgrep, gitleaks, trivy]
 ---
@@ -10,24 +10,24 @@ steps: [loop-lint, semgrep, gitleaks, trivy]
 
 ## Essence
 
-`aspire do ci` is the one definition of the checks. CI runs it as it is, with `CI` set. A step runs its tool as a CLI, else in a pinned container, else prints SKIP with the reason, and in CI a SKIP fails.
+The steps of `aspire do ci` are the one definition of the checks. CI runs them as they are, with `CI` set, split into `aspire do commit-stage` and `aspire do acceptance-stage`. A step runs its tool as a CLI, else in a pinned container, else prints SKIP with the reason, and in CI a SKIP fails.
 
 ## The problem it solves here
 
-"Green before a merge" was a promise while the checks ran only on laptops. A workflow that adds its own steps drifts from what a developer runs, and a step that skips in CI lets a merge through with a check that never ran. Here the workflow is one job that runs `aspire do ci`, and `scripts/verify.mjs` turns a SKIP into a FAIL when `CI` is set.
+"Green before a merge" was a promise while the checks ran only on laptops. A workflow that adds its own steps drifts from what a developer runs, and a step that skips in CI lets a merge through with a check that never ran. Here the workflow's two jobs run `aspire do commit-stage` and `aspire do acceptance-stage`, which add no step of their own, and `scripts/verify.mjs` turns a SKIP into a FAIL when `CI` is set.
 
 ## Sketch
 
 ```text
 laptop: aspire do ci          -> SKIP: no container runtime (the rest still runs)
-CI:     CI=1 aspire do ci     -> FAIL: SKIP is a failure in CI
+CI:     CI=1 aspire do acceptance-stage -> FAIL: SKIP is a failure in CI
 ```
 
 The workflow is [`ci.yml`](../../.github/workflows/ci.yml), and the steps are in [`verify.mjs`](../../scripts/verify.mjs).
 
 ## The cost
 
-The CI runner has to provide each tool, a container runtime and the `aspire` CLI, and the job frees about 36 GB of the runner's disk first. One job runs all the steps, about 13 minutes on GitHub's runner.
+The CI runner has to provide each tool, a container runtime and the `aspire` CLI, and each job frees space on the runner's disk first. The acceptance job builds again what it needs, since a job starts on a clean runner.
 
 ## The signal that it is missing
 
@@ -49,4 +49,4 @@ Jez Humble and David Farley, with DORA, ["Continuous integration"](https://dora.
 
 ## Decision
 
-[CI on GitHub Actions: one job that runs aspire do ci](../decisions/2026-12-05-ci-on-github-actions.md), [a SKIP is a failure in CI](../decisions/2026-12-05-skip-fails-in-ci.md), and [security scanners: Semgrep, gitleaks and Trivy, CLI or container](../decisions/2026-12-05-scanners-cli-or-container.md).
+[CI in two stages](../decisions/2026-12-06-ci-in-two-stages.md), [a SKIP is a failure in CI](../decisions/2026-12-05-skip-fails-in-ci.md), and [security scanners: Semgrep, gitleaks and Trivy, CLI or container](../decisions/2026-12-05-scanners-cli-or-container.md).

@@ -1,10 +1,10 @@
 ---
 id: ci-on-github-actions
 title: "CI on GitHub Actions: one job that runs aspire do ci"
-status: accepted
+status: superseded
 date: 2026-12-05
 supersedes: []
-superseded-by: null
+superseded-by: ci-in-two-stages
 enforced-by: [loop-lint]
 scope: [".github/workflows/ci.yml"]
 modules: []
@@ -12,6 +12,8 @@ tags: [ci, security]
 ---
 
 # CI on GitHub Actions: one job that runs aspire do ci
+
+Superseded by [CI in two stages](2026-12-06-ci-in-two-stages.md): `ci.yml` has a commit job and an acceptance job instead of one job that runs `aspire do ci`, and each job has its own permissions and timeout. The rest stays, and the new decision says so.
 
 ## Context
 

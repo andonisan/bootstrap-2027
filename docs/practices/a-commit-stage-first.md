@@ -44,7 +44,7 @@ A repository whose whole suite runs in two or three minutes gains nothing from a
 ## What enforces it
 
 - `test-unit-small` runs the small unit tests without a database, so a database test without `Size=medium` fails, and it fails on a test project without `<TestSize>`.
-- `health` measures `stage.commit-minutes`, the commit stage on GitHub Actions, against its ceiling once it has one.
+- `health` measures `stage.commit-minutes`, the commit stage on GitHub Actions, against its ceiling in `health-baseline.json`.
 
 ## Where it comes from
 

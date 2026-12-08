@@ -1,16 +1,16 @@
 ---
 id: flags-with-a-remove-by-day
-title: "Feature flags have a day to be removed by"
+title: "Release flags have a day to be removed by"
 decisions: [feature-flags-in-code]
 rules: []
 steps: [flags, test-unit, test-functional, specs, e2e, model]
 ---
 
-# Feature flags have a day to be removed by
+# Release flags have a day to be removed by
 
 ## Essence
 
-A flag is declared in code with an owner and a day to be removed by. One gate says whether it is on. The build fails the day after.
+A flag is declared in code with an owner and a kind. A release flag, the default kind, has a day to be removed by, and the build fails the day after. An ops or permission flag may have one, checked the same way. One gate says whether a flag is on.
 
 ## The problem it solves here
 
@@ -38,7 +38,7 @@ For a permanent setting, such as a limit an operator tunes, a flag is the wrong 
 
 ## What enforces it
 
-- `flags` fails on a flag without a remove-by day, or on any day after it.
+- `flags` fails on a release flag without a remove-by day, or on a flag past its day.
 - `test-unit` checks the catalog and the gate. `test-functional` and `specs` test each flag on and off. `e2e` runs with the flag on, as the AppHost sets it.
 - `model` lists each flag and the endpoints it hides.
 

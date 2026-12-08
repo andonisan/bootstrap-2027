@@ -14,7 +14,7 @@ The web follows Feature-Sliced Design: `app`, `pages`, `features`, `entities` an
 
 ## The problem it solves here
 
-The web has two pages, a few features and one entity. A layering rule that is only written down drifts as soon as the app grows, and fixing it later means moving files that many imports point at. Checking it from the start took minutes while the app was small.
+The web is small: a few pages and features, and one entity. A layering rule that is only written down drifts as soon as the app grows, and fixing it later means moving files that many imports point at. Checking it from the start took minutes while the app was small.
 
 ## Sketch
 
@@ -27,7 +27,7 @@ The layers are the folders of [`apps/web/src`](../../apps/web/src/).
 
 ## The cost
 
-A slice used in one place still needs its own folder and `index.ts`. `fsd/insignificant-slice` is off for that reason, with two pages. Steiger's FSD plugin declares a peer dependency on TypeScript 5, and pnpm warns about it on install.
+A slice used in one place still needs its own folder and `index.ts`. `fsd/insignificant-slice` is off for that reason, while the app has few pages. Steiger's FSD plugin declares a peer dependency on TypeScript 5, and pnpm warns about it on install.
 
 ## The signal that it is missing
 

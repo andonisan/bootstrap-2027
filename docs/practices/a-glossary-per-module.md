@@ -24,11 +24,11 @@ One thing to do in a **List**, with a title. It can have an **Assignee** and a *
 _Avoid_: Todo, todo item
 ```
 
-The glossaries are [`Todos/GLOSSARY.md`](../../src/Modules/Todos/GLOSSARY.md) and [`Notifications/GLOSSARY.md`](../../src/Modules/Notifications/GLOSSARY.md). [`GLOSSARY-MAP.md`](../../GLOSSARY-MAP.md) is generated.
+Each module keeps its glossary next to its projects, such as [`Todos/GLOSSARY.md`](../../src/Modules/Todos/GLOSSARY.md). [`GLOSSARY-MAP.md`](../../GLOSSARY-MAP.md) is generated.
 
 ## The cost
 
-The glossaries are prose that no step compares with the code. Renaming the code to the glossary's term is a change of its own.
+The glossaries are prose. The `glossary` step only reports where they and the code differ, so a drift does not fail the build. Renaming the code to the glossary's term is a change of its own.
 
 ## The signal that it is missing
 

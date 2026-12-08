@@ -3,7 +3,7 @@ id: ci-in-two-stages
 title: "CI in two stages: a commit stage of small checks with a ceiling, then the acceptance stage"
 status: accepted
 date: 2026-12-06
-supersedes: []
+supersedes: [ci-on-github-actions]
 superseded-by: null
 enforced-by: [test-unit-small, health, loop-lint, loop-test]
 scope: [".github/workflows/ci.yml", scripts/verify.mjs, src/Bootstrap.AppHost/CiPipeline.cs, "tests/**/*.csproj"]
@@ -25,6 +25,7 @@ The median step durations of seven green runs on `main` on 2026-12-06, in second
 - **`CiPipeline.cs` adds two steps**, `commit-stage` and `acceptance-stage`, each depending on the steps of its stage, next to `ci`, which still depends on all of them. `aspire do commit-stage` is the quick check before a push.
 - **`ci.yml` has two jobs.** `commit stage` runs `aspire do commit-stage`, without Playwright's browser or the Trivy database, and keeps its timings as an artifact. `acceptance stage` runs only when it passed (`needs: commit`), runs `aspire do acceptance-stage`, which builds again what it needs, and uploads the reports. The site jobs wait for the acceptance stage.
 - **Test sizes.** Each project in `tests/` declares `<TestSize>`: `small` for the unit, architecture and analyzer tests, `medium` for the functional tests and the specifications (one PostgreSQL and one Mailpit on the machine), `large` for the chaos tests and the e2e host (the whole AppHost in containers). `Bootstrap.UnitTests` is small, and its classes that use `TestDatabase`, and one test of `PostgresHealthCheckTests`, are marked `[Trait("Size", "medium")]`. The commit stage's `test-unit-small` step runs the small projects ending in `.UnitTests` with `--filter-not-trait Size=medium --filter-not-trait Size=large` and without `BOOTSTRAP_TEST_CONNECTION`, so a test that needs the database and lacks its trait fails there. It also fails on a test project without a size. `test-unit` still runs every unit test, with the database and coverage, in the acceptance stage: the small ones run twice, which costs seconds, and the merged coverage still counts every unit test.
+- **What stays from [CI on GitHub Actions](2026-12-05-ci-on-github-actions.md).** The steps of `scripts/verify.mjs` are the only definition of the checks, and the workflow adds none. The actions are pinned to commit SHAs at versions at least a week old, the workflow has no permissions by default and each job gets only what it reads (`actions: read` only for the acceptance job, whose health step reads the workflow's runs), the checkout drops its credentials, one run per ref at a time, the caches, the fixed database image and the step that frees the runner's disk. `loop-lint` runs actionlint and zizmor over the workflow.
 - **A ceiling on the commit stage.** `scripts/health.mjs` measures `stage.commit-minutes`, the minutes of the green `commit stage` job of the current run (in CI) or of the last run on `main` that has one (on a laptop, through `gh`). Its first three green runs on GitHub Actions took 3.6, 3.8 and 3.3 minutes (runs 47709800965, 47710041466 and 47712202571), against 13 to 18 for the old single job, so its floor is `max: 4` with `noise: 1`: a commit stage over five minutes fails `health`. The floor only tightens, like every floor.
 
 ## Consequences
