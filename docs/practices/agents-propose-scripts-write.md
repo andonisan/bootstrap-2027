@@ -23,7 +23,7 @@ node scripts/loop/done.mjs propose 42 next --propose issue-comment=.loop/42/plan
 node scripts/loop/publish.mjs 42 --apply
 ```
 
-The skills are in [`.agents/skills/`](../../.agents/skills/), the rules for all of them in [`.agents/README.md`](../../.agents/README.md), and the schema in [`done.v1.json`](../../.agents/schemas/done.v1.json).
+Each stage's contract is in [`scripts/loop/stages.mjs`](../../scripts/loop/stages.mjs), printed by `node scripts/loop/done.mjs <stage> --help`, and the schema is [`done.v1.json`](../../.agents/schemas/done.v1.json).
 
 ## The cost
 
@@ -39,7 +39,7 @@ For a local, throwaway experiment that never touches a shared tracker or branch,
 
 ## What enforces it
 
-- `loop-lint` lints the flow, the schemas and the example records, and checks that each skill has its slash command.
+- `loop-lint` lints the flow, the schemas and the example records.
 - `loop-test` runs the loop's scripts against fixtures.
 - `change-checks` finds a test lost or skipped against the base. `pr-template` checks the pull request's sections.
 

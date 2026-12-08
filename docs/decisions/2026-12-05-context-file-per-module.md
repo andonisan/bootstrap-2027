@@ -6,7 +6,7 @@ date: 2026-12-05
 supersedes: []
 superseded-by: domain-glossaries
 enforced-by: [model, loop-test, markdown, prose]
-scope: [scripts/model.mjs, ".agents/skills/refine/SKILL.md", ".agents/skills/propose/SKILL.md"]
+scope: [scripts/model.mjs]
 modules: [Todos, Notifications]
 tags: [architecture, docs, agents]
 ---

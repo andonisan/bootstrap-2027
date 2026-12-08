@@ -30,7 +30,7 @@ internal sealed class CreateList : IUseCase
 }
 ```
 
-[`CreateList.cs`](../../src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs) is the reference, and the [`add-a-slice`](../../.agents/skills/add-a-slice/SKILL.md) skill copies it.
+[`CreateList.cs`](../../src/Modules/Todos/Bootstrap.Modules.Todos/Features/Lists/UseCases/CreateList.cs) is the reference to copy.
 
 ## The cost
 

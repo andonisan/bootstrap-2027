@@ -8,7 +8,7 @@ const HELP = `The text an agent reads cites only what exists, and stays within i
 
   node scripts/check-agent-text.mjs
 
-Over AGENTS.md, CLAUDE.md, README.md, ARCHITECTURE.md, DESIGN.md, docs/chaos.md, .agents/**/*.md and .claude/**/*.md:
+Over AGENTS.md, CLAUDE.md, README.md, ARCHITECTURE.md, DESIGN.md, docs/chaos.md, and any .agents/**/*.md or .claude/**/*.md:
   - a path in backticks that starts with a tracked top-level folder or file matches a tracked file (<Name> and * match anything);
   - a step after --step or aspire do is one of node scripts/verify.mjs --list;
   - a rule id (BOOT001, CQS008, DDD001, OPT001) is one src/Bootstrap.Analyzers/Rules.cs declares.

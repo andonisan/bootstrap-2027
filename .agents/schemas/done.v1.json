@@ -2,14 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/andonisan/bootstrap-2027/.agents/schemas/done.v1.json",
   "title": "Done record, version 1",
-  "description": "What every loop skill writes when it ends, through `node scripts/loop/done.mjs`. The loop reads it as untrusted input: it routes on `outcome` and publishes only the files listed in `proposals`.",
+  "description": "What every stage of the issue loop writes when it ends, through `node scripts/loop/done.mjs`. The loop reads it as untrusted input: it routes on `outcome` and publishes only the files listed in `proposals`.",
   "type": "object",
   "additionalProperties": false,
   "required": ["version", "stage", "issue", "outcome", "evidence", "at"],
   "properties": {
     "version": { "const": 1, "description": "The schema version. A reader refuses any other." },
     "stage": {
-      "description": "The skill that wrote the record.",
+      "description": "The stage that wrote the record.",
       "enum": ["refine", "propose", "implement", "review-diff", "retro"]
     },
     "issue": { "description": "The issue number.", "type": "integer", "minimum": 1 },

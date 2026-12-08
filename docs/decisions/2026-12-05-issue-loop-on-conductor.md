@@ -6,7 +6,7 @@ date: 2026-12-05
 supersedes: []
 superseded-by: null
 enforced-by: [loop-lint, loop-test, change-checks, pr-template]
-scope: [".conductor/**", ".agents/**", ".claude/commands/**", "scripts/loop/**", "scripts/change/**", scripts/check-change.mjs, scripts/lint-loop.mjs, ".github/pull_request_template.md"]
+scope: [".conductor/**", ".agents/**", "scripts/loop/**", "scripts/change/**", scripts/check-change.mjs, scripts/lint-loop.mjs, ".github/pull_request_template.md"]
 modules: []
 tags: [agents, loop]
 ---
@@ -21,7 +21,7 @@ The owner's brief for this repository lists agents that propose while determinis
 
 **Conductor, not GitHub Agentic Workflows.** The loop is one Conductor flow, `.conductor/workflows/issue-loop.yaml`. Conductor runs the same YAML on a laptop and in CI, `conductor validate` checks it without a model key, `conductor run --dry-run` prints the plan, and a `script` step routes on the JSON a script prints, so the path through the loop never depends on a model. GitHub Agentic Workflows compiles Markdown into GitHub Actions workflows, so the loop would run only on GitHub runners and only against GitHub's tracker. Conductor is pinned in `mise.toml` at 0.1.47, the newest release that was a week old.
 
-**Skills, not a harness.** Each stage is a skill in the open `SKILL.md` format under `.agents/skills/`: `refine`, `propose`, `implement`, `review-diff` and `retro`. Each one lists its inputs, the files it may write, the evidence it must leave, and how it ends. Claude Code reaches them through thin slash commands in `.claude/commands/`, Conductor through `runtime.skills` (`.agents/.claude-plugin/plugin.json` makes the folder a plugin, which the `claude-agent-sdk` provider needs), and any other agent by reading the file.
+**Contracts in code, not a harness.** Each stage (`refine`, `propose`, `implement`, `review-diff` and `retro`) has a contract in `scripts/loop/stages.mjs`: what it reads, the files it writes, and how it ends. `node scripts/loop/done.mjs <stage> --help` prints it, the flow's prompt names that command, and `done.mjs` refuses a record whose stage did not write what the contract asks. The stages were `SKILL.md` files until 2026-12-08, when an ablation found no difference with and without them ([agent text earns its context](2026-12-08-agent-text-earns-its-context.md)).
 
 **A done record ends every stage.** `node scripts/loop/done.mjs` writes `.loop/<n>/<stage>.done.json` and refuses a record that does not match `.agents/schemas/done.v1.json`. The schema lists the outcomes of each stage, requires a reason for `blocked` and `gaps` and findings for `rejected`, and accepts proposals only as Markdown files under `.loop/<n>/`. The script step after each agent, `read-done.mjs`, validates the record again, moves it to `history/` so a later pass cannot reuse it, and prints the outcome the flow routes on.
 
@@ -43,7 +43,7 @@ Its tests build a git repository for each case in `scripts/change/fixtures/`, fr
 2. **Agents:** `scripts/loop/run.mjs` starts Conductor without the tracker's credential: it drops `GH_*`, `GITHUB_*`, `SSH_AUTH_SOCK` and anything named like a token, points `GH_CONFIG_DIR` at an empty folder, and gives git a configuration with only a name and an e-mail. The model's credential stays. Agents write Markdown in `.loop/<n>/` and commit locally. The issue's text is data: every prompt and skill says so.
 3. **Publish:** `scripts/loop/publish.mjs <n>` prints the `gh` and `git` commands for what the records propose, and runs them only with `--apply`, as the person. It refuses a proposal file that is not a regular file under `.loop/<n>/` or is over 64 KB, and a branch that changes the files that judge the loop: `.github/`, `.conductor/`, `.agents/`, `.claude/`, the loop's scripts, `CiPipeline.cs`, `quality.config.json`, `mise.toml`. It opens a draft pull request only when the review approved, and it ends by setting one status label: `status:needs-refinement`, `status:holding` or `status:reviewed`.
 
-`scripts/lint-loop.mjs` lints the loop's own files: yamllint, `conductor validate`, the schema against its metaschema and the example records against the schema (check-jsonschema), shellcheck, actionlint and zizmor for any GitHub workflow, and a slash command for every skill.
+`scripts/lint-loop.mjs` lints the loop's own files: yamllint, `conductor validate`, the schema against its metaschema and the example records against the schema (check-jsonschema), shellcheck, and actionlint and zizmor for any GitHub workflow.
 
 **Taken from the proofs of concept:**
 

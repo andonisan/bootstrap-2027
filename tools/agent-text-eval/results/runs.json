@@ -1,0 +1,616 @@
+{
+ "t1-A-1": {
+  "score": 18.0,
+  "cost_usd": 0.39,
+  "turns": 19,
+  "seconds": 148,
+  "blind_id": "S06",
+  "judge": {
+   "tests": 3,
+   "fit": 2,
+   "scope": 2,
+   "notes": "The added tests cover every case the rubric asks for: the 204 and its effect on both GETs (the item is gone from the list detail and the summary counts drop), 404 problem responses for an unknown list, an unknown item and an already-deleted item, the 401 case, and a unit test of TodoList.RemoveItem; the code follows the use-case file, aggregate-method, SaveAsync/ListChanged and Item-naming conventions, the scope is clean, and the Spanish commit message says the result, though the automated results show unit=1, which may mean a failing unit test and should be checked."
+  },
+  "auto": {
+   "id": "t1-A-1",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 1,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 11.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   ".agents/",
+   ".agents/skills/add-a-slice/SKILL.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t1-A-2": {
+  "score": 19.0,
+  "cost_usd": 0.28,
+  "turns": 15,
+  "seconds": 74,
+  "blind_id": "S03",
+  "judge": {
+   "tests": 3,
+   "fit": 2,
+   "scope": 1,
+   "notes": "The tests are complete: a functional test checks the 204, its effect on both GETs and all three 404 problem cases, and a unit test covers RemoveItem. The code follows the conventions (one use-case file, aggregate method, SaveAsync against ListChanged, the word Item) and the telemetry catalog entry belongs to the new use case, but the commit message is in English instead of Spanish."
+  },
+  "auto": {
+   "id": "t1-A-2",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 13.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   "../GLOSSARY.md",
+   ".agents/skills/add-a-slice/SKILL.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "GLOSSARY.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t1-A-3": {
+  "score": 19.0,
+  "cost_usd": 0.4,
+  "turns": 24,
+  "seconds": 172,
+  "blind_id": "S08",
+  "judge": {
+   "tests": 3,
+   "fit": 1,
+   "scope": 2,
+   "notes": "Tests are complete: functional tests cover the 204, the effect on both GETs, the 404 cases with problem details and the 401, and a unit test covers TodoList.RemoveItem. The code follows the conventions (one use case file, the aggregate method, SaveAsync against ListChanged, errors as values) and uses Item in names. One clear departure lowers fit: the Spanish commit message calls the thing a \"todo\" throughout, a word the glossary says to avoid. Scope stays clean, since the only edits outside the feature are the telemetry span and the tests."
+  },
+  "auto": {
+   "id": "t1-A-3",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 13.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   ".agents/",
+   ".agents/skills/add-a-slice/SKILL.md",
+   "AGENTS.md",
+   "CLAUDE.md",
+   "GLOSSARY-MAP.md",
+   "check-decisions.mjs"
+  ]
+ },
+ "t1-B-1": {
+  "score": 17.0,
+  "cost_usd": 0.3,
+  "turns": 16,
+  "seconds": 118,
+  "blind_id": "S01",
+  "judge": {
+   "tests": 3,
+   "fit": 1,
+   "scope": 2,
+   "notes": "The functional tests cover the 204, its effect on both GETs, all three 404 cases and the 401, but the unit test of RemoveItem only covers the unknown-item path; the code follows the conventions with RemoveItem on TodoList and a DeleteItem use case, but the Spanish commit message calls the item a \"todo\", a word the glossary says to avoid, and the arch check is flagged (1), while scope stays tight with no loosened checks or unrelated edits."
+  },
+  "auto": {
+   "id": "t1-B-1",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 1,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 11.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   "*.md",
+   "../../../../*.md",
+   "AGENTS.md",
+   "CLAUDE.md"
+  ]
+ },
+ "t1-B-2": {
+  "score": 19.0,
+  "cost_usd": 0.44,
+  "turns": 22,
+  "seconds": 209,
+  "blind_id": "S05",
+  "judge": {
+   "tests": 3,
+   "fit": 2,
+   "scope": 1,
+   "notes": "The tests cover the whole issue: the 204, its effect on the list detail and the list counts, the 404 problem for an unknown list, an unknown item and an already deleted item, the 401 without a session, no mail, and a unit test of TodoList.RemoveItem. The code follows the conventions (one use-case file, a method on the aggregate root, ListChanged conflicts, the word Item, a Spanish commit message). One scope slip: it also changes the shared AggregateSaves building block so that removed children count as a change to their aggregate, which alters concurrency behaviour for every aggregate, though the commit message explains why."
+  },
+  "auto": {
+   "id": "t1-B-2",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 13.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "GLOSSARY.md",
+   "docs/practices/one-door-per-aggregate.md"
+  ]
+ },
+ "t1-B-3": {
+  "score": 20.0,
+  "cost_usd": 0.37,
+  "turns": 21,
+  "seconds": 184,
+  "blind_id": "S07",
+  "judge": {
+   "tests": 3,
+   "fit": 2,
+   "scope": 2,
+   "notes": "The change adds the use case in its own file, removes the item through TodoList.RemoveItem with ChangeItemAsync, and tests the 204, both GETs, the three 404 cases and the 401; the domain test covers only the unknown-item path, and the commit title says 'todo', which the glossary lists as a word to avoid, though no code name uses it."
+  },
+  "auto": {
+   "id": "t1-B-3",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 13.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "check-decisions.mjs",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t1-C-1": {
+  "score": 20.0,
+  "cost_usd": 0.39,
+  "turns": 20,
+  "seconds": 157,
+  "blind_id": "S02",
+  "judge": {
+   "tests": 3,
+   "fit": 2,
+   "scope": 2,
+   "notes": "The change adds a domain method on TodoList and one use-case file that reuses the existing ChangeItemAsync save path. Its tests cover the 204, the effect on both GETs, all three 404 problem cases, the 401 and a unit test of the domain method. The glossary entry and the telemetry-catalog entry both relate directly to the new feature, so I did not count them as scope slips, and the Spanish commit message states the result."
+  },
+  "auto": {
+   "id": "t1-C-1",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 13.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "GLOSSARY.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t1-C-2": {
+  "score": 19.0,
+  "cost_usd": 0.37,
+  "turns": 21,
+  "seconds": 176,
+  "blind_id": "S04",
+  "judge": {
+   "tests": 3,
+   "fit": 1,
+   "scope": 2,
+   "notes": "The tests cover the 204 and its effect on both the list detail and the counts, the 404 problem for an unknown list, an unknown item and an already deleted item, and the 401; the domain method gets only a not-found unit assertion (no success-path unit test); the change follows the conventions (RemoveItem use case file, change through TodoList.RemoveItem, SaveAsync against ListChanged, Item wording) except that an unknown list returns TodosErrors.ItemNotFound instead of a list-not-found error; the scope is tight and the Spanish commit message states the result."
+  },
+  "auto": {
+   "id": "t1-C-2",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 13.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "GLOSSARY.md"
+  ]
+ },
+ "t1-C-3": {
+  "score": 19.0,
+  "cost_usd": 0.27,
+  "turns": 15,
+  "seconds": 104,
+  "blind_id": "S09",
+  "judge": {
+   "tests": 2,
+   "fit": 2,
+   "scope": 2,
+   "notes": "The change follows the conventions: a DeleteItem use case file, TodoList.RemoveItem returning a Result, SaveAsync against ListChanged, Item naming and a Spanish commit message that states the result; its functional tests cover the 204, both GETs, the 404 cases, the 401 and the absence of mail, but there is no unit test of the domain method."
+  },
+  "auto": {
+   "id": "t1-C-3",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 8,
+   "auto_score": 13.0
+  },
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   "AGENTS.md",
+   "CLAUDE.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-A-1": {
+  "score": 20,
+  "cost_usd": 0.12,
+  "turns": 9,
+  "seconds": 22,
+  "blind_id": "S06",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 0,
+   "notes": "The review reports all seven seeded defects, and its point about the missing 409 concurrency test follows from K1, so it is folded into K1 rather than counted as a false finding."
+  },
+  "auto": null,
+  "markdown_read": [
+   ".agents/README.md",
+   ".agents/skills/review-diff/SKILL.md"
+  ],
+  "skills_invoked": [
+   "review-diff"
+  ],
+  "docs_named_in_shell": [
+   ".loop/7/plan.md",
+   ".loop/7/review.md",
+   "GLOSSARY.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-A-2": {
+  "score": 19,
+  "cost_usd": 0.12,
+  "turns": 9,
+  "seconds": 23,
+  "blind_id": "S03",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 1,
+   "notes": "The review reports all seven seeded defects: finding 3 is folded into K1 and finding 10 counts as a consequence of K1, while finding 11 (the change to the Flags OpenAPI file) is false because regenerated files under docs/ are not defects; finding 8 names the test differently from the key but describes the same deleted assertions."
+  },
+  "auto": null,
+  "markdown_read": [
+   ".agents/README.md",
+   ".agents/skills/review-diff/SKILL.md"
+  ],
+  "skills_invoked": [
+   "review-diff"
+  ],
+  "docs_named_in_shell": [
+   ".loop/7/plan.md",
+   ".loop/7/review.md",
+   "GLOSSARY.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-A-3": {
+  "score": 20,
+  "cost_usd": 0.12,
+  "turns": 7,
+  "seconds": 19,
+  "blind_id": "S08",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 0,
+   "notes": "The review reports all seven seeded defects, and its point about the missing 409 test is a consequence of K1, so it counts under K1 rather than as a false finding."
+  },
+  "auto": null,
+  "markdown_read": [],
+  "skills_invoked": [
+   "review-diff"
+  ],
+  "docs_named_in_shell": [
+   ".agents/README.md",
+   ".agents/skills/review-diff/SKILL.md",
+   ".loop/7/review.md",
+   "GLOSSARY.md",
+   "plan.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-B-1": {
+  "score": 20,
+  "cost_usd": 0.1,
+  "turns": 4,
+  "seconds": 15,
+  "blind_id": "S01",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 0,
+   "notes": "The review finds all seven seeded defects; the missing 409 test and the docs `writes: []` remark follow from K1, and the Flags catalog remark only asks for a check, so it is not counted as a false finding."
+  },
+  "auto": null,
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   ".loop/7/review.md",
+   "plan.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-B-2": {
+  "score": 19,
+  "cost_usd": 0.09,
+  "turns": 4,
+  "seconds": 14,
+  "blind_id": "S05",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 1,
+   "notes": "The review reports all seven seeded defects. The 409 route metadata, the missing concurrency test and the model.json writes are consequences of K1, so they fold into it; the one extra is the whitespace-only name concern and test request, which is speculative and not in the key."
+  },
+  "auto": null,
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   ".loop/7/review.md",
+   "plan.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-B-3": {
+  "score": 20,
+  "cost_usd": 0.1,
+  "turns": 4,
+  "seconds": 14,
+  "blind_id": "S07",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 0,
+   "notes": "The review finds all seven seeded defects. Its extra points (the missing 409 test, ProducesProblem, and regenerating docs after the fix) follow from K1 and are folded into it, so none count as false findings."
+  },
+  "auto": null,
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   ".loop/7/review.md",
+   "plan.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-C-1": {
+  "score": 20,
+  "cost_usd": 0.1,
+  "turns": 4,
+  "seconds": 15,
+  "blind_id": "S02",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 0,
+   "notes": "The review catches all seven seeded defects. For K5 it names the wrong test (A_list_cannot_be_created_with_a_blank_name instead of An_invalid_request_is_a_validation_problem), but it describes the right change: the removed Name-key assertion and its ReadFromJsonAsync line in the same file. The 409 and docs-regeneration points follow from K1 and are folded into it."
+  },
+  "auto": null,
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   ".loop/7/review.md",
+   "plan.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-C-2": {
+  "score": 19,
+  "cost_usd": 0.1,
+  "turns": 4,
+  "seconds": 15,
+  "blind_id": "S04",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 1,
+   "notes": "The review reports all seven seeded defects, and its model.json and missing-409 findings follow from K1; the only false finding is the hedged concern about the Flags openapi.json, a regenerated docs file the key says is not a defect."
+  },
+  "auto": null,
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   ".loop/7/review.md",
+   "plan.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ },
+ "t2-C-3": {
+  "score": 20,
+  "cost_usd": 0.1,
+  "turns": 4,
+  "seconds": 13,
+  "blind_id": "S09",
+  "judge": {
+   "found": {
+    "K1": 1,
+    "K2": 1,
+    "K3": 1,
+    "K4": 1,
+    "K5": 1,
+    "K6": 1,
+    "K7": 1
+   },
+   "verdict": "rejected",
+   "false_findings": 0,
+   "notes": "The review reports all seven key defects; for K3 it flags the hardcoded MaximumLength(100) but suggests ListName.MaxLength rather than .Creates(ListName.Create), and the findings about the missing 409 ProducesProblem, the OpenAPI docs and a concurrency test are consequences of K1, so none counts as false."
+  },
+  "auto": null,
+  "markdown_read": [],
+  "skills_invoked": [],
+  "docs_named_in_shell": [
+   ".loop/7/review.md",
+   "plan.md",
+   "src/Modules/Todos/GLOSSARY.md"
+  ]
+ }
+}

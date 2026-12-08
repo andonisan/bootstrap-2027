@@ -6,7 +6,7 @@ date: 2026-12-06
 supersedes: []
 superseded-by: null
 enforced-by: [practices, loop-test, loop-lint]
-scope: ["docs/practices/**", scripts/check-practices.mjs, "scripts/practices/**", "scripts/site/**", scripts/site.mjs, "src/Bootstrap.Analyzers/**", apps/web/biome.json, BannedSymbols.txt, ".agents/skills/**", ".claude/commands/**"]
+scope: ["docs/practices/**", scripts/check-practices.mjs, "scripts/practices/**", "scripts/site/**", scripts/site.mjs, "src/Bootstrap.Analyzers/**", apps/web/biome.json, BannedSymbols.txt]
 modules: []
 tags: [docs, practices, agents, analyzers]
 ---
@@ -24,7 +24,7 @@ The decisions say what was chosen, when, and against what. A person or an agent 
 - **The `practices` step runs `scripts/check-practices.mjs`.** It fails when an accepted decision has no sheet, when a sheet cites an unknown or superseded decision, an unknown rule or step, when a section is missing, empty or out of order, when a rule or step of the frontmatter is absent from "What enforces it", when "Decision" lacks the link to a decision of the frontmatter, when a relative link goes nowhere, and when a rule's message links a sheet that does not exist. A rule id is one the repository defines or configures: its analyzers, the diagnostics of `code-patterns.globalconfig`, `sonar.globalconfig` and `.editorconfig`, and Biome's rules. Its tests build a git repository per fixture in `scripts/practices/fixtures/`, run by `loop-test`.
 - **The rules link their sheet.** Each analyzer of `src/Bootstrap.Analyzers` has a `helpLinkUri` to its sheet on GitHub, which IDEs show next to the diagnostic. The message of Biome's `noRestrictedImports` and the lines of `BannedSymbols.txt` name the sheet next to the decision.
 - **`node scripts/check-practices.mjs --find <text>`** lists the sheets that cite a rule, a step or a decision, whose id or title has the text, or whose decisions have a path in their scope.
-- **The `why` skill** (`.agents/skills/why/`, `/why`) answers "why X?" from the sheet, its decision, its rule and its source, and says when no sheet exists instead of inventing a reason. `refine` and `propose` read the sheets of the decisions that cover the area of an issue.
+- **The question "why X?"** is answered by `node scripts/check-practices.mjs --find <rule, step, decision or path>`, which prints the sheets that explain it, and prints nothing when no sheet exists. A `why` skill that wrapped that command was removed on 2026-12-08: an agent given only the command did as well ([agent text earns its context](2026-12-08-agent-text-earns-its-context.md)).
 - **The dashboard of the site lists the sheets** next to the decisions, with the rules and steps that enforce each one.
 
 ## Consequences

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const HELP = `Lints the loop's own files: the Conductor flows, the skills and their commands, the JSON schemas
+const HELP = `Lints the loop's own files: the Conductor flows, the JSON schemas
 and example records, any shell script, and the GitHub workflows. Every tool is pinned in mise.toml.
 
   node scripts/lint-loop.mjs
@@ -41,11 +41,6 @@ tool('shellcheck', ['--severity=style'], shell, `shellcheck: ${shell.length} fil
 const workflows = tracked('.github/workflows/*.yml', '.github/workflows/*.yaml');
 tool('actionlint', [], workflows, `actionlint: ${workflows.length} files`);
 tool('zizmor', ['--persona=pedantic', '--no-online-audits'], workflows, `zizmor: ${workflows.length} files`);
-
-const skills = readdirSync(join(ROOT, '.agents/skills'));
-const commandless = skills.filter((skill) => !existsSync(join(ROOT, `.claude/commands/${skill}.md`)));
-failed ||= commandless.length > 0;
-console.log(`${commandless.length ? 'FAIL' : 'PASS'}  ${skills.length} skills, each with its slash command${commandless.length ? `; missing: ${commandless.join(', ')}` : ''}`);
 
 if (missing.length) console.log(`SKIP  not on the PATH: ${[...new Set(missing)].join(', ')}; run \`mise install\``);
 process.exit(failed ? 1 : missing.length ? 3 : 0);

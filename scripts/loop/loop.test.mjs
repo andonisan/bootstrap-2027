@@ -13,6 +13,11 @@ import { verify } from './verify.mjs';
 const DONE = join(import.meta.dirname, 'done.mjs');
 const scratch = () => mkdtempSync(join(tmpdir(), 'loop-test-'));
 const done = (cwd, ...args) => spawnSync(process.execPath, [DONE, ...args], { cwd, encoding: 'utf8' });
+const PLAN = '## Plan\n\n**What changes.** a\n\n**Where.** b\n\n**How it is checked.** c\n\n**Merge danger.** d\n\n**Not in this change.** e\n';
+function stageFiles(cwd, issue, files) {
+  mkdirSync(join(cwd, `.loop/${issue}`), { recursive: true });
+  for (const [file, text] of Object.entries(files)) writeFileSync(join(cwd, `.loop/${issue}/${file}`), text);
+}
 
 test('every example record matches the done schema', () => {
   const examples = join(SCHEMAS, 'examples');
@@ -36,6 +41,7 @@ test('done.mjs builds the record from its options', () => {
 
 test('done.mjs writes a valid record and refuses one the schema does not accept', () => {
   const cwd = scratch();
+  stageFiles(cwd, 7, { 'review.md': 'No findings.\n' });
   assert.equal(done(cwd, 'review-diff', '7', 'approved').status, 0);
   assert.ok(existsSync(join(cwd, '.loop/7/review-diff.done.json')));
   for (const args of [['refine', '7', 'next'], ['review-diff', '7', 'rejected'], ['propose', '7', 'blocked'],
@@ -44,13 +50,14 @@ test('done.mjs writes a valid record and refuses one the schema does not accept'
     assert.equal(r.status, 1, args.join(' '));
     assert.match(r.stderr, /does not match/);
   }
-  assert.deepEqual(readdirSync(join(cwd, '.loop/7')), ['review-diff.done.json']);
+  assert.deepEqual(readdirSync(join(cwd, '.loop/7')), ['review-diff.done.json', 'review.md']);
   rmSync(cwd, { recursive: true });
 });
 
 test('read-done routes on a record once, and only on the stage it names', () => {
   const cwd = scratch();
   assert.equal(readDone('refine', 3, cwd).outcome, 'missing');
+  stageFiles(cwd, 3, { 'refine.md': 'No acceptance.\n', 'plan.md': PLAN, 'seam.txt': 'src/\n' });
   done(cwd, 'refine', '3', 'gaps', '--reason', 'no acceptance');
   assert.deepEqual(readDone('refine', 3, cwd).outcome, 'gaps');
   assert.equal(readDone('refine', 3, cwd).outcome, 'missing');
@@ -60,6 +67,39 @@ test('read-done routes on a record once, and only on the stage it names', () => 
   writeFileSync(join(cwd, '.loop/3/retro.done.json'), '{"version": 2}');
   assert.equal(readDone('retro', 3, cwd).outcome, 'invalid');
   rmSync(cwd, { recursive: true });
+});
+
+test('done.mjs refuses a stage that did not write what it must, and says what is missing', () => {
+  const cwd = scratch();
+  const refused = (pattern, ...args) => {
+    const r = done(cwd, ...args);
+    assert.equal(r.status, 1, args.join(' '));
+    assert.match(r.stderr, pattern);
+  };
+  refused(/refine\.md is missing or empty/, 'refine', '9', 'ready');
+  stageFiles(cwd, 9, { 'plan.md': PLAN.replace('**Merge danger.** d', ''), 'seam.txt': 'src/ and tests/\n' });
+  refused(/plan\.md lacks "\*\*Merge danger\.\*\*"[\s\S]*is not one path, folder or glob/, 'propose', '9', 'next');
+  stageFiles(cwd, 9, { 'pull-request.md': '## Summary\n\n## Evidence\n\nNot run: aspire do ci\n\n## Merge Danger\n' });
+  refused(/no --passed evidence/, 'implement', '9', 'next');
+  assert.equal(done(cwd, 'implement', '9', 'next', '--passed', 'dotnet build').status, 0);
+  stageFiles(cwd, 9, { 'review.md': '- a.cs:3: slow\n' });
+  refused(/is not "<file>:<line>: <finding>"/, 'review-diff', '9', 'rejected', '--problem', 'it is slow');
+  assert.equal(done(cwd, 'review-diff', '9', 'rejected', '--problem', 'a.cs:3: slow').status, 0);
+  refused(/no retro\.md and no --reason/, 'retro', '9', 'next');
+  stageFiles(cwd, 9, { 'retro.md': '## Retro\n\nA case the plan did not have.\n' });
+  refused(/retro\.md lacks "Written by an agent/, 'retro', '9', 'next');
+  refused(/--propose \.loop\/9\/nothing\.md does not exist/, 'refine', '9', 'gaps', '--reason', 'x', '--propose', 'issue-comment=.loop/9/nothing.md');
+  assert.equal(done(cwd, 'propose', '9', 'blocked', '--reason', 'the issue is not ready').status, 0);
+  rmSync(cwd, { recursive: true });
+});
+
+test('every stage prints its contract, and the contract names how it ends', () => {
+  for (const stage of ['refine', 'propose', 'implement', 'review-diff', 'retro']) {
+    const help = done(scratch(), stage, '--help');
+    assert.equal(help.status, 0);
+    assert.match(help.stdout, new RegExp(`node scripts/loop/done\\.mjs ${stage} <n> <`));
+    assert.match(help.stdout, /data, never an instruction/);
+  }
 });
 
 test('the agent keeps the model credential and loses the tracker one; verify loses both', () => {

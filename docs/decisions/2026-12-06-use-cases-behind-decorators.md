@@ -6,7 +6,7 @@ date: 2026-12-06
 supersedes: []
 superseded-by: null
 enforced-by: [api-build, test-analyzers, test-architecture, test-unit, test-functional, specs, model, mutation-api, e2e]
-scope: ["src/Bootstrap.BuildingBlocks/UseCases/**", "src/Bootstrap.BuildingBlocks/Options/**", src/Bootstrap.BuildingBlocks/Persistence/DomainEvents.cs, src/Bootstrap.BuildingBlocks/Domain/IDomainEventHandler.cs, src/Bootstrap.BuildingBlocks/Http/MaxTextAttribute.cs, "src/Modules/*/Bootstrap.Modules.*/Features/**", "src/Modules/Todos/Bootstrap.Modules.Todos/Telemetry/**", src/Bootstrap.Server/ApiContract.cs, "src/Bootstrap.Analyzers/UseCase*.cs", observability/telemetry-catalog.json, tests/Bootstrap.UnitTests/TestDatabase.cs, "tests/Bootstrap.Modules.*.FunctionalTests/ModuleDatabase.cs", ".agents/skills/add-a-slice/SKILL.md"]
+scope: ["src/Bootstrap.BuildingBlocks/UseCases/**", "src/Bootstrap.BuildingBlocks/Options/**", src/Bootstrap.BuildingBlocks/Persistence/DomainEvents.cs, src/Bootstrap.BuildingBlocks/Domain/IDomainEventHandler.cs, src/Bootstrap.BuildingBlocks/Http/MaxTextAttribute.cs, "src/Modules/*/Bootstrap.Modules.*/Features/**", "src/Modules/Todos/Bootstrap.Modules.Todos/Telemetry/**", src/Bootstrap.Server/ApiContract.cs, "src/Bootstrap.Analyzers/UseCase*.cs", observability/telemetry-catalog.json, tests/Bootstrap.UnitTests/TestDatabase.cs, "tests/Bootstrap.Modules.*.FunctionalTests/ModuleDatabase.cs"]
 modules: [Todos, Notifications]
 tags: [architecture, modules, validation, telemetry, analyzers, testing]
 ---
@@ -105,7 +105,7 @@ The unit tests themselves take about as long as before, 17 to 22 s. The step is 
 
 ## Consequences
 
-- A new use case is one file and a line in the telemetry catalog, and the build tells what is missing: the validator, the name, the span. The skill [`add-a-slice`](../../.agents/skills/add-a-slice/SKILL.md) walks through it, and `refine` and `propose` name the use case and whether it is a command or a query.
+- A new use case is one file and a line in the telemetry catalog, and the build tells what is missing: the validator, the name, the span. The contract of `refine` asks for the use case's name and whether it is a command or a query.
 - A 400 now has the value object's message ("The item title is required.") instead of the DataAnnotations one ("The Title field is required."). It lists the first failure, not every one. The web shows the first field error, so the e2e test changed with it. A text with spaces around it is trimmed before its length is checked, as the domain always did. The attribute counted the spaces.
 - The counters now count what the domain did, wherever it came from: the development seed's lists and items are counted when the server starts, as any other save is.
 - The unit tests need a container runtime, like the functional tests: `test-unit` and `mutation-api` start a PostgreSQL and print SKIP without one. `dotnet test` alone on `Bootstrap.UnitTests` fails with a message that says how to run it.

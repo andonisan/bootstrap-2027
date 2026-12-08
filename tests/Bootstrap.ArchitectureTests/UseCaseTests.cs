@@ -3,6 +3,7 @@ using System.Text.Json;
 using ArchLoader = ArchUnitNET.Loader.ArchLoader;
 using Bootstrap.BuildingBlocks.UseCases;
 using ArchType = ArchUnitNET.Domain.IType;
+using ArchUnitNET.Domain.Extensions;
 
 namespace Bootstrap.ArchitectureTests;
 
@@ -41,9 +42,6 @@ public sealed class UseCaseTests
     [Fact]
     public void A_use_case_uses_no_type_of_another_use_case()
     {
-        var slices = UseCases.Select(useCase => useCase.FullName!.Replace('+', '/')).ToArray();
-        string? SliceOf(ArchType type) => slices.FirstOrDefault(slice => Normalized(type) == slice || Normalized(type).StartsWith(slice + "/", StringComparison.Ordinal));
-
         var crossings = Architecture.Types
             .Select(type => (type, slice: SliceOf(type)))
             .Where(pair => pair.slice is not null)
@@ -54,6 +52,35 @@ public sealed class UseCaseTests
             .Distinct(StringComparer.Ordinal);
 
         Assert.Empty(crossings);
+    }
+
+    [Fact]
+    public void A_use_case_validator_asks_the_value_object_and_writes_no_rule_of_its_own()
+    {
+        var ownRules = Architecture.Types
+            .Where(type => SliceOf(type) is not null && Normalized(type).Contains("/Validator", StringComparison.Ordinal))
+            .Where(type => type.Dependencies.Any(dependency => dependency.Target.FullName == "FluentValidation.DefaultValidatorExtensions"))
+            .Select(Normalized);
+
+        Assert.Empty(ownRules);
+    }
+
+    [Fact]
+    public void A_module_changes_its_rows_through_an_aggregate_and_never_in_bulk()
+    {
+        var bulk = Architecture.Types
+            .SelectMany(type => type.GetCalledMethods()
+                .Where(method => method.Name.StartsWith("ExecuteUpdate", StringComparison.Ordinal) || method.Name.StartsWith("ExecuteDelete", StringComparison.Ordinal))
+                .Select(method => $"{Normalized(type)} calls {method.Name}"))
+            .Distinct(StringComparer.Ordinal);
+
+        Assert.Empty(bulk);
+    }
+
+    private static string? SliceOf(ArchType type)
+    {
+        var slices = UseCases.Select(useCase => useCase.FullName!.Replace('+', '/')).ToArray();
+        return slices.FirstOrDefault(slice => Normalized(type) == slice || Normalized(type).StartsWith(slice + "/", StringComparison.Ordinal));
     }
 
     private static bool InUseCasesNamespace(Type useCase) =>

@@ -2,7 +2,7 @@
 
 A decision in [`docs/decisions/`](../decisions/) records what was chosen, when, and against what. A practice sheet here says why the repository works that way, for someone who arrives new to it, a person or an agent, or who wants the same practice in another project. One decision can give several practices: [Result, value objects and one door per aggregate](../decisions/2026-12-06-results-and-a-domain-without-primitives.md) gives [errors as values](errors-as-values.md), [a domain without primitives](no-primitives-in-the-domain.md), [one door per aggregate](one-door-per-aggregate.md), [optimistic concurrency per aggregate](optimistic-concurrency-per-aggregate.md) and [the time from a provider](time-from-a-provider.md).
 
-To ask "why is this like this?", run `node scripts/check-practices.mjs --find <rule, step, decision, word or path>`, or `/why <question>` with an agent ([the skill](../../.agents/skills/why/SKILL.md)).
+To ask "why is this like this?", run `node scripts/check-practices.mjs --find <rule, step, decision, word or path>`.
 
 ## The parts of a sheet
 

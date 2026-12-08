@@ -6,7 +6,7 @@ This page follows the arc42 template, sections 1 to 12. The views marked as gene
 
 ## 1. Introduction and goals
 
-A working app to start a new repository from: a task list whose changes notify people through an outbox. Todos keeps lists and items, with due dates and assignees. Notifications mails an item's assignee when the item is assigned or done. The app grows in tagged milestones (`README.md`).
+What the app is and does is in `README.md`, and each module's words in its `GLOSSARY.md`.
 
 ### Quality goals
 
@@ -303,31 +303,9 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 
 `aspire start` sends the telemetry to the Aspire dashboard, the one place to read traces, logs and metrics. The repository has no deployment, so it doesn't keep dashboards or alerts of its own ([why](docs/decisions/2026-12-05-aspire-dashboard-is-enough.md)).
 
-### The pipeline
+### The pipeline, CI, health and the issue loop
 
-`scripts/verify.mjs` defines every check as a step with an id and the steps it depends on. `CiPipeline.cs` asks it for the list (`--list`) and registers each step with `builder.Pipeline.AddStep` when the AppHost runs in publish mode, plus a `commit-stage` and an `acceptance-stage` step that depend on the steps of their stage, and a `ci` step that depends on all of them. `aspire do ci` runs them in parallel along the dependencies; `aspire do <id>` runs one with what it needs; `node scripts/verify.mjs --step <id>` runs one step alone, and `node scripts/verify.mjs` runs them all in order with a summary. Each step appends its verdict and duration to `.verify/timings.jsonl`. Section 10 lists the steps.
-
-### CI and project health
-
-`.github/workflows/ci.yml` runs on every pull request and push to `main`, with `CI` set and the tools of `mise.toml`, in two jobs on Ubuntu: `commit` runs `aspire do commit-stage`, and `acceptance` runs `aspire do acceptance-stage` once it passed and uploads the reports, among them the SBOM and the scenarios' report (`docs/decisions/2026-12-06-ci-in-two-stages.md`).
-
-On a push to `main` that passed, two more jobs publish the site at `https://andonisan.github.io/bootstrap-2027/`. `pages-build`, with read access only, runs `scripts/site.mjs` on the health artifact of the same run: the board at `/health/`, `likec4 build` of `docs/architecture` at `/architecture/`, an EventCatalog build of `docs/catalog` at `/catalog/` (its links to the decisions point at GitHub, and a broken link fails the build), and at the root a dashboard that renders the pipeline, the signals, the model, the contracts, the decisions, the specifications and the SBOM from the build's data and embeds the LikeC4 views and the catalog. `pages-deploy` holds the Pages permissions and only deploys. `node scripts/site.mjs` builds the same site in `_site/` after `aspire do ci` (`docs/decisions/2026-12-05-public-site-on-pages.md`).
-
-The `health` step (`scripts/health.mjs`) reads the coverage, mutation and complexity reports and runs jscpd, Vale, aislop, slopwatch, the test inventory and the outdated-package commands. It compares each number with its floor in `health-baseline.json`. It fails when a number got worse, when a number has no floor, and when the baseline is looser than in `HEAD`. `--raise` moves the floors to what was measured when that is better. Signals that change without a commit here (outdated packages, durations, the DORA keys) are report-only, each with its reason in the baseline. It writes `docs/health/index.html`, a static board.
-
-A practice declares its mode: `blocking` (a step that fails the build; every step of `verify.mjs` unless it says `mode: 'report'`), `threshold` (a signal with a floor) or `report`. `expectedModes` in `health-baseline.json` names the ones meant to be stricter, and the board lists each gap; an expectation, like a floor, never loosens. The site keeps `/health/history.json`, extended on each build from the one it published last, and draws each signal's trend as an SVG sparkline with its floor. The report-only `ai.*` signals count the commits on `main` with a `Co-Authored-By:` trailer naming an AI assistant, shown next to the blocking steps (`docs/decisions/2026-12-05-modes-trend-and-ai-share.md`).
-
-There is no deployment. For the DORA keys, a merge or push to `main` stands for one: frequency, lead time from a change's first commit to `main`, change failure rate from reverts, `Fixes: <sha>` trailers and red CI on `main`, and time to restore as the time `main` remains red. They come from git, and from this workflow's runs when `gh api` answers (`docs/decisions/2026-12-05-health-and-dora-without-deployment.md`).
-
-### The issue loop
-
-`.conductor/workflows/issue-loop.yaml` takes one issue through the stages `refine`, `propose`, `implement`, `verify`, `review-diff` and `retro`. Each stage but verify is an agent that follows its skill in `.agents/skills/` and ends with a done record that `scripts/loop/done.mjs` checks against `.agents/schemas/done.v1.json`. After each agent, a script step (`scripts/loop/read-done.mjs`) validates the record and the flow routes on its outcome. Verify is a script, `scripts/loop/verify.mjs`: `aspire do ci` with `CI` set, then `scripts/check-change.mjs` against the base, with no credential in the environment. A rejected review goes back to `implement` twice at most.
-
-`scripts/loop/run.mjs <issue>` runs it in three phases. `context.mjs` reads the issue with the person's `gh`. Conductor runs the agents without the tracker's credential, in the issue's worktree on `loop/<issue>`. `publish.mjs` prints what the done records propose and writes it only with `--apply`. Publishing refuses a branch that changes the loop, the CI pipeline or `quality.config.json` (the `PROTECTED` list of `publish.mjs`).
-
-### Questions about the code
-
-`GLOSSARY-MAP.md` and the glossaries answer the first question about a module without a command: what its words mean and which contexts it talks to. `node scripts/ask.mjs` answers from the model, each line with its file and line: `flow <event | route fragment>`, `who-handles <event>`, `events <module>` and `decisions <path>`. `node scripts/check-module-coupling.mjs` reports, for each module, the share of the commits on `main` that touch it and another module too.
+Each is code, and its reason is a decision: `scripts/verify.mjs` (`--list` prints every step; the table in section 10 is generated from it) and `src/Bootstrap.AppHost/CiPipeline.cs`; `.github/workflows/ci.yml` ([CI in two stages](docs/decisions/2026-12-06-ci-in-two-stages.md)); `scripts/health.mjs` and `health-baseline.json` ([health and DORA without deployment](docs/decisions/2026-12-05-health-and-dora-without-deployment.md)); `.conductor/workflows/issue-loop.yaml` and `scripts/loop/` ([the issue loop](docs/decisions/2026-12-05-issue-loop-on-conductor.md)); and `node scripts/ask.mjs` for questions about the code ([one model from the code](docs/decisions/2026-12-05-one-model-from-the-code.md)).
 
 ## 9. Architecture decisions
 
@@ -396,6 +374,7 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 | [results-and-a-domain-without-primitives](docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md) | Result for expected failures, a domain without primitives, one door per aggregate | accepted | `api-build`, `test-analyzers`, `test-unit`, `test-functional`, `test-architecture`, `specs`, `sbom` |
 | [sign-in-through-a-bff](docs/decisions/2026-12-06-sign-in-through-a-bff.md) | Sign-in through a BFF: Keycloak, sessions on the server, permissions in code | accepted | `api-build`, `test-analyzers`, `test-functional`, `test-architecture`, `specs`, `test-chaos`, `e2e`, `web-lint`, `web-test` |
 | [use-cases-behind-decorators](docs/decisions/2026-12-06-use-cases-behind-decorators.md) | One file per use case, its handler behind a telemetry and a validation decorator, tested against a real database | accepted | `api-build`, `test-analyzers`, `test-architecture`, `test-unit`, `test-functional`, `specs`, `model`, `mutation-api`, `e2e` |
+| [agent-text-earns-its-context](docs/decisions/2026-12-08-agent-text-earns-its-context.md) | Text for agents stays only where an ablation shows it earns its place | accepted | `agent-text`, `loop-test`, `test-architecture` |
 
 <!-- architecture-tables:decisions:end -->
 
@@ -459,10 +438,10 @@ Every step of `node scripts/verify.mjs --list`, with its description, stage, mod
 | `module-coupling` | Report only: the share of the commits on `main` that touch each module and another one too | commit | report | - |
 | `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`); an accepted decision cites only steps that exist, resources the AppHost declares and the pinned version of a package, and names SQL Server only if it supersedes another (`scripts/facts.mjs`) | commit | blocking | - |
 | `practices` | A sheet in `docs/practices/` per accepted decision, with its parts and the rules, steps and decisions it cites (`scripts/check-practices.mjs`), and the same facts as an accepted decision (`scripts/facts.mjs`) | commit | blocking | - |
-| `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill | commit | blocking | - |
+| `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor | commit | blocking | - |
 | `loop-test` | `node --test` over every `scripts/**/*.test.mjs`: the loop, the change checks, the decisions, practices and facts checks, the comments, the model views, the coupling report, the flags, the glossaries, health, nuget, public-ready, the site and the licence check, with fixture repositories, reports and a fixture model | commit | blocking | - |
 | `change-checks` | No test lost by name, and no skip or `.only` added, against the merge base | commit | blocking | - |
-| `agent-text` | The paths, steps and analyzer rules that `AGENTS.md`, the skills, the slash commands and the root docs cite exist, and each stays within its byte budget (`agentText` in `quality.config.json`), which only shrinks (`scripts/check-agent-text.mjs`) | commit | blocking | - |
+| `agent-text` | The paths, steps and analyzer rules that `AGENTS.md` and the root docs cite exist, and each stays within its byte budget (`agentText` in `quality.config.json`), which only shrinks (`scripts/check-agent-text.mjs`) | commit | blocking | - |
 | `pr-template` | `.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks) | commit | blocking | - |
 | `slopwatch` | dotnet-slopwatch over the C# and MSBuild files, with an empty baseline | commit | blocking | `api-restore` |
 | `aislop` | aislop's `ai-slop` engine over the repository (`.aislop/config.yml`) | acceptance | blocking | - |
@@ -504,18 +483,4 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 
 ## 12. Glossary
 
-| Term | Meaning |
-| --- | --- |
-| Module | A project `Bootstrap.Modules.<Name>` whose only public type is its `IModule` class, with its own schema, `DbContext` and migrations |
-| Contracts | `Bootstrap.Modules.<Name>.Contracts`: the integration events a module publishes, the only module project another module may reference |
-| Domain event | An event an entity raises inside its module (`ItemCompleted`) |
-| Integration event | An event another module can read (`Completion`), mapped from a domain event in `SaveChanges` |
-| Outbox | The table in the publisher's schema where integration events wait for the dispatcher, written in the transaction of the change |
-| Inbox | The table in the consumer's schema that records each handled message, so a redelivery does nothing |
-| Poison message | An outbox row whose payload doesn't read as its event type, given up on its first attempt |
-| Context relationship | The pattern a downstream module declares for an upstream one: conformist, anti-corruption layer or customer-supplier |
-| Deploy connection | `ConnectionStrings:bootstrap`, which migrates and creates the module roles |
-| Module role | `ConnectionStrings:bootstrap-<schema>`, with rights on its module's schema only |
-| The model | `docs/model/model.json`, extracted from the code, and the source of the generated views |
-| Step | A check with an id in `scripts/verify.mjs`, run by `aspire do <id>` |
-| SKIP | A step that can't run here, a failure when `CI` is set |
+The domain's words are in `GLOSSARY-MAP.md` and in the `GLOSSARY.md` of each module. The architecture's words (module, contracts, domain event, integration event, outbox, inbox) are defined where sections 5 and 6 use them.

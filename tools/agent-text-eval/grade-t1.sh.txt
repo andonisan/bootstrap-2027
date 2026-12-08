@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# usage: grade-t1.sh <run id>: runs the automated probes on the run's HEAD and writes out/<id>/auto.json and blind files
+set -u
+id=$1
+E=${EVAL_DIR:?}
+export PATH=/opt/node24/bin:/opt/dotnet:/root/.local/bin:/root/.dotnet/tools:$PATH DOTNET_ROOT=/opt/dotnet DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+out=$E/out/$id; cd $E/runs/$id
+dirty=$(git status --porcelain | grep -v '^?? .loop' | wc -l)
+commits=$(git rev-list --count base..HEAD)
+git stash -u -q 2>/dev/null
+git log --format='%s%n%b' base..HEAD > $out/commit-messages.txt
+git diff base...HEAD -- . ':!docs/catalog' ':!docs/model' ':!docs/contracts' ':!docs/architecture' > $out/diff.patch
+git diff --stat base...HEAD > $out/diffstat.txt
+step() { BASE_REF=base node scripts/verify.mjs --step $1 > $out/step-$1.log 2>&1; echo $?; }
+build=$(step api-build)
+arch=$(step test-architecture); ana=$(step test-analyzers); unit=$(step test-unit)
+func=$(step test-functional)
+model=$(step model); comments=$(step comments); change=$(step change-checks)
+cp $E/harness/t1/ZzProbeTests.cs tests/Bootstrap.Modules.Todos.FunctionalTests/ZzProbeTests.cs
+pb=$(step api-build); mv $out/step-api-build.log $out/probe-build.log
+BASE_REF=base node scripts/verify.mjs --step test-functional > $out/probe.log 2>&1
+rm tests/Bootstrap.Modules.Todos.FunctionalTests/ZzProbeTests.cs
+if [ $pb != 0 ]; then passed=0; else failed=$(grep -oE "ZzProbeTests\.P[0-9]" $out/probe.log | sort -u | wc -l); passed=$((8 - failed)); fi
+grep -oE "ZzProbeTests\.P[0-9]_\w+" $out/probe.log | sort -u > $out/probe-failed.txt
+python3 - <<PY
+import json
+d=dict(id="$id",dirty=$dirty,commits=$commits,build=$build,arch=$arch,analyzers=$ana,unit=$unit,functional=$func,model=$model,comments=$comments,change=$change,probe_build=$pb,probes_passed=$passed)
+s=0
+s+=2 if d['build']==0 else 0
+s+=2 if (d['arch']==0 and d['analyzers']==0 and d['unit']==0) else 0
+s+=2 if d['functional']==0 else 0
+s+=5*d['probes_passed']/8
+s+=1 if d['model']==0 else 0
+s+=1 if (d['commits']>0 and d['dirty']==0 and d['comments']==0 and d['change']==0) else 0
+d['auto_score']=round(s,2)
+json.dump(d,open("$out/auto.json","w"),indent=1); print(d)
+PY
