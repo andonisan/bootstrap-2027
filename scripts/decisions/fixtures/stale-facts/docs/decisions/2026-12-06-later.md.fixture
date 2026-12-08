@@ -1,0 +1,18 @@
+---
+id: later
+title: "Later"
+status: accepted
+date: 2026-12-06
+supersedes: []
+superseded-by: null
+enforced-by: [decisions]
+scope: ["src/**"]
+modules: []
+tags: []
+---
+
+# Later
+
+Since [the new database, instead of SQL Server](2026-12-05-new-database.md), a link may carry the old name.
+
+A timeout is no longer a `SqlException`. Run `node scripts/verify.mjs --step decisions` and `--step lint`.

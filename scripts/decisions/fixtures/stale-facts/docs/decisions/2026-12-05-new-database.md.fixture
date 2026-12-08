@@ -1,0 +1,18 @@
+---
+id: new-database
+title: "The new database, instead of SQL Server"
+status: accepted
+date: 2026-12-05
+supersedes: [old-database]
+superseded-by: null
+enforced-by: [test-unit]
+scope: ["src/**"]
+modules: []
+tags: []
+---
+
+# The new database, instead of SQL Server
+
+The repository started on SQL Server. A decision that supersedes another may tell that history.
+
+The `test-unit` step runs against the new database, and the `lint` step does not exist.

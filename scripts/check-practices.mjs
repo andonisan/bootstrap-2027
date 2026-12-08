@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { dirname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { governs, parseFrontmatter, readDecisions, trackedFiles } from './check-decisions.mjs';
+import { checkFacts, factSources } from './facts.mjs';
 
 export const SECTIONS = [
   'Essence', 'The problem it solves here', 'Sketch', 'The cost', 'The signal that it is missing',
@@ -109,9 +110,14 @@ export function checkPractices(root, steps) {
   const decisions = new Map(decisionList.map((d) => [d.data.id, d]));
   const practices = readPractices(root);
   const context = { steps, rules: ruleIds(root), decisions, root };
+  const facts = factSources(root);
   const errors = [];
-  for (const practice of practices)
-    for (const problem of practice.error ? [practice.error] : checkSheet(practice, context)) errors.push(`${practice.file}: ${problem}`);
+  for (const practice of practices) {
+    const problems = practice.error
+      ? [practice.error]
+      : [...checkSheet(practice, context), ...checkFacts(practice.body, { ...facts, steps, offset: practice.bodyStart - 1 })];
+    for (const problem of problems) errors.push(`${practice.file}: ${problem}`);
+  }
   const cited = new Set(practices.flatMap((p) => (Array.isArray(p.data?.decisions) ? p.data.decisions : [])));
   for (const decision of decisionList)
     if (decision.data.status === 'accepted' && !cited.has(decision.data.id)) errors.push(`${decision.file}: an accepted decision with no practice in docs/practices/`);

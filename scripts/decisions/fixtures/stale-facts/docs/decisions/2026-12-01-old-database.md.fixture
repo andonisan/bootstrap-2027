@@ -1,0 +1,16 @@
+---
+id: old-database
+title: "The old database"
+status: superseded
+date: 2026-12-01
+supersedes: []
+superseded-by: new-database
+enforced-by: []
+scope: ["src/**"]
+modules: []
+tags: []
+---
+
+# The old database
+
+SQL Server, with `SqlException` on a timeout: a superseded decision is history and is not read for facts.

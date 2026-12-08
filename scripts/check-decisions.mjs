@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkFacts, factSources } from './facts.mjs';
 
 export const STATUSES = ['proposed', 'accepted', 'superseded', 'deprecated'];
 const FIELDS = ['id', 'title', 'status', 'date', 'supersedes', 'superseded-by', 'enforced-by', 'unenforced-reason', 'scope', 'modules', 'tags'];
@@ -65,7 +66,7 @@ export function parseFrontmatter(text) {
       throw new Error(`${key}: ${error.message}`);
     }
   }
-  return { data, body: lines.slice(end + 1).join('\n') };
+  return { data, body: lines.slice(end + 1).join('\n'), bodyStart: end + 2 };
 }
 
 export function expandBraces(glob) {
@@ -175,6 +176,10 @@ export function checkDecisions(decisions, context) {
     if (!other) errors.push(`${decision.file}: superseded-by "${newer}", which is no decision`);
     else if (!(other.data.supersedes ?? []).includes(id)) errors.push(`${decision.file}: superseded-by "${newer}", whose supersedes does not list "${id}"`);
   }
+  for (const decision of valid.filter((d) => d.data.status === 'accepted')) {
+    const facts = checkFacts(decision.body, { ...context.facts, steps: context.steps, history: decision.data.supersedes.length > 0, offset: decision.bodyStart - 1 });
+    errors.push(...facts.map((problem) => `${decision.file}: ${problem}`));
+  }
   return errors;
 }
 
@@ -216,7 +221,7 @@ function main(argv) {
   }
   const stepsFile = option(argv, '--steps');
   const steps = stepsFile ? JSON.parse(readFileSync(stepsFile, 'utf8')) : stepsOfThisRepository();
-  const errors = checkDecisions(decisions, { steps, files, modules: modulesOf(files) });
+  const errors = checkDecisions(decisions, { steps, files, modules: modulesOf(files), facts: factSources(root) });
   for (const error of errors) console.error(error);
   console.log(errors.length ? `decisions: ${errors.length} problem(s)` : `decisions: ${decisions.length} decisions, frontmatter valid`);
   return errors.length ? 1 : 0;

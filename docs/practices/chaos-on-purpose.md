@@ -19,8 +19,8 @@ Running the cases showed gaps that no other test saw. A request against a stoppe
 ## Sketch
 
 ```csharp
-api.WithChaosFaultCommands();   // latency, errors, off: POST /_chaos/...
-sql.WithChaosPauseCommands();   // pause and resume the container
+api.WithChaosFaultCommands();                               // latency, errors, off: POST /_chaos/...
+builder.AddPostgres("postgres").WithChaosPauseCommands();   // pause and resume the container
 ```
 
 The commands are in [`Chaos.cs`](../../src/Bootstrap.AppHost/Chaos.cs), the API's switch in [`ChaosSwitch.cs`](../../src/Bootstrap.BuildingBlocks/Chaos/ChaosSwitch.cs), and the cases in [`docs/chaos.md`](../chaos.md).

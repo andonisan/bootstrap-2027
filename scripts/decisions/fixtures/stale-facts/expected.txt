@@ -1,0 +1,3 @@
+docs/decisions/2026-12-05-new-database.md: line 18: the step `lint` is not a step of node scripts/verify.mjs --list
+docs/decisions/2026-12-06-later.md: line 18: --step lint names no step of node scripts/verify.mjs --list
+docs/decisions/2026-12-06-later.md: line 18: "SqlException" names the database the repository left; only a decision that supersedes another tells that history
