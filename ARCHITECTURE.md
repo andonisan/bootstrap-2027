@@ -47,12 +47,12 @@ The system context, its containers and the modules inside the API, generated as 
 | PostgreSQL | The `bootstrap` database, one schema per module (`todos`, `notifications`, `flags`) |
 | Mailpit | SMTP, from Notifications' `SmtpMailSender` |
 | The Aspire dashboard | OpenTelemetry from the API (section 8) |
-| GitHub Actions | `.github/workflows/ci.yml` runs `aspire do ci` on every pull request and push to `main` (section 8) |
+| GitHub Actions | `.github/workflows/ci.yml` runs `aspire do commit-stage`, then `aspire do acceptance-stage`, on every pull request and push to `main` (section 8) |
 | GitHub Pages | The public site at `https://andonisan.github.io/bootstrap-2027/`: the dashboard of the last build, the health board, the LikeC4 views and the event catalog, built on `main` by `scripts/site.mjs` (section 8) |
 
 ## 4. Solution strategy
 
-- **A modular monolith.** The modules run in one process on one database and depend on each other only through integration events and their Contracts project (`docs/decisions/2026-12-05-modules-and-validation.md`).
+- **A modular monolith.** The modules run in one process on one database and depend on each other only through integration events and their Contracts project (`docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md`).
 - **A transactional outbox dispatched in process,** with an inbox per consuming module, and no broker until a consumer runs in another process (`docs/decisions/2026-12-05-outbox-in-process.md`).
 - **Aspire as the one way to run and to check.** `aspire start` runs the app with its dependencies, and `aspire do ci` runs every check as a pipeline step.
 - **Rules as checks.** Boundaries and layers are architecture tests, the repository's own conventions are Roslyn analyzers, telemetry is tested against a catalog, and each decision lists the step that enforces it (`docs/decisions/2026-12-05-decisions-with-frontmatter.md`).
@@ -161,7 +161,7 @@ Modules do not reference each other. When one needs to react to another, the pub
 | `Features/<Area>/UseCases/` | One file per use case (`CompleteItem.cs`): its route, request, command or query, validator and handler, nested in a class that is an `IUseCase` and has its `[UseCase]` name. What two use cases of an area share (`ItemView`) sits in `Features/<Area>/` | Everything above |
 | `Telemetry/` | The module's `Meter`, named after its assembly, its log messages and the handlers of its domain events that count (`TodosProbe`) | The BCL, `Domain/` and `Microsoft.Extensions.Logging` |
 
-A use case's endpoint injects its handler only, through `ICommandHandler<TCommand, TValue>` or `IQueryHandler<TQuery, TValue>`. The module registers the handlers and maps the routes of its assembly with `AddUseCases` and `MapUseCases`, which put two decorators in front of each handler: the telemetry one opens the use case's span and records `bootstrap.use_case.duration`, and the validation one runs the command's FluentValidation validator, whose rules call the value objects' factories. A failure is a 400 ValidationProblem, and the handler does not run. The handler loads the aggregate, calls a method of its root and saves. A business metric is counted by a handler of a domain event once the save went through. Why, and the rules CQS002 to CQS009, in [Use cases behind decorators](docs/decisions/2026-12-06-use-cases-behind-decorators.md). [The skill](.agents/skills/add-a-slice/SKILL.md) adds one. The domain returns a `Result<T>` for what can fail in an expected way, and the endpoint answers it through `ToHttp`. A broken rule becomes a 422 ProblemDetails with the rule in its `type`, a missing list or item a 404, and a save that lost to another request on the same list a 409. Members of entities and domain events use typed ids, value objects and enums, never primitives (DDD001), and an item changes only through its list (DDD002). Why, in [Result, value objects and one door per aggregate](docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md).
+A use case's endpoint injects its handler only, through `ICommandHandler<TCommand, TValue>` or `IQueryHandler<TQuery, TValue>`. The module registers the handlers and maps the routes of its assembly with `AddUseCases` and `MapUseCases`, which put two decorators in front of each handler: the telemetry one opens the use case's span and records `bootstrap.use_case.duration`, and the validation one runs the command's FluentValidation validator, whose rules call the value objects' factories. A failure is a 400 ValidationProblem, and the handler does not run. The handler loads the aggregate, calls a method of its root and saves. A business metric is counted by a handler of a domain event once the save went through. Why, and the CQS rules that check it, in [Use cases behind decorators](docs/decisions/2026-12-06-use-cases-behind-decorators.md). [The skill](.agents/skills/add-a-slice/SKILL.md) adds one. The domain returns a `Result<T>` for what can fail in an expected way, and the endpoint answers it through `ToHttp`. A broken rule becomes a 422 ProblemDetails with the rule in its `type`, a missing list or item a 404, and a save that lost to another request on the same list a 409. Members of entities and domain events use typed ids, value objects and enums, never primitives (DDD001), and an item changes only through its list (DDD002). Why, in [Result, value objects and one door per aggregate](docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md).
 
 `tests/Bootstrap.ArchitectureTests` checks all of this: the modules the server hosts, no module referencing another module (only its Contracts) or a composition root, the module class as the only export, a schema per module, the layering above (with ArchUnitNET), Notifications reaching Todos only through `Bootstrap.Modules.Todos.Contracts`, Todos knowing nothing of Notifications, Contracts containing only immutable integration events, the declared context map matching the references, and no module injecting another module's `DbContext`.
 
@@ -177,7 +177,7 @@ A use case's endpoint injects its handler only, through `ICommandHandler<TComman
 
 ### The repository's own analyzers
 
-`src/Bootstrap.Analyzers` holds rules no package has. Each is a build error.
+`src/Bootstrap.Analyzers` holds rules no package has. Each is a build error. `Rules.cs` lists them all with their messages: the BOOT rules below, OPT001, DDD001 and DDD002 ([Result, value objects and one door per aggregate](docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md)) and CQS002 to CQS013 ([Use cases behind decorators](docs/decisions/2026-12-06-use-cases-behind-decorators.md)).
 
 | Rule | What it forbids |
 | --- | --- |
@@ -191,7 +191,7 @@ A new rule goes in `Rules.cs`, its analyzer, `AnalyzerReleases.Unshipped.md` and
 
 ### Web
 
-`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`list`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api`, `/auth` and `/signin-oidc` to the API URL that Aspire passes in `API_URL` with the browser's host. The web and the API share one origin and its session cookie. The root route reads the session (`/auth/user`) into the router's context, and the pages under the `signed-in` route send the page to sign in without one. A 401 does the same from any query or mutation, and the forms keep what was typed (`useDraft`). `DESIGN.md` has the tokens and the components.
+`apps/web` is a Vite SPA in Feature-Sliced Design layers, checked by Steiger: `app` (router, providers, styles), `pages` (`lists`, `list`, `flags`), `features` (`create-list`, `add-item`, `update-item`), `entities` (`list`: types, queries, `ItemRow`) and `shared` (`api`, `ui`, `lib`, `testing`). A layer imports only from the layers below it, through each slice's `index.ts`. TanStack Query holds the server state. Every mutation invalidates the `lists` queries. In development, Vite proxies `/api`, `/auth` and `/signin-oidc` to the API URL that Aspire passes in `API_URL` with the browser's host. The web and the API share one origin and its session cookie. The root route reads the session (`/auth/user`) into the router's context, and the pages under the `signed-in` route send the page to sign in without one. A 401 does the same from any query or mutation, and the forms keep what was typed (`useDraft`). `DESIGN.md` has the tokens and the components.
 
 ## 6. Runtime view
 
@@ -271,11 +271,11 @@ The API promises the telemetry in `observability/telemetry-catalog.json`: its me
 
 ### The pipeline
 
-`scripts/verify.mjs` defines every check as a step with an id and the steps it depends on. `CiPipeline.cs` asks it for the list (`--list`) and registers each step with `builder.Pipeline.AddStep` when the AppHost runs in publish mode, plus a `ci` step that depends on all of them. `aspire do ci` runs them in parallel along the dependencies; `aspire do <id>` runs one with what it needs; `node scripts/verify.mjs --step <id>` runs one step alone, and `node scripts/verify.mjs` runs them all in order with a summary. Each step appends its verdict and duration to `.verify/timings.jsonl`. Section 10 lists the steps.
+`scripts/verify.mjs` defines every check as a step with an id and the steps it depends on. `CiPipeline.cs` asks it for the list (`--list`) and registers each step with `builder.Pipeline.AddStep` when the AppHost runs in publish mode, plus a `commit-stage` and an `acceptance-stage` step that depend on the steps of their stage, and a `ci` step that depends on all of them. `aspire do ci` runs them in parallel along the dependencies; `aspire do <id>` runs one with what it needs; `node scripts/verify.mjs --step <id>` runs one step alone, and `node scripts/verify.mjs` runs them all in order with a summary. Each step appends its verdict and duration to `.verify/timings.jsonl`. Section 10 lists the steps.
 
 ### CI and project health
 
-`.github/workflows/ci.yml` runs `aspire do ci` with `CI` set on every pull request and push to `main`, in one job on Ubuntu with the tools of `mise.toml`, and uploads the reports, among them the SBOM and the scenarios' report.
+`.github/workflows/ci.yml` runs on every pull request and push to `main`, with `CI` set and the tools of `mise.toml`, in two jobs on Ubuntu: `commit` runs `aspire do commit-stage`, and `acceptance` runs `aspire do acceptance-stage` once it passed and uploads the reports, among them the SBOM and the scenarios' report (`docs/decisions/2026-12-06-ci-in-two-stages.md`).
 
 On a push to `main` that passed, two more jobs publish the site at `https://andonisan.github.io/bootstrap-2027/`. `pages-build`, with read access only, runs `scripts/site.mjs` on the health artifact of the same run: the board at `/health/`, `likec4 build` of `docs/architecture` at `/architecture/`, an EventCatalog build of `docs/catalog` at `/catalog/` (its links to the decisions point at GitHub, and a broken link fails the build), and at the root a dashboard that renders the pipeline, the signals, the model, the contracts, the decisions, the specifications and the SBOM from the build's data and embeds the LikeC4 views and the catalog. `pages-deploy` holds the Pages permissions and only deploys. `node scripts/site.mjs` builds the same site in `_site/` after `aspire do ci` (`docs/decisions/2026-12-05-public-site-on-pages.md`).
 
@@ -289,7 +289,7 @@ There is no deployment. For the DORA keys, a merge or push to `main` stands for 
 
 `.conductor/workflows/issue-loop.yaml` takes one issue through the stages `refine`, `propose`, `implement`, `verify`, `review-diff` and `retro`. Each stage but verify is an agent that follows its skill in `.agents/skills/` and ends with a done record that `scripts/loop/done.mjs` checks against `.agents/schemas/done.v1.json`. After each agent, a script step (`scripts/loop/read-done.mjs`) validates the record and the flow routes on its outcome. Verify is a script, `scripts/loop/verify.mjs`: `aspire do ci` with `CI` set, then `scripts/check-change.mjs` against the base, with no credential in the environment. A rejected review goes back to `implement` twice at most.
 
-`scripts/loop/run.mjs <issue>` runs it in three phases. `context.mjs` reads the issue with the person's `gh`. Conductor runs the agents without the tracker's credential, in the issue's worktree on `loop/<issue>`. `publish.mjs` prints what the done records propose and writes it only with `--apply`. Publishing refuses a branch that changes the loop, the CI pipeline or the thresholds.
+`scripts/loop/run.mjs <issue>` runs it in three phases. `context.mjs` reads the issue with the person's `gh`. Conductor runs the agents without the tracker's credential, in the issue's worktree on `loop/<issue>`. `publish.mjs` prints what the done records propose and writes it only with `--apply`. Publishing refuses a branch that changes the loop, the CI pipeline or `quality.config.json` (the `PROTECTED` list of `publish.mjs`).
 
 ### Questions about the code
 
@@ -301,20 +301,20 @@ Each decision is a file in `docs/decisions/` with frontmatter: its status, the s
 
 | Area | Decisions |
 | --- | --- |
-| Starting point | `start-from-scratch`, `decisions-with-frontmatter`, `architecture-in-arc42` |
-| Modules and boundaries | `modules-and-validation`, `context-map-declared-in-code`, `module-boundaries` (superseded), `boot003-integration-event-ownership`, `own-roslyn-analyzers` |
-| Messaging | `outbox-in-process`, `outbox-traces`, `notifications-under-chaos`, `mail-through-mailpit` |
-| Resilience | `postgresql-instead-of-sql-server`, `request-timeout-and-sql-limits` (superseded), `chaos-from-the-dashboard` |
+| Starting point | `start-from-scratch`, `decisions-with-frontmatter`, `architecture-in-arc42`, `practices-explain-the-why` |
+| Modules and boundaries | `results-and-a-domain-without-primitives`, `use-cases-behind-decorators`, `context-map-declared-in-code`, `boot003-integration-event-ownership`, `own-roslyn-analyzers`, and `modules-and-validation` and `module-boundaries` (superseded) |
+| Messaging | `outbox-in-process`, `outbox-traces`, `event-contracts-change-compatibly`, `notifications-under-chaos`, `mail-through-mailpit`, `a-circuit-breaker-around-smtp`, `due-date-notices-from-a-job` |
+| Resilience | `postgresql-instead-of-sql-server`, `idempotency-key-on-creating-posts`, `chaos-from-the-dashboard`, and `request-timeout-and-sql-limits` (superseded) |
 | Observability | `telemetry-tested-against-a-catalog`, `aspire-dashboard-is-enough`, `observability-ideas-from-estimations`, and `grafana-stack-opt-in` (superseded) |
-| Views of the code | `one-model-from-the-code`, `module-diagram-from-code`, `contracts-from-the-code`, `domain-glossaries` |
-| Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `executable-specifications-in-gherkin`, `anti-slop-layer`, `scanners-cli-or-container`, `sbom-and-license-policy` |
-| CI and health | `ci-on-github-actions`, `health-and-dora-without-deployment`, `modes-trend-and-ai-share`, `public-ready`, `public-site-on-pages` |
-| Security | `sign-in-through-a-bff` (2026-12-06) |
-| Feature flags | `feature-flags-in-code`, `flags-managed-from-a-screen` (2026-12-06) |
-| Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `e2e-with-playwright-test` |
+| Views of the code | `one-model-from-the-code`, `module-diagram-from-code`, `contracts-from-the-code`, `domain-glossaries`, `glossaries-against-the-code` |
+| Quality gates | `gates-without-baselines`, `skip-fails-in-ci`, `comments-expire`, `complexity-towards-seven`, `mutation-testing-in-ci`, `tests-on-microsoft-testing-platform`, `executable-specifications-in-gherkin`, `anti-slop-layer`, `scanners-cli-or-container`, `nuget-locked-and-mapped`, `sbom-and-license-policy` |
+| CI and health | `ci-in-two-stages`, `health-and-dora-without-deployment`, `modes-trend-and-ai-share`, `flakiness-and-branch-life-watched`, `public-ready`, `public-site-on-pages`, and `ci-on-github-actions` (superseded) |
+| Security | `sign-in-through-a-bff` |
+| Feature flags | `feature-flags-in-code`, `flags-managed-from-a-screen` |
+| Web | `vite-spa-instead-of-nextjs`, `fsd-checked-by-steiger`, `design-tokens-with-light-dark`, `no-effects-in-the-web`, `e2e-with-playwright-test` |
 | Agents | `issue-loop-on-conductor` |
 
-Each name is `docs/decisions/2026-12-05-<name>.md`.
+Each name is `docs/decisions/<date>-<name>.md`, and its frontmatter gives its status.
 
 ## 10. Quality requirements
 
@@ -348,24 +348,29 @@ Each scenario has the test that proves it. `docs/chaos.md` has the full table, w
 | `web-test` | Vitest with coverage, then the web floor in `quality.config.json` |
 | `web-build` | `vite build` |
 | `contrast` | The contrast table in `DESIGN.md` against `tokens.css` |
-| `api-restore` | `dotnet tool restore` and `dotnet restore` |
+| `api-restore` | `dotnet tool restore` and `dotnet restore` against the committed lock files (`--locked-mode`) |
+| `nuget` | The NuGet feeds are cleared and mapped, every project has a lock file, and every package is a library or a build package (`scripts/check-nuget.mjs`) |
 | `sonar-rules` | `sonar.globalconfig` is what `scripts/sonar-rules.mjs` writes, and no threshold in `SonarLint.xml` is higher than in the last commit |
 | `api-build` | Release build, warnings as errors, code style enforced, curated analyzers |
-| `test-unit` | Unit tests, with coverage |
+| `test-unit-small` | The small unit tests, without a database: the projects ending in `.UnitTests`, leaving out the tests marked `Size=medium` or `Size=large` |
+| `test-unit` | Every unit test with coverage, the database ones against one PostgreSQL container, emptied with Respawn |
 | `test-architecture` | Architecture tests |
 | `test-analyzers` | The tests of the repository's analyzers, BOOT001 to BOOT005 and the rest |
 | `test-functional` | Every `*.FunctionalTests` project in parallel against one PostgreSQL container (one database each) and one Mailpit container, with coverage |
 | `specs` | The Gherkin scenarios of `tests/Bootstrap.Specs` against one PostgreSQL and one Mailpit container of their own. A missing or pending step fails, and so does an `@ignore`d scenario. Reports in `.verify/specs/` |
 | `test-chaos` | The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own PostgreSQL |
 | `api-coverage` | Merges the coverage and checks a floor per assembly |
-| `complexity` | Every API method: cyclomatic complexity at most 15, CRAP at most 30 |
+| `complexity` | Every API method: cyclomatic complexity at most 10, CRAP at most 30 |
 | `duplication` | jscpd: no clone of 10 lines and 70 tokens in `src` or `apps/web/src` |
 | `comments` | No comment in TypeScript, JavaScript, CSS or the analyzers' own C# unless it starts with `until YYYY-MM-DD: reason`, at most 90 days ahead; no `#pragma warning disable` there, and no `[SuppressMessage]` without a `Justification` anywhere |
 | `markdown` | markdownlint, with one paragraph per line (a term entry of a `GLOSSARY.md` keeps its three lines) |
 | `modules-diagram` | `docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs` |
 | `model` | `docs/model/`, `docs/architecture/model.c4`, `docs/catalog/`, `docs/contracts/` and `GLOSSARY-MAP.md` are what `scripts/model.mjs` generates from the code and the glossaries, every module has a `GLOSSARY.md`, and the generated files pass `likec4 validate`, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI |
+| `glossary` | Report only: the terms of each `GLOSSARY.md` in the code, and the domain types in the glossary |
+| `flags` | Every release flag has a remove-by day, and none is past it (`scripts/check-flags.mjs`) |
 | `module-coupling` | Report only: the share of the commits on `main` that touch each module and another one too |
 | `decisions` | Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`) |
+| `practices` | A sheet in `docs/practices/` per accepted decision, with its parts and the rules, steps and decisions it cites (`scripts/check-practices.mjs`) |
 | `loop-lint` | The loop's own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill |
 | `loop-test` | `node --test` over the loop's scripts, the change checks, the decisions check, the model views, the coupling report, health, public-ready and the licence check, with fixture repositories, reports and a fixture model |
 | `change-checks` | No test lost by name, and no skip or `.only` added, against the merge base |
@@ -391,13 +396,13 @@ The thresholds only tighten. A coverage floor in `quality.config.json` lower tha
 
 | Risk or debt | Effect | Where it is recorded | What would fix it |
 | --- | --- | --- | --- |
-| More than one replica | Migrations at startup suit one instance. The outbox dispatchers already claim with `FOR UPDATE SKIP LOCKED`, so they don't publish a message twice | `outbox-in-process`, `modules-and-validation` | A migration job |
+| More than one replica | Migrations at startup suit one instance. The outbox dispatchers already claim with `FOR UPDATE SKIP LOCKED`, so they don't publish a message twice | `outbox-in-process`, `results-and-a-domain-without-primitives` | A migration job |
 | Deploy credentials in the API | Each module runs on its own role, but the API's configuration also has the deploy credentials, since it migrates and creates the roles on start | `postgresql-instead-of-sql-server` | The migrations and the roles in a deploy step |
 | The model knows the conventions | An event raised outside `Raise(new ...)`, a mapping outside a switch arm, or a side effect through an unknown sink is missing from the model. An endpoint's writes leave out updates and deletes | `one-model-from-the-code` | `ModelTraceTests` catches the runtime edges it misses |
 | Telemetry checked by hand | In `docs/chaos.md`, only the latency and the error log lines are asserted. The rest of the telemetry column was read in the test runs' logs | `docs/chaos.md` | Assertions on the spans in the chaos tests |
 | A handler bug retries | A handler that throws on every attempt for a reason other than its payload takes its eight attempts before it is given up | `notifications-under-chaos` | A list of exception types, which would drift |
 | The purge scans | No index covers `ProcessedAt`. The retention scans the tables once an hour | `notifications-under-chaos` | An index on `ProcessedAt` and `ExecuteDeleteAsync` |
-| Coupling without a threshold | Notifications has 6 commits on `main`, too few to tell a normal share of cross-module commits from a bad one | `postgresql-instead-of-sql-server` | A threshold once each module has a few dozen commits |
+| Coupling without a threshold | Notifications and Flags have too few commits on `main` to tell a normal share of cross-module commits from a bad one | `postgresql-instead-of-sql-server` | A threshold once each module has a few dozen commits |
 | DORA without floors | `main` has one week of merges and CI runs, so the DORA signals and the workflow's duration are reported but not gated | `health-and-dora-without-deployment`, `health-baseline.json` | Floors once `main` has a quarter of merges and CI runs |
 | Flag state cached per instance | A flag saved on one instance is read from its cache by another for up to 30 seconds. A database that cannot be read turns every ops and permission flag off | `flags-managed-from-a-screen` | A HybridCache second level with a backplane; the kill switch in configuration turns a flag off everywhere meanwhile |
 | Sessions in memory | The sessions are in the in-memory distributed cache: a restart signs everyone out, and a second instance would not know the first one's sessions | `sign-in-through-a-bff` | A shared `IDistributedCache` and Data Protection key ring |
