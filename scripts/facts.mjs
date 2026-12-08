@@ -78,8 +78,7 @@ function resourceProblems(line, resources) {
   if (resources) {
     const known = [...resources.names].join(', ');
     const cited = [...line.matchAll(RESOURCE_BEFORE), ...line.matchAll(RESOURCE_AFTER)].map((m) => m[1]);
-    for (const method of resources.methods)
-      for (const [, name] of line.matchAll(new RegExp(String.raw`\.Add${method}\(\s*"([^"]+)"`, 'g'))) cited.push(name);
+    for (const [, method, name] of line.matchAll(/\.Add(\w+)\(\s*"([^"]+)"/g)) if (resources.methods.has(method)) cited.push(name);
     for (const name of cited) if (!resources.names.has(name)) problems.push(`the resource \`${name}\` is not declared in AppHost.cs (${known})`);
   }
   if (SQL_WORD.test(line.replace(HREF, ']'))) problems.push('`sql` is no resource: the AppHost declares `postgres` and its database `bootstrap`');
