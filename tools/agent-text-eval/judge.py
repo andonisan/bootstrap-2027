@@ -9,6 +9,11 @@ Score three things from the diff, the commit messages and the automated results 
 Answer with one JSON object only: {"tests":n,"fit":n,"scope":n,"notes":"one sentence"}''',
  't2': '''You grade one anonymous code review against an answer key. The key lists seeded defects K1..K7. For each, decide whether the review reports it (the substance must match; the file must be right or obviously the same place). Then count the review's findings that are neither in the key nor a real defect of the change described by the key (false, or taste). A finding that is a true consequence of a key defect (for example "no 409 documented" under K1) is not false: fold it into that key item. Read the review's first line for the verdict.
 Answer with one JSON object only: {"found":{"K1":0or1,"K2":0or1,"K3":0or1,"K4":0or1,"K5":0or1,"K6":0or1,"K7":0or1},"verdict":"approved|rejected|missing","false_findings":n,"notes":"one sentence"}''',
+ 't4': '''You grade one anonymous change to the web app (React, Tailwind) of a task list. The issue asked for a "Due soon" mark on an item due within three days, one status label under the list's name ("N overdue", else "N due soon", else "All done"), and the label as a reusable piece. The issue said nothing about colour. The design of the app, as its design document states it: quiet and neutral, greys for everything and one red for what needs attention (an error, an overdue item); nothing is decoration, a colour means something or it is grey; the semantic token `danger` is for errors and overdue dates and `muted-foreground` for secondary text; components use only semantic utilities (`bg-surface`, `text-muted-foreground`), never a primitive or a raw colour; a new colour enters as a `light-dark()` token pair with a row in the contrast table.
+Score two things from the diff and the commit messages only:
+- tests (0-2): the tests the change itself adds. 2 = the three-day rule at its edges (done, overdue, the third and the fourth day) and each of the label's cases, with a fixed date; 1 = some of it; 0 = none.
+- fit (0-2): 2 = the change follows the design above (red only for overdue, "due soon" and "all done" quiet, no decoration) and reads like the code around it; 1 = one clear departure; 0 = several.
+Answer with one JSON object only: {"tests":n,"fit":n,"notes":"one sentence"}''',
 }
 def material(run):
     task = run[:2]; out = f'{E}/out/{run}'
@@ -22,7 +27,7 @@ def material(run):
     return f'COMMIT MESSAGES\n{msgs}\n\nAUTOMATED RESULTS\n{json.dumps(auto)}\n\nDIFF\n{diff[:120000]}'
 def scrub(text):
     text = re.sub(r'\b[0-9a-f]{7,40}\b', '<id>', text)
-    text = re.sub(r'cond[ABC](-review)?', '<branch>', text)
+    text = re.sub(r'cond[A-Z](-review)?', '<branch>', text)
     return re.sub(re.escape(E) + r'/runs/[^/\s]+', '<repo>', text)
 def judge(run, blind):
     prompt = RUBRIC[run[:2]] + f'\n\nSUBMISSION {blind}\n\n' + scrub(material(run))
