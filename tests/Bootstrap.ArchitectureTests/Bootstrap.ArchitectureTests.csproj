@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Description>Module boundaries, layering and the context map, as tests</Description>
     <TestSize>small</TestSize>
   </PropertyGroup>
 

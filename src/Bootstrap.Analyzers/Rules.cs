@@ -93,7 +93,7 @@ internal static class Rules
 
     public static readonly DiagnosticDescriptor NoDiscardOnResult = new(
         "CQS010",
-        "A switch over a Result names every case",
+        "A switch over a Result has an arm per case",
         "The switch over '{0}' has a discard or default arm; name the value, the Error and null instead, so a new case breaks the build",
         "Design",
         DiagnosticSeverity.Error,

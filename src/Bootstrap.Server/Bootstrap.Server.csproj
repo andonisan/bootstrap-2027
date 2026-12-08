@@ -3,6 +3,7 @@
   <!-- A Release build writes the OpenAPI document ASP.NET Core describes to obj/openapi/Bootstrap.Server.json.
        scripts/model.mjs copies it to docs/contracts/openapi.json, and its check fails when the two differ. -->
   <PropertyGroup>
+    <Description>The host: builds the app, lists the modules, migrates, seeds in Development, maps the endpoints; and the BFF (`Auth/`): sign-in with Keycloak, the sessions on the server, the cross-site check and the request guards</Description>
     <OpenApiGenerateDocumentsOnBuild Condition="'$(Configuration)' != 'Release'">false</OpenApiGenerateDocumentsOnBuild>
     <OpenApiDocumentsDirectory>$(BaseIntermediateOutputPath)openapi</OpenApiDocumentsDirectory>
     <OpenApiGenerateDocumentsOptions>--openapi-version OpenApi3_1</OpenApiGenerateDocumentsOptions>

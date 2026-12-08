@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>Shared by every module: `IModule`, `Result&lt;T&gt;` and its closed `Error` (`Results/`), entities, aggregate roots with their domain events and value objects (`Domain/`), the outbox, the inbox and the dispatcher (`Messaging/`), the module connections and their PostgreSQL roles, the value-object conventions and the per-aggregate concurrency check (`Persistence/`), the validation filter, `ToHttp` and the traced ProblemDetails (`Http/`), the request timeout, the chaos switch (`Chaos/`), the permissions and their policies (`Authorization/`), the rate limits (`RateLimiting/`) and the `ContextRelationship` attribute (`Modules/`)</Description>
+  </PropertyGroup>
+
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />

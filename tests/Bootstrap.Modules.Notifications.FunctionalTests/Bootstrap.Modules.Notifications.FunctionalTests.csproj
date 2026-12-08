@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Description>Todos changes through the API end in one mail in a real Mailpit, and a redelivered event in none</Description>
     <TestSize>medium</TestSize>
   </PropertyGroup>
 

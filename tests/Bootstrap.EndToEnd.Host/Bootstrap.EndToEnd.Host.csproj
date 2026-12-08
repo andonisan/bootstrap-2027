@@ -2,6 +2,7 @@
 
   <!-- A console app, not a test project: it starts the AppHost for the Playwright tests in apps/web/e2e. -->
   <PropertyGroup>
+    <Description>A console app that starts the AppHost with Aspire.Hosting.Testing for the Playwright tests in `apps/web/e2e/`</Description>
     <TestSize>large</TestSize>
     <IsTestProject>false</IsTestProject>
     <UseMicrosoftTestingPlatformRunner>false</UseMicrosoftTestingPlatformRunner>

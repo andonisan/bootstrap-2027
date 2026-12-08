@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Description>The analyzers, run on small sources</Description>
     <TestSize>small</TestSize>
   </PropertyGroup>
 

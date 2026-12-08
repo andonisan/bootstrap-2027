@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Description>The flags' admin API against a real PostgreSQL: the permission, the 409 with the current flag, the audit, the kill switch over a stored state and the audience by role, user and share</Description>
     <TestSize>medium</TestSize>
   </PropertyGroup>
 

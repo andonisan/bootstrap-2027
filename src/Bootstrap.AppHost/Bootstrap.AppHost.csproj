@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Description>The Aspire AppHost: PostgreSQL, Mailpit, Keycloak with the development realm of `Realms/`, the API and the web for `aspire start`, with a PostgreSQL role per module, and the `aspire do ci` steps (`CiPipeline.cs`)</Description>
     <OutputType>Exe</OutputType>
     <AspireUseCliBundle>true</AspireUseCliBundle>
     <UserSecretsId>bootstrap-apphost</UserSecretsId>

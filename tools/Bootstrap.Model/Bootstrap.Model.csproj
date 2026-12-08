@@ -3,6 +3,7 @@
   <!-- Reads the solution with Roslyn (through MSBuild, so the compilation is the build's) and writes the code facts of
        docs/model/model.json. scripts/model.mjs runs it; docs/decisions/2026-12-05-one-model-from-the-code.md says why. -->
   <PropertyGroup>
+    <Description>The model extractor: reads the solution with Roslyn through MSBuild and writes the code facts that `scripts/model.mjs` turns into `docs/model/model.json`</Description>
     <OutputType>Exe</OutputType>
     <RootNamespace>Bootstrap.Model</RootNamespace>
     <IsPackable>false</IsPackable>

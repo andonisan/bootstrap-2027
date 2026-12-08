@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
+  <PropertyGroup>
+    <Description>The integration events Todos publishes: `Assignment`, `Completion`</Description>
+  </PropertyGroup>
+
   <!-- The integration events Todos publishes: the only Todos project another module may reference. -->
   <ItemGroup>
     <ProjectReference Include="../../../Bootstrap.BuildingBlocks/Bootstrap.BuildingBlocks.csproj" />

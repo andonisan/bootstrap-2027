@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <Description>The module's HTTP API against a real PostgreSQL, the module roles, and a real trace compared with the model</Description>
     <TestSize>medium</TestSize>
   </PropertyGroup>
 

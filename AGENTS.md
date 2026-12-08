@@ -25,6 +25,7 @@ node scripts/verify.mjs --step sbom     # the CycloneDX SBOM in .verify/sbom/, a
 E2E_BASE_URL=<web url> E2E_MAILPIT_URL=<mailpit http url> pnpm --filter @bootstrap/web exec playwright test   # the e2e tests against a running app
 node scripts/sonar-rules.mjs            # rewrite sonar.globalconfig after changing its rules or the package
 node scripts/modules-diagram.mjs        # rewrite docs/modules.mmd and its copy in ARCHITECTURE.md after changing projects or the AppHost
+node scripts/architecture-tables.mjs    # rewrite ARCHITECTURE.md's tables of projects, analyzers, resources, decisions and checks from their sources
 node scripts/model.mjs                  # extract the model from the code and rewrite docs/model, docs/architecture/model.c4, docs/catalog, docs/contracts and GLOSSARY-MAP.md
 node scripts/model.mjs --check          # the same into a temporary folder, validated, and a failure on any difference
 node scripts/ask.mjs flow <event | route>       # what an endpoint or event sets off, each step with its file and line

@@ -324,60 +324,60 @@ function recordTiming(id, result, ms) {
 }
 
 const STEPS = [
-  { id: 'install', name: 'pnpm install (frozen lockfile)', run: () => verdict(pnpm('install', '--frozen-lockfile')) },
+  { id: 'install', name: 'pnpm install (frozen lockfile)', description: '`pnpm install --frozen-lockfile`', run: () => verdict(pnpm('install', '--frozen-lockfile')) },
 
-  { id: 'web-lint', name: 'web: lint and format (Biome)', dependsOn: ['install'], run: () => verdict(web('biome', 'check', '.')) },
-  { id: 'web-typecheck', name: 'web: typecheck', dependsOn: ['install'], run: () => verdict(web('tsc', '--noEmit', '-p', 'tsconfig.json')) },
-  { id: 'web-fsd', name: 'web: FSD layers (Steiger)', dependsOn: ['install'], run: () => verdict(web('steiger', './src')) },
+  { id: 'web-lint', name: 'web: lint and format (Biome)', description: 'Biome: lint, format, cognitive complexity at most 15', dependsOn: ['install'], run: () => verdict(web('biome', 'check', '.')) },
+  { id: 'web-typecheck', name: 'web: typecheck', description: '`tsc --noEmit`', dependsOn: ['install'], run: () => verdict(web('tsc', '--noEmit', '-p', 'tsconfig.json')) },
+  { id: 'web-fsd', name: 'web: FSD layers (Steiger)', description: 'Steiger: FSD layers and public APIs', dependsOn: ['install'], run: () => verdict(web('steiger', './src')) },
   {
-    id: 'web-test', name: 'web: tests with a coverage floor (Vitest)', dependsOn: ['install'],
+    id: 'web-test', name: 'web: tests with a coverage floor (Vitest)', description: 'Vitest with coverage, then the web floor in `quality.config.json`', dependsOn: ['install'],
     run: () => verdict(all(
       () => web('vitest', 'run', '--coverage'),
       () => run('node', ['scripts/check-coverage.mjs', '--web', 'apps/web/coverage/cobertura-coverage.xml']),
     )),
   },
-  { id: 'web-build', name: 'web: build (Vite)', dependsOn: ['install'], run: () => verdict(web('vite', 'build')) },
-  { id: 'contrast', name: 'design: token contrast matches DESIGN.md', run: () => verdict(run('node', ['scripts/check-contrast.mjs'])) },
+  { id: 'web-build', name: 'web: build (Vite)', description: '`vite build`', dependsOn: ['install'], run: () => verdict(web('vite', 'build')) },
+  { id: 'contrast', name: 'design: token contrast matches DESIGN.md', description: 'The contrast table in `DESIGN.md` against `tokens.css`', run: () => verdict(run('node', ['scripts/check-contrast.mjs'])) },
 
   {
-    id: 'api-restore', name: 'api: tool restore and restore against the committed lock files (--locked-mode)',
+    id: 'api-restore', name: 'api: tool restore and restore against the committed lock files (--locked-mode)', description: '`dotnet tool restore` and `dotnet restore` against the committed lock files (`--locked-mode`)',
     run: () => verdict(all(() => dotnet('tool', 'restore'), () => dotnet('restore', 'Bootstrap.slnx', '--locked-mode'))),
   },
-  { id: 'nuget', name: 'nuget: feeds cleared and mapped, a lock file per project, every package a library or a build package', run: () => verdict(run('node', ['scripts/check-nuget.mjs'])) },
-  { id: 'sonar-rules', name: 'api: Sonar rule list is current', dependsOn: ['api-restore'], run: () => verdict(run('node', ['scripts/sonar-rules.mjs', '--check'])) },
+  { id: 'nuget', name: 'nuget: feeds cleared and mapped, a lock file per project, every package a library or a build package', description: 'The NuGet feeds are cleared and mapped, every project has a lock file, and every package is a library or a build package (`scripts/check-nuget.mjs`)', run: () => verdict(run('node', ['scripts/check-nuget.mjs'])) },
+  { id: 'sonar-rules', name: 'api: Sonar rule list is current', description: '`sonar.globalconfig` is what `scripts/sonar-rules.mjs` writes, and no threshold in `SonarLint.xml` is higher than in the last commit', dependsOn: ['api-restore'], run: () => verdict(run('node', ['scripts/sonar-rules.mjs', '--check'])) },
   {
-    id: 'api-build', name: 'api: build (Release, warnings as errors, code style)', dependsOn: ['api-restore'],
+    id: 'api-build', name: 'api: build (Release, warnings as errors, code style)', description: 'Release build, warnings as errors, code style enforced, curated analyzers', dependsOn: ['api-restore'],
     run: () => verdict(dotnet('build', 'Bootstrap.slnx', '--no-restore', '-c', 'Release',
       '-p:TreatWarningsAsErrors=true', '-p:EnforceCodeStyleInBuild=true')),
   },
-  { id: 'test-unit-small', name: 'api: the small unit tests, without a database (Size=medium and Size=large left out)', dependsOn: ['api-build'], run: smallTests },
+  { id: 'test-unit-small', name: 'api: the small unit tests, without a database (Size=medium and Size=large left out)', description: 'The small unit tests, without a database: the projects ending in `.UnitTests`, leaving out the tests marked `Size=medium` or `Size=large`', dependsOn: ['api-build'], run: smallTests },
   {
-    id: 'test-unit', name: 'api: unit tests (the database ones on one PostgreSQL container, emptied with Respawn)', dependsOn: ['api-build'],
+    id: 'test-unit', name: 'api: unit tests (the database ones on one PostgreSQL container, emptied with Respawn)', description: 'Every unit test with coverage, the database ones against one PostgreSQL container, emptied with Respawn', dependsOn: ['api-build'],
     run: () => containers
       ? withPostgres((server) => verdict(all(...testProjects('.UnitTests').map((project) =>
         () => dotnetTest(project, { ...process.env, BOOTSTRAP_TEST_CONNECTION: server })))))
       : noContainers,
   },
   {
-    id: 'test-architecture', name: 'api: architecture tests', dependsOn: ['api-build'],
+    id: 'test-architecture', name: 'api: architecture tests', description: 'Architecture tests', dependsOn: ['api-build'],
     run: () => verdict(all(...testProjects('.ArchitectureTests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
   {
-    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS013)', dependsOn: ['api-build'],
+    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS013)', description: 'The tests of the repository\'s analyzers, BOOT001 to BOOT005 and the rest', dependsOn: ['api-build'],
     run: () => verdict(all(...testProjects('.Analyzers.Tests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
-  { id: 'test-functional', name: 'api: functional tests (one PostgreSQL and one Mailpit container)', dependsOn: ['api-build'], run: functionalTests },
-  { id: 'specs', name: 'specs: the Gherkin scenarios of tests/Bootstrap.Specs (Reqnroll, one PostgreSQL and one Mailpit)', dependsOn: ['api-build'], run: specs },
+  { id: 'test-functional', name: 'api: functional tests (one PostgreSQL and one Mailpit container)', description: 'Every `*.FunctionalTests` project in parallel against one PostgreSQL container (one database each) and one Mailpit container, with coverage', dependsOn: ['api-build'], run: functionalTests },
+  { id: 'specs', name: 'specs: the Gherkin scenarios of tests/Bootstrap.Specs (Reqnroll, one PostgreSQL and one Mailpit)', description: 'The Gherkin scenarios of `tests/Bootstrap.Specs` against one PostgreSQL and one Mailpit container of their own. A missing or pending step fails, and so does an `@ignore`d scenario. Reports in `.verify/specs/`', dependsOn: ['api-build'], run: specs },
   {
-    id: 'test-chaos', name: 'api: chaos cases against the app Aspire starts (docs/chaos.md)', dependsOn: ['api-build'],
+    id: 'test-chaos', name: 'api: chaos cases against the app Aspire starts (docs/chaos.md)', description: 'The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own PostgreSQL', dependsOn: ['api-build'],
     run: () => containers
       ? verdict(run('dotnet', ['test', '--project', 'tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj', '--no-build', '-c', 'Release'], { env: OWN_APPHOST }))
       : noContainers,
   },
   {
-    id: 'api-coverage', name: 'api: coverage floors (merged)', dependsOn: ['test-unit', 'test-functional'],
+    id: 'api-coverage', name: 'api: coverage floors (merged)', description: 'Merges the coverage and checks a floor per assembly', dependsOn: ['test-unit', 'test-functional'],
     run: () => functionalWasSkipped() ?? verdict(all(
       async () => rmSync(dirname(MERGED), { recursive: true, force: true }) ?? true,
       () => dotnet('tool', 'run', 'reportgenerator', `-reports:${COVERAGE}/*/*.cobertura*.xml`,
@@ -386,89 +386,91 @@ const STEPS = [
     )),
   },
   {
-    id: 'complexity', name: 'api: complexity gate (CC <= 10, CRAP <= 30)', dependsOn: ['api-coverage'],
+    id: 'complexity', name: 'api: complexity gate (CC <= 10, CRAP <= 30)', description: 'Every API method: cyclomatic complexity at most 10, CRAP at most 30', dependsOn: ['api-coverage'],
     run: () => functionalWasSkipped() ?? verdict(run('node', ['scripts/check-complexity.mjs', MERGED])),
   },
 
-  { id: 'duplication', name: 'duplication gate (jscpd)', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'jscpd', '-c', '.jscpd.json', 'src', 'apps/web/src')) },
-  { id: 'comments', name: 'comments: none without its expiry day (TypeScript, JavaScript, CSS, the analyzers)', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
-  { id: 'markdown', name: 'Markdown lint', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
-  { id: 'modules-diagram', name: 'module diagram matches the code', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
+  { id: 'duplication', name: 'duplication gate (jscpd)', description: 'jscpd: no clone of 10 lines and 70 tokens in `src` or `apps/web/src`', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'jscpd', '-c', '.jscpd.json', 'src', 'apps/web/src')) },
+  { id: 'comments', name: 'comments: none without its expiry day (TypeScript, JavaScript, CSS, the analyzers)', description: 'No comment in TypeScript, JavaScript, CSS or the analyzers\' own C# unless it starts with `until YYYY-MM-DD: reason`, at most 90 days ahead; no `#pragma warning disable` there, and no `[SuppressMessage]` without a `Justification` anywhere', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
+  { id: 'markdown', name: 'Markdown lint', description: 'markdownlint, with one paragraph per line (a term entry of a `GLOSSARY.md` keeps its three lines)', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
+  { id: 'modules-diagram', name: 'module diagram matches the code', description: '`docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs`', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
+  { id: 'architecture-tables', name: 'the generated tables of ARCHITECTURE.md match their sources', description: 'The projects, the analyzers, the deployment resources, the decisions and these checks in `ARCHITECTURE.md` are what `scripts/architecture-tables.mjs` generates from `Bootstrap.slnx` and each project\'s `Description`, `Rules.cs` and the analyzer release files, `docs/model/model.json`, the decisions\' frontmatter and `node scripts/verify.mjs --list`', run: () => verdict(run('node', ['scripts/architecture-tables.mjs', '--check'])) },
   {
-    id: 'model', name: 'model: docs/model, the LikeC4 model, the event catalog, the contracts and GLOSSARY-MAP.md match the code', dependsOn: ['api-build', 'install'],
+    id: 'model', name: 'model: docs/model, the LikeC4 model, the event catalog, the contracts and GLOSSARY-MAP.md match the code', description: '`docs/model/`, `docs/architecture/model.c4`, `docs/catalog/`, `docs/contracts/` and `GLOSSARY-MAP.md` are what `scripts/model.mjs` generates from the code and the glossaries, every module has a `GLOSSARY.md`, and the generated files pass `likec4 validate`, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI', dependsOn: ['api-build', 'install'],
     run: () => verdict(run('node', ['scripts/model.mjs', '--check', '--no-build'])),
   },
-  { id: 'glossary', name: 'glossaries: the terms of each GLOSSARY.md in the code, and the domain types in the glossary (report only)', mode: 'report', run: () => verdict(run('node', ['scripts/check-glossary.mjs', '--report'])) },
-  { id: 'flags', name: 'feature flags: each release flag has a remove-by day, and none is past it', run: () => verdict(run('node', ['scripts/check-flags.mjs'])) },
-  { id: 'module-coupling', name: 'modules: commits that touch more than one module (report only)', mode: 'report', run: () => verdict(run('node', ['scripts/check-module-coupling.mjs'])) },
-  { id: 'decisions', name: 'decisions: frontmatter, enforcing steps and scopes', run: () => verdict(run('node', ['scripts/check-decisions.mjs'])) },
-  { id: 'practices', name: 'practices: a sheet per accepted decision, with its parts and the rules, steps and decisions it cites', run: () => verdict(run('node', ['scripts/check-practices.mjs'])) },
-  { id: 'loop-lint', name: 'loop: flow, skills, schemas and workflow files lint', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
+  { id: 'glossary', name: 'glossaries: the terms of each GLOSSARY.md in the code, and the domain types in the glossary (report only)', description: 'Report only: the terms of each `GLOSSARY.md` in the code, and the domain types in the glossary', mode: 'report', run: () => verdict(run('node', ['scripts/check-glossary.mjs', '--report'])) },
+  { id: 'flags', name: 'feature flags: each release flag has a remove-by day, and none is past it', description: 'A release flag without a remove-by day, or a flag past its day, fails (`scripts/check-flags.mjs`)', run: () => verdict(run('node', ['scripts/check-flags.mjs'])) },
+  { id: 'module-coupling', name: 'modules: commits that touch more than one module (report only)', description: 'Report only: the share of the commits on `main` that touch each module and another one too', mode: 'report', run: () => verdict(run('node', ['scripts/check-module-coupling.mjs'])) },
+  { id: 'decisions', name: 'decisions: frontmatter, enforcing steps and scopes', description: 'Every decision in `docs/decisions/` has valid frontmatter: its id and date match the file name, its title is the H1, every step in `enforced-by` exists (or `unenforced-reason` says why none does), every `scope` glob matches a tracked file, and `supersedes` and `superseded-by` agree (`scripts/check-decisions.mjs`); an accepted decision cites only steps that exist, resources the AppHost declares and the pinned version of a package, and names SQL Server only if it supersedes another (`scripts/facts.mjs`)', run: () => verdict(run('node', ['scripts/check-decisions.mjs'])) },
+  { id: 'practices', name: 'practices: a sheet per accepted decision, with its parts and the rules, steps and decisions it cites', description: 'A sheet in `docs/practices/` per accepted decision, with its parts and the rules, steps and decisions it cites (`scripts/check-practices.mjs`), and the same facts as an accepted decision (`scripts/facts.mjs`)', run: () => verdict(run('node', ['scripts/check-practices.mjs'])) },
+  { id: 'loop-lint', name: 'loop: flow, skills, schemas and workflow files lint', description: 'The loop\'s own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor, a slash command per skill', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
   {
-    id: 'loop-test', name: 'tests of the loop, change-check, decisions, practices, flags, health, public-ready and site scripts',
+    id: 'loop-test', name: 'tests of the scripts (node --test over scripts/**/*.test.mjs)', description: '`node --test` over every `scripts/**/*.test.mjs`: the loop, the change checks, the decisions, practices and facts checks, the comments, the model views, the coupling report, the flags, the glossaries, health, nuget, public-ready, the site and the licence check, with fixture repositories, reports and a fixture model',
     run: () => has('check-jsonschema') ? verdict(run('node', ['--test', 'scripts/**/*.test.mjs'])) : [SKIP, 'no check-jsonschema on the PATH: run mise install'],
   },
   {
-    id: 'change-checks', name: 'change: no test lost or skipped against the base',
+    id: 'change-checks', name: 'change: no test lost or skipped against the base', description: 'No test lost by name, and no skip or `.only` added, against the merge base',
     run: () => exitStep('node', ['scripts/check-change.mjs', '--base', changeBase(), '--only', 'tests-lost-or-skipped'], 2, 'check-change could not read the change against its base'),
   },
-  { id: 'pr-template', name: 'pull request template sections', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
+  { id: 'pr-template', name: 'pull request template sections', description: '`.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks)', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
 
-  { id: 'slopwatch', name: 'anti-slop: .NET shortcuts (slopwatch, empty baseline)', dependsOn: ['api-restore'], run: slopwatch },
-  { id: 'aislop', name: 'anti-slop: ai-slop patterns (aislop)', run: () => npx([NPX.aislop, 'ci', '.', '--human'], { env: NO_TELEMETRY }) },
-  { id: 'prose', name: 'anti-slop: prose in the docs (Vale, ai-tells)', run: prose },
-  { id: 'slopcheck', name: 'anti-slop: package names in docs and config (slopcheck)', run: () => npx([NPX.slopcheck, ...tracked('*.md', '*.yml', '*.yaml', '*.json', ':!pnpm-lock.yaml')]) },
+  { id: 'slopwatch', name: 'anti-slop: .NET shortcuts (slopwatch, empty baseline)', description: 'dotnet-slopwatch over the C# and MSBuild files, with an empty baseline', dependsOn: ['api-restore'], run: slopwatch },
+  { id: 'aislop', name: 'anti-slop: ai-slop patterns (aislop)', description: 'aislop\'s `ai-slop` engine over the repository (`.aislop/config.yml`)', run: () => npx([NPX.aislop, 'ci', '.', '--human'], { env: NO_TELEMETRY }) },
+  { id: 'prose', name: 'anti-slop: prose in the docs (Vale, ai-tells)', description: 'Vale with vale-ai-tells over the Markdown docs (`.vale.ini`)', run: prose },
+  { id: 'slopcheck', name: 'anti-slop: package names in docs and config (slopcheck)', description: 'Every package that a doc or config installs exists on npm', run: () => npx([NPX.slopcheck, ...tracked('*.md', '*.yml', '*.yaml', '*.json', ':!pnpm-lock.yaml')]) },
   {
-    id: 'ai-guard', name: 'anti-slop: web code patterns (ai-guard)',
+    id: 'ai-guard', name: 'anti-slop: web code patterns (ai-guard)', description: 'eslint-plugin-ai-guard\'s CLI over `apps/web`, failing on high',
     run: () => npx([...NPX.aiGuard.flatMap((pkg) => ['-p', pkg]), 'ai-guard', 'run', '--fail-on', 'high'], { cwd: join(stagedTree(), 'apps/web') }),
   },
   {
-    id: 'mutation-api', name: 'mutation testing (Stryker.NET on Todos, the outbox, Notifications and Flags)', dependsOn: ['test-unit'],
+    id: 'mutation-api', name: 'mutation testing (Stryker.NET on Todos, the outbox, Notifications and Flags)', description: 'Stryker.NET on the Todos domain, the outbox in BuildingBlocks, the Notifications domain and handler, and the Flags domain, its view and its definitions provider (`tests/Bootstrap.UnitTests/stryker-*.json`), one after the other, each with its break threshold, as many mutants at once as the machine has cores, built in a configuration of their own (`Mutation`) so they never write the Release output other steps run from', dependsOn: ['test-unit'],
     run: () => containers ? verdict(all(...Object.entries(STRYKER_NET).map(([out, config]) => strykerNet(config, out)))) : noContainers,
   },
-  { id: 'mutation-web', name: 'mutation testing (StrykerJS on the web)', dependsOn: ['web-test'], run: () => verdict(strykerJs()) },
+  { id: 'mutation-web', name: 'mutation testing (StrykerJS on the web)', description: 'StrykerJS on the web (`apps/web/stryker.config.json`), with its break threshold, after `web-test` and alongside the API steps', dependsOn: ['web-test'], run: () => verdict(strykerJs()) },
 
-  { id: 'e2e', name: 'e2e: Playwright and axe against the app Aspire starts, the web built by web-build', dependsOn: ['install', 'api-build', 'web-build'], run: e2e },
+  { id: 'e2e', name: 'e2e: Playwright and axe against the app Aspire starts, the web built by web-build', description: 'Playwright and axe (`apps/web/e2e/`) against the AppHost that `tests/Bootstrap.EndToEnd.Host` starts and stops', dependsOn: ['install', 'api-build', 'web-build'], run: e2e },
 
   {
-    id: 'health', name: 'project health against health-baseline.json (scripts/health.mjs)',
+    id: 'health', name: 'project health against health-baseline.json (scripts/health.mjs)', description: 'Every signal of `scripts/health.mjs` against its floor in `health-baseline.json`, which only tightens; writes `docs/health/health.json` and the board',
     dependsOn: ['install', 'api-restore', 'web-test', 'api-coverage', 'complexity', 'duplication', 'mutation-api', 'mutation-web'],
     run: () => exitStep('node', ['scripts/health.mjs'], 3, 'a signal with a floor could not be measured; its reason is in the list above'),
   },
 
   {
-    id: 'semgrep', name: 'security: Semgrep',
+    id: 'semgrep', name: 'security: Semgrep', description: 'Semgrep over the code with the default, C#, TypeScript and React rules; the CLI when installed (`mise install`), else its container',
     run: () => scanner('semgrep', IMAGES.semgrep, (dir) => ['scan', '--error', '--metrics=off', '--disable-version-check',
       '--config', 'p/default', '--config', 'p/csharp', '--config', 'p/typescript', '--config', 'p/react', dir]),
   },
   {
-    id: 'gitleaks', name: 'security: secrets (gitleaks)',
+    id: 'gitleaks', name: 'security: secrets (gitleaks)', description: 'gitleaks over the working tree for secrets; the CLI when installed (`mise install`), else its container',
     run: () => scanner('gitleaks', IMAGES.gitleaks, (dir) => ['dir', dir, '--no-banner', '--redact']),
   },
   {
-    id: 'trivy', name: 'security: dependencies and misconfiguration (Trivy)',
+    id: 'trivy', name: 'security: dependencies and misconfiguration (Trivy)', description: 'Trivy over the dependencies, the misconfiguration and the secrets, failing on high and critical; the CLI when installed (`mise install`), else its container',
     run: () => scanner('trivy', IMAGES.trivy, (dir) => ['fs', '--scanners', 'vuln,misconfig,secret', '--severity', 'HIGH,CRITICAL',
       '--exit-code', '1', '--quiet', dir]),
   },
   {
-    id: 'sbom', name: 'supply chain: CycloneDX SBOM and licences against license-policy.json (Trivy)', dependsOn: ['install', 'api-restore'],
+    id: 'sbom', name: 'supply chain: CycloneDX SBOM and licences against license-policy.json (Trivy)', description: 'Trivy writes a CycloneDX SBOM of every NuGet and npm package to `.verify/sbom/`, and `scripts/check-licenses.mjs` checks each licence against `license-policy.json`: permissive or MPL-2.0, or an exception with its reason', dependsOn: ['install', 'api-restore'],
     run: sbom,
   },
   {
-    id: 'public-ready', name: 'public-ready: license, names, identities and secrets in the whole git history',
+    id: 'public-ready', name: 'public-ready: license, names, identities and secrets in the whole git history', description: 'A license, a README line about it, none of the names of `scripts/public-ready/config.json` in the tree, its paths or the commit messages, and gitleaks over every commit of every ref',
     run: () => exitStep('node', ['scripts/check-public-ready.mjs', '--identities'], 3, 'no gitleaks CLI and no container runtime to run its image'),
   },
 ];
 
 const COMMIT_STAGE = new Set(['install', 'web-lint', 'web-typecheck', 'web-fsd', 'web-test', 'web-build', 'contrast', 'api-restore', 'nuget',
   'sonar-rules', 'api-build', 'test-unit-small', 'test-architecture', 'test-analyzers', 'duplication', 'comments', 'markdown',
-  'modules-diagram', 'flags', 'glossary', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template',
+  'modules-diagram', 'architecture-tables', 'flags', 'glossary', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template',
   'slopwatch', 'prose', 'slopcheck', 'ai-guard', 'gitleaks']);
 
 for (const step of STEPS) {
   step.dependsOn ??= [];
   step.mode ??= 'blocking';
   step.stage = COMMIT_STAGE.has(step.id) ? 'commit' : 'acceptance';
+  if (!step.description) throw new Error(`verify.mjs: the step ${step.id} has no description; ARCHITECTURE.md's table of checks shows it`);
 }
 for (const step of STEPS.filter((s) => s.stage === 'commit'))
   for (const id of step.dependsOn)
@@ -477,7 +479,7 @@ for (const step of STEPS.filter((s) => s.stage === 'commit'))
 const argv = process.argv.slice(2);
 
 if (argv.includes('--list')) {
-  console.log(JSON.stringify(STEPS.map(({ id, name, dependsOn, mode, stage }) => ({ id, name, dependsOn, mode, stage }))));
+  console.log(JSON.stringify(STEPS.map(({ id, name, description, dependsOn, mode, stage }) => ({ id, name, description, dependsOn, mode, stage }))));
   process.exit(0);
 }
 
