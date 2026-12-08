@@ -5,13 +5,11 @@ Bootstrap: task lists (`Todos`) whose changes notify people by mail through an o
 ## Check a change
 
 ```bash
-mise install                            # the tools, pinned in mise.toml
-node scripts/verify.mjs --list          # every check, with its stage and what it needs
-node scripts/verify.mjs --step <step>   # one check; the database ones start their own containers
+node scripts/verify.mjs --step <step>   # one check, with its reason; an unknown step lists them all
 aspire do ci                            # every check; green before a change is done
 ```
 
-A failing check names its rule or its file. Fix the code, never the check: a threshold, a floor or a baseline is never loosened.
+A failing check names its rule or its file; a missing tool says so, and `mise install` brings it. Without a terminal `aspire do ci` prints only its exit code; `node scripts/verify.mjs` prints each verdict. Fix the code, never the check: a threshold, a floor or a baseline is never loosened.
 
 ## What no check holds
 
