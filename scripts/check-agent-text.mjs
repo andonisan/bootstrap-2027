@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HELP = `The text an agent reads cites only what exists, and stays within its budget.
@@ -21,6 +21,7 @@ const FENCE = /^```[^\n]*\n([\s\S]*?)^```/gm;
 const CODE = /`([^`\n]+)`/g;
 const STEP = /(?:--step\s+|aspire do\s+)(<step>|[a-z0-9][a-z0-9-]*)/g;
 const RULE = /\b(?:BOOT|CQS|DDD|OPT)\d{3}\b/g;
+const LINK = /\]\(([^)\s#]+)(?:#[^)]*)?\)/g;
 const NOT_A_PATH = /[\s{}$=()|"']|^-|^https?:|\.\.\./;
 
 const git = (root, ...args) => {
@@ -48,6 +49,12 @@ export function textProblems({ file, text, tracked, steps, rules }) {
   for (const path of new Set(citedPaths(text, roots))) {
     const pattern = toPattern(path.replace(/\/$/, '/'));
     if (!tracked.some((candidate) => pattern.test(candidate))) problems.push(`${file}: \`${path}\` matches no tracked file`);
+  }
+  for (const [, target] of text.replace(FENCE, '').matchAll(LINK)) {
+    if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+    const path = posix.normalize(posix.join(posix.dirname(file), target)).replace(/\/$/, '');
+    if (UNTRACKED.test(`${path}/`) || path.startsWith('..')) continue;
+    if (!tracked.some((candidate) => candidate === path || candidate.startsWith(`${path}/`))) problems.push(`${file}: the link to ${target} leads to no tracked file`);
   }
   const code = [...[...text.matchAll(FENCE)].map(([, block]) => block.replace(/\s#.*$/gm, '')), ...[...text.replace(FENCE, '').matchAll(CODE)].map(([, span]) => span)].join('\n');
   for (const [, step] of code.matchAll(STEP))

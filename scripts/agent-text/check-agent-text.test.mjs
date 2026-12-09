@@ -41,3 +41,9 @@ test('a budget only shrinks', () => {
   assert.match(looserBudgets({ 'AGENTS.md': 1100 }, { 'AGENTS.md': 1000 })[0], /was 1000 bytes in HEAD and is 1100/);
   assert.match(looserBudgets({}, { 'AGENTS.md': 1000 })[0], /is gone/);
 });
+
+test('a link is followed from its file, to a file or a folder, and a dead one fails', () => {
+  const at = (file, text) => textProblems({ ...input(text), file });
+  assert.deepEqual(at('docs/decisions/2026-12-05-a.md', '[the check](../../scripts/verify.mjs#L3), [Todos](../../src/Modules/Todos/) and [a site](https://example.test/x.md)'), []);
+  assert.deepEqual(at('AGENTS.md', '[The skill](.agents/skills/add-a-slice/SKILL.md) adds one.'), ['AGENTS.md: the link to .agents/skills/add-a-slice/SKILL.md leads to no tracked file']);
+});
