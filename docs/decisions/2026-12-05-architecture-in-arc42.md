@@ -1,17 +1,19 @@
 ---
 id: architecture-in-arc42
 title: "ARCHITECTURE.md moves to the arc42 sections and links the generated views"
-status: accepted
+status: superseded
 date: 2026-12-05
 supersedes: []
-superseded-by: null
-enforced-by: [markdown, prose, modules-diagram, architecture-tables]
+superseded-by: architecture-is-goals-and-pointers
+enforced-by: [markdown, prose, modules-diagram]
 scope: [ARCHITECTURE.md]
 modules: []
 tags: [architecture, docs]
 ---
 
 # ARCHITECTURE.md moves to the arc42 sections and links the generated views
+
+Superseded by [ARCHITECTURE.md holds the goals and says where the rest is](2026-12-09-architecture-is-goals-and-pointers.md): the twelve sections, the generated tables and their step are gone.
 
 ## Context
 

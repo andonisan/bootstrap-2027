@@ -1,7 +1,7 @@
 ---
 id: views-generated-from-the-code
 title: "Architecture views are generated from the code"
-decisions: [one-model-from-the-code, module-diagram-from-code, contracts-from-the-code, architecture-in-arc42, public-site-on-pages]
+decisions: [one-model-from-the-code, module-diagram-from-code, contracts-from-the-code, architecture-is-goals-and-pointers, public-site-on-pages]
 rules: []
 steps: [model, modules-diagram, api-build, test-functional, loop-test]
 ---
@@ -22,7 +22,7 @@ A hand-drawn diagram goes stale the first time someone adds a project or a refer
 tools/Bootstrap.Model (Roslyn) -> docs/model/model.json -> events.mmd, context-map.mmd, model.c4, docs/catalog/, docs/contracts/
 ```
 
-The extractor is [`tools/Bootstrap.Model`](../../tools/Bootstrap.Model/), and the writer is [`model.mjs`](../../scripts/model.mjs). [`ARCHITECTURE.md`](../../ARCHITECTURE.md) follows arc42 and links the views.
+The extractor is [`tools/Bootstrap.Model`](../../tools/Bootstrap.Model/), and the writer is [`model.mjs`](../../scripts/model.mjs). [`ARCHITECTURE.md`](../../ARCHITECTURE.md) says where each view is.
 
 ## The cost
 
@@ -39,7 +39,7 @@ For a sketch of something that does not exist yet, draw it by hand. The model ca
 ## What enforces it
 
 - `model` extracts and generates into a temporary folder, validates with LikeC4 and the EventCatalog linter, and fails on any difference with the committed files.
-- `modules-diagram` does the same for the project diagram and its copy in `ARCHITECTURE.md`.
+- `modules-diagram` does the same for the project diagram, `docs/modules.mmd`.
 - `api-build` builds the extractor and writes the OpenAPI document. `test-functional` holds the model to a real trace (`ModelTraceTests`). `loop-test` runs the views' and the site's tests.
 
 ## Where it comes from
@@ -48,4 +48,4 @@ Simon Brown, [the C4 model](https://c4model.com/). Gérald Barré, ["Generate Op
 
 ## Decision
 
-[One model is extracted from the code](../decisions/2026-12-05-one-model-from-the-code.md), [the module diagram is generated from the code](../decisions/2026-12-05-module-diagram-from-code.md), [the contracts are generated from the code](../decisions/2026-12-05-contracts-from-the-code.md), [ARCHITECTURE.md in arc42](../decisions/2026-12-05-architecture-in-arc42.md), and [a public site on GitHub Pages](../decisions/2026-12-05-public-site-on-pages.md).
+[One model is extracted from the code](../decisions/2026-12-05-one-model-from-the-code.md), [the module diagram is generated from the code](../decisions/2026-12-05-module-diagram-from-code.md), [the contracts are generated from the code](../decisions/2026-12-05-contracts-from-the-code.md), [ARCHITECTURE.md holds the goals and says where the rest is](../decisions/2026-12-09-architecture-is-goals-and-pointers.md), and [a public site on GitHub Pages](../decisions/2026-12-05-public-site-on-pages.md).

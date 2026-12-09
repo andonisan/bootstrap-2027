@@ -393,8 +393,7 @@ const STEPS = [
   { id: 'duplication', name: 'duplication gate (jscpd)', description: 'jscpd: no clone of 10 lines and 70 tokens in `src` or `apps/web/src`', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'jscpd', '-c', '.jscpd.json', 'src', 'apps/web/src')) },
   { id: 'comments', name: 'comments: none without its expiry day (TypeScript, JavaScript, CSS, the analyzers)', description: 'No comment in TypeScript, JavaScript, CSS or the analyzers\' own C# unless it starts with `until YYYY-MM-DD: reason`, at most 90 days ahead; no `#pragma warning disable` there, and no `[SuppressMessage]` without a `Justification` anywhere', run: () => verdict(run('node', ['scripts/check-comments.mjs'])) },
   { id: 'markdown', name: 'Markdown lint', description: 'markdownlint, with one paragraph per line (a term entry of a `GLOSSARY.md` keeps its three lines)', dependsOn: ['install'], run: () => verdict(pnpm('exec', 'markdownlint-cli2')) },
-  { id: 'modules-diagram', name: 'module diagram matches the code', description: '`docs/modules.mmd` and its copy here are what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs`', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
-  { id: 'architecture-tables', name: 'the generated tables of ARCHITECTURE.md match their sources', description: 'The projects, the analyzers, the deployment resources, the decisions and these checks in `ARCHITECTURE.md` are what `scripts/architecture-tables.mjs` generates from `Bootstrap.slnx` and each project\'s `Description`, `Rules.cs` and the analyzer release files, `docs/model/model.json`, the decisions\' frontmatter and `node scripts/verify.mjs --list`', run: () => verdict(run('node', ['scripts/architecture-tables.mjs', '--check'])) },
+  { id: 'modules-diagram', name: 'module diagram matches the code', description: '`docs/modules.mmd` is what `scripts/modules-diagram.mjs` generates from the projects and `AppHost.cs`', run: () => verdict(run('node', ['scripts/modules-diagram.mjs', '--check'])) },
   {
     id: 'model', name: 'model: docs/model, the LikeC4 model, the event catalog, the contracts and GLOSSARY-MAP.md match the code', description: '`docs/model/`, `docs/architecture/model.c4`, `docs/catalog/`, `docs/contracts/` and `GLOSSARY-MAP.md` are what `scripts/model.mjs` generates from the code and the glossaries, every module has a `GLOSSARY.md`, and the generated files pass `likec4 validate`, the EventCatalog linter and the JSON Schemas of OpenAPI and AsyncAPI', dependsOn: ['api-build', 'install'],
     run: () => verdict(run('node', ['scripts/model.mjs', '--check', '--no-build'])),
@@ -464,14 +463,14 @@ const STEPS = [
 
 const COMMIT_STAGE = new Set(['install', 'web-lint', 'web-typecheck', 'web-fsd', 'web-test', 'web-build', 'contrast', 'api-restore', 'nuget',
   'sonar-rules', 'api-build', 'test-unit-small', 'test-architecture', 'test-analyzers', 'duplication', 'comments', 'markdown',
-  'modules-diagram', 'architecture-tables', 'flags', 'glossary', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template', 'agent-text',
+  'modules-diagram', 'flags', 'glossary', 'module-coupling', 'decisions', 'practices', 'loop-lint', 'loop-test', 'change-checks', 'pr-template', 'agent-text',
   'slopwatch', 'prose', 'slopcheck', 'ai-guard', 'gitleaks']);
 
 for (const step of STEPS) {
   step.dependsOn ??= [];
   step.mode ??= 'blocking';
   step.stage = COMMIT_STAGE.has(step.id) ? 'commit' : 'acceptance';
-  if (!step.description) throw new Error(`verify.mjs: the step ${step.id} has no description; ARCHITECTURE.md's table of checks shows it`);
+  if (!step.description) throw new Error(`verify.mjs: the step ${step.id} has no description; --list shows it`);
 }
 for (const step of STEPS.filter((s) => s.stage === 'commit'))
   for (const id of step.dependsOn)
