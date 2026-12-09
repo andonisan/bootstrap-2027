@@ -97,7 +97,7 @@ export function FlagsPage() {
       <dialog
         ref={conflictDialog}
         aria-labelledby="flag-conflict"
-        className="m-auto rounded-lg border border-border bg-surface p-4 text-foreground backdrop:bg-black/50"
+        className="m-auto rounded-lg border border-border bg-surface p-4 text-foreground backdrop:bg-scrim/50"
       >
         <h2 id="flag-conflict" className="mb-2 font-semibold">
           {conflict?.key} changed while you were choosing

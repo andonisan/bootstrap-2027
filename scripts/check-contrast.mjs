@@ -1,10 +1,13 @@
 #!/usr/bin/env node
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { rawColours } from './contrast/raw-colours.mjs';
 
 const HELP = `Measures the contrast of the colour pairs listed in DESIGN.md's "Contrast" table, in light and dark,
 from the tokens in apps/web/src/app/styles/tokens.css. Fails if a pair is under its minimum or if the
-ratio written in DESIGN.md is not the measured one.
+ratio written in DESIGN.md is not the measured one. Fails too if a file under apps/web/src other than
+tokens.css writes a colour by hand: a hex value, a colour function or a utility of the Tailwind palette.
 
   node scripts/check-contrast.mjs`;
 if (process.argv.includes('--help')) {
@@ -55,6 +58,11 @@ for (const [, fg, bg, min, ...written] of rows) {
     else console.log(`ok ${label}: ${ratio} (minimum ${min})`);
   });
 }
+
+const TOKENS = 'apps/web/src/app/styles/tokens.css';
+const sources = spawnSync('git', ['ls-files', '--', 'apps/web/src/**/*.ts', 'apps/web/src/**/*.tsx', 'apps/web/src/**/*.css'], { cwd: ROOT, encoding: 'utf8' }).stdout.split('\n').filter((file) => file && file !== TOKENS);
+for (const file of sources)
+  for (const { line, colour } of rawColours(readFileSync(join(ROOT, file), 'utf8'))) failures.push(`${file}:${line}: ${colour} is a colour written by hand; use a token of tokens.css`);
 
 for (const failure of failures) console.error(`FAIL ${failure}`);
 process.exit(failures.length ? 1 : 0);

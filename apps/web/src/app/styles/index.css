@@ -12,6 +12,7 @@
   --color-primary-foreground: var(--primary-foreground);
   --color-danger: var(--danger);
   --color-ring: var(--ring);
+  --color-scrim: var(--scrim);
   --font-sans: ui-sans-serif, system-ui, sans-serif;
 }
 

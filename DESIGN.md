@@ -48,10 +48,11 @@ The theme follows the system. The toggle in the header sets `data-theme` on `<ht
 | `primary`, `primary-foreground` | The one main action of a form |
 | `danger` | Errors and overdue dates |
 | `ring` | The focus outline |
+| `scrim` | The veil behind a dialog, at half opacity (decorative, no contrast minimum) |
 
 ## Contrast
 
-Measured with the WCAG 2 formula, rounded down to one decimal. `scripts/check-contrast.mjs` recomputes every row from `tokens.css` in `aspire do ci` and fails if a ratio is under its minimum or differs from the one written here. Text needs 4.5. A control edge or a focus ring needs 3.
+Measured with the WCAG 2 formula, rounded down to one decimal. `scripts/check-contrast.mjs` recomputes every row from `tokens.css` in `aspire do ci` and fails if a ratio is under its minimum or differs from the one written here. It also fails a colour written by hand under `apps/web/src`, outside `tokens.css`: a hex value, a colour function or a utility of the Tailwind palette. Text needs 4.5. A control edge or a focus ring needs 3.
 
 | Text | On | Minimum | Light | Dark |
 | --- | --- | --- | --- | --- |

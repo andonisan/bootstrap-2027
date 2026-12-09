@@ -163,7 +163,7 @@ export function FlagForm({ flag, roles, errors, failure, onSave }: Props) {
       <dialog
         ref={confirm}
         aria-labelledby={`${id}-confirm`}
-        className="m-auto rounded-lg border border-border bg-surface p-4 text-foreground backdrop:bg-black/50"
+        className="m-auto rounded-lg border border-border bg-surface p-4 text-foreground backdrop:bg-scrim/50"
       >
         <p id={`${id}-confirm`} className="mb-4 text-sm">
           Change {flag.key} from {describeState(flag.state, flag.audience)} to {describeState(choice.state, choice)}?

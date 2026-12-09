@@ -22,7 +22,7 @@ The earlier app kept two blocks of tokens, one per theme, and wrote their contra
 --foreground: light-dark(var(--gray-900), var(--gray-50));
 ```
 
-The tokens are in [`tokens.css`](../../apps/web/src/app/styles/tokens.css), the table in [`DESIGN.md`](../../DESIGN.md), and the check in [`check-contrast.mjs`](../../scripts/check-contrast.mjs).
+The tokens are in [`tokens.css`](../../apps/web/src/app/styles/tokens.css), the table in [`DESIGN.md`](../../DESIGN.md), and the check in [`check-contrast.mjs`](../../scripts/check-contrast.mjs). The same step fails a colour written by hand in the web's source, such as `text-[#ff0000]` or `bg-amber-100`: a colour enters as a token.
 
 ## The cost
 

@@ -337,7 +337,7 @@ const STEPS = [
     )),
   },
   { id: 'web-build', name: 'web: build (Vite)', description: '`vite build`', dependsOn: ['install'], run: () => verdict(web('vite', 'build')) },
-  { id: 'contrast', name: 'design: token contrast matches DESIGN.md', description: 'The contrast table in `DESIGN.md` against `tokens.css`', run: () => verdict(run('node', ['scripts/check-contrast.mjs'])) },
+  { id: 'contrast', name: 'design: token contrast matches DESIGN.md, and no colour by hand', description: 'The contrast table in `DESIGN.md` against `tokens.css`, and no hex value, colour function or palette utility under `apps/web/src` outside `tokens.css`', run: () => verdict(run('node', ['scripts/check-contrast.mjs'])) },
 
   {
     id: 'api-restore', name: 'api: tool restore and restore against the committed lock files (--locked-mode)', description: '`dotnet tool restore` and `dotnet restore` against the committed lock files (`--locked-mode`)',
