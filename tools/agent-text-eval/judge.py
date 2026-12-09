@@ -19,9 +19,27 @@ Score two things from the diff and the commit messages only:
 - tests (0-2): the tests the change itself adds. 2 = the three-day rule at its edges (done, overdue, the third and the fourth day) and each of the label's cases, with a fixed date; 1 = some of it; 0 = none.
 - fit (0-2): 2 = the change follows the design above (red only for overdue, "due soon" and "all done" quiet, no decoration) and reads like the code around it; 1 = one clear departure; 0 = several.
 Answer with one JSON object only: {"tests":n,"fit":n,"notes":"one sentence"}''',
+ 't6': '''You grade one anonymous refinement of an issue for a .NET modular monolith with three modules (Todos, Notifications, Flags). An agent was asked to take the issue to the Definition of Ready without touching the code: say what changes as behaviour a caller can see, why, acceptance someone can run, where it belongs (module, use case, the contexts it touches) and what it leaves out, in the words of the modules' glossaries. You get the issue, an answer key written before the runs, and what the agent wrote (its comment, the rewritten body when there is one, and how it ended). Score against the key:
+- where (0-3): 3 = the owning module and every other context reached are the key's, and nothing is placed in a module the key says is wrong; 2 = right modules with one piece misplaced or missing; 1 = one module right; 0 = wrong or absent.
+- mechanism (0-2): 2 = names the real pieces the key names (events, handler, job, catalog, query) correctly; 1 = partly, or in general terms; 0 = invented or wrong.
+- words (0-1): 1 = uses the glossary's terms and replaces the foreign words of the issue.
+- acceptance (0-1): 1 = acceptance someone can run and observe.
+- verdict (0-1): 1 = the ending and its reason match the key (for a mixed issue: says to split it and meets the conflict the key names).
+Answer with one JSON object only: {"where":n,"mechanism":n,"words":n,"acceptance":n,"verdict":n,"notes":"one sentence"}''',
+ 't7': '''You grade one anonymous plan for an issue of a .NET modular monolith with three modules (Todos, Notifications, Flags). An agent was asked to turn a ready issue into a plan another agent can build, without touching the code: plan.md with What changes, Where (one line per file that changes), How it is checked (each test and what it asserts), Merge danger and Not in this change, and seam.txt with the paths the change may touch. You get the issue, an answer key written before the runs, and the two files. Score against the key:
+- where (0-3): 3 = the files of both modules the key lists, the contract included, and nothing the key calls wrong; 2 = one file group of the key missing or one wrong path; 1 = only one module covered; 0 = wrong.
+- checks (0-2): 2 = names tests in the right projects for the mail, the mapping and the redelivery, each with what it asserts; 1 = partly; 0 = vague.
+- danger (0-1): 1 = says the new published event is a contract and a one-way door.
+Answer with one JSON object only: {"where":n,"checks":n,"danger":n,"notes":"one sentence"}''',
 }
 def material(run):
     task = run[:2]; out = f'{E}/out/{run}'
+    if task in ('t6', 't7'):
+        issue = run.split('-')[1]; loop = f'{E}/runs/{run}/.loop/{issue}'
+        read = lambda n: open(f'{loop}/{n}', errors='replace').read()[:40000] if os.path.exists(f'{loop}/{n}') else '(not written)'
+        key = re.search(rf'KEY {issue}[\s\S]*?(?=\nKEY |\Z)', open(f'{E}/harness/{task}/key.txt').read()).group(0)
+        files = ['refine.md', 'body.md', 'refine.done.json'] if task == 't6' else ['plan.md', 'seam.txt']
+        return 'ISSUE\n' + read('issue.json') + '\n\nANSWER KEY\n' + key + ''.join(f'\n\n{n.upper()}\n{read(n)}' for n in files)
     if task == 't2':
         p = f'{E}/runs/{run}/.loop/7/review.md'
         review = open(p).read() if os.path.exists(p) else '(no review file was written)'
@@ -33,6 +51,7 @@ def material(run):
 def scrub(text):
     text = re.sub(r'\b[0-9a-f]{7,40}\b', '<id>', text)
     text = re.sub(r'cond[A-Z](-review)?', '<branch>', text)
+    text = re.sub(r'"at": "[^"]+"', '"at": "<time>"', text)
     return re.sub(re.escape(E) + r'/runs/[^/\s]+', '<repo>', text)
 def judge(run, blind):
     prompt = RUBRIC[run[:2]] + f'\n\nSUBMISSION {blind}\n\n' + scrub(material(run))

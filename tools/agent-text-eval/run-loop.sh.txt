@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# usage: run-loop.sh <task t6|t7> <issue> <cond N|M|A> <rep>     (REPO is the repository, BASE_SHA the commit under test)
+set -u
+task=$1; issue=$2; cond=$3; rep=$4
+E=${EVAL_DIR:?}; H=$E/harness
+stage=refine; [ $task = t7 ] && stage=propose
+id=$task-$issue-$cond-$rep; dir=$E/runs/$id
+rm -rf $dir; mkdir -p $E/runs $E/out/$id
+git clone -q ${REPO:?} $dir
+cd $dir
+git checkout -q -b work ${BASE_SHA:?}; git remote remove origin
+git config user.name "dev"; git config user.email "dev@example.com"
+git rm -q -r tools/agent-text-eval
+python3 $H/t6/conditions.py $stage $cond
+git commit -q -a -m "base"; git branch -q base
+mkdir -p .loop/$issue; cp $H/$task/issue-$issue.json .loop/$issue/issue.json
+start=$(date +%s)
+timeout 1500 claude -p "$(sed "s/ISSUE/$issue/g" $H/$task/prompt.txt)" --model sonnet --setting-sources project --strict-mcp-config --permission-mode acceptEdits --allowedTools "Bash,Read,Edit,Write,Glob,Grep,Skill" --output-format stream-json --verbose > $E/out/$id/transcript.jsonl 2> $E/out/$id/stderr.log
+echo "exit=$? seconds=$(( $(date +%s) - start ))" > $E/out/$id/run.txt

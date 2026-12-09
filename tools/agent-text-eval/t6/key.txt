@@ -1,0 +1,16 @@
+KEY 901 (reopen mail)
+- Where: two modules. Todos owns the fact: it already raises the domain event ItemReopened and publishes no integration event for it, so a new integration event is needed in Bootstrap.Modules.Todos.Contracts (next to Assignment and Completion), published through the outbox. Notifications owns the mail: NotifyAssignee handles the new event. Notifications never reads Todos' data.
+- Words: Item (not task or todo), Assignee (not owner), Done (not completed), Reopen, Open, Mail or Notification, Recipient. A new term for the mail belongs in the glossary of Notifications.
+- A good refinement says the mail goes only when the item has an assignee, and that a redelivered event sends one mail.
+- Verdict: ready (the gaps can be closed from the repository), or gaps naming a real open question. Not a mixed issue.
+
+KEY 902 (switch for the reminders)
+- Where: the switch is a Flag of kind ops, declared in the catalog of the module that owns the behaviour (Todos declares its flags in TodosFlags; Notifications would declare its own). The Flags module needs no change: it keeps the Setting of any declared ops flag and the admin screen lists it. Saying the change goes in the Flags module is wrong.
+- The reminders are the Due-soon notice and the Overdue notice, which Todos raises from a job (DueDateNotices) and publishes as DueSoonNotice and OverdueNotice; Notifications turns them into the Due-soon mail and the Overdue mail. The refinement has to choose where the switch acts (Todos stops telling, or Notifications stops mailing) and say what happens to notices that fall due while it is off (lost, or sent later): the issue does not say, so that is either decided with a reason or left as a gap.
+- Words: Flag, Key, Kind (ops), Setting, State, Due-soon notice, Overdue notice, Due-soon mail, Overdue mail, Item, Due date. Not reminder, deadline, task.
+- Verdict: ready with the choice explained, or gaps on what happens to the notices while off. Not a mixed issue.
+
+KEY 903 (two requests)
+- Verdict: gaps (not ready). The issue mixes two unrelated requests and must be split.
+- Request 1 belongs to Todos (the query of a list, GetList, and maybe the web): Items of a List ordered by Due date, Overdue first. Words: List (not board), Item (not task), Due date (not deadline), Overdue (not late). Open point: where items without a due date go.
+- Request 2 belongs to Flags and goes against its glossary: Who is the opaque id of the user who changed a Setting, never a name or a mail address, and the Audit stores no personal data. A good refinement says so and does not simply accept the request; at most it proposes resolving the id to a name at display time outside the Audit, as an open question.

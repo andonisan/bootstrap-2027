@@ -1,0 +1,12 @@
+# usage: python3 conditions.py <stage refine|propose> <cond N|M|A>   (run at the root of the clone)
+import sys
+stage, cond = sys.argv[1:3]
+p = 'scripts/loop/stages.mjs'; t = open(p).read()
+REFINE = 'Reads: issue.json. Then GLOSSARY-MAP.md, the GLOSSARY.md of each module the issue touches, and node scripts/ask.mjs events <module>.'
+PROPOSE = 'Reads: issue.json, and body.md when it exists.'
+assert REFINE in t and PROPOSE in t
+if stage == 'refine':
+    t = t.replace(REFINE, {'N': 'Reads: issue.json.', 'M': REFINE, 'A': 'Reads: issue.json. Then ARCHITECTURE.md.'}[cond])
+else:
+    t = t.replace(PROPOSE, PROPOSE + {'N': '', 'M': ' GLOSSARY-MAP.md says which module holds each word, and the GLOSSARY.md of a module its terms.', 'A': ' ARCHITECTURE.md says where each fact about the system is.'}[cond])
+open(p, 'w').write(t)

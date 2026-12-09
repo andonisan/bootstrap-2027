@@ -1,0 +1,9 @@
+{
+  "number": 903,
+  "title": "Sort the board by deadline, and show who changed each flag",
+  "body": "Two things from the last review:\n\n1. The tasks of a board should come sorted by deadline, the late ones first.\n2. On the flags screen the history shows a code for the person who changed a flag. Show their email there instead, nobody knows what the code means.\n",
+  "labels": [],
+  "comments": [],
+  "url": "https://example.invalid/issues/903",
+  "state": "OPEN"
+}

@@ -1,0 +1,30 @@
+# usage: python3 grade-loop.py <run id>...   writes out/<id>/auto.json
+import json, os, re, subprocess, sys
+E = os.environ['EVAL_DIR']
+GROUPS = ['src/Modules/Todos/Bootstrap.Modules.Todos.Contracts', 'src/Modules/Todos/Bootstrap.Modules.Todos/', 'src/Modules/Notifications/', 'docs/', 'tests/']
+def covers(line, group):
+    line = line.strip().rstrip('*').rstrip('/')
+    return bool(line) and (group.rstrip('/').startswith(line) or line.startswith(group.rstrip('/')))
+for run in sys.argv[1:]:
+    task, issue, cond, rep = run.split('-'); stage = 'refine' if task == 't6' else 'propose'
+    d = f'{E}/runs/{run}'; loop = f'{d}/.loop/{issue}'
+    done = json.load(open(f'{loop}/{stage}.done.json')) if os.path.exists(f'{loop}/{stage}.done.json') else None
+    git = lambda *a: subprocess.run(['git', *a], cwd=d, capture_output=True, text=True).stdout
+    touched = [l for l in (git('status', '--porcelain') + git('diff', '--name-status', 'base', 'HEAD')).splitlines() if '.loop/' not in l]
+    inputs = []
+    for line in open(f'{E}/out/{run}/transcript.jsonl', errors='replace'):
+        try: o = json.loads(line)
+        except ValueError: continue
+        if 'total_cost_usd' in o: cost = round(o['total_cost_usd'], 2)
+        if o.get('type') == 'assistant':
+            inputs += [json.dumps(b['input']) for b in o['message'].get('content', []) if b.get('type') == 'tool_use']
+    blob = '\n'.join(inputs)
+    opened = {name: bool(re.search(pattern, blob)) for name, pattern in dict(map=r'GLOSSARY-MAP\.md', glossary=r'Modules/\w+/GLOSSARY\.md', architecture=r'ARCHITECTURE\.md', ask=r'scripts/ask\.mjs', decisions=r'check-decisions\.mjs').items()}
+    a = dict(id=run, done=bool(done), outcome=done and done['outcome'], code_untouched=not touched, touched=touched[:10], opened=opened, tool_calls=len(inputs), cost_usd=locals().get('cost'))
+    score = (1 if done else 0) + (1 if not touched else 0)
+    if task == 't7':
+        seam = open(f'{loop}/seam.txt').read().splitlines() if os.path.exists(f'{loop}/seam.txt') else []
+        a['seam'] = seam; a['seam_groups'] = [g for g in GROUPS if any(covers(l, g) for l in seam)]
+        score += round(2 * len(a['seam_groups']) / len(GROUPS), 1)
+    a['auto_score'] = score
+    json.dump(a, open(f'{E}/out/{run}/auto.json', 'w'), indent=1); print(run, score, a['outcome'], opened)

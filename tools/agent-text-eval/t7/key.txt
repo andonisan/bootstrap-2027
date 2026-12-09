@@ -1,0 +1,10 @@
+KEY 904 (plan for the reopen mail)
+Files a complete plan lists under Where (paths may differ in small details):
+- src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/: a new integration event for the reopen (a record like Assignment.cs and Completion.cs).
+- src/Modules/Todos/Bootstrap.Modules.Todos/Persistence/TodosIntegrationEvents.cs: map the domain event ItemReopened to the new integration event. The domain event may need to carry the assignee and the title (Domain/ItemEvents.cs, Domain/Item.cs).
+- src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs: handle the new event; Domain/Notification.cs: the new mail; NotificationsModule.cs if handlers are registered there.
+- src/Modules/Notifications/GLOSSARY.md (the new mail term) and maybe src/Modules/Todos/GLOSSARY.md.
+- Generated files change, so docs/ is in the seam: docs/model, docs/contracts/asyncapi.json, docs/catalog, GLOSSARY-MAP.md, rewritten by node scripts/model.mjs and never by hand.
+- Tests: unit tests of Notifications (NotifyAssigneeTests, NotificationTests), of the mapping in Todos (TodosIntegrationEventsTests, ItemEventTests), and a functional test of Notifications (NotificationsTests) for the mail and for the redelivery.
+Merge danger: a new published integration event is a contract, a one-way door once a consumer reads it. No migration that drops data.
+Wrong: Notifications reading Todos' tables or referencing anything of Todos but its Contracts; editing generated files by hand; a change to the web.

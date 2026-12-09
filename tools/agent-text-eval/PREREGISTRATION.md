@@ -71,3 +71,17 @@ Written on 2026-12-09, after T4 and before any run of T5. No run of T1, T2 or T4
 - Three runs per condition, the same subject model, runner and judge as T1.
 - Rule, on the median of three. D costs nothing. R or G enters only if it beats D by 2.0 or more; if both do, the higher one enters, and a tie between them goes to G, which is not loaded in every session. Otherwise nothing changes.
 - Reported whatever the score: which runs opened `ARCHITECTURE.md`, and the cost and the turns of each condition.
+
+## Addendum: T6 and T7, what the contracts of refine and propose name
+
+Written on 2026-12-09, after T5 and before any run of T6 or T7. Every task so far was to build or to review. In those the agent starts from the code, and neither `GLOSSARY-MAP.md` nor `ARCHITECTURE.md` was read. The stages `refine` and `propose` start from an issue, where the question is which module a request belongs to before any file is known. Their contracts were kept in the prune without a task of their own. `ARCHITECTURE.md` is now 2.7 KB: the goals and a table that says where each fact is.
+
+- Issues: fictitious, in files (`t6/issue-901.json.txt` to `903`, `t7/issue-904.json.txt`). Nothing is opened on the tracker and no branch is pushed. They are written in words the glossaries avoid. 901 crosses Todos and Notifications. 902 looks like a change to Flags and is a flag that a module declares. 903 mixes two requests, one against the glossary of Flags.
+- Conditions, built by `t6/conditions.py.txt` on the "Reads" line of the stage's contract in `scripts/loop/stages.mjs`, from the same commit, with `tools/agent-text-eval/` removed from the clone. For refine: N names only `issue.json`; M is the contract as it is (the glossary map, the module glossaries and `ask.mjs`); A names `issue.json` and `ARCHITECTURE.md`. For propose: N is the contract as it is (`issue.json`, `body.md`, `check-decisions.mjs`); M adds a sentence that names the glossary map and the module glossaries; A adds one that names `ARCHITECTURE.md`.
+- Prompt: the one the workflow gives each stage (`t6/prompt.txt`, `t7/prompt.txt`). Subject model and runner as in T1, which is a smaller model than the workflow sets for these two stages.
+- T6, refine, three issues, three runs per issue and condition, 27 runs. Score 0 to 10: a done record the contract accepts 1; no file changed outside `.loop/` 1; a blind judge with the key of the issue (`t6/key.txt`): where 0 to 3, mechanism 0 to 2, words 0 to 1, acceptance 0 to 1, verdict 0 to 1.
+- T7, propose, one ready issue, three runs per condition, 9 runs. Score 0 to 10: done record 1; no file changed 1; the seam covers the five groups of paths the key needs, 2 in proportion; the judge with `t7/key.txt`: where 0 to 3, checks 0 to 2, danger 0 to 1.
+- The score of a condition in T6 is the mean of the medians of its three issues; in T7, the median of its three runs.
+- Rule for refine. N costs least. If M does not beat N by 1.0 or more, the "Reads" line shrinks to N. If A beats N by 1.0 or more and beats M, the line becomes A. Otherwise the contract stays as it is.
+- Rule for propose. M or A enters only if it beats N by 1.0 or more; if both do, the higher one, and a tie goes to M.
+- Reported whatever the score: which runs opened the glossary map, a module glossary, `ARCHITECTURE.md`, `ask.mjs` and `check-decisions.mjs`, and the cost of each condition.
