@@ -1,6 +1,6 @@
 # Report: what the agent-facing text earned
 
-Run on 2026-12-08, after `PREREGISTRATION.md` was committed. Per-run data is in `results/runs.json` (T4, added later the same day, and T5, a day later, have their own sections); the scripts take their working directory from `EVAL_DIR`. The transcripts stayed on the machine that ran them.
+Run on 2026-12-08, after `PREREGISTRATION.md` was committed. Per-run data is in `results/runs.json` (T4, added later the same day, and T5 to T7, a day later, have their own sections); the scripts take their working directory from `EVAL_DIR`. The transcripts stayed on the machine that ran them.
 
 ## Scorecard
 
@@ -73,6 +73,28 @@ Run on 2026-12-09, with its own addendum in `PREREGISTRATION.md`. A task that cr
 - The judge gave every run 1 of 2 for tests: none renames a list after the event to show the mail keeps the name the list had then.
 - The task sits near the ceiling, as the pilot warned: it can show that the pointer is not needed for this kind of change, and it cannot show that the file is useless for a harder one.
 - The nine runs cost 5.08 dollars. One pilot in D was discarded, as registered.
+
+## T6 and T7: what the contracts of refine and propose name
+
+Run on 2026-12-09, with their addendum in `PREREGISTRATION.md`. Four fictitious issues in files, written in words the glossaries avoid; nothing was opened on the tracker. Only the "Reads" line of the stage's contract differs: N names neither, M names the glossary map and the module glossaries (and, in refine, `ask.mjs`), A names `ARCHITECTURE.md`, now 2.7 KB of goals and pointers.
+
+| Refine, score out of 10 | N | M: the contract as it is | A |
+| --- | --- | --- | --- |
+| 901, a mail on reopen (two modules) | 10, 9, 9: **9** | 10, 10, 9: **10** | 9, 8, 10: **9** |
+| 902, a switch for the notices (a flag its module declares) | 9, 9, 10: **9** | 10, 10, 10: **10** | 9, 10, 9: **9** |
+| 903, two requests, one against a glossary | 9, 10, 9: **9** | 10, 9, 10: **10** | 10, 10, 10: **10** |
+| Mean of the medians | **9.0** | **10.0** | **9.3** |
+| Runs that opened `GLOSSARY-MAP.md` | 8 of 9 | 9 of 9 | 0 of 9 |
+| Runs that opened a module glossary | 8 of 9 | 9 of 9 | 4 of 9 |
+| Runs that ran `ask.mjs` | 0 of 9 | 9 of 9 | 0 of 9 |
+| Runs that opened `ARCHITECTURE.md` | 0 of 9 | 0 of 9 | 9 of 9 |
+
+- The rule for refine: M beats N by 1.0, so the contract stays as it is. A does not beat M.
+- Every run, in every condition, put each request in the right module, kept the flag out of the Flags module and said to split the mixed issue: where scored 27 of 27 three times. The gap is in naming the real pieces (17 of 18 for M, 14 for N, 15 for A) and in the words (9 of 9, 7 and 8).
+- The map did not need naming here: 8 of 9 runs in N opened it and a module glossary on their own. What only M did is run `ask.mjs events`, in 9 of 9, and that is where the event and the handler got their names. The sentence earns its place by the command it names.
+- A pointer in a contract is followed: 9 of 9 runs in A opened `ARCHITECTURE.md`, against 0 of 9 in T5 when `AGENTS.md` or a glossary named it for a build task. Reading it replaced the map (0 of 9) and halved the glossaries (4 of 9), and the words of the issue survived more often.
+- Propose (904): N, M and A scored 10, 10, 10 each. Every run ran `check-decisions.mjs`, covered the five groups of paths in the seam and called the new event a one-way door. The task is at the ceiling, so nothing enters, and it cannot rank the three.
+- The 36 runs cost 4.38 dollars. One pilot of 901 in N was discarded.
 
 ## Limits
 

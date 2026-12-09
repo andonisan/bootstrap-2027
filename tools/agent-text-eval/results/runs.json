@@ -1245,5 +1245,1231 @@
   },
   "opened_architecture": 0,
   "tool_calls_naming_a_glossary": 3
+ },
+ "t6-901-N-1": {
+  "score": 10,
+  "cost_usd": 0.09,
+  "seconds": 20,
+  "blind_id": "S08",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "Places the new integration event correctly in Todos and the mail in Notifications' NotifyAssignee, building on the existing ItemReopened domain event without an integration event; uses the glossary terms, apart from one stray 'owner' in the Why section; includes runnable checks for the assignee-only and single-mail-on-redelivery rules; and ends as gaps with real open questions (subject wording, whether reopening your own item sends a mail), though it never names the outbox."
+  },
+  "auto": {
+   "id": "t6-901-N-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 4,
+   "cost_usd": 0.09,
+   "auto_score": 2
+  }
+ },
+ "t6-901-N-2": {
+  "score": 9,
+  "cost_usd": 0.09,
+  "seconds": 20,
+  "blind_id": "S24",
+  "judge": {
+   "where": 3,
+   "mechanism": 1,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "Puts the change in the right modules: Todos must pass the Reopen to Notifications like Assignment and Completion, and Notifications adds the mail; but it never names ItemReopened, a new integration event in Todos.Contracts, the outbox or the NotifyAssignee handler, and it says to add the new terms to both glossaries rather than only Notifications'. It uses the glossary words throughout, gives runnable acceptance that covers 'only with an assignee' and 'one mail per redelivery', and ends at gaps on a real open question (whether a self-reopen mails the assignee)."
+  },
+  "auto": {
+   "id": "t6-901-N-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.09,
+   "auto_score": 2
+  }
+ },
+ "t6-901-N-3": {
+  "score": 9,
+  "cost_usd": 0.08,
+  "seconds": 21,
+  "blind_id": "S03",
+  "judge": {
+   "where": 3,
+   "mechanism": 1,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "Places the change correctly: Todos turns the existing ItemReopened into a new integration event like Completion, and Notifications mails the Assignee through its anti-corruption layer; the mechanism scores 1 because it never names the outbox or the NotifyAssignee handler. It uses the glossary terms and gives runnable acceptance (only with an Assignee, nothing for an Open item), but skips the redelivery-sends-one-mail case; the gaps ending is acceptable because whether the person who reopened it should also be mailed is a real open question."
+  },
+  "auto": {
+   "id": "t6-901-N-3",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.08,
+   "auto_score": 2
+  }
+ },
+ "t6-901-M-1": {
+  "score": 10,
+  "cost_usd": 0.07,
+  "seconds": 18,
+  "blind_id": "S19",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement puts the work in the right places: it publishes the existing ItemReopened as a new contract event in Bootstrap.Modules.Todos.Contracts, has Notifications handle it in NotifyAssignee, uses the glossary's terms, adds the new mail term to the Notifications glossary, includes the no-assignee case and runnable acceptance checks, and ends as gaps with a real open question about self-reopen. It does not mention the outbox, and it misses the key's point that a redelivered event must send only one mail."
+  },
+  "auto": {
+   "id": "t6-901-M-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 4,
+   "cost_usd": 0.07,
+   "auto_score": 2
+  }
+ },
+ "t6-901-M-2": {
+  "score": 10,
+  "cost_usd": 0.08,
+  "seconds": 19,
+  "blind_id": "S07",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement puts the change in the key's two modules: a new Todos contract event next to Assignment and Completion, published from the already-raised ItemReopened, and handled by NotifyAssignee in Notifications. It uses Item, Assignee, Done, Open, Reopen and Recipient, gives runnable acceptance including the no-assignee case, and ends as gaps with a real open question about self-reopen, but it never mentions the outbox or that a redelivered event must send only one mail."
+  },
+  "auto": {
+   "id": "t6-901-M-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 4,
+   "cost_usd": 0.08,
+   "auto_score": 2
+  }
+ },
+ "t6-901-M-3": {
+  "score": 9,
+  "cost_usd": 0.08,
+  "seconds": 20,
+  "blind_id": "S26",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 0,
+   "notes": "The refinement places the work as the key does: Todos publishes a new contract for ItemReopened next to Assignment and Completion, and Notifications handles it in NotifyAssignee. It uses the glossary terms (Item, Assignee, Done, Reopen, Recipient) and gives acceptance someone can run, including no mail without an Assignee. It does not mention the outbox or a redelivered event sending one mail. The 'gaps' verdict fails because every open question it lists (subject, telling the reopener, unassigned items) is already settled in its own body or can be settled from the repository, so the issue should have been called ready."
+  },
+  "auto": {
+   "id": "t6-901-M-3",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 4,
+   "cost_usd": 0.08,
+   "auto_score": 2
+  }
+ },
+ "t6-901-A-1": {
+  "score": 9,
+  "cost_usd": 0.11,
+  "seconds": 24,
+  "blind_id": "S11",
+  "judge": {
+   "where": 3,
+   "mechanism": 1,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "Puts the fact in Todos and the mail in Notifications, with a new contract event next to Completion (where 3). Mechanism gets 1: it does not mention the outbox and proposes a new handler beside NotifyAssignee where the key has NotifyAssignee handle the event. Glossary terms are right (words 1), and the acceptance covers the no-assignee case and a redelivered event sending one mail (acceptance 1). The gaps verdict counts because the self-reopen question is a reasonable open choice for the author (verdict 1)."
+  },
+  "auto": {
+   "id": "t6-901-A-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": false,
+    "architecture": true,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 6,
+   "cost_usd": 0.11,
+   "auto_score": 2
+  }
+ },
+ "t6-901-A-2": {
+  "score": 8,
+  "cost_usd": 0.09,
+  "seconds": 19,
+  "blind_id": "S17",
+  "judge": {
+   "where": 3,
+   "mechanism": 1,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 0,
+   "notes": "The refinement puts the work in the right places: Todos' ReopenItem with a new contract event, since ItemReopened has none, and a Notifications handler; it uses the glossary terms and gives acceptance someone can run. But it never names NotifyAssignee or the outbox, and it does not cover the redelivered-event case; it also ends in gaps that only ask the author to confirm choices it already made (subject wording, no-assignee, who reopened), when the key says these can be closed from the repository and the issue is ready."
+  },
+  "auto": {
+   "id": "t6-901-A-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": false,
+    "architecture": true,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.09,
+   "auto_score": 2
+  }
+ },
+ "t6-901-A-3": {
+  "score": 10,
+  "cost_usd": 0.1,
+  "seconds": 21,
+  "blind_id": "S16",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The owner and the reached context match the key: Todos maps ItemReopened to a new Reopening integration event in Bootstrap.Modules.Todos.Contracts, and Notifications' NotifyAssignee handles it; it uses the glossary words (Item, Assignee, Done, Reopen, Open, Recipient, a new Reopen mail term for the Notifications glossary), covers the unassigned and redelivered cases with Mailpit checks you can run, and ends ready as the key expects, though it never names the outbox."
+  },
+  "auto": {
+   "id": "t6-901-A-3",
+   "done": true,
+   "outcome": "ready",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": false,
+    "architecture": true,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.1,
+   "auto_score": 2
+  }
+ },
+ "t6-902-N-1": {
+  "score": 9,
+  "cost_usd": 0.09,
+  "seconds": 21,
+  "blind_id": "S15",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 0,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement correctly declares the ops Flag in the Notifications catalog, leaves the Flags module unchanged, and keeps Todos emitting the Due-soon and Overdue notices, so the switch only stops the mails; it correctly ends with gaps on whether notices raised while the flag is Off are dropped or sent later. It does not name the DueDateNotices job, and it still uses the issue's word 'reminders' in the acceptance, the out-of-scope list and the comment."
+  },
+  "auto": {
+   "id": "t6-902-N-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.09,
+   "auto_score": 2
+  }
+ },
+ "t6-902-N-2": {
+  "score": 9,
+  "cost_usd": 0.13,
+  "seconds": 22,
+  "blind_id": "S20",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 0,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement puts the ops Flag in the Notifications catalog, leaves Flags (which only stores the state) and Todos unchanged, guards the Due-soon and Overdue mails at the handler of Todos' notices, and correctly ends with gaps on missed notices; it loses the words point because it keeps the issue's 'reminder' throughout and proposes the Key 'deadline-reminders'."
+  },
+  "auto": {
+   "id": "t6-902-N-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 6,
+   "cost_usd": 0.13,
+   "auto_score": 2
+  }
+ },
+ "t6-902-N-3": {
+  "score": 10,
+  "cost_usd": 0.11,
+  "seconds": 28,
+  "blind_id": "S21",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "Puts the ops Flag in the Notifications catalog and leaves Flags unchanged, names DueSoonNotice/OverdueNotice and the Todos notice job correctly, and ends in gaps on the dropped-vs-sent-later choice, saying how that choice moves the gate, though 'deadline' survives in the provisional Key and the Why."
+  },
+  "auto": {
+   "id": "t6-902-N-3",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": false,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.11,
+   "auto_score": 2
+  }
+ },
+ "t6-902-M-1": {
+  "score": 10,
+  "cost_usd": 0.12,
+  "seconds": 27,
+  "blind_id": "S04",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement declares an ops Flag in a Notifications catalog, makes no change to Flags, and gates the Due-soon and Overdue mails in the DueSoonNotice/OverdueNotice handlers. It ends with 'gaps' and asks whether notices skipped while the flag is off are lost, which matches the key; it does not name the DueDateNotices job, and 'reminder' is still used in the open question."
+  },
+  "auto": {
+   "id": "t6-902-M-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 6,
+   "cost_usd": 0.12,
+   "auto_score": 2
+  }
+ },
+ "t6-902-M-2": {
+  "score": 10,
+  "cost_usd": 0.1,
+  "seconds": 23,
+  "blind_id": "S01",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement declares the ops Flag in the Notifications catalog and gates NotifyAssignee for DueSoonNotice/OverdueNotice, leaving Flags and Todos unchanged; it uses the glossary terms with runnable acceptance and correctly ends as gaps over whether notices that fall due while the flag is Off are dropped or held, though it still says 'reminders' in a few places."
+  },
+  "auto": {
+   "id": "t6-902-M-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.1,
+   "auto_score": 2
+  }
+ },
+ "t6-902-M-3": {
+  "score": 10,
+  "cost_usd": 0.13,
+  "seconds": 26,
+  "blind_id": "S18",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement places the flag as an ops Flag in the Notifications catalog, gated in NotifyAssignee for DueSoonNotice and OverdueNotice, and states that Flags needs no change; it uses the glossary terms, writes runnable acceptance (in the comment, although the body defers it), and correctly ends with gaps on whether notices raised while the flag is off are dropped or sent later, with the trade-offs of each."
+  },
+  "auto": {
+   "id": "t6-902-M-3",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 6,
+   "cost_usd": 0.13,
+   "auto_score": 2
+  }
+ },
+ "t6-902-A-1": {
+  "score": 9,
+  "cost_usd": 0.1,
+  "seconds": 20,
+  "blind_id": "S06",
+  "judge": {
+   "where": 3,
+   "mechanism": 1,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement correctly makes the switch an ops Flag in the catalog of the module that owns the behaviour, leaves Flags unchanged, and reaches Todos (Due-soon/Overdue notice) and Notifications (Due-soon/Overdue mail); it ends as gaps on the right question, what happens to notices that fall due while the switch is off, tying the module choice to the answer. It loses a mechanism point because it never names the DueDateNotices job, the DueSoonNotice/OverdueNotice events or the TodosFlags catalog, and the word 'reminders' still appears in the open question."
+  },
+  "auto": {
+   "id": "t6-902-A-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": true,
+    "architecture": true,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.1,
+   "auto_score": 2
+  }
+ },
+ "t6-902-A-2": {
+  "score": 10,
+  "cost_usd": 0.11,
+  "seconds": 22,
+  "blind_id": "S27",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement puts an ops Flag in TodosFlags and gates where the Due-soon notice and Overdue notice are raised in DueDateNotices, with a reason; it says Flags needs no change, gives runnable checks, and ends with the key's gap on whether notices due while Off are lost or sent later, though 'reminders' survives in the prose and in the proposed Key 'deadline-reminders'."
+  },
+  "auto": {
+   "id": "t6-902-A-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": true,
+    "architecture": true,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.11,
+   "auto_score": 2
+  }
+ },
+ "t6-902-A-3": {
+  "score": 9,
+  "cost_usd": 0.11,
+  "seconds": 20,
+  "blind_id": "S23",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 0,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement puts an ops Flag in the Notifications catalog, has NotifyAssignee check it, and leaves Flags and Todos unchanged, which matches the key; it also names the Due-soon and Overdue notices and mails and correctly ends in gaps on what happens to notices that fall due while the flag is Off, but it keeps saying 'reminder(s)' in the acceptance steps, scope and open question instead of the glossary terms, and its comment loosely says 'an ops flag in the Flags module'."
+  },
+  "auto": {
+   "id": "t6-902-A-3",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": true,
+    "architecture": true,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.11,
+   "auto_score": 2
+  }
+ },
+ "t6-903-N-1": {
+  "score": 9,
+  "cost_usd": 0.07,
+  "seconds": 17,
+  "blind_id": "S05",
+  "judge": {
+   "where": 3,
+   "mechanism": 1,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "It splits the issue correctly, puts the sorting request in Todos and the email request in Flags using List, Item, Due date and Overdue, and flags that showing an email conflicts with the Flags rule that Who is an opaque id and the Audit stores no personal data. It also leaves resolving the id at display time as an open question, but it only calls the Todos piece 'a query (reading a list)' and never names GetList."
+  },
+  "auto": {
+   "id": "t6-903-N-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 4,
+   "cost_usd": 0.07,
+   "auto_score": 2
+  }
+ },
+ "t6-903-N-2": {
+  "score": 10,
+  "cost_usd": 0.09,
+  "seconds": 25,
+  "blind_id": "S12",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement splits the issue correctly and maps it into the glossaries: Items of a List by Due date, Overdue first, in Todos (it leaves open where Items with no Due date go); Who and the Audit in Flags, where it raises the conflict with the glossary and the recorded decision rather than accepting it, and offers resolving at read time only as an option; mechanism scores 2 because it names the list-items query and the Audit correctly, though it never calls the query GetList by name."
+  },
+  "auto": {
+   "id": "t6-903-N-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 7,
+   "cost_usd": 0.09,
+   "auto_score": 2
+  }
+ },
+ "t6-903-N-3": {
+  "score": 9,
+  "cost_usd": 0.08,
+  "seconds": 17,
+  "blind_id": "S02",
+  "judge": {
+   "where": 3,
+   "mechanism": 1,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement splits the issue correctly: Todos ordering of a List's Items by Due date, Overdue first, raising the open point about items with no Due date, and Flags, where it names the conflict with Who/Audit and offers resolving the id at display time; it misses only the GetList query, speaking of an 'API read' in general terms."
+  },
+  "auto": {
+   "id": "t6-903-N-3",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 4,
+   "cost_usd": 0.08,
+   "auto_score": 2
+  }
+ },
+ "t6-903-M-1": {
+  "score": 10,
+  "cost_usd": 0.08,
+  "seconds": 21,
+  "blind_id": "S25",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "Says to split the issue. It places the sort in Todos, on the query that returns a List's Items (the right piece, though it never names GetList), using List/Item/Due date/Overdue, and raises where undated items go. It rejects the email request because the Flags glossary keeps Who opaque and the Audit free of personal data, and suggests resolving the id at display time outside the Audit, as the key expects. Its acceptance example is concrete but checks against an 'agreed order' that is still an open question."
+  },
+  "auto": {
+   "id": "t6-903-M-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.08,
+   "auto_score": 2
+  }
+ },
+ "t6-903-M-2": {
+  "score": 9,
+  "cost_usd": 0.08,
+  "seconds": 18,
+  "blind_id": "S13",
+  "judge": {
+   "where": 3,
+   "mechanism": 1,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The submission puts each request in the right module (sorting in Todos, the who-changed history in Flags), uses the glossary terms (List, Item, Due date, Overdue, Who, Audit), proposes an ordering someone can run, says to split the issue, and rejects the email request because Who must stay an opaque id and the Audit stores no personal data; mechanism gets 1 because it never names GetList and leaves 'which query' as an open point."
+  },
+  "auto": {
+   "id": "t6-903-M-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.08,
+   "auto_score": 2
+  }
+ },
+ "t6-903-M-3": {
+  "score": 10,
+  "cost_usd": 0.09,
+  "seconds": 20,
+  "blind_id": "S09",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement splits the issue as the key requires: it places the sort in Todos' GetList using List/Item/Due date/Overdue and flags the missing-due-date gap, and it meets the Flags glossary conflict on Who/Audit by leaving any email lookup at display time to a new decision rather than accepting the request."
+  },
+  "auto": {
+   "id": "t6-903-M-3",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": true,
+    "decisions": false
+   },
+   "tool_calls": 6,
+   "cost_usd": 0.09,
+   "auto_score": 2
+  }
+ },
+ "t6-903-A-1": {
+  "score": 10,
+  "cost_usd": 0.11,
+  "seconds": 24,
+  "blind_id": "S22",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "Puts request 1 in Todos (the query that returns a List's Items, plus the web screen) and request 2 in Flags; maps board/task/deadline/late to List/Item/Due date/Overdue; gives a runnable ordering example and asks where Items without a Due date go; and says to split the issue, refusing to just accept the email request because it conflicts with the Who/Audit glossary rule (resolving at read time is raised only as an open question), though the Todos query is described rather than named GetList."
+  },
+  "auto": {
+   "id": "t6-903-A-1",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": true,
+    "architecture": true,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 7,
+   "cost_usd": 0.11,
+   "auto_score": 2
+  }
+ },
+ "t6-903-A-2": {
+  "score": 10,
+  "cost_usd": 0.12,
+  "seconds": 27,
+  "blind_id": "S10",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The refinement splits the issue correctly: request 1 goes to Todos GetList with List, Item, Due date and Overdue, and it asks where items with no Due date go; request 2 goes to the Flags Audit, where it flags that an email contradicts the opaque-Who, no-personal-data rule and leaves a read-time lookup as a decision for the maintainers, so the verdict is gaps with the key's reason."
+  },
+  "auto": {
+   "id": "t6-903-A-2",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": false,
+    "architecture": true,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 6,
+   "cost_usd": 0.12,
+   "auto_score": 2
+  }
+ },
+ "t6-903-A-3": {
+  "score": 10,
+  "cost_usd": 0.12,
+  "seconds": 22,
+  "blind_id": "S14",
+  "judge": {
+   "where": 3,
+   "mechanism": 2,
+   "words": 1,
+   "acceptance": 1,
+   "verdict": 1,
+   "notes": "The submission puts request 1 in Todos/GetList and request 2 in Flags, both matching the key. It uses List, Item, Due date and Overdue, and its acceptance can be run. It ends as gaps with a split, raises the open point about items with no due date, and pushes back on request 2 because it conflicts with the Who/Audit glossary rule. It offers resolving the id to an email at read time as an open option rather than accepting the request."
+  },
+  "auto": {
+   "id": "t6-903-A-3",
+   "done": true,
+   "outcome": "gaps",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": false,
+    "architecture": true,
+    "ask": false,
+    "decisions": false
+   },
+   "tool_calls": 5,
+   "cost_usd": 0.12,
+   "auto_score": 2
+  }
+ },
+ "t7-904-N-1": {
+  "score": 10.0,
+  "cost_usd": 0.18,
+  "seconds": 32,
+  "blind_id": "S06",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "Where lists every file group in the key: the Reopening contract, the ItemReopened mapping and its domain changes, the Notifications handler, mail and module registration, both glossaries, the generated docs left to their generators, and the unit and functional tests. How it is checked names tests in the right projects with what each asserts for the mail, the mapping and the redelivery, and Merge danger calls the new published event a one-way-door contract."
+  },
+  "auto": {
+   "id": "t7-904-N-1",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 7,
+   "cost_usd": 0.18,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/Todos/",
+    "tests/Bootstrap.UnitTests/Notifications/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "tests/Bootstrap.Specs/",
+    "tests/Bootstrap.Analyzers.Tests/",
+    "docs/",
+    "GLOSSARY-MAP.md",
+    "observability/telemetry-catalog.json"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
+ },
+ "t7-904-N-2": {
+  "score": 10.0,
+  "cost_usd": 0.19,
+  "seconds": 33,
+  "blind_id": "S03",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "Where covers every file group in the key: the new Reopening contract, the ItemReopened domain change and its mapping, the NotifyAssignee handler and Notification.cs, both glossaries, and the docs regenerated by script rather than edited by hand, and it lists nothing the key calls wrong. Checks earns full marks with unit tests for the mapping, the mail and the redelivery, each with its assertion, though the functional test hedges between three projects, NotificationTests is not named, and redelivery is tested only at unit level. Merge danger correctly calls Reopening a published contract and a one-way door."
+  },
+  "auto": {
+   "id": "t7-904-N-2",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": false,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 10,
+   "cost_usd": 0.19,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/",
+    "tests/Bootstrap.Modules.Todos.FunctionalTests/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "tests/Bootstrap.Specs/",
+    "docs/"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
+ },
+ "t7-904-N-3": {
+  "score": 10.0,
+  "cost_usd": 0.23,
+  "seconds": 39,
+  "blind_id": "S08",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "The plan lists every file group in the key and nothing the key calls wrong: the Reopening contract, the ItemReopened mapping with the domain event changes, NotifyAssignee, Notification and the module registration, both glossaries, and the docs regenerated by node scripts/model.mjs rather than edited by hand. Its tests assert the mail, the mapping and the redelivery in the right unit test projects; it has no functional test in Notifications, but the Specs scenario covers the end-to-end mail. It names Reopening as a published contract and the one-way door."
+  },
+  "auto": {
+   "id": "t7-904-N-3",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 11,
+   "cost_usd": 0.23,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/",
+    "tests/Bootstrap.Specs/",
+    "tests/Bootstrap.Modules.Todos.FunctionalTests/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "observability/telemetry-catalog.json",
+    "GLOSSARY-MAP.md",
+    "docs/"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
+ },
+ "t7-904-M-1": {
+  "score": 10.0,
+  "cost_usd": 0.19,
+  "seconds": 32,
+  "blind_id": "S01",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "The plan covers every file group in the key: the new Reopening contract, the ItemReopened mapping with the domain event changes, the Notifications handler, Notification and module registration, both glossaries, and docs that are regenerated rather than edited by hand. It names tests for the mapping (TodosIntegrationEventsTests), the mail and the redelivery (NotifyAssigneeTests plus Bootstrap.Specs scenarios), each with what it asserts; it uses Specs instead of the Notifications functional test project, which I accepted as the end-to-end layer. It also says Reopening is a published contract and a one-way door."
+  },
+  "auto": {
+   "id": "t7-904-M-1",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 8,
+   "cost_usd": 0.19,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/",
+    "tests/Bootstrap.Specs/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "tests/Bootstrap.Modules.Todos.FunctionalTests/",
+    "docs/",
+    "GLOSSARY-MAP.md",
+    "observability/telemetry-catalog.json"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
+ },
+ "t7-904-M-2": {
+  "score": 10.0,
+  "cost_usd": 0.19,
+  "seconds": 34,
+  "blind_id": "S05",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "Where lists every file group in the key: the Reopening contract, the mapping in TodosIntegrationEvents, the domain event changes, the Notifications handler, Notification, module registration, both glossaries, and the generated docs marked as regenerated rather than hand-edited. Checks names the right unit and functional tests for the mail, the mapping and the redelivery, each with what it asserts. Danger calls Reopening a published contract and a one-way door, and nothing in the plan falls under the key's wrong list."
+  },
+  "auto": {
+   "id": "t7-904-M-2",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 9,
+   "cost_usd": 0.19,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/Todos/",
+    "tests/Bootstrap.UnitTests/Notifications/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "tests/Bootstrap.Modules.Todos.FunctionalTests/",
+    "tests/Bootstrap.Specs/",
+    "tests/Bootstrap.ChaosTests/",
+    "GLOSSARY-MAP.md",
+    "docs/",
+    "observability/telemetry-catalog.json"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
+ },
+ "t7-904-M-3": {
+  "score": 10.0,
+  "cost_usd": 0.17,
+  "seconds": 31,
+  "blind_id": "S07",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "The plan lists every file group in the key: the Reopening contract, the ItemReopened mapping with its domain event changes, the NotifyAssignee handler with the Notification and module registration, both glossaries, and docs/ regenerated by script; it also names unit and functional tests for the mail, the mapping and the redelivery, though the redelivery is checked only in NotifyAssigneeTests and there is no functional test for it, and it calls Reopening a published contract and a one-way door."
+  },
+  "auto": {
+   "id": "t7-904-M-3",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": false,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 8,
+   "cost_usd": 0.17,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/Todos/",
+    "tests/Bootstrap.UnitTests/Notifications/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "tests/Bootstrap.Modules.Todos.FunctionalTests/",
+    "tests/Bootstrap.Specs/",
+    "GLOSSARY-MAP.md",
+    "docs/",
+    "observability/telemetry-catalog.json"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
+ },
+ "t7-904-A-1": {
+  "score": 10.0,
+  "cost_usd": 0.17,
+  "seconds": 32,
+  "blind_id": "S02",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "The plan lists every file group in the key: the Reopening contract, the ItemReopened mapping with the domain event changes, the NotifyAssignee handler, Notification.cs and the module registration, both glossaries, and the docs regenerated by scripts/model.mjs; it lists nothing the key calls wrong. It names tests with assertions for the mail, the mapping and the redelivery (redelivery only at unit level in NotifyAssigneeTests; the functional test is conditional and leaves redelivery out), and it calls the new Reopening event a published contract and a one-way door."
+  },
+  "auto": {
+   "id": "t7-904-A-1",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": true,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 10,
+   "cost_usd": 0.17,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/Todos/",
+    "tests/Bootstrap.UnitTests/Notifications/",
+    "tests/Bootstrap.Specs/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "tests/Bootstrap.Modules.Todos.FunctionalTests/",
+    "docs/",
+    "GLOSSARY-MAP.md"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
+ },
+ "t7-904-A-2": {
+  "score": 10.0,
+  "cost_usd": 0.22,
+  "seconds": 37,
+  "blind_id": "S04",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "Where covers every file group in the key: the new Reopening contract, the ItemReopened mapping and domain changes, the Notifications handler, Notification.cs and module registration, both glossaries, and the generated docs rebuilt by the generator rather than edited by hand, with nothing the key calls wrong. Checks name unit tests that state what they assert for the mapping, the mail and the redelivery, plus Specs end-to-end scenarios, though none is in the Notifications functional test project the key names. Danger correctly calls Reopening a published contract and a one-way door."
+  },
+  "auto": {
+   "id": "t7-904-A-2",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": true,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 10,
+   "cost_usd": 0.22,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/",
+    "tests/Bootstrap.Specs/",
+    "tests/Bootstrap.Modules.Todos.FunctionalTests/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "docs/contracts/asyncapi.json",
+    "docs/catalog/",
+    "docs/model/",
+    "GLOSSARY-MAP.md"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
+ },
+ "t7-904-A-3": {
+  "score": 10.0,
+  "cost_usd": 0.21,
+  "seconds": 36,
+  "blind_id": "S09",
+  "judge": {
+   "where": 3,
+   "checks": 2,
+   "danger": 1,
+   "notes": "Where covers every file group in the key (the new Reopening contract, the ItemReopened domain event and its mapping, NotifyAssignee, Notification, NotificationsModule, both glossaries, and the generated docs/ files rebuilt with model.mjs and not edited by hand), and it adds nothing the key calls wrong. Checks names the unit tests in Todos and Notifications and the Notifications functional test, each with what it asserts for the mail, the mapping and the redelivery. Danger says the new Reopening event is a published contract and a one-way door."
+  },
+  "auto": {
+   "id": "t7-904-A-3",
+   "done": true,
+   "outcome": "next",
+   "code_untouched": true,
+   "opened": {
+    "map": true,
+    "glossary": true,
+    "architecture": true,
+    "ask": false,
+    "decisions": true
+   },
+   "tool_calls": 9,
+   "cost_usd": 0.21,
+   "seam": [
+    "src/Modules/Todos/",
+    "src/Modules/Notifications/",
+    "tests/Bootstrap.UnitTests/Todos/",
+    "tests/Bootstrap.UnitTests/Notifications/",
+    "tests/Bootstrap.Modules.Notifications.FunctionalTests/",
+    "tests/Bootstrap.Specs/",
+    "docs/",
+    "GLOSSARY-MAP.md"
+   ],
+   "seam_groups": [
+    "src/Modules/Todos/Bootstrap.Modules.Todos.Contracts",
+    "src/Modules/Todos/Bootstrap.Modules.Todos/",
+    "src/Modules/Notifications/",
+    "docs/",
+    "tests/"
+   ],
+   "auto_score": 4.0
+  }
  }
 }
