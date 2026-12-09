@@ -48,4 +48,4 @@ Simon Brown, [the C4 model](https://c4model.com/). Gérald Barré, ["Generate Op
 
 ## Decision
 
-[One model is extracted from the code](../decisions/2026-12-05-one-model-from-the-code.md), [the module diagram is generated from the code](../decisions/2026-12-05-module-diagram-from-code.md), [the contracts are generated from the code](../decisions/2026-12-05-contracts-from-the-code.md), [ARCHITECTURE.md holds the goals and says where the rest is](../decisions/2026-12-09-architecture-is-goals-and-pointers.md), and [a public site on GitHub Pages](../decisions/2026-12-05-public-site-on-pages.md).
+[One model is extracted from the code](../decisions/2026-12-05-one-model-from-the-code.md), [the module diagram is generated from the code](../decisions/2026-12-05-module-diagram-from-code.md), [the contracts are generated from the code](../decisions/2026-12-05-contracts-from-the-code.md), [ARCHITECTURE.md lists the goals and points to every other source](../decisions/2026-12-09-architecture-is-goals-and-pointers.md), and [a public site on GitHub Pages](../decisions/2026-12-05-public-site-on-pages.md).

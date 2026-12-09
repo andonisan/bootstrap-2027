@@ -13,7 +13,7 @@ tags: [architecture, docs]
 
 # ARCHITECTURE.md moves to the arc42 sections and links the generated views
 
-Superseded by [ARCHITECTURE.md holds the goals and says where the rest is](2026-12-09-architecture-is-goals-and-pointers.md): the twelve sections, the generated tables and their step are gone.
+Superseded by [ARCHITECTURE.md lists the goals and points to every other source](2026-12-09-architecture-is-goals-and-pointers.md): the twelve sections, the generated tables and their step are gone.
 
 ## Context
 

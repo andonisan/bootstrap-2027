@@ -9,7 +9,7 @@ node scripts/verify.mjs --step <step>   # one check, with its reason; an unknown
 aspire do ci                            # every check; green before a change is done
 ```
 
-A failing check names its rule or its file; a missing tool says so, and `mise install` brings it. Without a terminal `aspire do ci` prints only its exit code; `node scripts/verify.mjs` prints each verdict. Fix the code, never the check: a threshold, a floor or a baseline is never loosened.
+The message of a failing check gives its rule or its file. A missing tool says so, and `mise install` brings it. Without a terminal `aspire do ci` prints only its exit code, and `node scripts/verify.mjs` prints each verdict. Fix the code, never the check: a threshold, a floor or a baseline is never loosened.
 
 ## What no check holds
 

@@ -1,6 +1,6 @@
 ---
 id: architecture-is-goals-and-pointers
-title: "ARCHITECTURE.md holds the goals and says where the rest is"
+title: "ARCHITECTURE.md lists the goals and points to every other source"
 status: accepted
 date: 2026-12-09
 supersedes: [architecture-in-arc42]
@@ -11,13 +11,13 @@ modules: []
 tags: [architecture, docs, agents]
 ---
 
-# ARCHITECTURE.md holds the goals and says where the rest is
+# ARCHITECTURE.md lists the goals and points to every other source
 
 ## Context
 
-`ARCHITECTURE.md` was 67 KB in twelve arc42 sections. An inventory on 2026-12-09 classed its bytes: 53 % written by a generator, 28 % a restatement of a file or a decision, 10 % a description of a check or something a check could hold, 7 % links and headings, and under 2 % judgement that lives nowhere else, which is the quality goals and the stakeholders. Two citations pointed at a decision that did not say what the sentence said, and one link led to a deleted file.
+`ARCHITECTURE.md` was 67 KB in twelve arc42 sections. An inventory on 2026-12-09 classed its bytes: 53 % written by a generator, 28 % a restatement of a file or a decision, 10 % a description of a check or something a check could hold, 7 % links and headings, and under 2 % judgement that lives nowhere else, which is the quality goals and the stakeholders. A pair of citations pointed at a decision that did not say what the sentence said, and one link led to a deleted file.
 
-Three trials asked whether an agent uses the page (`tools/agent-text-eval/REPORT.md`). In 36 runs across four tasks, no agent opened it. The last trial named it from `AGENTS.md` and from each module's glossary, on a task that crosses two modules: no run followed the pointer, and every run kept the module boundary by reading the contracts and the handler.
+The trials in `tools/agent-text-eval/REPORT.md` asked whether an agent uses the page. The 36 runs of the first four tasks left it unopened. The last trial named it from `AGENTS.md` and from each module's glossary, on a task that crosses two modules: no run followed the pointer, and every run kept the module boundary by reading the contracts and the handler.
 
 ## Decision
 

@@ -2,7 +2,7 @@
 
 Bootstrap is a modular monolith: one .NET host (`src/Bootstrap.Server`) that loads modules, a React SPA (`apps/web`), PostgreSQL and Mailpit, all started by the Aspire AppHost (`src/Bootstrap.AppHost`).
 
-This page holds what no file, check or decision says: what the app aims for and who expects what of it. The rest is in the code, and the last section says where.
+This page lists the quality goals and the stakeholders, which appear in no other file, check or decision. The last section gives the file or the command for every other fact.
 
 ## Quality goals
 
@@ -21,19 +21,19 @@ This page holds what no file, check or decision says: what the app aims for and 
 | The maintainers (`bootstrap-maintainers` in the event catalog) | A pipeline that says whether a change can merge, and decision records that say why things are the way they are |
 | A person using the app | Lists that load or say why not, and one mail per assignment or completion |
 
-## Where the rest is
+## Pointers
 
-| To know | Look at |
+| Topic | Source |
 | --- | --- |
-| What the app is and does | `README.md` |
+| The app and its features | `README.md` |
 | The words of a module, and of the web | `src/Modules/<Name>/GLOSSARY.md`, `apps/web/GLOSSARY.md` |
-| The projects and what each is for | `Bootstrap.slnx` and the `Description` of each project |
-| How projects and resources depend on each other | `docs/modules.mmd` |
-| Which module reads which, and the events between them | `docs/model/context-map.mmd`, `docs/model/events.mmd` |
+| The projects and their purpose | `Bootstrap.slnx` and the `Description` of each project |
+| Dependencies between projects and resources | `docs/modules.mmd` |
+| The context map and the events between modules | `docs/model/context-map.mmd`, `docs/model/events.mmd` |
 | The HTTP and event contracts | `docs/contracts/openapi.json`, `docs/contracts/asyncapi.json` |
-| What runs and what it needs | `src/Bootstrap.AppHost/AppHost.cs` |
-| Every check and its reason | `node scripts/verify.mjs --list` |
-| Why something is the way it is | `docs/decisions/`, or `node scripts/check-decisions.mjs --for <path>` |
-| How a practice is applied here | `docs/practices/` |
-| What happens when a dependency fails | `docs/chaos.md` |
-| How the web looks | `DESIGN.md` |
+| The resources that run and their dependencies | `src/Bootstrap.AppHost/AppHost.cs` |
+| The checks and the reason for each | `node scripts/verify.mjs --list` |
+| The reason for a rule or a design | `docs/decisions/`, or `node scripts/check-decisions.mjs --for <path>` |
+| The practices as applied here | `docs/practices/` |
+| Behaviour when a dependency fails | `docs/chaos.md` |
+| The look of the web | `DESIGN.md` |

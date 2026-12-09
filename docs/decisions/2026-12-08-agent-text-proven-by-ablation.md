@@ -1,6 +1,6 @@
 ---
-id: agent-text-earns-its-context
-title: "Text for agents stays only where an ablation shows it earns its place"
+id: agent-text-proven-by-ablation
+title: "Text for agents needs an ablation that shows a higher score"
 status: accepted
 date: 2026-12-08
 supersedes: []
@@ -11,13 +11,13 @@ modules: []
 tags: [agents, docs, checks]
 ---
 
-# Text for agents stays only where an ablation shows it earns its place
+# Text for agents needs an ablation that shows a higher score
 
 ## Context
 
 `AGENTS.md` was 17 KB, seven skills and their slash commands were 27 KB more, and `ARCHITECTURE.md` held 37 KB written by hand. An inventory classed most of it as a copy of the code or as rules a step already enforces. Nobody had measured whether an agent did better with it.
 
-On 2026-12-08 an ablation ran two tasks in three fresh clones for each of three commits that differed only in Markdown: everything (A), a minimal root file plus the long-form docs (B), and the minimal root file alone (C). The rule to prune was written and committed first (`tools/agent-text-eval/PREREGISTRATION.md`). A, B and C each scored 19.5 of 20. No agent opened `ARCHITECTURE.md`, `DESIGN.md`, `docs/chaos.md` or a decision; one opened one practice sheet. The scorecard is in `tools/agent-text-eval/REPORT.md`.
+On 2026-12-08 an ablation ran two tasks in three fresh clones for each of three commits that differed only in Markdown: everything (A), a minimal root file plus the long-form docs (B), and the minimal root file alone (C). The rule to prune was written and committed first (`tools/agent-text-eval/PREREGISTRATION.md`). A, B and C each scored 19.5 of 20. No agent opened `ARCHITECTURE.md`, `DESIGN.md`, `docs/chaos.md` or a decision. One run opened one practice sheet. The scorecard is in `tools/agent-text-eval/REPORT.md`.
 
 ## Decision
 
@@ -30,6 +30,6 @@ On 2026-12-08 an ablation ran two tasks in three fresh clones for each of three 
 ## Consequences
 
 - An agent that needs a rule meets it as a failing step, with the rule's id and its practice sheet in the message.
-- A new instruction for agents has to fit the budget or replace another, which is the moment to ask what check could hold it.
-- The ablation covered a use case and a review. `refine`, `propose` and `retro` were removed on the same verdict without a task of their own; their contracts kept what each stage writes and how it ends.
-- Three runs per condition show a difference of two points, not a subtle one.
+- A new instruction for agents has to fit the budget or replace another. Before adding it, look for the check that could enforce it.
+- The ablation covered a use case and a review. `refine`, `propose` and `retro` were removed on the same verdict without a task of their own. Their contracts kept what each stage writes and how it ends.
+- With three runs per condition the ablation detects a difference of two points and misses a smaller one.
