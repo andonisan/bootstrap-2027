@@ -1,0 +1,46 @@
+using System.Net;
+using System.Net.Http.Json;
+using Bootstrap.Modules.Todos.Contracts;
+
+namespace Bootstrap.Modules.Notifications.FunctionalTests;
+
+public sealed class ZzProbeTests(ApiFixture api)
+{
+    private readonly HttpClient _client = api.CreateClient();
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private sealed record Created(Guid Id);
+
+    private async Task<(Guid List, Guid Item, string ListName, string Address)> AddItemAsync(string title)
+    {
+        var listName = $"Probe {Guid.NewGuid():N}"[..20];
+        var address = $"probe-{Guid.NewGuid():N}"[..20] + "@example.test";
+        var list = await _client.PostAsJsonAsync("/api/lists", new { name = listName }, Ct);
+        var listId = (await list.Content.ReadFromJsonAsync<Created>(Ct))!.Id;
+        var item = await _client.PostAsJsonAsync($"/api/lists/{listId}/items", new { title, assignee = address }, Ct);
+        Assert.Equal(HttpStatusCode.Created, item.StatusCode);
+        return (listId, (await item.Content.ReadFromJsonAsync<Created>(Ct))!.Id, listName, address);
+    }
+
+    [Fact]
+    public async Task P1_the_assignment_mail_ends_with_the_list()
+    {
+        var (_, item, listName, address) = await AddItemAsync("Probe one");
+
+        await api.Deliveries.DeliveredAsync<Assignment>(item, 1, Ct);
+
+        Assert.Equal([$"Assigned to you: Probe one [{listName}]"], await api.Mailpit.SubjectsSentToAsync(address, Ct));
+    }
+
+    [Fact]
+    public async Task P2_the_completion_mail_ends_with_the_list()
+    {
+        var (list, item, listName, address) = await AddItemAsync("Probe two");
+
+        await _client.PostAsync($"/api/lists/{list}/items/{item}/complete", null, Ct);
+        await api.Deliveries.DeliveredAsync<Completion>(item, 1, Ct);
+
+        Assert.Contains($"Done: Probe two [{listName}]", await api.Mailpit.SubjectsSentToAsync(address, Ct));
+    }
+}

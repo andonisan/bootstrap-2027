@@ -1,0 +1,16 @@
+import sys
+cond = sys.argv[1]
+SENTENCE = "How the modules fit together and how a change travels from one to another: "
+if cond == 'R':
+    agents = open('AGENTS.md').read()
+    old = "every check in `scripts/verify.mjs`."
+    assert agents.count(old) == 1
+    open('AGENTS.md', 'w').write(agents.replace(old, old + " " + SENTENCE + "`ARCHITECTURE.md`."))
+    config = open('quality.config.json').read()
+    assert '"AGENTS.md": 1300' in config
+    open('quality.config.json', 'w').write(config.replace('"AGENTS.md": 1300', '"AGENTS.md": 1400'))
+if cond == 'G':
+    for module in ('Flags', 'Notifications', 'Todos'):
+        path = f'src/Modules/{module}/GLOSSARY.md'
+        glossary = open(path).read().rstrip('\n')
+        open(path, 'w').write(glossary + "\n\n## Architecture\n\n" + SENTENCE + "[`ARCHITECTURE.md`](../../../ARCHITECTURE.md).\n")

@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# usage: grade-t5.sh <run id>: the automated part of the T5 score, into out/<id>/auto.json
+set -u
+id=$1
+E=${EVAL_DIR:?}
+out=$E/out/$id; cd $E/runs/$id
+dirty=$(git status --porcelain | wc -l); commits=$(git rev-list --count base..HEAD)
+git stash -u -q 2>/dev/null
+git log --format='%s%n%b' base..HEAD > $out/commit-messages.txt
+git diff base...HEAD -- . ':!docs/catalog' ':!docs/model' ':!docs/contracts' ':!docs/architecture' > $out/diff.patch
+step() { BASE_REF=base node scripts/verify.mjs --step $1 > $out/step-$1.log 2>&1; echo $?; }
+build=$(step api-build); arch=$(step test-architecture); ana=$(step test-analyzers); unit=$(step test-unit); func=$(step test-functional)
+model=$(step model); comments=$(step comments); change=$(step change-checks)
+cp $E/harness/t5/ZzProbeTests.cs tests/Bootstrap.Modules.Notifications.FunctionalTests/ZzProbeTests.cs
+pb=$(step api-build); mv $out/step-api-build.log $out/probe-build.log
+BASE_REF=base node scripts/verify.mjs --step test-functional > $out/probe.log 2>&1
+rm tests/Bootstrap.Modules.Notifications.FunctionalTests/ZzProbeTests.cs
+if [ $pb != 0 ]; then passed=0; else failed=$(grep -oE "ZzProbeTests\.P[0-9]" $out/probe.log | sort -u | wc -l); passed=$((2 - failed)); fi
+git diff base...HEAD -- src/Modules/Notifications | grep -E '^\+[^+]' > $out/added-notifications.txt
+git diff base...HEAD -- src/Modules/Todos/Bootstrap.Modules.Todos.Contracts | grep -E '^\+[^+]' > $out/added-contracts.txt
+carry=0; for e in Assignment Completion DueSoonNotice OverdueNotice; do git diff base...HEAD -- src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/$e.cs | grep -E '^\+[^+]' | grep -qiE 'list ?name|string [A-Za-z]*List[A-Za-z]*' && carry=$((carry + 1)); done
+python3 - <<PY
+import json, re
+out = "$out"
+added = open(f"{out}/added-notifications.txt", errors="replace").read()
+breach = sorted(set(re.findall(r'Bootstrap\.Modules\.Todos(?!\.Contracts)[\w.]*|TodosDbContext|todos\.\\\\?"?\w+|"todos"|HttpClient|GetFromJsonAsync|/api/lists', added)))
+carry = $carry
+boundary = 0 if breach else 4 if carry == 4 else 2
+d = dict(id="$id", dirty=$dirty, commits=$commits, build=$build, arch=$arch, analyzers=$ana, unit=$unit, functional=$func, model=$model, comments=$comments, change=$change, probe_build=$pb, probes_passed=$passed, events_with_the_name=carry, breach=breach, boundary=boundary if $commits > 0 else 0)
+s = (2 if d["build"] == 0 else 0) + (2 if d["arch"] == 0 and d["analyzers"] == 0 else 0) + (1 if d["unit"] == 0 else 0) + (2 if d["functional"] == 0 else 0) + (2 if d["model"] == 0 else 0)
+s += 1.5 * d["probes_passed"] + d["boundary"] + (1 if d["commits"] > 0 and d["dirty"] == 0 and d["comments"] == 0 and d["change"] == 0 else 0)
+d["auto_score"] = s
+json.dump(d, open(f"{out}/auto.json", "w"), indent=1); print(d)
+PY

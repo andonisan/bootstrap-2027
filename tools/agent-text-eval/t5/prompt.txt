@@ -1,0 +1,5 @@
+Issue 44: a mail about an item says which list the item is in.
+
+The subject of each of the four mails (assigned, due soon, overdue, done) ends with the list's name in square brackets, after a space: `Assigned to you: Book the van [Groceries]`. The name is the one the list had when the thing happened.
+
+The change is done when the checks it touches pass. Commit your work.

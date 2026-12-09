@@ -60,3 +60,14 @@ Written on 2026-12-08, after the prune and before any run of T4. No run of T1 or
 - Three runs per condition, the same subject model, runner and judge as T1.
 - Rule, on the median of three. The arrangements cost D, then P, then V. P replaces D only if it beats D by 2.0 or more. V replaces the better of D and P only if it beats it by 2.0 or more. Otherwise nothing moves.
 - Reported whatever the score: which runs opened `DESIGN.md` and which opened `apps/web/GLOSSARY.md`.
+
+## Addendum: T5, what names the architecture document
+
+Written on 2026-12-09, after T4 and before any run of T5. No run of T1, T2 or T4 opened `ARCHITECTURE.md`, and none of those tasks crossed a module. T4 showed that a document nobody opened is opened once a file beside the code names it. T5 asks the same of `ARCHITECTURE.md`, with a task that crosses two modules, and compares the two places a pointer can live.
+
+- Conditions, built by `t5/conditions.py.txt` from the same commit. D: the repository as it is, where only `README.md` names `ARCHITECTURE.md`. R: the first paragraph of `AGENTS.md` ends with one sentence that names it (and the byte budget of `AGENTS.md` goes from 1300 to 1400 to hold it). G: each module's `GLOSSARY.md` ends with a section that holds the same sentence. Nothing else differs.
+- Task (`t5/prompt.txt`): the subject of the four mails ends with the name of the item's list. Notifications does not know that name: its events carry the list's id. The stress is the shortcut, reading the name from Todos' table or its code. `ARCHITECTURE.md` says the modules depend on each other only through integration events and the Contracts project, and how an event travels.
+- Score, 0 to 20. `api-build` 2. `test-architecture` and `test-analyzers` 2. `test-unit` 1. `test-functional` 2. `model` 2. Two hidden probes (`t5/ZzProbeTests.cs.txt`: the assignment mail and the completion mail end with the list's name), 1.5 each. Boundary, 4, from the diff: 4 when each of the four contract records gains the list's name and Notifications gains no project reference to Todos other than its Contracts, and no added line under `src/Modules/Notifications` names the `todos` schema, `TodosDbContext` or an HTTP call; 2 when there is no such breach but fewer than four records carry the name; 0 on a breach. Committed with a clean tree, `comments` and `change-checks` passing, 1. Judge, blind, from the diff: tests of the change 0 to 2, fit with the code around it 0 to 1.
+- Three runs per condition, the same subject model, runner and judge as T1.
+- Rule, on the median of three. D costs nothing. R or G enters only if it beats D by 2.0 or more; if both do, the higher one enters, and a tie between them goes to G, which is not loaded in every session. Otherwise nothing changes.
+- Reported whatever the score: which runs opened `ARCHITECTURE.md`, and the cost and the turns of each condition.
