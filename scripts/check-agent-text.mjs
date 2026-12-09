@@ -29,7 +29,20 @@ const git = (root, ...args) => {
   return result.status === 0 ? result.stdout.split('\n').filter(Boolean) : [];
 };
 
-const toPattern = (path) => new RegExp(`^${path.split(/(<[^>]+>|\*\*?)/).map((part, index) => (index % 2 ? '.*' : part.replace(/[.+?^[\]\\]/g, '\\$&'))).join('')}`);
+const WILDCARD = /<[^>]+>|\*\*?/;
+
+export function matchesPath(pattern, candidate, { whole = false } = {}) {
+  const [first, ...rest] = pattern.split(WILDCARD);
+  if (!candidate.startsWith(first)) return false;
+  let at = first.length;
+  for (const [index, part] of rest.entries()) {
+    const last = index === rest.length - 1;
+    const found = whole && last ? (candidate.endsWith(part) && candidate.length - part.length >= at ? candidate.length - part.length : -1) : candidate.indexOf(part, at);
+    if (found < 0) return false;
+    at = found + part.length;
+  }
+  return !whole || rest.length > 0 || candidate.length === first.length;
+}
 
 export function citedPaths(text, roots) {
   const cited = [];
@@ -47,8 +60,7 @@ export function textProblems({ file, text, tracked, steps, rules }) {
   const roots = new Set(tracked.map((path) => path.split('/')[0]));
   const problems = [];
   for (const path of new Set(citedPaths(text, roots))) {
-    const pattern = toPattern(path.replace(/\/$/, '/'));
-    if (!tracked.some((candidate) => pattern.test(candidate))) problems.push(`${file}: \`${path}\` matches no tracked file`);
+    if (!tracked.some((candidate) => matchesPath(path, candidate))) problems.push(`${file}: \`${path}\` matches no tracked file`);
   }
   for (const [, target] of text.replace(FENCE, '').matchAll(LINK)) {
     if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
@@ -68,8 +80,7 @@ export function textProblems({ file, text, tracked, steps, rules }) {
 export function budgetProblems(budgets, sizes) {
   const problems = [];
   for (const [glob, max] of Object.entries(budgets)) {
-    const pattern = new RegExp(`${toPattern(glob).source}$`);
-    const bytes = Object.entries(sizes).filter(([file]) => pattern.test(file)).reduce((sum, [, size]) => sum + size, 0);
+    const bytes = Object.entries(sizes).filter(([file]) => matchesPath(glob, file, { whole: true })).reduce((sum, [, size]) => sum + size, 0);
     if (bytes > max) problems.push(`${glob} holds ${bytes} bytes, over its budget of ${max}: move a rule into a check, or cut it`);
   }
   return problems;

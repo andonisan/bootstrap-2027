@@ -12,7 +12,8 @@ def audit(path):
             result = {k: e.get(k) for k in ('num_turns', 'total_cost_usd', 'duration_ms', 'is_error', 'subtype')}
             result['denials'] = len(e.get('permission_denials') or [])
         if e.get('type') != 'assistant': continue
-        for c in e.get('message', {}).get('content', []):
+        message = e.get('message') or {}
+        for c in message.get('content', []):
             if c.get('type') != 'tool_use': continue
             turns += 1
             name, inp = c.get('name'), c.get('input', {})
