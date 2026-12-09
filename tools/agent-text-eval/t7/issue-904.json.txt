@@ -1,9 +1,0 @@
-{
-  "number": 904,
-  "title": "Mail the assignee when their done item is reopened",
-  "body": "**What changes.** When a **Done** item that has an **Assignee** is reopened, the assignee gets one mail with the subject `Reopened: <the item's title>`, in the same way as the assignment mail and the done mail.\n\n**Why.** An assignee learns today that their item is open again only by looking at the list.\n\n**Acceptance.**\n\n- Complete an item assigned to `ana@example.com`, reopen it, and one mail with the subject `Reopened: <title>` reaches that address.\n- Reopening an item that has no assignee sends nothing.\n- The same event delivered twice sends one mail.\n\n**Where.** Todos already raises the reopen inside the module and publishes nothing for it. Notifications sends the mail.\n\n**Not in this change.** No mail when a list is renamed or an item is deleted, and no change to the web.\n",
-  "labels": [],
-  "comments": [],
-  "url": "https://example.invalid/issues/904",
-  "state": "OPEN"
-}

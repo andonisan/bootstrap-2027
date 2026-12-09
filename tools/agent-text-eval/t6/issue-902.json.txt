@@ -1,9 +1,0 @@
-{
-  "number": 902,
-  "title": "Let an admin switch off the deadline reminders without a deploy",
-  "body": "During the migration week the reminder emails (the ones that say a task is due or late) were noise. We want a switch on the admin flags screen to stop them and turn them back on later, without shipping anything.\n",
-  "labels": [],
-  "comments": [],
-  "url": "https://example.invalid/issues/902",
-  "state": "OPEN"
-}

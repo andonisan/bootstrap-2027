@@ -1,9 +1,0 @@
-{
-  "number": 901,
-  "title": "Email the owner when a completed task goes back to todo",
-  "body": "Yesterday someone un-ticked a task I had finished and I only found out in the stand-up. If a task of mine is put back to todo I want an email, like the one I get when it is assigned to me.\n",
-  "labels": [],
-  "comments": [],
-  "url": "https://example.invalid/issues/901",
-  "state": "OPEN"
-}

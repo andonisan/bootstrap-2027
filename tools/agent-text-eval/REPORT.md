@@ -95,6 +95,7 @@ Run on 2026-12-09, with their addendum in `PREREGISTRATION.md`. Four fictitious 
 - A pointer in a contract is followed: 9 of 9 runs in A opened `ARCHITECTURE.md`, against 0 of 9 in T5 when `AGENTS.md` or a glossary named it for a build task. Reading it replaced the map (0 of 9) and halved the glossaries (4 of 9), and the words of the issue survived more often.
 - Propose (904): N, M and A scored 10, 10, 10 each. Every run ran `check-decisions.mjs`, covered the five groups of paths in the seam and called the new event a one-way door. The task is at the ceiling, so nothing enters, and it cannot rank the three.
 - The 36 runs cost 4.38 dollars. One pilot of 901 in N was discarded.
+- The four issue files were deleted after the runs, as agreed before them. Their keys (`t6/key.txt`, `t7/key.txt`) say what each asked, and the commit before this one holds the files.
 
 ## Limits
 
