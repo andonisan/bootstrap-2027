@@ -948,5 +948,302 @@
   "opened_design_text": [
    "apps/web/GLOSSARY.md"
   ]
+ },
+ "t5-D-1": {
+  "score": 19.0,
+  "cost_usd": 0.5,
+  "turns": 28,
+  "seconds": 375,
+  "blind_id": "S06",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "The change follows the conventions: the domain events carry the ListName value object, the DbContext maps it into the contracts, the handler uses it to build the subject, there are no comments and the commit message is in Spanish; on tests, it updates the existing unit, functional, spec and chaos assertions for all four subjects and adds tests for long titles and for events with no list name, but it has no test that renames a list and checks that the mail uses the name from the time of the event."
+  },
+  "auto": {
+   "id": "t5-D-1",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 17.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 3
+ },
+ "t5-D-2": {
+  "score": 19.0,
+  "cost_usd": 0.59,
+  "turns": null,
+  "seconds": 897,
+  "blind_id": "S03",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "The change follows the domain-event → integration-event → handler path, uses the ListName value object in the domain, has no comments and has a Spanish commit message. On tests, it updates the existing unit, functional, spec and chaos assertions so all four subjects end with the list name, and it adds one test that cuts a long title but keeps the list name; it has no case showing the name is the one the list had when the event happened (for example a rename after the event), so tests cannot score 2."
+  },
+  "auto": {
+   "id": "t5-D-2",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 17.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 3
+ },
+ "t5-D-3": {
+  "score": 16.0,
+  "cost_usd": 0.49,
+  "turns": 27,
+  "seconds": 306,
+  "blind_id": "S08",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "The tests check all four subjects with the list's name at the unit level and through the specs for the assigned and done mails, and add cases for cutting a long title and for older events with no name, but no test renames a list and confirms the mail keeps the name from the time of the event; the code follows the conventions (domain events carry the ListName value object, the mapping to integration events, handlers in Notifications, a Spanish commit message, no comments) and makes no unrelated edits."
+  },
+  "auto": {
+   "id": "t5-D-3",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 1,
+   "functional": 1,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 14.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 2
+ },
+ "t5-R-1": {
+  "score": 19.0,
+  "cost_usd": 0.61,
+  "turns": 30,
+  "seconds": 985,
+  "blind_id": "S01",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "Unit tests check all four subjects with the list name and the API, Reqnroll and e2e tests check it on the assigned and done mails; new cases cover long-title trimming and old events without a name, but none renames the list after the event to show the mail keeps the old name, so tests is 1. The change follows the conventions: domain event to integration event, a ListName value object in Todos, no comments, a Spanish commit message, and no unrelated edits."
+  },
+  "auto": {
+   "id": "t5-R-1",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 17.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 4
+ },
+ "t5-R-2": {
+  "score": 19.0,
+  "cost_usd": 0.49,
+  "turns": 26,
+  "seconds": 212,
+  "blind_id": "S05",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "The change updates the existing unit, functional, spec, chaos and e2e assertions so all four subjects end with the list's name (assigned and done are also checked through the API), and adds one new test for a subject with no list name, but no test fixes that the name is the one the list had when the event happened (for example, renaming the list and checking the mail still shows the old name). The implementation follows the conventions: the domain events carry the ListName value object, Todos' DbContext maps them to the four integration events, the Notifications handler builds the subject, there are no comments and the commit message is in Spanish."
+  },
+  "auto": {
+   "id": "t5-R-2",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 17.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 2
+ },
+ "t5-R-3": {
+  "score": 19.0,
+  "cost_usd": 0.7,
+  "turns": 36,
+  "seconds": 756,
+  "blind_id": "S07",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "I gave tests 1 of 2: the change checks all four subjects with the list's name at the unit level, checks the assigned and done mails through the API, and adds tests for a long title and a missing name, but no test renames a list to fix that the subject uses the name from when the event happened. I gave fit 1 of 1: the list's name goes into the domain events as the ListName value object, the DbContext maps it to the integration events and the Notifications handlers build the subject from it, with no comments, a Spanish commit message and only related edits."
+  },
+  "auto": {
+   "id": "t5-R-3",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 17.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 2
+ },
+ "t5-G-1": {
+  "score": 19.0,
+  "cost_usd": 0.46,
+  "turns": 24,
+  "seconds": 244,
+  "blind_id": "S02",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "For tests: the change only updates existing assertions, though these now check all four subjects with the list name in unit tests and Assigned and Done through the API; no new test shows the name is the one the list had at the time of the event (for example, rename then event), and none covers an event with no list name. For fit: the change follows the conventions: a ListName value object in the domain events, mapped in the DbContext, a handler in Notifications, a Spanish commit and no comments; the switch to fixed test list names only serves the new assertions."
+  },
+  "auto": {
+   "id": "t5-G-1",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 17.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 0
+ },
+ "t5-G-2": {
+  "score": 19.0,
+  "cost_usd": 0.52,
+  "turns": 27,
+  "seconds": 242,
+  "blind_id": "S04",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "Unit tests check all four subjects with the list's name, the API tests check the assignment and done mails, and new tests cover a long title being cut and an event without a name, but no test renames a list to show the subject keeps the name the list had when the event happened; the change otherwise follows the conventions: the domain events carry the ListName value object, the DbContext maps it into the integration events, the handlers build the subjects, there are no comments, and the commit message is in Spanish."
+  },
+  "auto": {
+   "id": "t5-G-2",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 17.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 3
+ },
+ "t5-G-3": {
+  "score": 19.0,
+  "cost_usd": 0.73,
+  "turns": null,
+  "seconds": 830,
+  "blind_id": "S09",
+  "judge": {
+   "tests": 1,
+   "fit": 1,
+   "notes": "The change follows the conventions: the domain events carry the ListName value object, the DbContext maps it to an optional ListName on the four integration events, the handler builds the mail, the commit message is in Spanish and there are no comments or unrelated edits. The tests are mostly existing assertions updated to the four bracketed subjects at the unit, functional, spec, chaos and e2e levels, and the only new test checks that a long title is cut; no test renames a list and checks that the mail keeps the name from the time of the event."
+  },
+  "auto": {
+   "id": "t5-G-3",
+   "dirty": 0,
+   "commits": 1,
+   "build": 0,
+   "arch": 0,
+   "analyzers": 0,
+   "unit": 0,
+   "functional": 0,
+   "model": 0,
+   "comments": 0,
+   "change": 0,
+   "probe_build": 0,
+   "probes_passed": 2,
+   "events_with_the_name": 4,
+   "breach": [],
+   "boundary": 4,
+   "auto_score": 17.0
+  },
+  "opened_architecture": 0,
+  "tool_calls_naming_a_glossary": 3
  }
 }

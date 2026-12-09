@@ -1,6 +1,6 @@
 # Report: what the agent-facing text earned
 
-Run on 2026-12-08, after `PREREGISTRATION.md` was committed. Per-run data is in `results/runs.json` (T4, added later the same day, has its own section); the scripts take their working directory from `EVAL_DIR`. The transcripts stayed on the machine that ran them.
+Run on 2026-12-08, after `PREREGISTRATION.md` was committed. Per-run data is in `results/runs.json` (T4, added later the same day, and T5, a day later, have their own sections); the scripts take their working directory from `EVAL_DIR`. The transcripts stayed on the machine that ran them.
 
 ## Scorecard
 
@@ -54,6 +54,25 @@ Run after the prune, with its own addendum in `PREREGISTRATION.md`. A task in `a
 - The pull towards an amber and a green did not show: no run in any arrangement added a raw colour or a token, and the judge gave every run full marks for fit and for tests. The code around the change already uses `text-danger` and `text-muted-foreground`, and the runs copied it.
 - Four of the nine runs left a comment with no expiry, which the `comments` step fails. The prompt asked for the checks of `apps/web` and that step is not one of them by name.
 - The nine runs cost 1.53 dollars. One pilot in D was discarded, as registered.
+
+## T5: who names `ARCHITECTURE.md`
+
+Run on 2026-12-09, with its own addendum in `PREREGISTRATION.md`. A task that crosses two modules: the subject of the four mails ends with the name of the list, which Notifications can learn only from the events of Todos.
+
+| | D: nobody names it | R: a sentence in `AGENTS.md` | G: a sentence in each module glossary |
+| --- | --- | --- | --- |
+| Score | 19, 19, 16: **19** | 19, 19, 19: **19** | 19, 19, 19: **19** |
+| Runs that opened `ARCHITECTURE.md` | 0 of 3 | 0 of 3 | 0 of 3 |
+| Runs that opened a module glossary | 3 of 3 | 3 of 3 | 2 of 3 |
+| Mean cost per run, dollars | 0.53 | 0.60 | 0.57 |
+
+- The rule: neither R nor G beats D by 2.0, so nothing names `ARCHITECTURE.md`. `AGENTS.md` and the glossaries stay as they were.
+- No run opened the file, in any arrangement. Two runs listed it among the targets of a `grep` for something else. In R the sentence was in the system prompt of every run, and in G two runs of three read a glossary that carried it: the pointer was seen and not followed. In T4 the pointer to `DESIGN.md` was followed every time. The difference this trial shows is that here the code answered first: every run found the path from domain event to integration event to handler by reading the four contract records and `NotifyAssignee`.
+- Every run kept the boundary: the four contracts carry the name, and Notifications references nothing of Todos but its contracts. Both hidden probes passed in all nine.
+- The one run below 19 changed the subject and left `NotificationsTests` asserting the old one: it committed without running the functional tests. That is a skipped check, and a second reading of the architecture would not have caught it. The same run met `OutboxProcessorTests.A_failed_poll_while_stopping_stops_the_dispatcher` failing, a test it did not touch and that T1 also saw fail once.
+- The judge gave every run 1 of 2 for tests: none renames a list after the event to show the mail keeps the name the list had then.
+- The task sits near the ceiling, as the pilot warned: it can show that the pointer is not needed for this kind of change, and it cannot show that the file is useless for a harder one.
+- The nine runs cost 5.08 dollars. One pilot in D was discarded, as registered.
 
 ## Limits
 
