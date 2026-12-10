@@ -64,12 +64,12 @@ internal static class Rules
     public static readonly DiagnosticDescriptor MetricLabelsFromTheCode = new(
         "BOOT006",
         "A metric label takes a value from the code",
-        "The label value '{0}' is neither a constant nor an enum; a value from a request would make a time series per user",
+        "The label value '{0}' does not come from the code; a value from a request would make a time series per user",
         "Design",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         helpLinkUri: Practice("telemetry-against-a-catalog"),
-        description: "The tags passed to Add of a Counter or an UpDownCounter, or to Record of a Histogram or a Gauge, are written at the call as KeyValuePair or TagList entries, and each value is a constant or an enum. A value that the code computes from its own constants says so in a SuppressMessage with its Justification.");
+        description: "The tags passed to Add of a Counter or an UpDownCounter, or to Record of a Histogram or a Gauge, are written at the call as KeyValuePair or TagList entries, and each value comes from the code: a constant, an enum, a static readonly field, a local assigned only those, or a method of the same type that only returns them. A parameter, a property or anything read from a request is reported.");
 
     public static readonly DiagnosticDescriptor OptionsValidatedOnStart = new(
         "OPT001",

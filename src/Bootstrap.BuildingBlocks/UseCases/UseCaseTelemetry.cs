@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using System.Reflection;
 using Bootstrap.BuildingBlocks.Results;
@@ -29,7 +28,6 @@ public sealed partial class UseCaseTelemetry
         _duration = meters.Create(MeterName).CreateHistogram<double>(Duration, "s", "How long a use case took, by use case and outcome");
     }
 
-    [SuppressMessage("Design", "BOOT006", Justification = "The use case label is the name in its [UseCase] attribute, and the outcome is Ok, exception or a Label of the error; UseCaseTests pins both.")]
     public async Task<Result<TValue>> RunAsync<TRequest, TValue>(TRequest request, Func<Task<Result<TValue>>> handle)
         where TRequest : notnull
     {

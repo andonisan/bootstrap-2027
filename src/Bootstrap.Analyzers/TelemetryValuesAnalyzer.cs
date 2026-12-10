@@ -84,13 +84,9 @@ public sealed class TelemetryValuesAnalyzer : DiagnosticAnalyzer
         _ => false,
     };
 
-    private static bool FromTheCode(IOperation value)
-    {
-        value = Unwrapped(value);
-        return value.ConstantValue.HasValue || value.Type?.TypeKind == TypeKind.Enum;
-    }
+    private static bool FromTheCode(IOperation value) => LabelValueFlow.FromTheCode(Unwrapped(value));
 
-    private static IOperation Unwrapped(IOperation value)
+    internal static IOperation Unwrapped(IOperation value)
     {
         while (value is IConversionOperation conversion)
             value = conversion.Operand;
