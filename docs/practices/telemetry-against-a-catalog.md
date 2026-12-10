@@ -2,8 +2,8 @@
 id: telemetry-against-a-catalog
 title: "Telemetry is tested against a catalog"
 decisions: [telemetry-tested-against-a-catalog, aspire-dashboard-is-enough, observability-ideas-from-estimations]
-rules: []
-steps: [test-functional, test-unit]
+rules: [CQS014, BOOT006]
+steps: [api-build, test-analyzers, test-functional, test-unit]
 ---
 
 # Telemetry is tested against a catalog
@@ -40,6 +40,8 @@ For a short-lived spike or a debugging span that nobody reads after the fix. The
 
 - `TelemetryTests` in `test-functional`: each catalog entry is emitted with its type, unit and only its labels. The counters start at zero and count once, after the save.
 - `MessagingTelemetryTests` in `test-unit` for the outbox's spans.
+- CQS014 fails `api-build` on a `[SpanTag]` property that is not an enum, a `Guid` or a typed id (a value object named `*Id` or `*Key`). The telemetry decorator tags the span before the validation runs, so a string there would carry whatever the user typed.
+- BOOT006 fails `api-build` on a label of `Counter.Add` or `Histogram.Record` whose value is neither a constant nor an enum. The labels that the building blocks compute from their own constants (the use case and its outcome, and the broken rule) carry a `SuppressMessage` with its `Justification`. Both rules have their tests in `TelemetryValuesTests`, in `test-analyzers`.
 
 ## Where it comes from
 

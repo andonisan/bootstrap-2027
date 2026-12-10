@@ -61,6 +61,16 @@ internal static class Rules
         helpLinkUri: Practice("comments-expire"),
         description: "A suppression carries its reason as data: the Justification of a SuppressMessage attribute, or a severity in .editorconfig whose reason is in a decision. A #pragma warning disable could only carry it in a comment.");
 
+    public static readonly DiagnosticDescriptor MetricLabelsFromTheCode = new(
+        "BOOT006",
+        "A metric label takes a value from the code",
+        "The label value '{0}' is neither a constant nor an enum; a value from a request would make a time series per user",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("telemetry-against-a-catalog"),
+        description: "The tags passed to Add of a Counter or an UpDownCounter, or to Record of a Histogram or a Gauge, are written at the call as KeyValuePair or TagList entries, and each value is a constant or an enum. A value that the code computes from its own constants says so in a SuppressMessage with its Justification.");
+
     public static readonly DiagnosticDescriptor OptionsValidatedOnStart = new(
         "OPT001",
         "Options are validated when the app starts",
@@ -214,4 +224,34 @@ internal static class Rules
         helpLinkUri: Practice("one-source-per-rule"),
         description: "Each type that implements ICommand<T> has a FluentValidation AbstractValidator of it in the same assembly, which the validation decorator runs before the handler. A command whose fields cannot be wrong (typed ids from the route) says why in [WithoutValidator].",
         customTags: WellKnownDiagnosticTags.CompilationEnd);
+
+    public static readonly DiagnosticDescriptor SpanTagsAreIds = new(
+        "CQS014",
+        "A span tag is an id",
+        "'{0}' is a [SpanTag] of type '{1}'; tag an enum, a Guid or a typed id (a value object named *Id or *Key), never text the user typed",
+        "Security",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("telemetry-against-a-catalog"),
+        description: "The telemetry decorator copies each [SpanTag] property of a command or a query to its span before the validation runs. So the property is an enum, a Guid or a typed id: a value object (IValueObject<TSelf, TValue>) whose name ends in Id or Key. A string or another value object may carry a name, a mail address or whatever the user typed.");
+
+    public static readonly DiagnosticDescriptor ValidatorsCallTheFactory = new(
+        "CQS015",
+        "A use case's validator only calls the value object's factory",
+        "The validator of '{0}' calls '{1}'; write the rule in the value object's factory and call it with RuleFor(...).Creates(Factory)",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("one-source-per-rule"),
+        description: "An AbstractValidator of a command or a query calls RuleFor, and Creates right after it, and no other FluentValidation method. The rule is written once, in the factory of the value object the handler creates too.");
+
+    public static readonly DiagnosticDescriptor UseCasesSaveWithSaveAsync = new(
+        "CQS016",
+        "A use case saves with SaveAsync",
+        "'{0}' calls '{1}' inside a use case; save with SaveAsync, which turns a concurrency conflict into the use case's Error",
+        "Reliability",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("optimistic-concurrency-per-aggregate"),
+        description: "Code in a namespace Bootstrap.Modules.<Name>.Features.<Area>.UseCases never calls SaveChanges or SaveChangesAsync of a DbContext. SaveAsync saves, catches the DbUpdateConcurrencyException of a stale version, clears the change tracker and returns the conflict as an Error, which the endpoint answers with a 409.");
 }
