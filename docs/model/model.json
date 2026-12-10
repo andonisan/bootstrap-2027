@@ -258,15 +258,15 @@
         },
         {
           "name": "FlagChoice.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:101"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:103"
         },
         {
           "name": "FlagChoice.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:106"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:108"
         },
         {
           "name": "FlagChoice.StateOf",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:103"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:105"
         },
         {
           "name": "FlagKey.Create",
@@ -286,7 +286,7 @@
         },
         {
           "name": "FlagSnapshot.Of",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:120"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:122"
         },
         {
           "name": "FlagsErrors.UnknownRole",
@@ -302,11 +302,15 @@
         },
         {
           "name": "Rollout.Create",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:82"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:84"
         },
         {
           "name": "UserList.Create",
           "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:59"
+        },
+        {
+          "name": "UserList.IsOpaqueId",
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/Audience.cs:71"
         }
       ],
       "domainEvents": [
