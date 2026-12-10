@@ -8,7 +8,7 @@ const matches = (key, practice) => key === practice || (key.endsWith('.*') && pr
 const lookup = (practice, expected) => (Object.hasOwn(expected, practice) ? expected[practice]
   : Object.entries(expected).find(([key]) => matches(key, practice))?.[1] ?? null);
 
-function problemsOf(expected, committed, keys) {
+function problemsOf(expected, committed, keys, where) {
   const problems = [];
   for (const [key, entry] of Object.entries(expected)) {
     if (!MODES.includes(entry?.mode)) problems.push(`expectedModes ${key}: mode must be one of ${MODES.join(', ')}`);
@@ -17,13 +17,13 @@ function problemsOf(expected, committed, keys) {
   }
   for (const [key, was] of Object.entries(committed ?? {})) {
     const now = expected[key];
-    if (!now) problems.push(`expectedModes ${key}: the expectation of HEAD (${was.mode}) is gone`);
-    else if (rank(now.mode) < rank(was.mode)) problems.push(`expectedModes ${key}: ${now.mode} is looser than ${was.mode} in HEAD`);
+    if (!now) problems.push(`expectedModes ${key}: the expectation of ${where} (${was.mode}) is gone`);
+    else if (rank(now.mode) < rank(was.mode)) problems.push(`expectedModes ${key}: ${now.mode} is looser than ${was.mode} in ${where}`);
   }
   return problems;
 }
 
-export function modes({ steps, signals, expected = {}, committed = null }) {
+export function modes({ steps, signals, expected = {}, committed = null, where = 'HEAD' }) {
   const practices = [
     ...steps.map((s) => ({ kind: 'step', id: s.id, key: stepKey(s.id), name: s.name, mode: s.mode ?? 'blocking' })),
     ...signals.map((s) => ({ kind: 'signal', id: s.id, key: s.id, name: s.name, mode: signalMode(s) })),
@@ -40,6 +40,6 @@ export function modes({ steps, signals, expected = {}, committed = null }) {
       steps: { blocking: count('step', 'blocking'), report: count('step', 'report') },
       signals: { threshold: count('signal', 'threshold'), report: count('signal', 'report') },
     },
-    problems: problemsOf(expected, committed, practices.map((p) => p.key)),
+    problems: problemsOf(expected, committed, practices.map((p) => p.key), where),
   };
 }
