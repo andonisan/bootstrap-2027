@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { committedVersions } from './change/base.mjs';
 
 const HELP = `The text an agent reads cites only what exists, and stays within its budget.
 
@@ -12,7 +13,8 @@ Over AGENTS.md, CLAUDE.md, README.md, ARCHITECTURE.md, DESIGN.md, docs/chaos.md,
   - a path in backticks that starts with a tracked top-level folder or file matches a tracked file (<Name> and * match anything);
   - a step after --step or aspire do is one of node scripts/verify.mjs --list;
   - a rule id (BOOT001, CQS008, DDD001, OPT001) is one src/Bootstrap.Analyzers/Rules.cs declares.
-The budget is agentText in quality.config.json: for each file or glob, the most bytes it may hold. A budget only shrinks.`;
+The budget is agentText in quality.config.json: for each file or glob, the most bytes it may hold. A budget only shrinks:
+it may not be larger than in HEAD or in the base of the change (BASE_REF, else the merge base with origin/main).`;
 
 const FILES = ['AGENTS.md', 'CLAUDE.md', 'README.md', 'ARCHITECTURE.md', 'DESIGN.md', 'apps/web/GLOSSARY.md', 'docs/chaos.md', '.agents/**/*.md', '.claude/**/*.md'];
 const PIPELINES = new Set(['ci', 'commit-stage', 'acceptance-stage', '<step>']);
@@ -86,10 +88,10 @@ export function budgetProblems(budgets, sizes) {
   return problems;
 }
 
-export function looserBudgets(now, before) {
+export function looserBudgets(now, before, where = 'HEAD') {
   return Object.entries(before ?? {})
     .filter(([glob, max]) => !(glob in now) || now[glob] > max)
-    .map(([glob, max]) => `the budget of ${glob} was ${max} bytes in HEAD and is ${now[glob] ?? 'gone'}: a budget only shrinks`);
+    .map(([glob, max]) => `the budget of ${glob} was ${max} bytes in ${where} and is ${now[glob] ?? 'gone'}: a budget only shrinks`);
 }
 
 export function check(root) {
@@ -108,8 +110,7 @@ export function check(root) {
   }
   const budgets = JSON.parse(readFileSync(join(root, 'quality.config.json'), 'utf8')).agentText ?? {};
   problems.push(...budgetProblems(budgets, sizes));
-  const head = spawnSync('git', ['show', 'HEAD:quality.config.json'], { cwd: root, encoding: 'utf8' });
-  if (head.status === 0) problems.push(...looserBudgets(budgets, JSON.parse(head.stdout).agentText));
+  for (const { where, text } of committedVersions(root, 'quality.config.json')) problems.push(...looserBudgets(budgets, JSON.parse(text).agentText, where));
   return { files, sizes, problems };
 }
 

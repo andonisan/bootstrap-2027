@@ -9,7 +9,8 @@ import { dora, readHistory } from './health/dora.mjs';
 import { modes } from './health/modes.mjs';
 import { branches, commitStage, flakiness } from './health/pipeline.mjs';
 import * as parse from './health/parsers.mjs';
-import { evaluate, exitCode, raise } from './health/ratchet.mjs';
+import { evaluate, exitCode, loosened, raise } from './health/ratchet.mjs';
+import { committedVersions } from './change/base.mjs';
 import { isTest, testsIn } from './change/inventory.mjs';
 import { CC_MAX, CC_TARGET, CRAP_MAX } from './check-complexity.mjs';
 
@@ -20,7 +21,8 @@ const HELP = `The project's health, measured from real commands and reports, aga
   --artifacts <dir>   read .verify/ and apps/web/coverage/ from another checkout (default: this one)
   --out <dir>         where the JSON and the board go (default: docs/health)
 
-Exit 1 when a signal got worse, has no floor, or the baseline (floors or expected modes) is looser than in HEAD.
+Exit 1 when a signal got worse, has no floor, or the baseline (floors or expected modes) is looser than in HEAD
+or in the base of the change (BASE_REF, else the merge base with origin/main).
 Exit 3 when a signal with a floor could not be measured (the step prints SKIP, which CI turns into a failure).`;
 if (process.argv.includes('--help')) {
   console.log(HELP);
@@ -290,14 +292,10 @@ function aiAssisted() {
 
 const steps = () => JSON.parse(spawnSync('node', ['scripts/verify.mjs', '--list'], { cwd: ROOT, encoding: 'utf8' }).stdout);
 
-function readBaseline() {
-  const baseline = JSON.parse(readFileSync(join(ROOT, BASELINE), 'utf8'));
-  const committed = gitOut('show', `HEAD:${BASELINE}`);
-  return { baseline, committed: committed ? JSON.parse(committed) : null };
-}
-
 const opts = options(process.argv.slice(2));
-let { baseline, committed } = readBaseline();
+let baseline = JSON.parse(readFileSync(join(ROOT, BASELINE), 'utf8'));
+const versions = committedVersions(ROOT, BASELINE).map(({ where, text }) => ({ where, committed: JSON.parse(text) }));
+const [first = { where: 'HEAD', committed: null }, ...others] = versions;
 const safe = (fn) => async () => {
   try {
     return await fn();
@@ -315,9 +313,14 @@ if (opts.raise) {
   baseline = raise(baseline, signals);
   writeFileSync(join(ROOT, BASELINE), `${JSON.stringify(baseline, null, 2)}\n`);
 }
-const evaluation = evaluate(signals, baseline, committed);
-const held = modes({ steps: steps(), signals: evaluation.results, expected: baseline.expectedModes, committed: committed?.expectedModes });
+const evaluation = evaluate(signals, baseline, first.committed, first.where);
+const held = modes({ steps: steps(), signals: evaluation.results, expected: baseline.expectedModes, committed: first.committed?.expectedModes, where: first.where });
 evaluation.failures.push(...held.problems);
+for (const { where, committed } of others) {
+  evaluation.failures.push(...loosened(baseline, committed, where).map((p) => `baseline loosened: ${p}`));
+  evaluation.failures.push(...modes({ steps: steps(), signals: evaluation.results, expected: baseline.expectedModes, committed: committed.expectedModes, where }).problems
+    .filter((p) => p.includes(where)));
+}
 const modeOf = new Map(held.practices.map((p) => [p.key, p]));
 const report = {
   measured: new Date().toISOString(),

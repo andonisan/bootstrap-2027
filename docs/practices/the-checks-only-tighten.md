@@ -10,7 +10,7 @@ steps: [health, api-coverage, loop-test]
 
 ## Essence
 
-Each signal of the project's health has a floor or a ceiling in `health-baseline.json`. A script moves a floor only towards better, and the build fails when the file is looser than in the last commit.
+Each signal of the project's health has a floor or a ceiling in `health-baseline.json`. Only `--raise` moves a floor, and never back. The build fails when the file is looser than in the last commit or in the base of the change. CI checks out a pull request as a merge commit that already contains the new baseline, so a comparison with `HEAD` alone would let a pull request lower a floor.
 
 ## The problem it solves here
 
@@ -39,9 +39,9 @@ For a signal that moves without a commit here, such as outdated packages or step
 
 ## What enforces it
 
-- `health` fails when a signal is under its floor, when a floor has no signal, and when the baseline is looser than in `HEAD`.
+- `health` fails when a signal is under its floor, when a floor has no signal, and when the baseline is looser than in `HEAD` or in the base of the change, the merge base with `origin/main`.
 - `api-coverage` merges the coverage that coverlet writes and checks the fixed floors.
-- `loop-test` runs the health script's tests.
+- `loop-test` runs the health script's tests, and those of [`base.mjs`](../../scripts/change/base.mjs), which reads each ratchet's file at `HEAD` and at the base of the change.
 
 ## Where it comes from
 

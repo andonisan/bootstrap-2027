@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { changeBase } from './change/base.mjs';
 import { readDecisions, trackedFiles } from './check-decisions.mjs';
 import { writeCatalog } from './model/catalog.mjs';
 import { describeChange, eventChanges } from './model/compat.mjs';
@@ -105,10 +106,7 @@ async function validate(root) {
 }
 
 function baseAsyncApi() {
-  const git = (...args) => spawnSync('git', args, { cwd: ROOT, encoding: 'utf8' });
-  const base = process.env.BASE_REF
-    ?? (git('rev-parse', '--verify', '-q', 'origin/main').status === 0 ? git('merge-base', 'HEAD', 'origin/main').stdout.trim() : 'HEAD');
-  const shown = git('show', `${base}:${ASYNCAPI}`);
+  const shown = spawnSync('git', ['show', `${changeBase(ROOT)}:${ASYNCAPI}`], { cwd: ROOT, encoding: 'utf8' });
   return shown.status === 0 ? JSON.parse(shown.stdout) : null;
 }
 
