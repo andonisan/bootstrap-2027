@@ -5,6 +5,7 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { changeBase } from './change/base.mjs';
 
 const HELP = `Every check of the repository, as named steps. \`aspire do ci\` runs them in parallel through
 the AppHost's CiPipeline.cs, which reads --list and runs each one with --step.
@@ -103,8 +104,6 @@ const exitStep = (cmd, args, skipExitCode, why) => {
   if (r.status === 0) return PASS;
   return r.status === skipExitCode ? [SKIP, why] : FAIL;
 };
-const changeBase = () => process.env.BASE_REF
-  ?? (quiet('git', ['rev-parse', '--verify', '-q', 'origin/main'], { cwd: ROOT }) ? quiet('git', ['merge-base', 'HEAD', 'origin/main'], { cwd: ROOT })?.trim() : 'HEAD');
 
 async function slopwatch() {
   const baseline = JSON.parse(readFileSync(join(ROOT, '.slopwatch/baseline.json'), 'utf8'));
@@ -410,7 +409,7 @@ const STEPS = [
   },
   {
     id: 'change-checks', name: 'change: no test lost or skipped against the base', description: 'No test lost by name, and no skip or `.only` added, against the merge base',
-    run: () => exitStep('node', ['scripts/check-change.mjs', '--base', changeBase(), '--only', 'tests-lost-or-skipped'], 2, 'check-change could not read the change against its base'),
+    run: () => exitStep('node', ['scripts/check-change.mjs', '--base', changeBase(ROOT), '--only', 'tests-lost-or-skipped'], 2, 'check-change could not read the change against its base'),
   },
   { id: 'agent-text', name: 'agent text: cited paths, steps and rules exist, within its byte budget', description: 'The paths, steps and analyzer rules that `AGENTS.md` and the root docs cite exist, and each stays within its byte budget (`agentText` in `quality.config.json`), which only shrinks (`scripts/check-agent-text.mjs`)', run: () => verdict(run('node', ['scripts/check-agent-text.mjs'])) },
   { id: 'pr-template', name: 'pull request template sections', description: '`.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks)', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },

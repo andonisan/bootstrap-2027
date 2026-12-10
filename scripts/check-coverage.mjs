@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { committedVersions } from './change/base.mjs';
 
 const HELP = `Coverage floors, per .NET assembly and for the web, from quality.config.json. A floor is only raised:
-this fails if any floor is lower than in the last commit, or if a floor of the last commit is gone.
+this fails if any floor is lower than in HEAD or in the base of the change (BASE_REF, else the merge
+base with origin/main), or if a floor of either is gone.
 
   node scripts/check-coverage.mjs --api <merged Cobertura.xml>
   node scripts/check-coverage.mjs --web <cobertura-coverage.xml>`;
@@ -18,18 +19,14 @@ const CONFIG = 'quality.config.json';
 const pct = (rate) => `${(rate * 100).toFixed(2)}%`;
 
 const current = JSON.parse(readFileSync(join(ROOT, CONFIG), 'utf8')).coverage;
-const committed = (() => {
-  const r = spawnSync('git', ['show', `HEAD:${CONFIG}`], { cwd: ROOT, encoding: 'utf8' });
-  return r.status === 0 ? JSON.parse(r.stdout).coverage : null;
-})();
+const committed = committedVersions(ROOT, CONFIG).map(({ where, text }) => ({ where, coverage: JSON.parse(text).coverage }));
 
 function loosened() {
-  if (!committed) return [];
   const floors = (coverage) => ({ web: coverage.web, ...Object.fromEntries(Object.entries(coverage.api).map(([k, v]) => [`api ${k}`, v])) });
   const now = floors(current);
-  return Object.entries(floors(committed))
+  return committed.flatMap(({ where, coverage }) => Object.entries(floors(coverage))
     .filter(([name, floor]) => !(now[name] >= floor))
-    .map(([name, floor]) => `${name}: ${now[name] === undefined ? 'removed' : pct(now[name])} < ${pct(floor)} in HEAD`);
+    .map(([name, floor]) => `${name}: ${now[name] === undefined ? 'removed' : pct(now[name])} < ${pct(floor)} in ${where}`));
 }
 
 function packageRates(xml) {

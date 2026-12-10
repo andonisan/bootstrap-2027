@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { committedVersions } from './change/base.mjs';
 
 const HELP = `Writes sonar.globalconfig: the SonarAnalyzer.CSharp rules that run, each as a build error, and every
 other rule id of the installed package set to none. A rule is an error or it is off.
@@ -10,7 +10,8 @@ other rule id of the installed package set to none. A rule is an error or it is 
   node scripts/sonar-rules.mjs            rewrite the file (after changing RULES or upgrading the package)
   node scripts/sonar-rules.mjs --check    fail if the file is not what this script would write
 
-Thresholds live in SonarLint.xml and only go down: --check also fails if one is higher than in HEAD.`;
+Thresholds live in SonarLint.xml and only go down: --check also fails if one is higher than in HEAD or in
+the base of the change (BASE_REF, else the merge base with origin/main).`;
 if (process.argv.includes('--help')) {
   console.log(HELP);
   process.exit(0);
@@ -102,12 +103,10 @@ function thresholds(xml) {
 }
 
 function loosenedThresholds() {
-  const head = spawnSync('git', ['show', 'HEAD:SonarLint.xml'], { cwd: ROOT, encoding: 'utf8' });
-  if (head.status !== 0) return [];
   const now = thresholds(readFileSync(join(ROOT, 'SonarLint.xml'), 'utf8'));
-  return Object.entries(thresholds(head.stdout))
+  return committedVersions(ROOT, 'SonarLint.xml').flatMap(({ where, text }) => Object.entries(thresholds(text))
     .filter(([key, value]) => !(now[key] <= value))
-    .map(([key, value]) => `${key}: ${now[key] ?? 'removed'} > ${value} in HEAD`);
+    .map(([key, value]) => `${key}: ${now[key] ?? 'removed'} > ${value} in ${where}`));
 }
 
 const version = packageVersion();
