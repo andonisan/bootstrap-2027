@@ -24,7 +24,7 @@ public sealed class OutboxProcessorTests : IClassFixture<TestDatabase>, IAsyncLi
     {
         _database = database;
         _services = new ServiceCollection()
-            .AddLogging(logging => logging.AddProvider(_logs))
+            .AddLogging(logging => logging.AddProvider(_logs).AddFilter("Microsoft", LogLevel.None))
             .AddSingleton<IConfiguration>(new ConfigurationBuilder().AddInMemoryCollection([new("Outbox:PollInterval", "00:00:00.010")]).Build())
             .AddSingleton<TimeProvider>(_clock)
             .AddSingleton(_handler)
