@@ -33,7 +33,7 @@
     <CompilerVisibleProperty Include="BootstrapToday" />
   </ItemGroup>
 
-  <!-- The repository's own analyzers (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS013), in every project but themselves and their tests. -->
+  <!-- The repository's own analyzers (BOOT001 to BOOT006, OPT001, DDD001, DDD002, CQS002 to CQS016), in every project but themselves and their tests. -->
   <ItemGroup Condition="'$(MSBuildProjectName)' != 'Bootstrap.Analyzers' And '$(MSBuildProjectName)' != 'Bootstrap.Analyzers.Tests'">
     <ProjectReference Include="$(MSBuildThisFileDirectory)src/Bootstrap.Analyzers/Bootstrap.Analyzers.csproj"
                       OutputItemType="Analyzer"

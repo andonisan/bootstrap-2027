@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Diagnostics.Metrics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,6 +52,7 @@ public sealed partial class RuleTelemetry
         _broken = meters.Create(MeterName).CreateCounter<long>("bootstrap.domain_rules.broken", "{rule}", "Requests refused by a domain rule, by rule");
     }
 
+    [SuppressMessage("Design", "BOOT006", Justification = "The rule is the code of an Error.Rule, which ResultHttp writes into the problem type; every code is a constant of its module's errors class.")]
     public void Refused(string rule)
     {
         _broken.Add(1, new KeyValuePair<string, object?>("rule", rule));
