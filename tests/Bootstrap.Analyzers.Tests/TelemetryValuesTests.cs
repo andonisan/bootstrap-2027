@@ -95,6 +95,44 @@ public sealed class TelemetryValuesTests
         Assert.Equal(["BOOT006"], await Run(Measure(call)));
     }
 
+    private static string Computed(string body) => $$"""
+        public class Probe
+        {
+            private const string Ok = "ok";
+            private static readonly string Name = typeof(Probe).Name;
+            private readonly Histogram<double> _histogram = new Meter("m").CreateHistogram<double>("h");
+            public string Text { get; set; } = "";
+            public virtual string Overridable() => Ok;
+            private static string Label(int code) => code switch { 1 => "not_found", 2 => "conflict", _ => throw new ArgumentOutOfRangeException(nameof(code)) };
+            private string Outcome(bool failed, int code) { if (!failed) return Ok; return Label(code); }
+            private static string Echo(string text) => text;
+            public void Measure(string userText, bool failed, int code) { {{body}} }
+        }
+        """;
+
+    [Theory]
+    [InlineData("_histogram.Record(1, new KeyValuePair<string, object?>(\"use_case\", Name));")]
+    [InlineData("var name = Name; _histogram.Record(1, new KeyValuePair<string, object?>(\"use_case\", name));")]
+    [InlineData("var outcome = \"exception\"; outcome = Outcome(failed, code); _histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", outcome));")]
+    [InlineData("_histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", failed ? Label(code) : Ok));")]
+    public async Task A_label_the_code_computes_from_its_own_constants_is_fine(string body)
+    {
+        Assert.Empty(await Run(Computed(body)));
+    }
+
+    [Theory]
+    [InlineData("var outcome = \"exception\"; outcome = userText; _histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", outcome));")]
+    [InlineData("var outcome = Ok; outcome += userText; _histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", outcome));")]
+    [InlineData("_histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", Echo(userText)));")]
+    [InlineData("_histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", failed ? userText : Ok));")]
+    [InlineData("_histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", Text));")]
+    [InlineData("_histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", Overridable()));")]
+    [InlineData("_histogram.Record(1, new KeyValuePair<string, object?>(\"outcome\", userText.ToUpperInvariant()));")]
+    public async Task A_label_that_reaches_a_parameter_or_a_property_is_still_reported(string body)
+    {
+        Assert.Equal(["BOOT006"], await Run(Computed(body)));
+    }
+
     [Fact]
     public async Task An_Add_of_something_else_than_an_instrument_is_not_checked()
     {
