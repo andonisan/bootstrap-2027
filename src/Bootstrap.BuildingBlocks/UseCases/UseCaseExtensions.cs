@@ -1,4 +1,5 @@
 using System.Reflection;
+using Bootstrap.BuildingBlocks.Http;
 using FluentValidation;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,6 +12,7 @@ public static class UseCaseExtensions
     public static IServiceCollection AddUseCases(this IServiceCollection services, Assembly module)
     {
         services.TryAddSingleton(TimeProvider.System);
+        services.TryAddSingleton<RuleTelemetry>();
         services.TryAddSingleton<UseCaseTelemetry>();
         foreach (var validator in AssemblyScanner.FindValidatorsInAssembly(module, includeInternalTypes: true))
             services.AddSingleton(validator.InterfaceType, validator.ValidatorType);

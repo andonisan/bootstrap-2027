@@ -2,7 +2,7 @@
 id: telemetry-against-a-catalog
 title: "Telemetry is tested against a catalog"
 decisions: [telemetry-tested-against-a-catalog, aspire-dashboard-is-enough, observability-ideas-from-estimations]
-rules: [CQS014, BOOT006]
+rules: [CQS014, BOOT006, CQS017]
 steps: [api-build, test-analyzers, test-functional, test-unit]
 ---
 
@@ -41,7 +41,7 @@ For a short-lived spike or a debugging span that nobody reads after the fix. The
 - `TelemetryTests` in `test-functional`: each catalog entry is emitted with its type, unit and only its labels. The counters start at zero and count once, after the save.
 - `MessagingTelemetryTests` in `test-unit` for the outbox's spans.
 - CQS014 fails `api-build` on a `[SpanTag]` property that is not an enum, a `Guid` or a typed id (a value object named `*Id` or `*Key`). The telemetry decorator tags the span before the validation runs, so a string there would hold whatever the user typed.
-- BOOT006 fails `api-build` on a label of `Counter.Add` or `Histogram.Record` whose value does not come from the code: a constant, an enum, a static readonly field, a local assigned only those, or a method of the same type that only returns them. A parameter or a property never counts. The broken rule, a parameter, carries a `SuppressMessage` with its `Justification`. Both rules have their tests in `TelemetryValuesTests`, in `test-analyzers`.
+- BOOT006 fails `api-build` on a label of `Counter.Add` or `Histogram.Record` whose value does not come from the code: a constant, an enum, a static readonly field, a local assigned only those, a method of the same type that only returns them, or the `Text` of a `RuleCode`, and BOOT006 reports any other parameter or property. CQS017 fails it on a `RuleCode` created anywhere but in the initializer of a static readonly field, from a constant: each module declares its rules in the `Rules` class of its errors, so the `rule` label of `bootstrap.domain_rules.broken` takes one of a list the code declares, with no `SuppressMessage`. Both rules have their tests in `TelemetryValuesTests`, in `test-analyzers`.
 
 ## Where it comes from
 

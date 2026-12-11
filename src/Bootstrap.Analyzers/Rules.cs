@@ -69,7 +69,7 @@ internal static class Rules
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
         helpLinkUri: Practice("telemetry-against-a-catalog"),
-        description: "The tags passed to Add of a Counter or an UpDownCounter, or to Record of a Histogram or a Gauge, are written at the call as KeyValuePair or TagList entries, and each value comes from the code: a constant, an enum, a static readonly field, a local assigned only those, or a method of the same type that only returns them. A parameter, a property or anything read from a request is reported.");
+        description: "The tags passed to Add of a Counter or an UpDownCounter, or to Record of a Histogram or a Gauge, are written at the call as KeyValuePair or TagList entries, and each value comes from the code: a constant, an enum, a static readonly field, a local assigned only those, a method of the same type that only returns them, or the Text of a RuleCode, which CQS017 keeps constant. Any other parameter, property or value read from a request is reported.");
 
     public static readonly DiagnosticDescriptor OptionsValidatedOnStart = new(
         "OPT001",
@@ -254,4 +254,14 @@ internal static class Rules
         isEnabledByDefault: true,
         helpLinkUri: Practice("optimistic-concurrency-per-aggregate"),
         description: "Code in a namespace Bootstrap.Modules.<Name>.Features.<Area>.UseCases never calls SaveChanges or SaveChangesAsync of a DbContext. SaveAsync saves, catches the DbUpdateConcurrencyException of a stale version, clears the change tracker and returns the conflict as an Error, which the endpoint answers with a 409.");
+
+    public static readonly DiagnosticDescriptor RuleCodesAreConstants = new(
+        "CQS017",
+        "A rule code is a constant in a static readonly field",
+        "This RuleCode is created {0}; declare it as a static readonly field initialized from a constant",
+        "Design",
+        DiagnosticSeverity.Error,
+        isEnabledByDefault: true,
+        helpLinkUri: Practice("telemetry-against-a-catalog"),
+        description: "A RuleCode is created only in the initializer of a static readonly field, from a constant text, such as the Rules class of a module's errors. So the rule codes are a closed set the code declares, and BOOT006 takes the Text of any RuleCode as a metric label. Test code may create one anywhere.");
 }

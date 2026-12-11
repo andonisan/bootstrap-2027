@@ -29,3 +29,4 @@ CQS013 | Reliability | Error | UseCaseCodeAnalyzer
 CQS014 | Security | Error | TelemetryValuesAnalyzer
 CQS015 | Design | Error | UseCaseValidatorAnalyzer
 CQS016 | Reliability | Error | UseCaseSaveAnalyzer
+CQS017 | Design | Error | RuleCodeAnalyzer

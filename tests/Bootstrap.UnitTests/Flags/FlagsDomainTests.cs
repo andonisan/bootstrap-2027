@@ -261,8 +261,8 @@ public sealed class FlagsDomainTests
     {
         Assert.Equal(new Error.Validation("flag.key", "A flag key is kebab-case, at most 64 characters.", "Key"), FlagsErrors.InvalidKey);
         Assert.Equal(new Error.NotFound("flag.not_found", "The flag is not in the catalog."), FlagsErrors.NotFound);
-        Assert.Equal(new Error.Rule("flag.in_configuration", "The state of a release or experiment flag is in the configuration of each deploy, not here."), FlagsErrors.InConfiguration);
-        Assert.Equal(new Error.Rule("flag.not_selectable", "An ops flag is off or on for everyone; only a permission flag can be on for a selected audience."), FlagsErrors.NotSelectable);
+        Assert.Equal(new Error.Rule(new RuleCode("flag.in_configuration"), "The state of a release or experiment flag is in the configuration of each deploy, not here."), FlagsErrors.InConfiguration);
+        Assert.Equal(new Error.Rule(new RuleCode("flag.not_selectable"), "An ops flag is off or on for everyone; only a permission flag can be on for a selected audience."), FlagsErrors.NotSelectable);
         Assert.Equal(new Error.Conflict("flag.changed", "Someone changed the flag since you read it. Its current state is in the answer: look at it and choose again."), FlagsErrors.Changed);
         Assert.Equal(new Error.Validation("flag.version", "Send the version you read in If-Match, so a change made since then is not overwritten.", "IfMatch"), FlagsErrors.MissingVersion);
         Assert.Equal(new Error.Validation("flag.state", "The state is Off, On or Selected.", "State"), FlagsErrors.InvalidState);
