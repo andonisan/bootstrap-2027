@@ -102,7 +102,7 @@ anywhere in the git history (gitleaks git, the CLI when installed, else its cont
   node scripts/check-public-ready.mjs [--identities] [--root <dir>] [--config <file>]
   --identities   also look for the names in every author, committer and tagger of the history, except the
                  merge commit GitHub makes for a pull request (GITHUB_EVENT_NAME pull_request, HEAD with two
-                 parents): it carries the login that opened it and never reaches main, which takes a squash
+                 parents): its author is the login that opened it, and it never reaches main, which takes a squash
                  or a rebase
 
 Exit 0 ready, 1 a finding, 3 gitleaks could not run (the step prints SKIP).`;

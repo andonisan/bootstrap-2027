@@ -15,7 +15,7 @@ tags: [security]
 
 ## Context
 
-On a pull request, CI checks out the commit GitHub makes to merge the branch into `main`. GitHub writes that commit with the login of the account that opened the pull request. `public-ready --identities` reads every author and committer of the history, so a login that holds a listed name fails the step on every pull request that account opens, whatever the change. The commits of the branch had clean identities.
+On a pull request, CI checks out the commit GitHub makes to merge the branch into `main`. GitHub writes that commit with the login of the account that opened the pull request. `public-ready --identities` reads every author and committer of the history, so a login with a listed name in it fails the step on every pull request that account opens, whatever the change. The commits of the branch had clean identities.
 
 ## Decision
 
@@ -25,5 +25,5 @@ On a pull request, CI checks out the commit GitHub makes to merge the branch int
 ## Consequences
 
 - A pull request opened from any account passes `public-ready` when its own commits are clean.
-- A merge commit made with the GitHub button would carry the login into `main`, and the next push to `main` fails `public-ready`. That is the check doing its job.
+- A merge commit made with the GitHub button would put the login in the history of `main`, and the next push to `main` fails `public-ready`. That is the check doing its job.
 - `scripts/public-ready/check-public-ready.test.mjs` builds a merge and checks it is skipped only on a pull request event and only while it is `HEAD`.
