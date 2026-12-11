@@ -38,7 +38,7 @@ For a repository that will never be public, the license part is moot. The secret
 
 ## What enforces it
 
-`public-ready` runs the check with `--identities` on every change. On a pull request it skips the merge commit GitHub makes, which carries the login that opened it.
+`public-ready` runs the check with `--identities` on every change. On a pull request it skips the merge commit GitHub makes, whose author is the login that opened the pull request.
 
 ## Where it comes from
 
