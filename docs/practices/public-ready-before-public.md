@@ -1,7 +1,7 @@
 ---
 id: public-ready-before-public
 title: "A check before the repository goes public"
-decisions: [public-ready]
+decisions: [public-ready, pull-request-merge-is-not-history]
 rules: []
 steps: [public-ready]
 ---
@@ -38,7 +38,7 @@ For a repository that will never be public, the license part is moot. The secret
 
 ## What enforces it
 
-`public-ready` runs the check with `--identities` on every change.
+`public-ready` runs the check with `--identities` on every change. On a pull request it skips the merge commit GitHub makes, which carries the login that opened it.
 
 ## Where it comes from
 
@@ -46,4 +46,5 @@ This repository's own check, written before it was made public. The rankings of 
 
 ## Decision
 
-[The repository is checked as ready to be public, under the MIT license](../decisions/2026-12-05-public-ready.md).
+- [The repository is checked as ready to be public, under the MIT license](../decisions/2026-12-05-public-ready.md).
+- [The merge commit GitHub makes for a pull request is not checked as history](../decisions/2026-12-11-pull-request-merge-is-not-history.md).
