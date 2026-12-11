@@ -42,7 +42,13 @@ export function licenseFindings(root, config) {
   return findings;
 }
 
-export function nameFindings(root, config, configPath, { identities = false } = {}) {
+export function syntheticMerge(root, env = process.env) {
+  if (!env.GITHUB_EVENT_NAME?.startsWith('pull_request')) return null;
+  const parents = git(root, 'rev-list', '--parents', '-n', '1', 'HEAD').trim().split(' ');
+  return parents.length === 3 ? parents[0] : null;
+}
+
+export function nameFindings(root, config, configPath, { identities = false, env = process.env } = {}) {
   const patterns = config.names.map((name) => [name, namePattern(name)]);
   const skip = relative(root, configPath);
   const findings = [];
@@ -57,13 +63,15 @@ export function nameFindings(root, config, configPath, { identities = false } = 
       for (const [name, pattern] of patterns) if (pattern.test(line)) findings.push(`${file}:${i + 1}: "${name}"`);
     });
   }
-  const log = (format) => git(root, 'log', '--all', `--format=%h\x1f${format}\x1e`).split('\x1e').map((r) => r.trim()).filter(Boolean).map((r) => r.split('\x1f'));
+  const log = (format) => git(root, 'log', '--all', `--format=%H\x1f${format}\x1e`).split('\x1e').map((r) => r.trim()).filter(Boolean).map((r) => r.split('\x1f'));
   for (const [sha, message] of log('%B'))
-    for (const [name, pattern] of patterns) if (pattern.test(message)) findings.push(`commit ${sha}: its message names "${name}"`);
+    for (const [name, pattern] of patterns) if (pattern.test(message)) findings.push(`commit ${sha.slice(0, 7)}: its message names "${name}"`);
   if (identities) {
     const seen = new Set();
     const taggers = git(root, 'for-each-ref', 'refs/tags', '--format=%(taggername) %(taggeremail)').split('\n').map((t) => t.trim()).filter(Boolean);
-    for (const who of [...log('%an <%ae>\x1f%cn <%ce>').flatMap(([, author, committer]) => [author, committer]), ...taggers]) {
+    const merge = syntheticMerge(root, env);
+    const people = log('%an <%ae>\x1f%cn <%ce>').filter(([sha]) => sha !== merge).flatMap(([, author, committer]) => [author, committer]);
+    for (const who of [...people, ...taggers]) {
       if (seen.has(who)) continue;
       seen.add(who);
       for (const [name, pattern] of patterns) if (pattern.test(who)) findings.push(`an author, committer or tagger of the history names "${name}" (${who.replace(/<.*>/, '<…>')})`);
@@ -92,7 +100,10 @@ scripts/public-ready/config.json in the tracked files, their paths or the commit
 anywhere in the git history (gitleaks git, the CLI when installed, else its container).
 
   node scripts/check-public-ready.mjs [--identities] [--root <dir>] [--config <file>]
-  --identities   also look for the names in every author, committer and tagger of the history
+  --identities   also look for the names in every author, committer and tagger of the history, except the
+                 merge commit GitHub makes for a pull request (GITHUB_EVENT_NAME pull_request, HEAD with two
+                 parents): it carries the login that opened it and never reaches main, which takes a squash
+                 or a rebase
 
 Exit 0 ready, 1 a finding, 3 gitleaks could not run (the step prints SKIP).`;
 

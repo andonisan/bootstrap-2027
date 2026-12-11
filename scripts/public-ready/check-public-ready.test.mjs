@@ -58,6 +58,26 @@ test('authors and committers are checked only with --identities, and their addre
     ['an author, committer or tagger of the history names "zorblax" (fixture <…>)']);
 });
 
+test('the merge commit GitHub makes for a pull request is not an identity of the history; every other commit is', () => {
+  const root = repo(READY);
+  const git = (email, ...args) => {
+    const r = spawnSync('git', ['-c', 'user.name=fixture', '-c', `user.email=${email}`, '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+  };
+  git('fixture@example.invalid', 'switch', '-q', '-c', 'change');
+  git('fixture@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'change');
+  git('fixture@example.invalid', 'switch', '-q', 'main');
+  git('fixture@example.invalid', 'commit', '-q', '--allow-empty', '-m', 'main moves');
+  git('opener@zorblax.example', 'merge', '-q', '--no-ff', '-m', 'Merge change into main', 'change');
+  const finding = ['an author, committer or tagger of the history names "zorblax" (fixture <…>)'];
+  const findings = (env) => nameFindings(root, CONFIG, join(root, 'config.json'), { identities: true, env });
+  assert.deepEqual(findings({ GITHUB_EVENT_NAME: 'pull_request' }), []);
+  assert.deepEqual(findings({}), finding, 'outside a pull request the merge is history like any other');
+  assert.deepEqual(findings({ GITHUB_EVENT_NAME: 'push' }), finding);
+  git('opener@zorblax.example', 'commit', '-q', '--allow-empty', '-m', 'after');
+  assert.deepEqual(findings({ GITHUB_EVENT_NAME: 'pull_request' }), finding, 'only a HEAD with two parents is skipped');
+});
+
 test('gitleaks: the CLI, else a container, else the reason it could not run', () => {
   const calls = [];
   const exec = (status) => (cmd, args) => { calls.push([cmd, ...args].join(' ')); return { status }; };
