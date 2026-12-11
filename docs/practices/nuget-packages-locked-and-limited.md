@@ -1,7 +1,7 @@
 ---
 id: nuget-packages-locked-and-limited
 title: "NuGet packages locked, mapped and limited"
-decisions: [nuget-locked-and-mapped]
+decisions: [nuget-locked-and-mapped, bcl-cryptography-before-its-week]
 rules: []
 steps: [api-restore, nuget, sbom]
 ---
@@ -49,4 +49,4 @@ Gérald Barré, ["Limit what NuGet packages can do in your project"](https://www
 
 ## Decision
 
-[NuGet packages: lock files, one mapped source, and the assets each package needs](../decisions/2026-12-06-nuget-locked-and-mapped.md).
+[NuGet packages: lock files, one mapped source, and the assets each package needs](../decisions/2026-12-06-nuget-locked-and-mapped.md). A package with a published vulnerability may enter before its week, as in [Microsoft.Bcl.Cryptography 11.0.1 enters before its week](../decisions/2026-12-11-bcl-cryptography-before-its-week.md).
