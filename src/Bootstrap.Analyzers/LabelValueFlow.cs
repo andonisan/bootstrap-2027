@@ -7,6 +7,8 @@ namespace Bootstrap.Analyzers;
 
 internal static class LabelValueFlow
 {
+    public const string RuleCode = "Bootstrap.BuildingBlocks.Results.RuleCode";
+
     private const int Depth = 4;
 
     public static bool FromTheCode(IOperation value) => FromTheCode(value, Depth);
@@ -14,7 +16,7 @@ internal static class LabelValueFlow
     private static bool FromTheCode(IOperation value, int depth)
     {
         value = TelemetryValuesAnalyzer.Unwrapped(value);
-        if (value.ConstantValue.HasValue || value.Type?.TypeKind == TypeKind.Enum)
+        if (value.ConstantValue.HasValue || value.Type?.TypeKind == TypeKind.Enum || IsRuleCodeText(value))
             return true;
         if (depth == 0)
             return false;
@@ -29,6 +31,9 @@ internal static class LabelValueFlow
             _ => false,
         };
     }
+
+    private static bool IsRuleCodeText(IOperation value) =>
+        value is IPropertyReferenceOperation { Property.Name: "Text" } text && text.Property.ContainingType.ToDisplayString() == RuleCode;
 
     private static IOperation Root(IOperation operation)
     {

@@ -20,14 +20,20 @@ internal static class FlagsErrors
         public const string Caller = "flag.caller";
     }
 
+    public static class Rules
+    {
+        public static readonly RuleCode InConfiguration = new(Codes.InConfiguration);
+        public static readonly RuleCode NotSelectable = new(Codes.NotSelectable);
+    }
+
     public static Error InvalidKey => new Error.Validation(Codes.Key, $"A flag key is kebab-case, at most {FlagKey.MaxLength} characters.", "Key");
 
     public static Error NotFound => new Error.NotFound(Codes.NotFound, "The flag is not in the catalog.");
 
-    public static Error InConfiguration => new Error.Rule(Codes.InConfiguration,
+    public static Error InConfiguration => new Error.Rule(Rules.InConfiguration,
         "The state of a release or experiment flag is in the configuration of each deploy, not here.");
 
-    public static Error NotSelectable => new Error.Rule(Codes.NotSelectable, "An ops flag is off or on for everyone; only a permission flag can be on for a selected audience.");
+    public static Error NotSelectable => new Error.Rule(Rules.NotSelectable, "An ops flag is off or on for everyone; only a permission flag can be on for a selected audience.");
 
     public static Error.Conflict Changed => new(Codes.Changed, "Someone changed the flag since you read it. Its current state is in the answer: look at it and choose again.");
 

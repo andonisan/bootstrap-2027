@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
 using System.Reflection;
+using Bootstrap.BuildingBlocks.Http;
 using Bootstrap.BuildingBlocks.Results;
 using Microsoft.Extensions.Logging;
 
@@ -20,9 +21,11 @@ public sealed partial class UseCaseTelemetry
     private readonly Histogram<double> _duration;
     private readonly TimeProvider _clock;
     private readonly ILogger<UseCaseTelemetry> _logger;
+    private readonly RuleTelemetry _rules;
 
-    public UseCaseTelemetry(IMeterFactory meters, TimeProvider clock, ILogger<UseCaseTelemetry> logger)
+    public UseCaseTelemetry(IMeterFactory meters, TimeProvider clock, ILogger<UseCaseTelemetry> logger, RuleTelemetry rules)
     {
+        _rules = rules;
         _clock = clock;
         _logger = logger;
         _duration = meters.Create(MeterName).CreateHistogram<double>(Duration, "s", "How long a use case took, by use case and outcome");
@@ -60,6 +63,8 @@ public sealed partial class UseCaseTelemetry
         span?.SetStatus(ActivityStatusCode.Error, error.Code);
         span?.SetTag("error.type", error.Code);
         LogFailed(_logger, name, error.Code);
+        if (error is Error.Rule rule)
+            _rules.Refused(rule.RuleCode);
         return Label(error);
     }
 

@@ -44,7 +44,7 @@ public sealed class TodoListTests
 
         var error = A.ErrorOf(list.AddItem(A.Draft("One more"), A.Created));
 
-        Assert.Equal(new Error.Rule("list.full", "A list holds at most 200 items."), error);
+        Assert.Equal(new Error.Rule(new RuleCode("list.full"), "A list holds at most 200 items."), error);
         Assert.Equal(TodoList.MaxItems, list.Items.Count);
     }
 

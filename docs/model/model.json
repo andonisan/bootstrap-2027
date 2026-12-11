@@ -293,7 +293,7 @@
         },
         {
           "name": "FlagsErrors.UnknownRole",
-          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagsErrors.cs:40"
+          "at": "src/Modules/Flags/Bootstrap.Modules.Flags/Domain/FlagsErrors.cs:46"
         },
         {
           "name": "RoleList.Create",
