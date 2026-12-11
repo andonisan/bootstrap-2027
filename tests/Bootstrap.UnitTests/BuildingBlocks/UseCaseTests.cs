@@ -19,7 +19,7 @@ public sealed class SendPing : IUseCase
     {
         public Validator()
         {
-            RuleFor(command => command.Text).Creates(text => text.Length <= 5 ? (Result<string>)text : new Error.Rule("ping.long", "Too long."));
+            RuleFor(command => command.Text).Creates(text => text.Length <= 5 ? (Result<string>)text : new Error.Rule(new RuleCode("ping.long"), "Too long."));
             RuleFor(command => command.Text).NotEqual("first").WithErrorCode("ping.second");
         }
     }
@@ -146,7 +146,7 @@ public sealed class UseCaseTests : IDisposable
         {
             "not_found" => new Error.NotFound("ping.gone", "Gone."),
             "conflict" => new Error.Conflict("ping.changed", "Changed."),
-            _ => new Error.Rule("ping.rule", "Broken."),
+            _ => new Error.Rule(new RuleCode("ping.rule"), "Broken."),
         };
 
         await SendAsync("hi");

@@ -2,8 +2,8 @@
 id: optimistic-concurrency-per-aggregate
 title: "Optimistic concurrency per aggregate"
 decisions: [results-and-a-domain-without-primitives]
-rules: []
-steps: [test-architecture, test-unit, test-functional, specs]
+rules: [CQS016]
+steps: [api-build, test-analyzers, test-architecture, test-unit, test-functional, specs]
 ---
 
 # Optimistic concurrency per aggregate
@@ -40,6 +40,7 @@ For data with no invariant across rows, the last write can overwrite the earlier
 
 - `AggregateConcurrencyTests` in `test-architecture` reads each module's model snapshot: every aggregate root with a non-private method or setter has a concurrency token, and the roots without one (`FlagChange`, `Notification`) are the ones written once.
 - `AggregateSavesTests` in `test-unit`, against PostgreSQL.
+- CQS016 fails `api-build` when code under `Features/<Area>/UseCases` calls `SaveChanges` or `SaveChangesAsync` of a `DbContext`: a use case saves with `SaveAsync`, which turns a stale version into its conflict `Error`. Its tests are in `UseCaseValidatorTests`, in `test-analyzers`.
 - The functional tests in `test-functional` and the scenarios in `specs` send two concurrent additions and expect one 409 or 422.
 
 ## Where it comes from

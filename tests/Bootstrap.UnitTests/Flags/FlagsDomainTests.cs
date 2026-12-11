@@ -72,13 +72,21 @@ public sealed class FlagsDomainTests
     [Fact]
     public void Users_are_ids_of_letters_digits_and_a_few_signs()
     {
-        Assert.Equal(["a.b@c:d", "user-2", "user_1"], UserList.Create(["user_1", "a.b@c:d", "user-2", "user_1"]).OrThrow().Ids);
+        Assert.Equal(["a.b:c-9", "user-2", "user_1"], UserList.Create(["user_1", "a.b:c-9", "user-2", "user_1"]).OrThrow().Ids);
         Assert.Empty(UserList.None.Ids);
         Assert.Equal(FlagsErrors.Codes.User, CodeOf(UserList.Create(["user 1"])));
         Assert.Equal(FlagsErrors.Codes.User, CodeOf(UserList.Create(["user/1"])));
-        Assert.Equal(FlagsErrors.Codes.User, CodeOf(UserList.Create([new string('u', UserList.MaxLength + 1)])));
-        Assert.NotNull(UserList.Create([new string('u', UserList.MaxLength)]).OrThrow().Value);
+        Assert.Equal(FlagsErrors.Codes.User, CodeOf(UserList.Create([new string('u', UserList.MaxLength) + "1"])));
+        Assert.NotNull(UserList.Create([new string('u', UserList.MaxLength - 1) + "1"]).OrThrow().Value);
     }
+
+    [Theory]
+    [InlineData("ana@example.com")]
+    [InlineData("user1@example.com")]
+    [InlineData("ana")]
+    [InlineData("ana.lopez")]
+    public void A_user_is_never_a_mail_address_or_a_name(string user) =>
+        Assert.Equal(FlagsErrors.Codes.User, CodeOf(UserList.Create([user])));
 
     [Fact]
     public void A_flag_is_on_for_at_most_50_users_by_id()
@@ -107,7 +115,7 @@ public sealed class FlagsDomainTests
     {
         Assert.True(Audience.Nobody.IsEmpty);
         Assert.False(Admins.IsEmpty);
-        Assert.False((Audience.Nobody with { Users = UserList.Create(["u"]).OrThrow() }).IsEmpty);
+        Assert.False((Audience.Nobody with { Users = UserList.Create(["u1"]).OrThrow() }).IsEmpty);
         Assert.False((Audience.Nobody with { Rollout = Rollout.Create(1).OrThrow() }).IsEmpty);
     }
 
@@ -253,15 +261,15 @@ public sealed class FlagsDomainTests
     {
         Assert.Equal(new Error.Validation("flag.key", "A flag key is kebab-case, at most 64 characters.", "Key"), FlagsErrors.InvalidKey);
         Assert.Equal(new Error.NotFound("flag.not_found", "The flag is not in the catalog."), FlagsErrors.NotFound);
-        Assert.Equal(new Error.Rule("flag.in_configuration", "The state of a release or experiment flag is in the configuration of each deploy, not here."), FlagsErrors.InConfiguration);
-        Assert.Equal(new Error.Rule("flag.not_selectable", "An ops flag is off or on for everyone; only a permission flag can be on for a selected audience."), FlagsErrors.NotSelectable);
+        Assert.Equal(new Error.Rule(new RuleCode("flag.in_configuration"), "The state of a release or experiment flag is in the configuration of each deploy, not here."), FlagsErrors.InConfiguration);
+        Assert.Equal(new Error.Rule(new RuleCode("flag.not_selectable"), "An ops flag is off or on for everyone; only a permission flag can be on for a selected audience."), FlagsErrors.NotSelectable);
         Assert.Equal(new Error.Conflict("flag.changed", "Someone changed the flag since you read it. Its current state is in the answer: look at it and choose again."), FlagsErrors.Changed);
         Assert.Equal(new Error.Validation("flag.version", "Send the version you read in If-Match, so a change made since then is not overwritten.", "IfMatch"), FlagsErrors.MissingVersion);
         Assert.Equal(new Error.Validation("flag.state", "The state is Off, On or Selected.", "State"), FlagsErrors.InvalidState);
         Assert.Equal(new Error.Validation("flag.audience", "Choose who the flag is on for: a role, a user or a percentage above 0.", "Audience"), FlagsErrors.EmptyAudience);
         Assert.Equal(new Error.Validation("flag.role", "'owner' is not a role. The roles are admin, member.", "Roles"), FlagsErrors.UnknownRole("owner", Roles.All));
         Assert.Equal(new Error.Validation("flag.user", "A flag is on for at most 50 users by id; use a role or a percentage for more.", "Users"), FlagsErrors.TooManyUsers);
-        Assert.Equal(new Error.Validation("flag.user", "A user id is at most 64 letters, digits and - _ . @ :, one per line.", "Users"), FlagsErrors.InvalidUser);
+        Assert.Equal(new Error.Validation("flag.user", "A user id is the opaque id of the identity provider, never a name or a mail address: at most 64 letters, digits and - _ . :, with at least one digit, one per line.", "Users"), FlagsErrors.InvalidUser);
         Assert.Equal(new Error.Validation("flag.rollout", "The percentage is a whole number from 0 to 100.", "Percentage"), FlagsErrors.InvalidRollout);
         Assert.Equal(new Error.Validation("flag.caller", "A flag is changed by a signed-in user.", "User"), FlagsErrors.NoCaller);
     }

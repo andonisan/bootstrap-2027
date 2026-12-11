@@ -11,5 +11,5 @@ public closed record Error(string Code, string Message)
 
     public sealed record Validation(string Code, string Message, string Field) : Error(Code, Message);
 
-    public sealed record Rule(string Code, string Message) : Error(Code, Message);
+    public sealed record Rule(RuleCode RuleCode, string Message) : Error(RuleCode.Text, Message);
 }

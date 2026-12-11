@@ -15,11 +15,19 @@ internal static class TodosErrors
         public const string ItemNotFound = "item.not_found";
     }
 
+    public static class Rules
+    {
+        public static readonly RuleCode ListName = new(Codes.ListName);
+        public static readonly RuleCode ListFull = new(Codes.ListFull);
+        public static readonly RuleCode ItemTitle = new(Codes.ItemTitle);
+        public static readonly RuleCode ItemAssignee = new(Codes.ItemAssignee);
+    }
+
     public static Error ListNotFound => new Error.NotFound(Codes.ListNotFound, "The list does not exist.");
 
     public static Error ItemNotFound => new Error.NotFound(Codes.ItemNotFound, "The item does not exist.");
 
-    public static Error ListFull => new Error.Rule(Codes.ListFull, $"A list holds at most {TodoList.MaxItems} items.");
+    public static Error ListFull => new Error.Rule(Rules.ListFull, $"A list holds at most {TodoList.MaxItems} items.");
 
     public static Error ListChanged => new Error.Conflict(Codes.ListChanged, "The list changed while this request was changing it. Read it again and retry.");
 }

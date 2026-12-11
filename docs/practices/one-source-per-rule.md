@@ -2,7 +2,7 @@
 id: one-source-per-rule
 title: "Each validation rule is written once"
 decisions: [use-cases-behind-decorators]
-rules: [CQS009]
+rules: [CQS009, CQS015]
 steps: [api-build, test-analyzers, test-unit]
 ---
 
@@ -42,6 +42,7 @@ For a rule that depends on state, such as a full list, the domain decides it whe
 ## What enforces it
 
 - CQS009, an error in `api-build`: a command without a validator and without `[WithoutValidator]`. Its tests run in `test-analyzers`.
+- CQS015, an error in `api-build`: a validator of a command or a query that calls any FluentValidation method other than `RuleFor`, or a `RuleFor` not followed by `Creates`. Its tests are in `UseCaseValidatorTests`, in `test-analyzers`.
 - `UseCaseTests` in `test-unit` checks that a validation failure is answered before the handler runs.
 
 ## Where it comes from
