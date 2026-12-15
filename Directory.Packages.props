@@ -55,7 +55,7 @@
     <!-- Executable specifications: Gherkin on xunit.v3 (docs/decisions/2026-12-05-executable-specifications-in-gherkin.md). -->
     <PackageVersion Include="Reqnroll.xunit.v3" Version="3.3.4" />
 
-    <!-- The Roslyn the analyzers build against: not newer than the SDK compiler (5.12 in 11.0.100), and the one EF Core Design gets (transitive pinning makes them one). -->
+    <!-- The Roslyn the analyzers build against: not newer than the SDK compiler (5.12 in 11.0.101), and the one EF Core Design gets (transitive pinning makes them one). -->
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.12.0" />
     <!-- The model extractor (tools/Bootstrap.Model) loads the projects through MSBuild, at the same Roslyn version: the SDK's, or it cannot parse C# 15 unions. -->
