@@ -15,7 +15,7 @@ public sealed class ValueTests
     [InlineData("   ")]
     public void A_list_needs_a_name(string? name)
     {
-        Assert.Equal(new Error.Rule("list.name", "The list name is required."), A.ErrorOf(ListName.Create(name)));
+        Assert.Equal(new Error.Rule(new RuleCode("list.name"), "The list name is required."), A.ErrorOf(ListName.Create(name)));
     }
 
     [Fact]
@@ -25,7 +25,7 @@ public sealed class ValueTests
 
         Assert.Equal(fits, ListName.Create(fits).OrThrow().Value);
         Assert.Equal(fits, ListName.Create(fits).OrThrow().ToString());
-        Assert.Equal(new Error.Rule("list.name", "The list name is at most 100 characters long."), A.ErrorOf(ListName.Create(fits + "a")));
+        Assert.Equal(new Error.Rule(new RuleCode("list.name"), "The list name is at most 100 characters long."), A.ErrorOf(ListName.Create(fits + "a")));
     }
 
     [Fact]

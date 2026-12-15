@@ -14,7 +14,7 @@ A convention of this repository that a compiler can see is a Roslyn analyzer of 
 
 ## The problem it solves here
 
-Meziantou, Roslynator and Sonar cover most C# mistakes. They had no rule for a constructor that takes `IServiceProvider` and resolves its dependencies at run time, or for a `catch` that hides the error behind a default value. Those are BOOT001 and BOOT002. The later rules of the domain and the use cases (DDD001, DDD002, CQS002 to CQS013) followed the same path.
+Meziantou, Roslynator and Sonar cover most C# mistakes. They had no rule for a constructor that takes `IServiceProvider` and resolves its dependencies at run time, or for a `catch` that hides the error behind a default value. Those are BOOT001 and BOOT002. The later rules of the domain and the use cases (DDD001, DDD002, CQS002 to CQS017) followed the same path.
 
 ## Sketch
 

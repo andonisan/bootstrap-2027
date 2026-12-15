@@ -22,8 +22,11 @@ internal sealed class ChangeFlag : IUseCase
 
     internal sealed record Request([property: MaxText(16)] string? State, string[]? Roles, string[]? Users, int? Percentage);
 
-    internal sealed record Command(
-        [property: SpanTag(FlagsTelemetry.KeyTag)] string Key, string? State, string[]? Roles, string[]? Users, int? Percentage, string? IfMatch) : ICommand<FlagView>;
+    internal sealed record Command(string Key, string? State, string[]? Roles, string[]? Users, int? Percentage, string? IfMatch) : ICommand<FlagView>
+    {
+        [SpanTag(FlagsTelemetry.KeyTag)]
+        public FlagKey? Flag => FlagKey.Create(Key) is FlagKey flag ? flag : null;
+    }
 
     internal sealed class Validator : AbstractValidator<Command>
     {
