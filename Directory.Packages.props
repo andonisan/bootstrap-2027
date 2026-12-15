@@ -24,6 +24,7 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
 
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
     <!-- The circuit breaker around SMTP (docs/decisions/2026-12-06-a-circuit-breaker-around-smtp.md): the version Aspire.Hosting 17 already brings. -->
     <PackageVersion Include="Polly.Core" Version="8.7.0" />
