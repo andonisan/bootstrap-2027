@@ -26,7 +26,7 @@ const COVERAGE = join(OUT, 'coverage');
 const MERGED = join(COVERAGE, 'merged/Cobertura.xml');
 const FUNCTIONAL_SKIPPED = join(OUT, 'functional-skipped');
 const POSTGRES_IMAGE = `docker.io/library/postgres:${postgresTag()}`;
-const MAILPIT_IMAGE = 'docker.io/axllent/mailpit:v1.31.2';
+const MAILPIT_IMAGE = 'docker.io/axllent/mailpit:v1.34.1';
 const IMAGES = {
   semgrep: 'docker.io/semgrep/semgrep:1.188.0',
   gitleaks: 'docker.io/zricethezav/gitleaks:v8.30.1',
