@@ -4,8 +4,10 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { CHECKS } from '../change/checks.mjs';
 import { record } from './done.mjs';
-import { DONE_SCHEMA, SCHEMAS, validate, withoutCredentials } from './lib.mjs';
+import { EXCUSES } from './excuses.mjs';
+import { DONE_SCHEMA, SCHEMAS, STAGES, validate, withoutCredentials } from './lib.mjs';
 import { plan, statusLabel } from './publish.mjs';
 import { readDone } from './read-done.mjs';
 import { verify } from './verify.mjs';
@@ -91,6 +93,55 @@ test('done.mjs refuses a stage that did not write what it must, and says what is
   refused(/--propose \.loop\/9\/nothing\.md does not exist/, 'refine', '9', 'gaps', '--reason', 'x', '--propose', 'issue-comment=.loop/9/nothing.md');
   assert.equal(done(cwd, 'propose', '9', 'blocked', '--reason', 'the issue is not ready').status, 0);
   rmSync(cwd, { recursive: true });
+});
+
+const ACTED_OUT = {
+  'The issue is clear enough to mark ready as it is.': { files: {}, args: ['refine', 'ready'] },
+  'The change is obvious; I will work it out while I build it.': { files: { 'seam.txt': 'src/\n' }, args: ['propose', 'next'] },
+  'It is too simple to need acceptance.': { files: { 'plan.md': PLAN.replace('**How it is checked.** c', ''), 'seam.txt': 'src/\n' }, args: ['propose', 'next'] },
+  'I can keep the paths in my head.': { files: { 'plan.md': PLAN }, args: ['propose', 'next'] },
+  'I tested it by hand.': { files: { 'pull-request.md': '## Summary\n\n## Evidence\n\nNot run: aspire do ci\n\n## Merge Danger\n' }, args: ['implement', 'next', '--not-run', 'aspire do ci'] },
+  'Verify runs everything anyway, so nothing is left to list as not run.': { files: { 'pull-request.md': '## Summary\n\n## Evidence\n\n## Merge Danger\n' }, args: ['implement', 'next', '--passed', 'dotnet build'] },
+  'The checks are green, so there is nothing to review.': { files: {}, args: ['review-diff', 'approved'] },
+  'The author will get the gist.': { files: { 'review.md': 'Mostly fine.\n' }, args: ['review-diff', 'rejected', '--problem', 'the naming is off'] },
+  'Nothing went wrong, so there is nothing to write.': { files: {}, args: ['retro', 'next'] },
+  'A summary of the change will do.': { files: { 'retro.md': '## Retro\n\nThe change adds due dates.\n' }, args: ['retro', 'next'] },
+};
+
+test('every excuse names a gate that exists, or says why none does, and every stage has one that refuses', () => {
+  const list = spawnSync(process.execPath, [join(import.meta.dirname, '..', 'verify.mjs'), '--list'], { encoding: 'utf8' });
+  const steps = JSON.parse(list.stdout).map((step) => step.id);
+  for (const { stage, excuse, answer, gate } of EXCUSES) {
+    assert.ok(STAGES.includes(stage) && excuse.trim() && answer.trim(), excuse);
+    assert.equal(Object.keys(gate).length, 1, excuse);
+    if (gate.step) assert.ok(steps.includes(gate.step), `${excuse}: no step ${gate.step}`);
+    if (gate.change) assert.ok(CHECKS.includes(gate.change), `${excuse}: no change check ${gate.change}`);
+    if (gate.contract) assert.ok(gate.contract instanceof RegExp && excuse in ACTED_OUT, `${excuse}: no case acts it out`);
+    if ('unenforced' in gate) assert.ok(gate.unenforced.length > 40, `${excuse}: say why nothing refuses it`);
+  }
+  for (const stage of STAGES) assert.ok(EXCUSES.some((row) => row.stage === stage && !('unenforced' in row.gate)), stage);
+  assert.ok(EXCUSES.filter((row) => 'unenforced' in row.gate).length * 5 <= EXCUSES.length, 'at most one excuse in five without a gate');
+});
+
+test('done.mjs refuses each excuse a contract answers, and prints its answer', () => {
+  for (const [excuse, { files, args: [stage, outcome, ...rest] }] of Object.entries(ACTED_OUT)) {
+    const row = EXCUSES.find((r) => r.excuse === excuse);
+    assert.ok(row?.gate.contract, `${excuse}: no excuse with a contract gate`);
+    const cwd = scratch();
+    stageFiles(cwd, 4, files);
+    const r = done(cwd, stage, '4', outcome, ...rest);
+    assert.equal(r.status, 1, excuse);
+    assert.ok(r.stderr.includes(`The excuse: "${excuse}" ${row.answer}`), `${excuse}\n${r.stderr}`);
+    rmSync(cwd, { recursive: true });
+  }
+});
+
+test('done.mjs --excuses prints one row per excuse, with what refuses it', () => {
+  const r = done(scratch(), '--excuses');
+  assert.equal(r.status, 0);
+  const rows = r.stdout.trim().split('\n').slice(2);
+  assert.equal(rows.length, EXCUSES.length);
+  assert.ok(rows.every((row) => /\| (done\.mjs refuses the record|check-change\.mjs: `[a-z-]+`|verify\.mjs: `[a-z-]+`|nothing: .+) \|$/.test(row)));
 });
 
 test('every stage prints its contract, and the contract names how it ends', () => {
