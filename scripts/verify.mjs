@@ -36,7 +36,7 @@ const IMAGES = {
 const NPX = {
   aislop: 'aislop@0.24.0',
   slopcheck: 'slopcheck@0.2.0',
-  aiGuard: ['eslint-plugin-ai-guard@1.4.7', '@typescript-eslint/parser@8.74.0', 'typescript@6.0.3', 'eslint@10.15.0'],
+  aiGuard: ['eslint-plugin-ai-guard@1.4.10', '@typescript-eslint/parser@8.75.0', 'typescript@6.0.3', 'eslint@10.16.0'],
 };
 function postgresTag() {
   const source = readFileSync(join(ROOT, 'src/Bootstrap.AppHost/PostgresImage.cs'), 'utf8');
