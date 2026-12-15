@@ -13,9 +13,10 @@
     <ProjectReference Include="../../src/Bootstrap.Server/Bootstrap.Server.csproj" />
   </ItemGroup>
 
-  <!-- The spans the API promises; UseCaseTests checks that every use case has its name there. -->
+  <!-- The spans the API promises, which UseCaseTests checks every use case against, and the intended architecture, which IntendedArchitectureTests checks the projects and the layers against. -->
   <ItemGroup>
     <None Include="../../observability/telemetry-catalog.json" Link="telemetry-catalog.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../architecture.json" Link="architecture.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
