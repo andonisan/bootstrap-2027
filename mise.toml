@@ -3,7 +3,7 @@
 [tools]
 dotnet = "11.0.101"          # must match global.json
 node = "24"
-pnpm = "10.30.3"
+pnpm = "10.34.9"
 uv = "latest"
 # Checked with mise 2026.12.2 on macOS: `mise install` installs every line below.
 "pipx:git+https://github.com/microsoft/conductor.git" = "v0.1.47"  # 0.1.50 was a day old; validates and runs .conductor/
