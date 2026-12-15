@@ -6,7 +6,7 @@ node = "24"
 pnpm = "10.34.9"
 uv = "latest"
 # Checked with mise 2026.12.2 on macOS: `mise install` installs every line below.
-"pipx:git+https://github.com/microsoft/conductor.git" = "v0.1.47"  # 0.1.50 was a day old; validates and runs .conductor/
+"pipx:git+https://github.com/microsoft/conductor.git" = "v0.1.51"  # validates and runs .conductor/
 "dotnet:Aspire.Cli" = "17.0.1"
 semgrep = "latest"
 gitleaks = "latest"
