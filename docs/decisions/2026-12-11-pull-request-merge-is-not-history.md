@@ -20,10 +20,10 @@ On a pull request, CI checks out the commit GitHub makes to merge the branch int
 ## Decision
 
 - **`--identities` skips that one commit.** When `GITHUB_EVENT_NAME` is a pull request event and `HEAD` has two parents, `HEAD` is the merge GitHub made, and its author and committer are not read. Every other commit of every ref still is, and so is the message of that merge.
-- **A pull request is merged with a squash or a rebase.** Neither keeps that merge commit, so it never reaches `main`. A push to `main` runs the step with every commit read.
+- **A pull request reaches `main` with clean identities.** A merge from the GitHub web, squash and rebase included, writes the profile of whoever merges as a committer, so that profile has a personal name and commit address, or the merge is a fast-forward push from a laptop. A push to `main` runs the step with every commit read.
 
 ## Consequences
 
 - A pull request opened from any account passes `public-ready` when its own commits are clean.
-- A merge commit made with the GitHub button would put the login in the history of `main`, and the next push to `main` fails `public-ready`. That is the check doing its job.
+- On 2026-12-15 a rebase merge from the web put the login in `main` as the committer of three commits, and the push to `main` failed `public-ready`. The owner had those three committers rewritten to the personal address. That is the check doing its job.
 - `scripts/public-ready/check-public-ready.test.mjs` builds a merge and checks it is skipped only on a pull request event and only while it is `HEAD`.
