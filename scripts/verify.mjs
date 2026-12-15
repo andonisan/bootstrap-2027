@@ -31,7 +31,7 @@ const IMAGES = {
   semgrep: 'docker.io/semgrep/semgrep:1.188.0',
   gitleaks: 'docker.io/zricethezav/gitleaks:v8.30.1',
   trivy: 'docker.io/aquasec/trivy:0.77.0',
-  vale: 'docker.io/jdkato/vale:v3.29.0',
+  vale: 'docker.io/jdkato/vale:v3.30.0',
 };
 const NPX = {
   aislop: 'aislop@0.24.0',
