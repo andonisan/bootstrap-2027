@@ -1,7 +1,7 @@
 # Every tool the repository needs, pinned. `mise install` is the only setup step,
 # on a laptop and in CI. Bump a version on purpose, in its own commit.
 [tools]
-dotnet = "11.0.100"          # must match global.json
+dotnet = "11.0.101"          # must match global.json
 node = "24"
 pnpm = "10.30.3"
 uv = "latest"

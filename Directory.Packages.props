@@ -17,22 +17,22 @@
     <PackageVersion Include="Aspire.Hosting.Keycloak" Version="17.0.1-preview.1.26602.2" />
     <PackageVersion Include="Aspire.Keycloak.Authentication" Version="17.0.1-preview.1.26602.2" />
 
-    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="11.0.1" />
     <!-- Writes the API's OpenAPI document on a Release build (src/Bootstrap.Server); scripts/model.mjs copies it to docs/contracts. -->
-    <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.ApiDescription.Server" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="11.0.1" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
 
-    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Http.Resilience" Version="11.1.0" />
     <!-- The circuit breaker around SMTP (docs/decisions/2026-12-06-a-circuit-breaker-around-smtp.md): the version Aspire.Hosting 17 already brings. -->
     <PackageVersion Include="Polly.Core" Version="8.7.0" />
     <PackageVersion Include="Microsoft.FeatureManagement" Version="4.8.0" />
     <!-- The stored state of the ops and permission flags, read once and forgotten when it is saved (docs/decisions/2026-12-06-flags-managed-from-a-screen.md). -->
-    <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Hybrid" Version="11.1.0" />
     <!-- One validator per command, calling the value objects' factories, and the options checked at startup (docs/decisions/2026-12-06-use-cases-behind-decorators.md). -->
     <PackageVersion Include="FluentValidation" Version="12.2.0" />
-    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.ServiceDiscovery" Version="11.1.0" />
     <PackageVersion Include="OpenTelemetry" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.InMemory" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.21.0" />
@@ -40,15 +40,15 @@
     <PackageVersion Include="OpenTelemetry.Instrumentation.Http" Version="1.21.0" />
     <PackageVersion Include="OpenTelemetry.Instrumentation.Runtime" Version="1.21.0" />
 
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.AspNetCore.TestHost" Version="11.0.1" />
     <!-- Empties the tables between tests and keeps the schema and its migrations history: tests run against PostgreSQL, never EF Core InMemory. -->
     <PackageVersion Include="Respawn" Version="7.0.0" />
     <!-- The version Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0 already brings; the chaos tests and the specifications read the outbox with it. -->
     <PackageVersion Include="Npgsql" Version="11.0.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.4" />
     <!-- FakeTimeProvider: the tests move time by hand instead of a clock of their own (docs/decisions/2026-12-06-results-and-a-domain-without-primitives.md). -->
-    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     <PackageVersion Include="coverlet.MTP" Version="10.1.1" />
     <PackageVersion Include="TngTech.ArchUnitNET" Version="0.13.5" />
     <!-- Executable specifications: Gherkin on xunit.v3 (docs/decisions/2026-12-05-executable-specifications-in-gherkin.md). -->
