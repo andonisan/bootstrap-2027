@@ -5,6 +5,7 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { keepsReleaseOutput } from './release-output/release-output.mjs';
 
 const HELP = `Every check of the repository, as named steps. \`aspire do ci\` runs them in parallel through
 the AppHost's CiPipeline.cs, which reads --list and runs each one with --step.
@@ -138,18 +139,19 @@ function startAppHost() {
   });
 }
 
-async function e2e() {
-  if (!containers) return noContainers;
+async function playwright() {
   const { url, mailpit, stop } = await startAppHost();
   try {
-    return await verdict(all(
+    return await all(
       () => web('playwright', 'install', 'chromium'),
       () => run('pnpm', ['--filter', '@bootstrap/web', 'exec', 'playwright', 'test'], { env: { ...process.env, E2E_BASE_URL: url, E2E_MAILPIT_URL: mailpit } }),
-    ));
+    );
   } finally {
     await stop();
   }
 }
+
+const e2e = () => containers ? verdict(keepsReleaseOutput(ROOT, playwright)) : noContainers;
 
 const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json', flags: 'stryker-flags.json' };
 const strykerNet = (config, out) => () => withPostgres((server) => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
@@ -373,7 +375,7 @@ const STEPS = [
   {
     id: 'test-chaos', name: 'api: chaos cases against the app Aspire starts (docs/chaos.md)', description: 'The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own PostgreSQL', dependsOn: ['api-build'],
     run: () => containers
-      ? verdict(run('dotnet', ['test', '--project', 'tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj', '--no-build', '-c', 'Release'], { env: OWN_APPHOST }))
+      ? verdict(keepsReleaseOutput(ROOT, () => run('dotnet', ['test', '--project', 'tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj', '--no-build', '-c', 'Release'], { env: OWN_APPHOST })))
       : noContainers,
   },
   {
@@ -405,7 +407,7 @@ const STEPS = [
   { id: 'practices', name: 'practices: a sheet per accepted decision, with its parts and the rules, steps and decisions it cites', description: 'A sheet in `docs/practices/` per accepted decision, with its parts and the rules, steps and decisions it cites (`scripts/check-practices.mjs`), and the same facts as an accepted decision (`scripts/facts.mjs`)', run: () => verdict(run('node', ['scripts/check-practices.mjs'])) },
   { id: 'loop-lint', name: 'loop: flow, schemas and workflow files lint', description: 'The loop\'s own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
   {
-    id: 'loop-test', name: 'tests of the scripts (node --test over scripts/**/*.test.mjs)', description: '`node --test` over every `scripts/**/*.test.mjs`: the loop, the change checks, the decisions, practices and facts checks, the comments, the model views, the coupling report, the flags, the glossaries, health, nuget, public-ready, the site and the licence check, with fixture repositories, reports and a fixture model',
+    id: 'loop-test', name: 'tests of the scripts (node --test over scripts/**/*.test.mjs)', description: '`node --test` over every `scripts/**/*.test.mjs`: the loop, the change checks, the decisions, practices and facts checks, the comments, the model views, the coupling report, the flags, the glossaries, health, nuget, public-ready, the Release output, the site and the licence check, with fixture repositories, reports and a fixture model',
     run: () => has('check-jsonschema') ? verdict(run('node', ['--test', 'scripts/**/*.test.mjs'])) : [SKIP, 'no check-jsonschema on the PATH: run mise install'],
   },
   {
