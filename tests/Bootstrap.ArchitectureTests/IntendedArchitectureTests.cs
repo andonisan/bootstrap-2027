@@ -15,7 +15,7 @@ public sealed class IntendedArchitectureTests
     {
         var (parts, dependencies) = ProjectDependencies();
 
-        Assert.Empty(IntendedArchitecture.Contradictions("projects", IntendedArchitecture.Read(ArchitectureFile, "projects"), parts, dependencies));
+        Agrees(IntendedArchitecture.Contradictions("projects", IntendedArchitecture.Read(ArchitectureFile, "projects"), parts, dependencies));
     }
 
     [Fact]
@@ -23,7 +23,7 @@ public sealed class IntendedArchitectureTests
     {
         var (parts, dependencies) = LayerDependencies();
 
-        Assert.Empty(IntendedArchitecture.Contradictions("layers", IntendedArchitecture.Read(ArchitectureFile, "layers"), parts, dependencies));
+        Agrees(IntendedArchitecture.Contradictions("layers", IntendedArchitecture.Read(ArchitectureFile, "layers"), parts, dependencies));
     }
 
     [Fact]
@@ -68,6 +68,9 @@ public sealed class IntendedArchitectureTests
 
         Assert.Empty(found);
     }
+
+    private static void Agrees(IReadOnlyList<string> contradictions) =>
+        Assert.True(contradictions.Count == 0, string.Join(Environment.NewLine, contradictions));
 
     private static Dictionary<string, string[]> Intended(params (string Part, string[] MayUse)[] parts) =>
         parts.ToDictionary(part => part.Part, part => part.MayUse, StringComparer.Ordinal);

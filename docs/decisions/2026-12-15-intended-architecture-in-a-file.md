@@ -30,5 +30,6 @@ The architecture tests already refused a module that references another module, 
 
 - A new layer, a new project or a new reference between them changes `architecture.json` in the same pull request, or `test-architecture` fails.
 - `LayerTests` keeps the rules that are about frameworks and types (EF Core and ASP.NET Core stay out of the domain, and claims are read at the endpoint). Two of its rules overlap with the file (the domain depends on nothing else in its module, and persistence stays away from the features); they stay as tests by name, so the change check does not count them lost.
+- The test reads the compiled assemblies, where the compiler has already copied each constant into the code that reads it. The use cases take their span tags from `TodosTelemetry.ListIdTag` and the like, and that leaves `Features` without a dependency on `Telemetry` in the file: the first run in CI failed until that arrow came out.
 - The web keeps its layers in Steiger (`web-fsd`), which reads Feature-Sliced Design's own layer order. This file is about the API.
 - A Roslyn analyzer reading the same file would fail in the compiler and in the editor. It is left for later: it costs an analyzer per rule and its tests, and the test already fails before merge.

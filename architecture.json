@@ -13,7 +13,7 @@
     "Persistence": ["Domain"],
     "Telemetry": ["Domain"],
     "Mail": ["Telemetry"],
-    "Features": ["Domain", "Persistence", "Telemetry"],
+    "Features": ["Domain", "Persistence"],
     "Handlers": ["Domain", "Mail", "Persistence"]
   }
 }

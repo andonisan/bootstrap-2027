@@ -22,7 +22,7 @@ The rules were C# inside several tests. A dependency between two layers that the
 "layers": {
   "Domain": [],
   "Persistence": ["Domain"],
-  "Features": ["Domain", "Persistence", "Telemetry"]
+  "Features": ["Domain", "Persistence"]
 }
 ```
 
