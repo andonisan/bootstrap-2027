@@ -70,3 +70,17 @@ describe('the tokens stay on the server', () => {
     );
   });
 });
+
+describe('a value typed any is read only after it gets a type', () => {
+  it.each([
+    ['src/shared/lib/draft.ts', 'export const title = (stored: string) => JSON.parse(stored).title;'],
+    ['src/shared/lib/pick.ts', "export const pick = (key: string) => JSON.parse('{}')[key];"],
+  ])('refuses reading a member of an any in %s', (path, source) => {
+    expect(rulesBroken(path, source)).toEqual(['noUnsafeMemberAccess']);
+  });
+
+  it('lets the code read a member once the value has a type', () => {
+    const source = 'export const title = (stored: string) => (JSON.parse(stored) as { title: string }).title;';
+    expect(rulesBroken('src/shared/lib/draft.ts', source)).toEqual([]);
+  });
+});
