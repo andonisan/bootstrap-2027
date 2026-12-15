@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -46,8 +47,16 @@ test('a step that removes the OpenAPI document fails', async (t) => {
   assert.match(result.text, /obj\/openapi\/Api\.json/);
 });
 
-test('another configuration is not the Release output', async (t) => {
-  const root = repository(t);
-  const result = await check(root, async () => { write(root, 'src/Api/bin/Mutation/net11.0/Api.dll'); return true; });
-  assert.equal(result.passed, true);
+for (const file of ['src/Api/bin/Mutation/net11.0/Api.dll', 'src/Api/obj/Release/net11.0/Api.AssemblyInfo.cs']) {
+  test(`${file} is no output another step reads`, async (t) => {
+    const root = repository(t);
+    const result = await check(root, async () => { write(root, file); return true; });
+    assert.equal(result.passed, true);
+  });
+}
+
+test('test-unit, whose coverage rewrites the assemblies test-unit-small loads, waits for it', () => {
+  const list = spawnSync('node', [join(import.meta.dirname, '../verify.mjs'), '--list'], { encoding: 'utf8' });
+  const step = JSON.parse(list.stdout).find(({ id }) => id === 'test-unit');
+  assert.ok(step.dependsOn.includes('test-unit-small'));
 });

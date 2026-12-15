@@ -354,7 +354,7 @@ const STEPS = [
   },
   { id: 'test-unit-small', name: 'api: the small unit tests, without a database (Size=medium and Size=large left out)', description: 'The small unit tests, without a database: the projects ending in `.UnitTests`, leaving out the tests marked `Size=medium` or `Size=large`', dependsOn: ['api-build'], run: smallTests },
   {
-    id: 'test-unit', name: 'api: unit tests (the database ones on one PostgreSQL container, emptied with Respawn)', description: 'Every unit test with coverage, the database ones against one PostgreSQL container, emptied with Respawn', dependsOn: ['api-build'],
+    id: 'test-unit', name: 'api: unit tests (the database ones on one PostgreSQL container, emptied with Respawn)', description: 'Every unit test with coverage, the database ones against one PostgreSQL container, emptied with Respawn, after `test-unit-small`: coverlet rewrites the assemblies of `bin/` that both run from', dependsOn: ['api-build', 'test-unit-small'],
     run: () => containers
       ? withPostgres((server) => verdict(all(...testProjects('.UnitTests').map((project) =>
         () => dotnetTest(project, { ...process.env, BOOTSTRAP_TEST_CONNECTION: server })))))

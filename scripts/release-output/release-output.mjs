@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const RELEASE = ['bin/Release', 'obj/Release', 'obj/openapi'];
+const RELEASE = ['bin/Release', 'obj/openapi'];
 
 function projects(root) {
   return readdirSync(join(root, 'src'), { recursive: true, withFileTypes: true })
