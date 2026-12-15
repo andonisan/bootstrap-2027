@@ -38,7 +38,7 @@ For text whose reader is a person: a decision, a practice sheet, a glossary. And
 
 ## What enforces it
 
-- `agent-text` fails on a cited path, step or rule that does not exist, on a file over its budget, and on a budget looser than in HEAD.
+- `agent-text` fails on a cited path, step or rule that does not exist, on a file over its budget, and on a budget looser than in HEAD or in the base of the change.
 - `loop-test` runs the tests of the stage contracts: `done.mjs` refuses a stage that did not write its files.
 - `test-architecture` fails a use case whose validator writes its own rule, and a module that changes rows in bulk.
 
