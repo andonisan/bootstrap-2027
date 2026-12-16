@@ -415,7 +415,7 @@ const STEPS = [
     run: () => exitStep('node', ['scripts/check-change.mjs', '--base', changeBase(), '--only', 'tests-lost-or-skipped'], 2, 'check-change could not read the change against its base'),
   },
   { id: 'agent-text', name: 'agent text: cited paths, steps and rules exist, within its byte budget', description: 'The paths, steps and analyzer rules that `AGENTS.md` and the root docs cite exist, and each stays within its byte budget (`agentText` in `quality.config.json`), which only shrinks (`scripts/check-agent-text.mjs`)', run: () => verdict(run('node', ['scripts/check-agent-text.mjs'])) },
-  { id: 'pr-template', name: 'pull request template sections', description: '`.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks)', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
+  { id: 'pr-template', name: 'pull request template sections', description: '`.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list and the verification report) and Merge Danger (door and what a bad merge breaks)', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
 
   { id: 'slopwatch', name: 'anti-slop: .NET shortcuts (slopwatch, empty baseline)', description: 'dotnet-slopwatch over the C# and MSBuild files, with an empty baseline', dependsOn: ['api-restore'], run: slopwatch },
   { id: 'aislop', name: 'anti-slop: ai-slop patterns (aislop)', description: 'aislop\'s `ai-slop` engine over the repository (`.aislop/config.yml`)', run: () => npx([NPX.aislop, 'ci', '.', '--human'], { env: NO_TELEMETRY }) },
