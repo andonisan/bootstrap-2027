@@ -9,6 +9,7 @@
 What was run, and its result:
 
 - `aspire do ci`: <!-- green, or which step failed and why -->
+- The verification report in the Artifacts tab, which CI publishes at the head commit: evidence of another commit does not count.
 
 Not run:
 
