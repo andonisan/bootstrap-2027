@@ -17,6 +17,9 @@ test('an Edit rule reads like a gitignore pattern anchored at the root', () => {
   assert.ok(!editRuleMatches('Edit(/scripts/*.mjs)', 'scripts/loop/publish.mjs'));
   assert.ok(!editRuleMatches('Edit(/quality.config.json)', 'apps/quality.config.json'));
   assert.ok(!editRuleMatches('Edit(/mise.toml)', 'mise.tomlx'));
+  assert.ok(editRuleMatches('Edit(/scripts/check-*.mjs)', 'scripts/check-agent-settings.mjs'));
+  assert.ok(!editRuleMatches('Edit(/scripts/check-*.mjs)', 'scripts/checkx.mjs'));
+  assert.ok(editRuleMatches('Edit(/**/GLOSSARY.md)', 'src/Modules/Todos/GLOSSARY.md'));
   assert.ok(!editRuleMatches('Bash(git clean *)', 'git'));
 });
 

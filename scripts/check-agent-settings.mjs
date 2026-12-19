@@ -36,15 +36,31 @@ export const STOP_HOOK = 'scripts/agent/stop.mjs';
 
 const EDIT = /^Edit\((\/[^)]+)\)$/;
 
+function segmentMatches(pattern, name) {
+  const [first, ...rest] = pattern.split('*');
+  if (!rest.length) return pattern === name;
+  if (!name.startsWith(first)) return false;
+  let at = first.length;
+  for (const [i, part] of rest.entries()) {
+    if (i === rest.length - 1) return name.length - part.length >= at && name.endsWith(part);
+    const found = name.indexOf(part, at);
+    if (found < 0) return false;
+    at = found + part.length;
+  }
+  return true;
+}
+
+function prefixMatches(pattern, segments) {
+  if (!pattern.length) return true;
+  const [head, ...tail] = pattern;
+  if (head === '**') return segments.some((_, i) => prefixMatches(tail, segments.slice(i))) || prefixMatches(tail, []);
+  return segments.length > 0 && segmentMatches(head, segments[0]) && prefixMatches(tail, segments.slice(1));
+}
+
 export function editRuleMatches(rule, path) {
   const glob = EDIT.exec(rule)?.[1];
   if (!glob) return false;
-  const source = glob.slice(1).split(/(\*\*|\*)/).map((part) => {
-    if (part === '**') return '.*';
-    if (part === '*') return '[^/]*';
-    return part.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
-  }).join('');
-  return new RegExp(`^${source}(/.*)?$`).test(path);
+  return prefixMatches(glob.slice(1).split('/'), path.split('/'));
 }
 
 export function findings(settings, tracked, isProtected = (path) => PROTECTED.some((p) => p.test(path))) {
