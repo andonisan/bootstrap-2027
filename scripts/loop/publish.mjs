@@ -5,8 +5,8 @@ import { join, relative } from 'node:path';
 import { DONE_SCHEMA, issueDir, parseIssue, STAGES, validate } from './lib.mjs';
 
 export const STATUS_LABELS = ['status:needs-refinement', 'status:holding', 'status:reviewed'];
-export const PROTECTED = [/^\.github\//, /^\.conductor\//, /^\.agents\//, /^\.claude\//, /^scripts\/(loop|change)\//,
-  /^scripts\/(check-change|lint-loop|verify)\.mjs$/, /^src\/Bootstrap\.AppHost\/CiPipeline\.cs$/, /^(quality\.config\.json|mise\.toml|\.yamllint\.yaml)$/];
+export const PROTECTED = [/^\.github\//, /^\.conductor\//, /^\.agents\//, /^\.claude\//, /^scripts\/(loop|change|agent)\//,
+  /^scripts\/(check-change|check-agent-settings|lint-loop|verify)\.mjs$/, /^src\/Bootstrap\.AppHost\/CiPipeline\.cs$/, /^(quality\.config\.json|mise\.toml|\.yamllint\.yaml)$/];
 const MAX_BYTES = 65_536;
 
 export function latestRecords(dir) {

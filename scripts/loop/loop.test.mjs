@@ -142,7 +142,7 @@ test('publish refuses a file outside the issue folder, a link, or a branch that 
   const records = (file) => ({ refine: { proposals: [{ type: 'issue-comment', file }] } });
   assert.throws(() => plan({ root, issue: 6, title: 't', result: {}, records: records('.loop/6/linked.md') }), /not a regular file/);
   assert.throws(() => plan({ root, issue: 6, title: 't', result: {}, records: records('.loop/7/other.md') }), /not a file of/);
-  for (const path of ['.github/workflows/ci.yml', 'scripts/loop/publish.mjs', 'mise.toml', '.agents/schemas/done.v1.json'])
+  for (const path of ['.github/workflows/ci.yml', 'scripts/loop/publish.mjs', 'mise.toml', '.agents/schemas/done.v1.json', '.claude/settings.json', 'scripts/agent/stop.mjs', 'scripts/check-agent-settings.mjs'])
     assert.throws(() => plan({ root, issue: 6, title: 't', result: {}, records: {}, changed: ['src/a.cs', path] }), /protected paths/, path);
   rmSync(root, { recursive: true });
 });
