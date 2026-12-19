@@ -5,6 +5,7 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { keepsReleaseOutput } from './release-output/release-output.mjs';
 
 const HELP = `Every check of the repository, as named steps. \`aspire do ci\` runs them in parallel through
 the AppHost's CiPipeline.cs, which reads --list and runs each one with --step.
@@ -26,17 +27,17 @@ const COVERAGE = join(OUT, 'coverage');
 const MERGED = join(COVERAGE, 'merged/Cobertura.xml');
 const FUNCTIONAL_SKIPPED = join(OUT, 'functional-skipped');
 const POSTGRES_IMAGE = `docker.io/library/postgres:${postgresTag()}`;
-const MAILPIT_IMAGE = 'docker.io/axllent/mailpit:v1.31.2';
+const MAILPIT_IMAGE = 'docker.io/axllent/mailpit:v1.34.1';
 const IMAGES = {
   semgrep: 'docker.io/semgrep/semgrep:1.188.0',
   gitleaks: 'docker.io/zricethezav/gitleaks:v8.30.1',
   trivy: 'docker.io/aquasec/trivy:0.77.0',
-  vale: 'docker.io/jdkato/vale:v3.29.0',
+  vale: 'docker.io/jdkato/vale:v3.30.0',
 };
 const NPX = {
   aislop: 'aislop@0.24.0',
   slopcheck: 'slopcheck@0.2.0',
-  aiGuard: ['eslint-plugin-ai-guard@1.4.7', '@typescript-eslint/parser@8.74.0', 'typescript@6.0.3', 'eslint@10.15.0'],
+  aiGuard: ['eslint-plugin-ai-guard@1.4.10', '@typescript-eslint/parser@8.75.0', 'typescript@6.0.3', 'eslint@10.16.0'],
 };
 function postgresTag() {
   const source = readFileSync(join(ROOT, 'src/Bootstrap.AppHost/PostgresImage.cs'), 'utf8');
@@ -138,18 +139,19 @@ function startAppHost() {
   });
 }
 
-async function e2e() {
-  if (!containers) return noContainers;
+async function playwright() {
   const { url, mailpit, stop } = await startAppHost();
   try {
-    return await verdict(all(
+    return await all(
       () => web('playwright', 'install', 'chromium'),
       () => run('pnpm', ['--filter', '@bootstrap/web', 'exec', 'playwright', 'test'], { env: { ...process.env, E2E_BASE_URL: url, E2E_MAILPIT_URL: mailpit } }),
-    ));
+    );
   } finally {
     await stop();
   }
 }
+
+const e2e = () => containers ? verdict(keepsReleaseOutput(ROOT, playwright)) : noContainers;
 
 const STRYKER_NET = { api: 'stryker-config.json', messaging: 'stryker-messaging.json', notifications: 'stryker-notifications.json', flags: 'stryker-flags.json' };
 const strykerNet = (config, out) => () => withPostgres((server) => run('dotnet', ['tool', 'run', 'dotnet-stryker', '--', '-f', config, '-O', join(OUT, 'stryker', out),
@@ -352,7 +354,7 @@ const STEPS = [
   },
   { id: 'test-unit-small', name: 'api: the small unit tests, without a database (Size=medium and Size=large left out)', description: 'The small unit tests, without a database: the projects ending in `.UnitTests`, leaving out the tests marked `Size=medium` or `Size=large`', dependsOn: ['api-build'], run: smallTests },
   {
-    id: 'test-unit', name: 'api: unit tests (the database ones on one PostgreSQL container, emptied with Respawn)', description: 'Every unit test with coverage, the database ones against one PostgreSQL container, emptied with Respawn', dependsOn: ['api-build'],
+    id: 'test-unit', name: 'api: unit tests (the database ones on one PostgreSQL container, emptied with Respawn)', description: 'Every unit test with coverage, the database ones against one PostgreSQL container, emptied with Respawn, after `test-unit-small`: coverlet rewrites the assemblies of `bin/` that both run from', dependsOn: ['api-build', 'test-unit-small'],
     run: () => containers
       ? withPostgres((server) => verdict(all(...testProjects('.UnitTests').map((project) =>
         () => dotnetTest(project, { ...process.env, BOOTSTRAP_TEST_CONNECTION: server })))))
@@ -373,7 +375,7 @@ const STEPS = [
   {
     id: 'test-chaos', name: 'api: chaos cases against the app Aspire starts (docs/chaos.md)', description: 'The chaos cases of `docs/chaos.md` against the AppHost that Aspire.Hosting.Testing starts, with its own PostgreSQL', dependsOn: ['api-build'],
     run: () => containers
-      ? verdict(run('dotnet', ['test', '--project', 'tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj', '--no-build', '-c', 'Release'], { env: OWN_APPHOST }))
+      ? verdict(keepsReleaseOutput(ROOT, () => run('dotnet', ['test', '--project', 'tests/Bootstrap.ChaosTests/Bootstrap.ChaosTests.csproj', '--no-build', '-c', 'Release'], { env: OWN_APPHOST })))
       : noContainers,
   },
   {
@@ -405,7 +407,7 @@ const STEPS = [
   { id: 'practices', name: 'practices: a sheet per accepted decision, with its parts and the rules, steps and decisions it cites', description: 'A sheet in `docs/practices/` per accepted decision, with its parts and the rules, steps and decisions it cites (`scripts/check-practices.mjs`), and the same facts as an accepted decision (`scripts/facts.mjs`)', run: () => verdict(run('node', ['scripts/check-practices.mjs'])) },
   { id: 'loop-lint', name: 'loop: flow, schemas and workflow files lint', description: 'The loop\'s own files: yamllint, `conductor validate`, the done schema and its examples (check-jsonschema), shellcheck, actionlint and zizmor', run: () => exitStep('node', ['scripts/lint-loop.mjs'], 3, 'a loop linter is not on the PATH: run mise install') },
   {
-    id: 'loop-test', name: 'tests of the scripts (node --test over scripts/**/*.test.mjs)', description: '`node --test` over every `scripts/**/*.test.mjs`: the loop, the change checks, the decisions, practices and facts checks, the comments, the model views, the coupling report, the flags, the glossaries, health, nuget, public-ready, the site and the licence check, with fixture repositories, reports and a fixture model',
+    id: 'loop-test', name: 'tests of the scripts (node --test over scripts/**/*.test.mjs)', description: '`node --test` over every `scripts/**/*.test.mjs`: the loop, the change checks, the decisions, practices and facts checks, the comments, the model views, the coupling report, the flags, the glossaries, health, nuget, public-ready, the Release output, the site and the licence check, with fixture repositories, reports and a fixture model',
     run: () => has('check-jsonschema') ? verdict(run('node', ['--test', 'scripts/**/*.test.mjs'])) : [SKIP, 'no check-jsonschema on the PATH: run mise install'],
   },
   {

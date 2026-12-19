@@ -2,8 +2,10 @@ using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.JavaScript;
 using Aspire.Hosting.Testing;
+using Bootstrap.AppHost;
 
 var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Bootstrap_AppHost>(args);
+builder.UseBuiltOutput();
 
 var postgres = builder.Resources.OfType<PostgresServerResource>().Single();
 foreach (var mount in postgres.Annotations.OfType<ContainerMountAnnotation>().ToList())

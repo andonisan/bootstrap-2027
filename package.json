@@ -2,7 +2,7 @@
   "name": "bootstrap",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.30.3",
+  "packageManager": "pnpm@10.34.9",
   "engines": {
     "node": ">=24"
   },
@@ -13,8 +13,8 @@
   "devDependencies": {
     "@apidevtools/swagger-parser": "13.1.0",
     "@asyncapi/specs": "6.11.1",
-    "@eventcatalog/linter": "1.4.0",
-    "@eventcatalog/sdk": "2.33.0",
+    "@eventcatalog/linter": "1.5.0",
+    "@eventcatalog/sdk": "2.33.1",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "jscpd": "5.4.3",

@@ -1,0 +1,19 @@
+{
+  "projects": {
+    "Bootstrap.Server": ["Bootstrap.BuildingBlocks", "Bootstrap.Modules.Flags", "Bootstrap.Modules.Notifications", "Bootstrap.Modules.Todos", "Bootstrap.ServiceDefaults"],
+    "Bootstrap.ServiceDefaults": [],
+    "Bootstrap.BuildingBlocks": [],
+    "Bootstrap.Modules.Flags": ["Bootstrap.BuildingBlocks"],
+    "Bootstrap.Modules.Notifications": ["Bootstrap.BuildingBlocks", "Bootstrap.Modules.Todos.Contracts"],
+    "Bootstrap.Modules.Todos": ["Bootstrap.BuildingBlocks", "Bootstrap.Modules.Todos.Contracts"],
+    "Bootstrap.Modules.Todos.Contracts": ["Bootstrap.BuildingBlocks"]
+  },
+  "layers": {
+    "Domain": [],
+    "Persistence": ["Domain"],
+    "Telemetry": ["Domain"],
+    "Mail": ["Telemetry"],
+    "Features": ["Domain", "Persistence"],
+    "Handlers": ["Domain", "Mail", "Persistence"]
+  }
+}
