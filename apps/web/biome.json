@@ -10,6 +10,7 @@
       },
       "suspicious": { "noExplicitAny": "error", "noDocumentCookie": "error" },
       "correctness": { "noNodejsModules": "error" },
+      "nursery": { "noUnsafeMemberAccess": "error" },
       "style": {
         "noRestrictedGlobals": {
           "level": "error",
