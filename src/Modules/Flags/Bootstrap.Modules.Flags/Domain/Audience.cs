@@ -61,14 +61,16 @@ internal readonly record struct UserList : IValueObject<UserList, string>
         var chosen = RoleList.Distinct(ids);
         if (chosen.Count > MaxCount)
             return FlagsErrors.TooManyUsers;
-        return chosen.Exists(id => id.Length > MaxLength || !id.All(IsIdCharacter))
+        return chosen.Exists(id => !IsOpaqueId(id))
             ? FlagsErrors.InvalidUser
             : new UserList(string.Join(',', chosen));
     }
 
     static UserList IValueObject<UserList, string>.FromStore(string value) => new(value);
 
-    private static bool IsIdCharacter(char c) => char.IsAsciiLetterOrDigit(c) || "-_.@:".Contains(c, StringComparison.Ordinal);
+    private static bool IsOpaqueId(string id) => id.Length <= MaxLength && id.Any(char.IsAsciiDigit) && id.All(IsIdCharacter);
+
+    private static bool IsIdCharacter(char c) => char.IsAsciiLetterOrDigit(c) || "-_.:".Contains(c, StringComparison.Ordinal);
 }
 
 internal readonly record struct Rollout : IValueObject<Rollout, int>

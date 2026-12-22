@@ -60,7 +60,7 @@ public sealed class ItemTests
 
         var error = A.ErrorOf(AssigneeChoice.Create(new string('u', Assignee.MaxLength + 1)));
 
-        Assert.Equal(new Error.Rule("item.assignee", "The assignee is at most 64 characters long."), error);
+        Assert.Equal(new Error.Rule(new RuleCode("item.assignee"), "The assignee is at most 64 characters long."), error);
     }
 
     [Theory]
@@ -71,7 +71,7 @@ public sealed class ItemTests
     {
         var error = A.ErrorOf(ItemDraft.Create(title, null, "ana"));
 
-        Assert.Equal(new Error.Rule("item.title", "The item title is required."), error);
+        Assert.Equal(new Error.Rule(new RuleCode("item.title"), "The item title is required."), error);
     }
 
     [Fact]
@@ -80,7 +80,7 @@ public sealed class ItemTests
         var fits = new string('t', Title.MaxLength);
 
         Assert.Equal(fits, A.Draft(fits).Title.Value);
-        Assert.Equal(new Error.Rule("item.title", "The item title is at most 200 characters long."), A.ErrorOf(Title.Create(fits + "t")));
+        Assert.Equal(new Error.Rule(new RuleCode("item.title"), "The item title is at most 200 characters long."), A.ErrorOf(Title.Create(fits + "t")));
     }
 
     [Fact]
