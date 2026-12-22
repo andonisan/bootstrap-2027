@@ -5,6 +5,7 @@ import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync
 import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { changeBase } from './change/base.mjs';
 import { keepsReleaseOutput } from './release-output/release-output.mjs';
 
 const HELP = `Every check of the repository, as named steps. \`aspire do ci\` runs them in parallel through
@@ -104,8 +105,6 @@ const exitStep = (cmd, args, skipExitCode, why) => {
   if (r.status === 0) return PASS;
   return r.status === skipExitCode ? [SKIP, why] : FAIL;
 };
-const changeBase = () => process.env.BASE_REF
-  ?? (quiet('git', ['rev-parse', '--verify', '-q', 'origin/main'], { cwd: ROOT }) ? quiet('git', ['merge-base', 'HEAD', 'origin/main'], { cwd: ROOT })?.trim() : 'HEAD');
 
 async function slopwatch() {
   const baseline = JSON.parse(readFileSync(join(ROOT, '.slopwatch/baseline.json'), 'utf8'));
@@ -366,7 +365,7 @@ const STEPS = [
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
   {
-    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT005, OPT001, DDD001, DDD002, CQS002 to CQS013)', description: 'The tests of the repository\'s analyzers, BOOT001 to BOOT005 and the rest', dependsOn: ['api-build'],
+    id: 'test-analyzers', name: 'api: analyzer tests (BOOT001 to BOOT006, OPT001, DDD001, DDD002, CQS002 to CQS017)', description: 'The tests of the repository\'s analyzers, BOOT001 to BOOT006 and the rest', dependsOn: ['api-build'],
     run: () => verdict(all(...testProjects('.Analyzers.Tests').map((project) =>
       () => dotnet('test', '--project', `tests/${project}/${project}.csproj`, '--no-build', '-c', 'Release')))),
   },
@@ -412,11 +411,11 @@ const STEPS = [
   },
   {
     id: 'change-checks', name: 'change: no test lost or skipped against the base', description: 'No test lost by name, and no skip or `.only` added, against the merge base',
-    run: () => exitStep('node', ['scripts/check-change.mjs', '--base', changeBase(), '--only', 'tests-lost-or-skipped'], 2, 'check-change could not read the change against its base'),
+    run: () => exitStep('node', ['scripts/check-change.mjs', '--base', changeBase(ROOT), '--only', 'tests-lost-or-skipped'], 2, 'check-change could not read the change against its base'),
   },
   { id: 'agent-text', name: 'agent text: cited paths, steps and rules exist, within its byte budget', description: 'The paths, steps and analyzer rules that `AGENTS.md` and the root docs cite exist, and each stays within its byte budget (`agentText` in `quality.config.json`), which only shrinks (`scripts/check-agent-text.mjs`)', run: () => verdict(run('node', ['scripts/check-agent-text.mjs'])) },
   { id: 'agent-settings', name: 'agent settings: what judges a change and what cannot be undone are denied, and the Stop hook runs the checks', description: '`.claude/settings.json` denies an edit to every file that judges a change (`PROTECTED` in `scripts/loop/publish.mjs`) and the git and gh commands that cannot be undone, and its Stop hook runs `scripts/agent/stop.mjs` (`scripts/check-agent-settings.mjs`)', run: () => verdict(run('node', ['scripts/check-agent-settings.mjs'])) },
-  { id: 'pr-template', name: 'pull request template sections', description: '`.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list) and Merge Danger (door and what a bad merge breaks)', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
+  { id: 'pr-template', name: 'pull request template sections', description: '`.github/pull_request_template.md` keeps Summary, Evidence (with a "Not run" list and the verification report) and Merge Danger (door and what a bad merge breaks)', run: () => verdict(run('node', ['scripts/check-pr-template.mjs'])) },
 
   { id: 'slopwatch', name: 'anti-slop: .NET shortcuts (slopwatch, empty baseline)', description: 'dotnet-slopwatch over the C# and MSBuild files, with an empty baseline', dependsOn: ['api-restore'], run: slopwatch },
   { id: 'aislop', name: 'anti-slop: ai-slop patterns (aislop)', description: 'aislop\'s `ai-slop` engine over the repository (`.aislop/config.yml`)', run: () => npx([NPX.aislop, 'ci', '.', '--human'], { env: NO_TELEMETRY }) },

@@ -20,25 +20,25 @@ const asFloor = (floor) => {
   return kind ? { [kind]: value, ...(noiseOf(floor) ? { noise: noiseOf(floor) } : {}) } : null;
 };
 
-export function loosened(baseline, committed) {
+export function loosened(baseline, committed, where = 'HEAD') {
   if (!committed) return [];
   const problems = [];
   for (const [id, was] of Object.entries(committed.floors ?? {})) {
     const [kind, before] = bound(was);
     const [nowKind, now] = bound(baseline.floors?.[id]);
-    if (nowKind === null) problems.push(`${id}: the floor ${kind} ${before} of HEAD is gone`);
+    if (nowKind === null) problems.push(`${id}: the floor ${kind} ${before} of ${where} is gone`);
     else if (nowKind !== kind) problems.push(`${id}: the floor changed from ${kind} to ${nowKind}`);
-    else if (!better(kind, effective(baseline.floors[id]), effective(was))) problems.push(`${id}: ${kind} ${now}${withNoise(baseline.floors[id])} is looser than ${before}${withNoise(was)} in HEAD`);
+    else if (!better(kind, effective(baseline.floors[id]), effective(was))) problems.push(`${id}: ${kind} ${now}${withNoise(baseline.floors[id])} is looser than ${before}${withNoise(was)} in ${where}`);
   }
   return problems;
 }
 
-export function evaluate(signals, baseline, committed) {
-  const failures = loosened(baseline, committed).map((p) => `baseline loosened: ${p}`);
+export function evaluate(signals, baseline, committed, where = 'HEAD') {
+  const failures = loosened(baseline, committed, where).map((p) => `baseline loosened: ${p}`);
   const results = signals.map((signal) => {
     const reason = reportOnly(signal.id, baseline.reportOnly);
     if (reason !== null) {
-      if (committed?.floors?.[signal.id]) failures.push(`${signal.id}: report-only now, but HEAD had a floor`);
+      if (committed?.floors?.[signal.id]) failures.push(`${signal.id}: report-only now, but ${where} had a floor`);
       return { ...signal, status: signal.skip ? 'skip' : 'report', floor: null, reportOnly: reason };
     }
     const entry = baseline.floors?.[signal.id];
