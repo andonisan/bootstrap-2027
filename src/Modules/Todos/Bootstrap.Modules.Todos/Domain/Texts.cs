@@ -12,7 +12,7 @@ internal readonly record struct ListName : IValueObject<ListName, string>
     public string Value { get; }
 
     public static Result<ListName> Create(string? value) =>
-        TextRules.Required(value, MaxLength, TodosErrors.Codes.ListName, "list name").Then<string, ListName>(text => new ListName(text));
+        TextRules.Required(value, MaxLength, TodosErrors.Rules.ListName, "list name").Then<string, ListName>(text => new ListName(text));
 
     static ListName IValueObject<ListName, string>.FromStore(string value) => new(value);
 
@@ -28,7 +28,7 @@ internal readonly record struct Title : IValueObject<Title, string>
     public string Value { get; }
 
     public static Result<Title> Create(string? value) =>
-        TextRules.Required(value, MaxLength, TodosErrors.Codes.ItemTitle, "item title").Then<string, Title>(text => new Title(text));
+        TextRules.Required(value, MaxLength, TodosErrors.Rules.ItemTitle, "item title").Then<string, Title>(text => new Title(text));
 
     static Title IValueObject<Title, string>.FromStore(string value) => new(value);
 
@@ -44,7 +44,7 @@ internal readonly record struct Assignee : IValueObject<Assignee, string>
     public string Value { get; }
 
     public static Result<Assignee> Create(string? value) =>
-        TextRules.Required(value, MaxLength, TodosErrors.Codes.ItemAssignee, "assignee").Then<string, Assignee>(text => new Assignee(text));
+        TextRules.Required(value, MaxLength, TodosErrors.Rules.ItemAssignee, "assignee").Then<string, Assignee>(text => new Assignee(text));
 
     static Assignee IValueObject<Assignee, string>.FromStore(string value) => new(value);
 
@@ -68,7 +68,7 @@ internal readonly record struct ItemDraft(Title Title, DueDate? DueDate, Assigne
 
 internal static class TextRules
 {
-    public static Result<string> Required(string? value, int maxLength, string code, string label)
+    public static Result<string> Required(string? value, int maxLength, RuleCode code, string label)
     {
         var trimmed = value?.Trim();
         if (string.IsNullOrEmpty(trimmed))

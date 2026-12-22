@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Diagnostics.Metrics;
+using Bootstrap.BuildingBlocks.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -14,7 +15,6 @@ public static class ProblemDetailsExtensions
     public static IServiceCollection AddTracedProblemDetails(this IServiceCollection services)
     {
         services.AddProblemDetails();
-        services.AddSingleton<RuleTelemetry>();
         services.AddSingleton<IConfigureOptions<ProblemDetailsOptions>, TracedProblemDetails>();
         return services;
     }
@@ -27,14 +27,9 @@ public static class ProblemDetailsExtensions
     }
 }
 
-internal sealed class TracedProblemDetails(RuleTelemetry rules) : IConfigureOptions<ProblemDetailsOptions>
+internal sealed class TracedProblemDetails : IConfigureOptions<ProblemDetailsOptions>
 {
-    public void Configure(ProblemDetailsOptions options) => options.CustomizeProblemDetails += context =>
-    {
-        ProblemDetailsExtensions.AddTrace(context);
-        if (context.ProblemDetails.Type is { } type && type.StartsWith(ResultHttp.RuleType, StringComparison.Ordinal))
-            rules.Refused(type[ResultHttp.RuleType.Length..]);
-    };
+    public void Configure(ProblemDetailsOptions options) => options.CustomizeProblemDetails += ProblemDetailsExtensions.AddTrace;
 }
 
 public sealed partial class RuleTelemetry
@@ -51,10 +46,10 @@ public sealed partial class RuleTelemetry
         _broken = meters.Create(MeterName).CreateCounter<long>("bootstrap.domain_rules.broken", "{rule}", "Requests refused by a domain rule, by rule");
     }
 
-    public void Refused(string rule)
+    public void Refused(RuleCode rule)
     {
-        _broken.Add(1, new KeyValuePair<string, object?>("rule", rule));
-        LogBroken(_logger, rule);
+        _broken.Add(1, new KeyValuePair<string, object?>("rule", rule.Text));
+        LogBroken(_logger, rule.Text);
     }
 
     [LoggerMessage(EventId = 1, EventName = "DomainRuleBroken", Level = LogLevel.Warning, Message = "Domain rule {Rule} refused the request")]

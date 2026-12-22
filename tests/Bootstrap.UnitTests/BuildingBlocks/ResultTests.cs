@@ -73,7 +73,7 @@ public sealed class ResultTests
     {
         { new Error.NotFound("list.not_found", "The list does not exist."), StatusCodes.Status404NotFound, null },
         { new Error.Conflict("list.changed", "Changed."), StatusCodes.Status409Conflict, "urn:bootstrap:conflict:list.changed" },
-        { new Error.Rule("list.full", "Full."), StatusCodes.Status422UnprocessableEntity, "urn:bootstrap:rule:list.full" },
+        { new Error.Rule(new RuleCode("list.full"), "Full."), StatusCodes.Status422UnprocessableEntity, "urn:bootstrap:rule:list.full" },
     };
 
     [Theory]
