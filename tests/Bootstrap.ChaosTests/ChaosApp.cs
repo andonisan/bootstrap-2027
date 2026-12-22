@@ -37,6 +37,7 @@ public sealed class ChaosApp : IAsyncLifetime
     {
         var builder = await DistributedApplicationTestingBuilder.CreateAsync<Projects.Bootstrap_AppHost>(TestContext.Current.CancellationToken);
         builder.Resources.Remove(builder.Resources.Single(resource => resource.Name == "web"));
+        builder.UseBuiltOutput();
 
         var postgres = builder.Resources.OfType<PostgresServerResource>().Single();
         foreach (var mount in postgres.Annotations.OfType<ContainerMountAnnotation>().ToList())

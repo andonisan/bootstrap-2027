@@ -6,3 +6,8 @@ packages:
 minimumReleaseAge: 10080
 trustPolicy: no-downgrade
 blockExoticSubdeps: true
+
+# steiger asks for chokidar ^4.0.3, and 4.0.2 and 4.0.3 dropped the provenance 4.0.1 had, so trustPolicy refuses them.
+# 5.0.0 has it back and keeps the API steiger uses.
+overrides:
+  steiger>chokidar: 5.0.0

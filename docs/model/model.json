@@ -129,9 +129,11 @@
         "flags.Settings"
       ],
       "decisions": [
+        "bcl-cryptography-before-its-week",
         "feature-flags-in-code",
         "flags-managed-from-a-screen",
         "glossaries-against-the-code",
+        "intended-architecture-in-a-file",
         "module-diagram-from-code",
         "nuget-locked-and-mapped",
         "postgresql-instead-of-sql-server",
@@ -154,6 +156,7 @@
       "inbox": "notifications.InboxMessages",
       "decisions": [
         "a-circuit-breaker-around-smtp",
+        "bcl-cryptography-before-its-week",
         "context-map-declared-in-code",
         "contracts-from-the-code",
         "domain-glossaries",
@@ -161,6 +164,7 @@
         "event-contracts-change-compatibly",
         "executable-specifications-in-gherkin",
         "glossaries-against-the-code",
+        "intended-architecture-in-a-file",
         "mail-through-mailpit",
         "module-diagram-from-code",
         "notifications-under-chaos",
@@ -189,6 +193,7 @@
       ],
       "outbox": "todos.OutboxMessages",
       "decisions": [
+        "bcl-cryptography-before-its-week",
         "context-map-declared-in-code",
         "contracts-from-the-code",
         "domain-glossaries",
@@ -199,6 +204,7 @@
         "flags-managed-from-a-screen",
         "glossaries-against-the-code",
         "idempotency-key-on-creating-posts",
+        "intended-architecture-in-a-file",
         "module-diagram-from-code",
         "nuget-locked-and-mapped",
         "observability-ideas-from-estimations",
@@ -1384,6 +1390,18 @@
       "title": "One file per use case, its handler behind a telemetry and a validation decorator, tested against a real database",
       "status": "accepted",
       "file": "docs/decisions/2026-12-06-use-cases-behind-decorators.md"
+    },
+    {
+      "id": "bcl-cryptography-before-its-week",
+      "title": "Microsoft.Bcl.Cryptography 11.0.1 enters before its week, for GHSA-jhxf-6qff-p2jg",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-11-bcl-cryptography-before-its-week.md"
+    },
+    {
+      "id": "intended-architecture-in-a-file",
+      "title": "The intended architecture is a file, and the architecture tests compare the code with it",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-15-intended-architecture-in-a-file.md"
     }
   ]
 }

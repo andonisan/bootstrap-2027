@@ -28,6 +28,7 @@ This page lists the quality goals and the stakeholders, which appear in no other
 | The app and its features | `README.md` |
 | The words of a module, and of the web | `src/Modules/<Name>/GLOSSARY.md`, `apps/web/GLOSSARY.md` |
 | The projects and their purpose | `Bootstrap.slnx` and the `Description` of each project |
+| The intended dependencies between projects and between layers, held by `test-architecture` | `architecture.json` |
 | Dependencies between projects and resources | `docs/modules.mmd` |
 | The context map and the events between modules | `docs/model/context-map.mmd`, `docs/model/events.mmd` |
 | The HTTP and event contracts | `docs/contracts/openapi.json`, `docs/contracts/asyncapi.json` |
