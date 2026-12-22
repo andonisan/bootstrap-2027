@@ -140,7 +140,8 @@
         "results-and-a-domain-without-primitives",
         "sign-in-through-a-bff",
         "telemetry-tested-against-a-catalog",
-        "use-cases-behind-decorators"
+        "use-cases-behind-decorators",
+        "yamldotnet-before-its-week"
       ]
     },
     {
@@ -175,7 +176,8 @@
         "postgresql-instead-of-sql-server",
         "results-and-a-domain-without-primitives",
         "telemetry-tested-against-a-catalog",
-        "use-cases-behind-decorators"
+        "use-cases-behind-decorators",
+        "yamldotnet-before-its-week"
       ]
     },
     {
@@ -215,7 +217,8 @@
         "results-and-a-domain-without-primitives",
         "sign-in-through-a-bff",
         "telemetry-tested-against-a-catalog",
-        "use-cases-behind-decorators"
+        "use-cases-behind-decorators",
+        "yamldotnet-before-its-week"
       ]
     }
   ],
@@ -1402,6 +1405,12 @@
       "title": "The intended architecture is a file, and the architecture tests compare the code with it",
       "status": "accepted",
       "file": "docs/decisions/2026-12-15-intended-architecture-in-a-file.md"
+    },
+    {
+      "id": "yamldotnet-before-its-week",
+      "title": "YamlDotNet 18.1.2 enters before its week, for GHSA-r5w3-c3gf-w53h",
+      "status": "accepted",
+      "file": "docs/decisions/2026-12-22-yamldotnet-before-its-week.md"
     }
   ]
 }
