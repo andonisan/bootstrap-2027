@@ -3,7 +3,7 @@ using Bootstrap.Modules.Todos.Contracts;
 
 namespace Bootstrap.Modules.Notifications.FunctionalTests;
 
-public sealed class DeliveryProbe : IIntegrationEventHandler<Assignment>, IIntegrationEventHandler<Completion>
+public sealed class DeliveryProbe : IIntegrationEventHandler<Assignment>, IIntegrationEventHandler<Completion>, IIntegrationEventHandler<Nudge>
 {
     private readonly Lock _gate = new();
     private readonly List<(Guid ItemId, Type Event)> _deliveries = [];
@@ -12,6 +12,8 @@ public sealed class DeliveryProbe : IIntegrationEventHandler<Assignment>, IInteg
     public Task HandleAsync(Assignment integrationEvent, CancellationToken cancellationToken) => Record(integrationEvent.ItemId, typeof(Assignment));
 
     public Task HandleAsync(Completion integrationEvent, CancellationToken cancellationToken) => Record(integrationEvent.ItemId, typeof(Completion));
+
+    public Task HandleAsync(Nudge integrationEvent, CancellationToken cancellationToken) => Record(integrationEvent.ItemId, typeof(Nudge));
 
     public Task DeliveredAsync<TEvent>(Guid itemId, int count, CancellationToken cancellationToken)
         where TEvent : IIntegrationEvent

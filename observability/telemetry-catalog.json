@@ -63,6 +63,7 @@
     "todos.item.add",
     "todos.item.complete",
     "todos.item.reopen",
+    "todos.item.nudge",
     "todos.item.assign",
     "todos.item.set_due_date",
     "process Assignment",

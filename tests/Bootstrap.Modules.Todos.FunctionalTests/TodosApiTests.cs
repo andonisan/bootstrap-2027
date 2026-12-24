@@ -1,12 +1,14 @@
-using System.Net;
 using System.Net.Http.Json;
+using System.Net;
+using Bootstrap.BuildingBlocks.Authorization;
 using Bootstrap.BuildingBlocks.Persistence;
 using Bootstrap.BuildingBlocks.Results;
 using Bootstrap.Modules.Todos.Domain;
 using Bootstrap.Modules.Todos.Features.Items;
-using Bootstrap.Modules.Todos.Features.Lists;
 using Bootstrap.Modules.Todos.Features.Lists.UseCases;
+using Bootstrap.Modules.Todos.Features.Lists;
 using Bootstrap.Modules.Todos.Persistence;
+using Bootstrap.Testing;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -78,6 +80,21 @@ public sealed class TodosApiTests(ApiFixture api)
         Assert.False(view!.IsDone);
         Assert.Equal("user-2", view.Assignee);
         Assert.True(view.IsOverdue);
+    }
+
+    [Fact]
+    public async Task An_overdue_item_is_nudged_by_an_admin_once_a_day()
+    {
+        var list = await CreateListAsync("The fair");
+        var item = await AddItemAsync(list.Id, new { title = "Book the hall", assignee = "bea", dueDate = "2000-01-01" });
+        var nudge = $"/api/lists/{list.Id}/items/{item.Id}/nudge";
+        var admin = api.CreateClient().SignedInAs(Roles.Admin);
+
+        var member = await _client.PostAsync(nudge, null, Ct);
+        var first = await admin.PostAsync(nudge, null, Ct);
+        var second = await admin.PostAsync(nudge, null, Ct);
+
+        Assert.Equal((HttpStatusCode.Forbidden, HttpStatusCode.OK, HttpStatusCode.UnprocessableEntity), (member.StatusCode, first.StatusCode, second.StatusCode));
     }
 
     [Fact]

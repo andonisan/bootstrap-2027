@@ -47,6 +47,15 @@ public sealed class NotificationTests
     }
 
     [Fact]
+    public void A_nudge_says_that_someone_is_waiting()
+    {
+        var nudge = Notification.ItemNudged(Message, Ana, new DueMention("Pay the rent", new DateOnly(2027, 3, 2)), Sent);
+
+        Assert.Equal(("A nudge: Pay the rent", "Someone is waiting for the item \"Pay the rent\", assigned to you. It was due on March 2, 2027."), (nudge.Subject.Value, nudge.Body.Value));
+        Assert.Equal((Message, Ana, Now), (nudge.MessageId, nudge.Recipient, nudge.SentAt.Value));
+    }
+
+    [Fact]
     public void A_completion_says_the_item_is_done()
     {
         var notification = Notification.ItemCompleted(Message, Ana, new ItemMention("Book the van", null), Sent);

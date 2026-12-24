@@ -14,6 +14,8 @@ sends:
     version: 1.0.0
   - id: DueSoonNotice
     version: 1.0.0
+  - id: Nudge
+    version: 1.0.0
   - id: OverdueNotice
     version: 1.0.0
 receives: []
@@ -39,6 +41,7 @@ Generated from `src/Modules/Todos/Bootstrap.Modules.Todos/TodosModule.cs:18`. Th
 - `PUT /api/lists/{listId:guid}/items/{itemId:guid}/assignee` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/AssignItem.cs:12`): sends Assignment through `todos.OutboxMessages`
 - `POST /api/lists/{listId:guid}/items/{itemId:guid}/complete` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/CompleteItem.cs:11`): sends Completion through `todos.OutboxMessages`
 - `PUT /api/lists/{listId:guid}/items/{itemId:guid}/due-date` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/SetDueDate.cs:12`), behind the flag `due-dates`
+- `POST /api/lists/{listId:guid}/items/{itemId:guid}/nudge` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/NudgeItem.cs:11`): sends Nudge through `todos.OutboxMessages`
 - `POST /api/lists/{listId:guid}/items/{itemId:guid}/reopen` (`src/Modules/Todos/Bootstrap.Modules.Todos/Features/Items/UseCases/ReopenItem.cs:11`)
 
 ## Decisions

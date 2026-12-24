@@ -42,6 +42,16 @@
         }
       }
     },
+    "Nudge": {
+      "address": "Bootstrap.Modules.Todos.Contracts.Nudge",
+      "title": "Nudge",
+      "description": "Rows of todos.OutboxMessages whose type is Bootstrap.Modules.Todos.Contracts.Nudge. The dispatcher of the same process reads them and calls the handlers of Notifications.",
+      "messages": {
+        "Nudge": {
+          "$ref": "#/components/messages/Nudge"
+        }
+      }
+    },
     "OverdueNotice": {
       "address": "Bootstrap.Modules.Todos.Contracts.OverdueNotice",
       "title": "OverdueNotice",
@@ -162,6 +172,42 @@
         }
       ]
     },
+    "Todos.send.Nudge": {
+      "action": "send",
+      "channel": {
+        "$ref": "#/channels/Nudge"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/Nudge/messages/Nudge"
+        }
+      ],
+      "summary": "Todos sends Nudge.",
+      "description": "Mapped from ItemNudged when Todos saves its changes, and written to todos.OutboxMessages in the same transaction.",
+      "tags": [
+        {
+          "name": "Todos"
+        }
+      ]
+    },
+    "Notifications.receive.Nudge": {
+      "action": "receive",
+      "channel": {
+        "$ref": "#/channels/Nudge"
+      },
+      "messages": [
+        {
+          "$ref": "#/channels/Nudge/messages/Nudge"
+        }
+      ],
+      "summary": "Notifications handles Nudge with NotifyAssignee.",
+      "description": "NotifyAssignee (src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:38), registered at src/Modules/Notifications/Bootstrap.Modules.Notifications/NotificationsModule.cs:37. Each delivery is recorded in notifications.InboxMessages, so a redelivered event is handled once.",
+      "tags": [
+        {
+          "name": "Notifications"
+        }
+      ]
+    },
     "Todos.send.OverdueNotice": {
       "action": "send",
       "channel": {
@@ -229,6 +275,16 @@
         "contentType": "application/json",
         "payload": {
           "$ref": "#/components/schemas/DueSoonNotice"
+        }
+      },
+      "Nudge": {
+        "name": "Nudge",
+        "title": "Nudge",
+        "summary": "Someone nudged the assignee of an overdue item: sent at most once a day per item.",
+        "description": "Bootstrap.Modules.Todos.Contracts.Nudge (src/Modules/Todos/Bootstrap.Modules.Todos.Contracts/Nudge.cs:7), serialized with the outbox's JSON options.",
+        "contentType": "application/json",
+        "payload": {
+          "$ref": "#/components/schemas/Nudge"
         }
       },
       "OverdueNotice": {
@@ -369,6 +425,50 @@
           "dueDate"
         ],
         "title": "DueSoonNotice"
+      },
+      "Nudge": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "listId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "occurredAt",
+          "listId",
+          "itemId",
+          "title",
+          "assignee",
+          "dueDate"
+        ],
+        "title": "Nudge"
       },
       "OverdueNotice": {
         "type": "object",

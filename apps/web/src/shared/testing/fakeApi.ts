@@ -57,6 +57,8 @@ const notFound = () => json(404, { title: 'Not found' });
 
 const member = { name: 'Max Member', permissions: ['todos.lists.read', 'todos.lists.write'] };
 
+export const coordinator = { name: 'Ada Admin', permissions: [...member.permissions, 'todos.items.nudge'] };
+
 export const admin = { name: 'Ada Admin', permissions: ['flags.manage', 'todos.lists.read', 'todos.lists.write'] };
 
 interface FlagBody {
@@ -101,6 +103,7 @@ export function fakeApi(
   flags: FakeFlag[] = fakeFlags(),
 ) {
   let next = 0;
+  const nudged = new Set<string>();
   const id = () => `id-${++next}`;
   const summary = (list: FakeList) => ({
     id: list.id,
@@ -109,7 +112,15 @@ export function fakeApi(
     doneCount: list.items.filter((item) => item.isDone).length,
   });
 
+  const nudge = (item: FakeItem) => {
+    if (!session?.permissions.includes('todos.items.nudge')) return json(403, { title: 'Forbidden' });
+    if (nudged.has(item.id)) return json(422, { title: 'This item was nudged today. Try again tomorrow.' });
+    nudged.add(item.id);
+    return json(200, item);
+  };
+
   const changeItem = (item: FakeItem, action: string, body: Body) => {
+    if (action === 'nudge') return nudge(item);
     if (action === 'complete') Object.assign(item, { isDone: true, completedAt: '2027-03-01T09:00:00Z' });
     if (action === 'reopen') Object.assign(item, { isDone: false, completedAt: null });
     if (action === 'assignee') item.assignee = body.assignee ?? null;

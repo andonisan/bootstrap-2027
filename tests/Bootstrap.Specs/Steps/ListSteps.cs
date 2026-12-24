@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Bootstrap.Specs.Support;
+using Bootstrap.Testing;
 using Reqnroll;
 
 namespace Bootstrap.Specs.Steps;
@@ -28,6 +29,21 @@ public sealed class ListSteps(ScenarioState state)
 
     [Given("the list has the item {string} due on {date}")]
     public Task GivenTheItemDueOn(string title, DateOnly dueDate) => AddedAsync(new { title, dueDate });
+
+    [Given("the list has the item {string} assigned to {word} and overdue")]
+    public Task GivenTheOverdueItem(string title, string person) =>
+        AddedAsync(new { title, assignee = state.Assignee(person), dueDate = DateOnly.FromDateTime(TimeProvider.System.GetUtcNow().UtcDateTime).AddDays(-1) });
+
+    [When("I nudge {string}")]
+    public Task WhenINudge(string title) => WhenINudgeTimes(title, 1);
+
+    [When("I nudge {string} {int} times")]
+    public async Task WhenINudgeTimes(string title, int times)
+    {
+        using var coordinator = Hooks.App.CreateClient().SignedInAs("admin");
+        for (var i = 0; i < times; i++)
+            state.LastResponse = await coordinator.PostAsync(new Uri($"{state.ItemUrl(title)}/nudge", UriKind.Relative), null, Ct);
+    }
 
     [Given("the list already has {int} items")]
     public async Task GivenTheListAlreadyHas(int count)

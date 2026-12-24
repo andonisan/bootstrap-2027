@@ -18,6 +18,8 @@ export const listApi = {
   addItem: (listId: string, item: NewItem) => http<Item>(`/api/lists/${listId}/items`, { method: 'POST', body: item }),
   setDone: (listId: string, itemId: string, done: boolean) =>
     http<Item>(`/api/lists/${listId}/items/${itemId}/${done ? 'complete' : 'reopen'}`, { method: 'POST' }),
+  nudge: (listId: string, itemId: string) =>
+    http<Item>(`/api/lists/${listId}/items/${itemId}/nudge`, { method: 'POST' }),
   assign: (listId: string, itemId: string, assignee: string | null) =>
     http<Item>(`/api/lists/${listId}/items/${itemId}/assignee`, { method: 'PUT', body: { assignee } }),
   setDueDate: (listId: string, itemId: string, dueDate: string | null) =>

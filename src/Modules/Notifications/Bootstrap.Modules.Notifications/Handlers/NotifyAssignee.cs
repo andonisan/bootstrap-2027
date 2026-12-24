@@ -9,9 +9,9 @@ using Microsoft.Extensions.Options;
 
 namespace Bootstrap.Modules.Notifications.Handlers;
 
-[Description("Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.")]
+[Description("Mails an item's assignee when the item is assigned to them, when it is due soon, when it is overdue, when someone nudges them and when it is done. The inbox makes a redelivered event a no-op. The mail goes out before the inbox row is saved, so a crash between the two sends it again on the next attempt: at least once, never zero times.")]
 internal sealed class NotifyAssignee(NotificationsDbContext db, IMailSender mail, TimeProvider clock, IOptions<NotificationsOptions> options)
-    : IIntegrationEventHandler<Assignment>, IIntegrationEventHandler<Completion>, IIntegrationEventHandler<DueSoonNotice>, IIntegrationEventHandler<OverdueNotice>
+    : IIntegrationEventHandler<Assignment>, IIntegrationEventHandler<Completion>, IIntegrationEventHandler<DueSoonNotice>, IIntegrationEventHandler<OverdueNotice>, IIntegrationEventHandler<Nudge>
 {
     public const string Name = nameof(NotifyAssignee);
 
@@ -33,6 +33,11 @@ internal sealed class NotifyAssignee(NotificationsDbContext db, IMailSender mail
     public Task HandleAsync(OverdueNotice integrationEvent, CancellationToken cancellationToken) =>
         NotifyAsync(integrationEvent, integrationEvent.Assignee,
             (recipient, sentAt) => Notification.ItemOverdue(MessageId.From(integrationEvent.Id), recipient, new DueMention(integrationEvent.Title, integrationEvent.DueDate), sentAt),
+            cancellationToken);
+
+    public Task HandleAsync(Nudge integrationEvent, CancellationToken cancellationToken) =>
+        NotifyAsync(integrationEvent, integrationEvent.Assignee,
+            (recipient, sentAt) => Notification.ItemNudged(MessageId.From(integrationEvent.Id), recipient, new DueMention(integrationEvent.Title, integrationEvent.DueDate), sentAt),
             cancellationToken);
 
     private async Task NotifyAsync(

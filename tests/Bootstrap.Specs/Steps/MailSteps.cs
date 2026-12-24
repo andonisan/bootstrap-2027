@@ -15,6 +15,10 @@ public sealed class MailSteps(ScenarioState state)
     [Then("{word} gets the mail {string}")]
     public async Task ThenGetsTheMail(string person, string subject) => Assert.Contains(subject, await MailsToAsync(person));
 
+    [Then("{word} gets the mail {string} only once")]
+    public async Task ThenGetsTheMailOnce(string person, string subject) =>
+        Assert.Single(await MailsToAsync(person), sent => string.Equals(sent, subject, StringComparison.Ordinal));
+
     [Then("the mails to {word} are exactly:")]
     public async Task ThenTheMailsAreExactly(string person, DataTable expected) =>
         Assert.Equal(expected.Rows.Select(row => row["subject"]).Order(StringComparer.Ordinal), (await MailsToAsync(person)).Order(StringComparer.Ordinal));

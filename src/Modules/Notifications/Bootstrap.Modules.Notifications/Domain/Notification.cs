@@ -35,6 +35,9 @@ internal sealed class Notification : AggregateRoot
     public static Notification ItemOverdue(MessageId messageId, Recipient recipient, DueMention item, SentAt sentAt) =>
         new(NotificationId.New(sentAt), messageId, recipient, Subject.From($"Overdue: {item.Title}"), Body.OverdueFor(item), sentAt);
 
+    public static Notification ItemNudged(MessageId messageId, Recipient recipient, DueMention item, SentAt sentAt) =>
+        new(NotificationId.New(sentAt), messageId, recipient, Subject.From($"A nudge: {item.Title}"), Body.NudgedFor(item), sentAt);
+
     public static Notification ItemCompleted(MessageId messageId, Recipient recipient, ItemMention item, SentAt sentAt) =>
         new(NotificationId.New(sentAt), messageId, recipient, Subject.From($"Done: {item.Title}"), Body.CompletedFor(item), sentAt);
 }

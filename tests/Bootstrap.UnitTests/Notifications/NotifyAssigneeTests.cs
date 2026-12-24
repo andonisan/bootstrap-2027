@@ -90,6 +90,17 @@ public sealed class NotifyAssigneeTests : IClassFixture<TestDatabase>, IAsyncLif
     }
 
     [Fact]
+    public async Task A_nudge_mails_the_assignee_once()
+    {
+        var nudge = new Nudge(Guid.CreateVersion7(Now), Now, Guid.NewGuid(), Guid.NewGuid(), "Pay the rent", "ana", new DateOnly(2027, 3, 2));
+
+        await _handler.HandleAsync(nudge, Ct);
+        await _handler.HandleAsync(nudge, Ct);
+
+        Assert.Equal([("ana@bootstrap.test", "A nudge: Pay the rent")], _mail.Sent);
+    }
+
+    [Fact]
     public async Task Due_soon_and_overdue_notices_mail_the_assignee_once_each()
     {
         var item = Guid.NewGuid();

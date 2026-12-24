@@ -58,6 +58,17 @@ internal sealed class TodoList : AggregateRoot
         return null;
     });
 
+    public Result<Item> NudgeItem(ItemId itemId, OccurredAt at)
+    {
+        if (FindItem(itemId) is not { } item)
+            return TodosErrors.ItemNotFound;
+        return item.Nudge(at).Then<ItemNudged, Item>(nudged =>
+        {
+            Raise(nudged);
+            return item;
+        });
+    }
+
     public void NoticeDueDates(OccurredAt at)
     {
         foreach (var notice in _items.Select(item => item.NoticeDueDate(at)).OfType<IDomainEvent>())
