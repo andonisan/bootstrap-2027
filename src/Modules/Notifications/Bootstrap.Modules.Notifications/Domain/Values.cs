@@ -68,6 +68,8 @@ internal readonly record struct Body : IValueObject<Body, string>
 
     public static Body OverdueFor(DueMention item) => new($"The item \"{item.Title}\", assigned to you, was due on {item.Day} and is not done.");
 
+    public static Body NudgedFor(DueMention item) => new($"Someone is waiting for the item \"{item.Title}\", assigned to you. It was due on {item.Day}.");
+
     public static Body CompletedFor(ItemMention item) => new($"The item \"{item.Title}\", assigned to you, is done.");
 
     static Body IValueObject<Body, string>.FromStore(string value) => new(value);

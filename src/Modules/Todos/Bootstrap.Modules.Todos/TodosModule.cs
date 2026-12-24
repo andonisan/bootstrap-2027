@@ -26,7 +26,7 @@ public sealed class TodosModule : IModule
         builder.Services.AddHostedService<DueDateNotices>();
         builder.Services.AddSingleton<TodosTelemetry>();
         builder.Services.AddFeatureFlag(TodosFlags.DueDates).AddFeatureFlag(TodosFlags.LiveRefresh).AddFeatureFlag(TodosFlags.HideCompleted);
-        builder.Services.AddPermission(TodosPermissions.ListsRead).AddPermission(TodosPermissions.ListsWrite);
+        builder.Services.AddPermission(TodosPermissions.ListsRead).AddPermission(TodosPermissions.ListsWrite).AddPermission(TodosPermissions.ItemsNudge);
         builder.Services
             .AddDomainEventHandler<ListCreated, TodosProbe>()
             .AddDomainEventHandler<ItemAdded, TodosProbe>()

@@ -34,6 +34,7 @@ public sealed class NotificationsModule : IModule
             .AddIntegrationEventHandler<Completion, NotifyAssignee>()
             .AddIntegrationEventHandler<DueSoonNotice, NotifyAssignee>()
             .AddIntegrationEventHandler<OverdueNotice, NotifyAssignee>()
+            .AddIntegrationEventHandler<Nudge, NotifyAssignee>()
             .AddMessageRetention<NotificationsDbContext>();
     }
 

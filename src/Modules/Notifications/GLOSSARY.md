@@ -5,7 +5,7 @@ Notifications tells the assignee of an item from Todos, by mail, that the item i
 ## Language
 
 **Notification**:
-A **Mail** sent to a **Recipient** because of an **Assignment**, a **Due-soon notice**, an **Overdue notice** or a **Completion** in Todos.
+A **Mail** sent to a **Recipient** because of an **Assignment**, a **Due-soon notice**, an **Overdue notice**, a **Nudge** or a **Completion** in Todos.
 
 **Mail**:
 A message with a subject and a body, sent to one **Recipient**.
@@ -28,11 +28,17 @@ The **Notification** an **Assignee** gets once per due date, the first time the 
 **Overdue mail**:
 The **Notification** an **Assignee** gets once their item's due date has passed, with the subject "Overdue:" and the item's title.
 
+**Nudge mail**:
+The **Notification** an **Assignee** gets when someone nudges them about an overdue item, with the subject "A nudge:" and the item's title.
+
 **Due-soon notice**:
 An item in Todos being due today or tomorrow, as Todos defines it.
 
 **Overdue notice**:
 An item in Todos whose due date has passed, as Todos defines it.
+
+**Nudge**:
+Someone asking the **Assignee** of an overdue item about it, as Todos defines it.
 
 **Assignment**:
 An item in Todos getting a new **Assignee**, as Todos defines it.

@@ -147,6 +147,8 @@ public sealed class TelemetryTests(ApiFixture api)
         await PostOkAsync($"{item}/reopen");
         Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"{item}/assignee", new { assignee = "user-1" }, Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"{item}/due-date", new { dueDate = "2027-03-01" }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _client.PutAsJsonAsync($"{item}/due-date", new { dueDate = "2000-01-01" }, Ct)).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await api.CreateClient().SignedInAs(Roles.Admin).PostAsync($"{item}/nudge", null, Ct)).StatusCode);
         await BreakTheFullListRuleAsync();
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(new Uri("/api/lists", UriKind.Relative), Ct)).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await _client.GetAsync(new Uri($"/api/lists/{listId}", UriKind.Relative), Ct)).StatusCode);

@@ -64,7 +64,7 @@ public sealed class SessionTests(ApiFixture api)
 
     [Theory]
     [InlineData(Roles.Member, new[] { "todos.lists.read", "todos.lists.write" })]
-    [InlineData(Roles.Admin, new[] { "flags.manage", "todos.lists.read", "todos.lists.write" })]
+    [InlineData(Roles.Admin, new[] { "flags.manage", "todos.items.nudge", "todos.lists.read", "todos.lists.write" })]
     public async Task The_session_user_has_a_name_and_the_permissions_its_roles_grant(string role, string[] permissions)
     {
         var user = await Client().SignedInAs(role).GetFromJsonAsync<BffEndpoints.SessionUser>("/auth/user", Ct);

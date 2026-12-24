@@ -17,6 +17,9 @@ internal sealed record ItemDueSoon(ListId ListId, ItemId ItemId, Title Title, As
 [Description("An open item's due date has passed. Raised once per due date, by the due-date job.")]
 internal sealed record ItemOverdue(ListId ListId, ItemId ItemId, Title Title, Assignee? Assignee, DueDate DueDate, OccurredAt OccurredAt) : IDomainEvent;
 
+[Description("Someone nudged the assignee of an overdue item. Raised at most once a day per item.")]
+internal sealed record ItemNudged(ListId ListId, ItemId ItemId, Title Title, Assignee? Assignee, DueDate DueDate, OccurredAt OccurredAt) : IDomainEvent;
+
 [Description("Raised before ItemAssigned when the new item has an assignee. Only the module counts it.")]
 internal sealed record ItemAdded(ListId ListId, ItemId ItemId, OccurredAt OccurredAt) : IDomainEvent;
 

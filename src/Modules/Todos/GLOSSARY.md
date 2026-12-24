@@ -34,6 +34,9 @@ The fact, told once per **Due date**, that an **Item** is **Due soon**.
 **Overdue notice**:
 The fact, told once per **Due date**, that an **Item** is **Overdue**.
 
+**Nudge**:
+Asking the **Assignee** of an **Overdue** **Item** about it. An **Item** is nudged at most once a day.
+
 ### Open and done
 
 **Open**:

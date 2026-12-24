@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { ItemRow, listQuery } from '@/entities/list';
 import { AddItemForm } from '@/features/add-item';
+import { NudgeButton } from '@/features/nudge-item';
 import { DoneToggle, ItemFields } from '@/features/update-item';
 import { LIVE_REFRESH_MS, useFlag } from '@/shared/api';
 import { Card, Checkbox } from '@/shared/ui';
@@ -47,7 +48,12 @@ export function ListPage({ listId }: { listId: string }) {
                   key={item.id}
                   item={item}
                   toggle={<DoneToggle listId={listId} item={item} />}
-                  details={<ItemFields listId={listId} item={item} />}
+                  details={
+                    <>
+                      <ItemFields listId={listId} item={item} />
+                      <NudgeButton listId={listId} item={item} />
+                    </>
+                  }
                 />
               ))}
           </ul>

@@ -19,6 +19,10 @@ export const MANAGE_FLAGS = 'flags.manage';
 
 export const canManageFlags = (session: Session | null) => session?.permissions.includes(MANAGE_FLAGS) ?? false;
 
+export const NUDGE_ITEMS = 'todos.items.nudge';
+
+export const canNudge = (session: Session | null) => session?.permissions.includes(NUDGE_ITEMS) ?? false;
+
 export const sessionQuery = () =>
   queryOptions({ queryKey: ['session'] as const, queryFn: readSession, staleTime: 5 * 60_000 });
 

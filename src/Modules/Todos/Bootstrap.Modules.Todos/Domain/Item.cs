@@ -1,4 +1,5 @@
 using Bootstrap.BuildingBlocks.Domain;
+using Bootstrap.BuildingBlocks.Results;
 
 namespace Bootstrap.Modules.Todos.Domain;
 
@@ -30,10 +31,15 @@ internal sealed class Item : Entity
 
     public DueDate? OverdueNoticeFor { get; private set; }
 
+    public NudgeDay? LastNudgedOn { get; private set; }
+
     public ItemState State => CompletedAt is null ? ItemState.Open : ItemState.Done;
 
     public DueStatus DueStatusAt(TimeProvider clock) =>
-        State == ItemState.Open && DueDate is { } due && due.HasPassed(clock) ? DueStatus.Overdue : DueStatus.OnTrack;
+        OverdueAt(OccurredAt.Now(clock)) is null ? DueStatus.OnTrack : DueStatus.Overdue;
+
+    private DueDate? OverdueAt(OccurredAt at) =>
+        State == ItemState.Open && DueDate is { } due && due.HasPassed(at) ? due : null;
 
     internal static Item Create(ListId listId, ItemDraft draft, CreatedAt createdAt) =>
         new(ItemId.New(createdAt), listId, draft.Title, createdAt) { DueDate = draft.DueDate, Assignee = draft.Assignee };
@@ -62,6 +68,16 @@ internal sealed class Item : Entity
     }
 
     internal void SetDueDate(DueDate? dueDate) => DueDate = dueDate;
+
+    internal Result<ItemNudged> Nudge(OccurredAt at)
+    {
+        if (OverdueAt(at) is not { } due)
+            return TodosErrors.ItemNotOverdue;
+        if (LastNudgedOn == NudgeDay.Of(at))
+            return TodosErrors.ItemNudgedToday;
+        LastNudgedOn = NudgeDay.Of(at);
+        return new ItemNudged(ListId, Id, Title, Assignee, due, at);
+    }
 
     internal IDomainEvent? NoticeDueDate(OccurredAt at)
     {

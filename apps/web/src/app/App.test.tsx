@@ -4,7 +4,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LIVE_REFRESH_MS } from '@/shared/api';
-import { fakeApi } from '@/shared/testing';
+import { coordinator, fakeApi } from '@/shared/testing';
 import { createAppRouter } from './router';
 
 function renderApp(path = '/') {
@@ -137,6 +137,43 @@ describe('the todo app', () => {
 
     const row = (await screen.findByText('Order coffee')).closest('li') as HTMLElement;
     expect(within(row).getByText(/Overdue/)).toBeTruthy();
+  });
+
+  it('nudges who has an overdue item, once a day', async () => {
+    api = fakeApi([seeded()], ['due-dates'], coordinator);
+    vi.stubGlobal('fetch', vi.fn(api.fetch));
+    const user = userEvent.setup();
+    renderApp('/lists/office');
+
+    const nudge = await screen.findByRole('button', { name: 'Nudge user-2 about Order coffee' });
+    await user.click(nudge);
+    expect(await screen.findByText('Nudged')).toBeTruthy();
+
+    await user.click(nudge);
+    expect((await screen.findByRole('alert')).textContent).toBe('This item was nudged today. Try again tomorrow.');
+    expect(screen.queryByText('Nudged')).toBeNull();
+  });
+
+  it('offers no nudge to who may not coordinate', async () => {
+    renderApp('/lists/office');
+
+    expect(await screen.findByText('Order coffee')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Nudge/ })).toBeNull();
+  });
+
+  it('offers no nudge for an item that is not overdue, or that nobody has', async () => {
+    const list = seeded();
+    const [coffee] = list.items;
+    list.items = [
+      { ...coffee, id: 'milk', title: 'Buy milk', isOverdue: false } as never,
+      { ...coffee, id: 'plants', title: 'Water the plants', assignee: null } as never,
+    ];
+    api = fakeApi([list], ['due-dates'], coordinator);
+    vi.stubGlobal('fetch', vi.fn(api.fetch));
+    renderApp('/lists/office');
+
+    expect(await screen.findByText('Water the plants')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Nudge/ })).toBeNull();
   });
 
   it('shows the problem the API returns', async () => {

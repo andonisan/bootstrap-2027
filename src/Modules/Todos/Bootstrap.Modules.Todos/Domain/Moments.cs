@@ -41,6 +41,17 @@ internal readonly record struct OccurredAt : IValueObject
     public static OccurredAt From(DateTimeOffset value) => new(value);
 }
 
+internal readonly record struct NudgeDay : IValueObject<NudgeDay, DateOnly>
+{
+    private NudgeDay(DateOnly value) => Value = value;
+
+    public DateOnly Value { get; }
+
+    public static NudgeDay Of(OccurredAt at) => new(DateOnly.FromDateTime(at.Value.UtcDateTime));
+
+    static NudgeDay IValueObject<NudgeDay, DateOnly>.FromStore(DateOnly value) => new(value);
+}
+
 internal readonly record struct DueDate : IValueObject<DueDate, DateOnly>
 {
     private DueDate(DateOnly value) => Value = value;
@@ -53,7 +64,7 @@ internal readonly record struct DueDate : IValueObject<DueDate, DateOnly>
 
     static DueDate IValueObject<DueDate, DateOnly>.FromStore(DateOnly value) => new(value);
 
-    public bool HasPassed(TimeProvider clock) => DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime) > Value;
+    public bool HasPassed(OccurredAt at) => DateOnly.FromDateTime(at.Value.UtcDateTime) > Value;
 
     public static bool operator <(DueDate left, DueDate right) => left.Value < right.Value;
 

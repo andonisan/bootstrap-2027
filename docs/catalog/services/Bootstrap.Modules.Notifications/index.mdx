@@ -15,6 +15,8 @@ receives:
     version: 1.0.0
   - id: DueSoonNotice
     version: 1.0.0
+  - id: Nudge
+    version: 1.0.0
   - id: OverdueNotice
     version: 1.0.0
 writesTo:
@@ -32,6 +34,7 @@ Generated from `src/Modules/Notifications/Bootstrap.Modules.Notifications/Notifi
 - `NotifyAssignee` handles Assignment (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:18`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
 - `NotifyAssignee` handles Completion (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:23`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
 - `NotifyAssignee` handles DueSoonNotice (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:28`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
+- `NotifyAssignee` handles Nudge (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:38`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
 - `NotifyAssignee` handles OverdueNotice (`src/Modules/Notifications/Bootstrap.Modules.Notifications/Handlers/NotifyAssignee.cs:33`): mail `SMTP`, write `notifications.InboxMessages`, write `notifications.Notifications`
 
 ## Decisions

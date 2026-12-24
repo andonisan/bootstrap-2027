@@ -1,1 +1,1 @@
-export { admin, fakeApi, fakeFlags } from './fakeApi';
+export { admin, coordinator, fakeApi, fakeFlags } from './fakeApi';

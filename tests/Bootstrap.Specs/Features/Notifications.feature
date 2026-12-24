@@ -41,3 +41,19 @@ Feature: The assignee hears about their items
       | subject                           |
       | Assigned to you: Water the plants |
       | Done: Water the plants            |
+
+  Scenario: Nudging an overdue item mails the assignee
+    Given the list has the item "Book the hall" assigned to Bea and overdue
+    When I nudge "Book the hall"
+    Then Bea gets the mail "A nudge: Book the hall"
+
+  Scenario: Nudging many times in a day mails once
+    Given the list has the item "Book the hall" assigned to Carla and overdue
+    When I nudge "Book the hall" 14 times
+    Then Carla gets the mail "A nudge: Book the hall" only once
+
+  Scenario: An item that is done is not nudged
+    Given the list has the item "Book the hall" assigned to Bea and overdue
+    And I complete "Book the hall"
+    When I nudge "Book the hall"
+    Then the request is refused by the rule "item.not_overdue"

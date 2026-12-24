@@ -96,10 +96,10 @@ public sealed class ValueTests
         var nextDay = new DateTimeOffset(2027, 3, 2, 0, 0, 0, TimeSpan.Zero);
         var halfPastElevenOnTheDueDayInMadrid = new DateTimeOffset(2027, 3, 1, 23, 30, 0, TimeSpan.FromHours(1));
 
-        Assert.False(due.HasPassed(new FakeTimeProvider(nextDay.AddTicks(-1))));
-        Assert.True(due.HasPassed(new FakeTimeProvider(nextDay)));
-        Assert.True(due.HasPassed(new FakeTimeProvider(nextDay.AddTicks(1))));
-        Assert.False(due.HasPassed(new FakeTimeProvider(halfPastElevenOnTheDueDayInMadrid)));
+        Assert.False(due.HasPassed(OccurredAt.From(nextDay.AddTicks(-1))));
+        Assert.True(due.HasPassed(OccurredAt.From(nextDay)));
+        Assert.True(due.HasPassed(OccurredAt.From(nextDay.AddTicks(1))));
+        Assert.False(due.HasPassed(OccurredAt.From(halfPastElevenOnTheDueDayInMadrid)));
     }
 
     [Fact]

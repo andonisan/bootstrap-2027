@@ -61,7 +61,8 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
             .AddTestSessions()
             .AddSingleton(Deliveries)
             .AddIntegrationEventHandler<Assignment, DeliveryProbe>()
-            .AddIntegrationEventHandler<Completion, DeliveryProbe>());
+            .AddIntegrationEventHandler<Completion, DeliveryProbe>()
+            .AddIntegrationEventHandler<Nudge, DeliveryProbe>());
     }
 
     protected override void ConfigureClient(HttpClient client)
@@ -74,6 +75,7 @@ public sealed class SpecsApp : WebApplicationFactory<Program>
     {
         await HandledAsync<Assignment>(itemId, cancellationToken);
         await HandledAsync<Completion>(itemId, cancellationToken);
+        await HandledAsync<Nudge>(itemId, cancellationToken);
     }
 
     public async Task RedeliverAsync<TEvent>(Guid itemId, CancellationToken cancellationToken)
